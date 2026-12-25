@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mẫu component · Khánh Linh</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Component của web Khánh Linh với đủ biến thể và trạng thái.">
+<link rel="preload" href="fonts/Allo-vi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shapes/shapes.css">
+<link rel="stylesheet" href="tokens.css?v=139">
+<link rel="stylesheet" href="style.css?v=139">
+<link rel="stylesheet" href="trang-chu.css?v=139">
+<link rel="stylesheet" href="danh-muc.css?v=139">
+<link rel="stylesheet" href="san-pham.css">
+<link rel="stylesheet" href="phong.css">
+<link rel="stylesheet" href="thanh-toan.css">
+<link rel="stylesheet" href="ho-tro.css?v=139">
+<link rel="stylesheet" href="mau.css?v=139">
+<script src="anh-mon.js?v=139" defer blocking="render"></script>
+<script src="app.js?v=139" defer blocking="render"></script>
+<script src="danh-muc.js?v=139" defer blocking="render"></script>
+<script src="mau.js?v=139" defer blocking="render"></script>
+<noscript><style>[data-open], .like-btn { display: none; }</style></noscript>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8.5h14l-1 12H6zM8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.5C20 15.2 12 20 12 20z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6h11v10.5h-11zM13.5 9.5h4l3 3.4v3.6h-7"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.6 6.4 17.9 3a5 5 0 0 0-6.3 6.5l-7.7 7.7a2 2 0 0 0 2.9 2.9l7.7-7.7A5 5 0 0 0 21 6.100l-3.400 3.300-2.400-.6z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.500 5 6v5.500c0 4.200 2.900 7.400 7 9 4.100-1.600 7-4.800 7-9V6z"/><path d="m9 12 2.200 2.200 4-4.200"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M8.500 4.500 4 9l4.500 4.500"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H9"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 14.500h3.500"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 8.500h18v7H3zM7 8.500v3M10.500 8.500V12M14 8.500v3M17.500 8.500V12"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 5v14M3.500 15.500 7 19l3.500-3.500M13 7h8M13 12h5.500M13 17h3"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M7 17 17 7M8.500 7H17v8.500"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10.500L6 19.500V16H4z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+</svg>
+
+<a class="skip" href="#nen-tang">Đến phần nội dung</a>
+<p class="notice">Giao<span class="x"> và</span> lắp miễn phí nội thành Hà&nbsp;Nội, TP.HCM<span class="x"> cho đơn</span> từ <span class="n" data-rule="free">5.000.000&nbsp;₫</span><span class="n2" data-rule="trieu">5&nbsp;triệu</span></p>
+
+<header class="head">
+  <button class="icon only-s" data-open="menu" aria-label="Mở menu"><svg><use href="#i-menu"/></svg></button>
+  <a class="logo" href="index.html" aria-label="Khánh Linh, về trang chủ">Khánh L<span class="i">i</span>nh</a>
+  <nav class="nav" aria-label="Chính">
+    <button class="prod" popovertarget="hang">Sản phẩm</button>
+    <a href="phong.html">Theo phòng</a>
+    <a class="hot" href="danh-muc.html?loai=giam">Đang giảm</a>
+    <a href="ho-tro.html">Hỗ trợ</a>
+  </nav>
+  <button class="search-btn" data-open="search" aria-label="Tìm kiếm sản phẩm"><svg><use href="#i-search"/></svg><span>Tìm kiếm</span></button>
+  <a class="zalo-link" href="https://zalo.me/0900000000" target="_blank" rel="noopener">Zalo</a>
+  <a class="icon only-l" href="#tai-khoan" aria-label="Đơn hàng và liên hệ"><svg><use href="#i-user"/></svg></a>
+  <a class="icon like-btn" href="danh-muc.html?loai=da-luu" aria-label="Đã lưu"><svg><use href="#i-heart"/></svg><b class="count" data-liked-n hidden>0</b></a>
+  <button class="icon cart-btn" data-open="cart" aria-label="Giỏ hàng, 0 món"><svg><use href="#i-bag"/></svg><b class="count" hidden>0</b></button>
+  <div class="toast" role="status" id="toast"></div>
+</header>
+<p class="sr" role="status" id="live"></p>
+
+<!-- Khung (bộ icon, đầu trang, chân trang) chép từ ho-tro.html. Mọi khối [data-m] do mau.js vẽ bằng component thật -->
+<main id="top">
+  <header class="m-mo">
+    <h1>Mẫu component Khánh Linh</h1>
+    <p>Các component dùng chung của web, đặt cạnh nhau với đủ trạng thái. Trang nạp đúng CSS và hàm của web, nên sửa component là trang này đổi theo. Cột <b>Mặc định</b> bấm được thật và dùng chung giỏ với web; các cột còn lại đã ghim trạng thái. Quy tắc bằng lời: <a class="link" href="DESIGN.md">DESIGN.md</a></p>
+    <nav class="m-muc" aria-label="Các phần của trang mẫu">
+      <a class="chip" href="#nen-tang">Nền tảng</a><a class="chip" href="#nut">Nút</a><a class="chip" href="#o-nhap">Ô nhập</a><a class="chip" href="#dieu-huong">Điều hướng</a><a class="chip" href="#du-lieu">Hiển thị món</a><a class="chip" href="#phan-hoi">Phản hồi</a><a class="chip" href="#lop-phu">Lớp phủ</a><a class="chip" href="#nen-tranh">Nên và không nên</a><a class="chip" href="#man-mau">Màn ví dụ</a>
+    </nav>
+  </header>
+
+  <section id="nen-tang" aria-labelledby="h-nt">
+    <h2 id="h-nt">Nền tảng</h2>
+    <h3 id="mau-sac">Cặp màu theo vai trò</h3>
+    <p class="m-loi">Mỗi ô là một cặp nền và chữ có thật trên web. Tỉ lệ tương phản đo ngay trên trình duyệt này. Chữ cần từ 4,5; viền ô nhập và vòng focus cần từ 3.</p>
+    <div class="m-cap" data-m="cap"></div>
+    <h3 id="tong-mau">Bốn tông thương hiệu</h3>
+    <p class="m-loi">Cùng bậc thì cùng độ sáng: bậc nền cho khối lớn, bậc 2 cho hình, bậc 3 khi rê hoặc chọn. Chữ trên cả ba bậc luôn là màu chữ chính.</p>
+    <div class="m-tong" data-m="tong"></div>
+    <h3 id="chu">Cỡ chữ</h3>
+    <div data-m="chu"></div>
+    <h3 id="khoang-cach">Khoảng cách</h3>
+    <p class="m-loi">Thanh xanh vẽ đúng bề rộng của token ở cỡ màn hình đang mở.</p>
+    <div data-m="cach"></div>
+    <h3 id="bo-goc">Bo góc</h3>
+    <div class="m-luoi" data-m="goc"></div>
+    <h3 id="bong">Bóng đổ</h3>
+    <p class="m-loi">Khối phân biệt bằng nền và khoảng trống. Chỉ thứ nổi trên nội dung đang cuộn mới có bóng.</p>
+    <div class="m-luoi" data-m="bong"></div>
+    <h3 id="chuyen-dong">Chuyển động</h3>
+    <div data-m="dong"></div>
+    <h3 id="icon">Icon</h3>
+    <p class="m-loi">Khung 24px, nét 1,8. Luôn đi kèm chữ hoặc có aria-label.</p>
+    <ul class="m-luoi m-nho" data-m="icon"></ul>
+    <h3 id="hinh">Hình</h3>
+    <p class="m-loi">Mọi hình có cùng số điểm nên biến được sang nhau.</p>
+    <ul class="m-luoi m-nho" data-m="hinh"></ul>
+  </section>
+
+  <section id="nut" aria-labelledby="h-nut">
+    <h2 id="h-nut">Nút và hành động</h2>
+    <h3>Nút chữ</h3>
+    <p class="m-loi">Xanh chỉ dành cho việc chính của màn hình. Nút đang chờ giữ nguyên bề rộng, vẫn nhận focus và không nhận thêm lần bấm.</p>
+    <div data-m="btn"></div>
+    <h3>Nút thêm, nút icon, chip, liên kết</h3>
+    <div data-m="nho"></div>
+    <h3>Trường hợp khó</h3>
+    <div class="m-hang" data-m="btn-kho"></div>
+  </section>
+
+  <section id="o-nhap" aria-labelledby="h-on">
+    <h2 id="h-on">Ô nhập</h2>
+    <h3>Ô điền</h3>
+    <p class="m-loi">Lời báo lỗi thay vào đúng dòng gợi ý, nên trang không xô. Web không có ô bị khóa.</p>
+    <div data-m="f"></div>
+    <h3>Ô chọn một</h3>
+    <div data-m="opt"></div>
+    <h3>Ngày giao</h3>
+    <div class="days m-days" data-m="day"></div>
+    <h3>Tìm kiếm, sắp xếp, số lượng</h3>
+    <div data-m="nhap-nho"></div>
+    <h3>Chọn màu</h3>
+    <p class="m-loi">Chấm màu có dấu gạch chéo khi đang lọc, ô ảnh màu có dấu tích: nhận ra được mà không cần phân biệt màu.</p>
+    <div data-m="mau"></div>
+  </section>
+
+  <section id="dieu-huong" aria-labelledby="h-dh">
+    <h2 id="h-dh">Điều hướng</h2>
+    <h3>Đầu trang và đường dẫn</h3>
+    <div data-m="nav"></div>
+    <h3>Ô loại trong bảng Sản phẩm</h3>
+    <p class="m-loi">Bảng mở bằng bấm. Bấm nút Sản phẩm ở cột Mặc định phía trên để xem bảng thật.</p>
+    <div class="m-ohang" data-m="hang"></div>
+    <h3>Hình loại</h3>
+    <nav class="loai zone m-loai" aria-label="Mẫu hình loại" data-m="loai"></nav>
+    <h3>Chọn phòng</h3>
+    <div data-m="phong"></div>
+    <h3>Câu hỏi gập mở</h3>
+    <div class="cau" data-m="cau"></div>
+  </section>
+
+  <section id="du-lieu" aria-labelledby="h-dl">
+    <h2 id="h-dl">Hiển thị món</h2>
+    <h3>Thẻ món, trạng thái</h3>
+    <div class="grid" data-m="card"></div>
+    <h3>Thẻ món, các kiểu</h3>
+    <div class="grid" data-m="card-kieu"></div>
+    <h3>Thẻ món, trường hợp khó</h3>
+    <div class="grid" data-m="card-kho"></div>
+    <h3>Thẻ trong khối giảm giá</h3>
+    <div class="sale m-sale"><div class="sale-cards" data-m="sale"></div></div>
+    <h3>Hàng món</h3>
+    <div class="m-doi" data-m="row"></div>
+    <h3>Giá, nhãn giảm, chấm màu</h3>
+    <div data-m="gia"></div>
+    <h3>Tổng tiền</h3>
+    <div class="m-hep" data-m="tien"></div>
+  </section>
+
+  <section id="phan-hoi" aria-labelledby="h-ph">
+    <h2 id="h-ph">Phản hồi</h2>
+    <h3>Đang chờ và ảnh hỏng</h3>
+    <div class="m-luoi m-to" data-m="cho"></div>
+    <h3>Trống</h3>
+    <div class="m-luoi m-to" data-m="trong"></div>
+    <h3>Thông báo và lỗi</h3>
+    <div class="m-luoi m-to" data-m="bao"></div>
+  </section>
+
+  <section id="lop-phu" aria-labelledby="h-lp">
+    <h2 id="h-lp">Lớp phủ</h2>
+    <p class="m-loi">Bấm để mở hộp thật. Đóng bằng nút, phím Esc hoặc bấm ra ngoài; focus quay về nút vừa bấm.</p>
+    <div class="m-hang" data-m="phu"></div>
+  </section>
+
+  <section id="nen-tranh" aria-labelledby="h-nk">
+    <h2 id="h-nk">Nên và không nên</h2>
+    <div class="m-nen" data-m="nen"></div>
+  </section>
+
+  <section id="man-mau" aria-labelledby="h-mm">
+    <h2 id="h-mm">Ghép thành một màn</h2>
+    <p class="m-loi">Khối xám để chọn loại, món nằm trên nền trắng, chính sách ở cuối.</p>
+    <nav class="tabs zone m-tabs" aria-label="Loại sản phẩm" data-m="tabs"></nav>
+    <div class="best-head m-best"><h3>Đang bán chạy</h3><a class="btn line" href="danh-muc.html?loai=tat-ca">Xem tất cả sản phẩm</a></div>
+    <div class="grid" data-m="man"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="call"><h3>Đặt hàng qua điện thoại</h3><a class="tel" href="tel:0900000000">0900 000 000</a><p><span data-rule="gio">9:00 đến 20:30</span>, cả cuối tuần</p></div>
+    <div class="foot-rows">
+      <nav class="foot-links" aria-labelledby="h-f1"><h3 id="h-f1">Sản phẩm</h3><div><a href="danh-muc.html?loai=sofa">Sofa</a><a href="danh-muc.html?loai=ghe">Ghế</a><a href="danh-muc.html?loai=ban">Bàn</a><a href="danh-muc.html?loai=giuong">Giường</a><a href="danh-muc.html?loai=tu">Tủ</a><a href="danh-muc.html?loai=den">Đèn</a></div></nav>
+      <nav class="foot-links" aria-labelledby="h-f2"><h3 id="h-f2">Hỗ trợ</h3><div><a href="ho-tro.html#giao-hang">Giao hàng, lắp đặt</a><a href="ho-tro.html#bao-hanh">Bảo hành</a><a href="ho-tro.html#doi-tra">Đổi trả</a><a href="ho-tro.html#hoi-dap">Hỏi đáp</a><a href="ho-tro.html#showroom">Showroom</a></div></nav>
+      <div class="foot-links" id="tai-khoan"><h3>Đơn hàng và liên hệ</h3><div><a href="https://zalo.me/0900000000" target="_blank" rel="noopener">Xem đơn, đổi ngày giao qua Zalo</a><a href="mailto:chao@khanhlinh.example">chao@khanhlinh.example</a></div></div>
+    </div>
+  </div>
+  <a class="logo big" href="index.html" aria-label="Khánh Linh, về trang chủ">Khánh L<span class="i">i</span>nh</a>
+  <div class="foot-end">
+    <p class="small">Bản thiết kế thử. Giá, địa chỉ, số điện thoại và chính sách là dữ liệu mẫu.</p>
+    <p class="small">Ảnh minh họa: Amazon Berkeley Objects, CC BY 4.0</p>
+  </div>
+</footer>
+</body>
+</html>

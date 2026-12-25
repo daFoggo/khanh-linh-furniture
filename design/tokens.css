@@ -1,0 +1,53 @@
+/* Token của Khánh Linh. Tên theo shadcn để chép thẳng sang tanstart-kit; phần "thương hiệu" là thêm mới. Màu viết bằng OKLCH. */
+:root {
+  /* Ngữ nghĩa */
+  --background: oklch(1 0 0);            --foreground: oklch(.209 .015 267);
+  --card: oklch(1 0 0);                  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);               --popover-foreground: var(--foreground);
+  --primary: oklch(.473 .227 266);       --primary-foreground: oklch(1 0 0);   --primary-hover: oklch(.401 .194 266);
+  --secondary: oklch(.961 .002 248);     --secondary-foreground: var(--foreground);
+  --muted: oklch(.961 .002 248);         --muted-foreground: oklch(.489 .019 266);
+  --accent: oklch(.93 .003 248);         --accent-foreground: var(--foreground);
+  --destructive: oklch(.501 .178 29);    --success: oklch(.513 .118 154);
+  --border: oklch(.893 .006 255);        --input: oklch(.636 .019 264);        --ring: var(--foreground);
+  /* Mặt tối: chân trang, thông báo, nút đen */
+  --inverse: var(--foreground);          --inverse-foreground: oklch(1 0 0);   --inverse-muted: oklch(.75 .017 266);
+  --inverse-hover: oklch(.313 .023 267); --inverse-border: oklch(.382 .02 263);
+  --overlay: oklch(.209 .015 267 / .42); --outline-image: oklch(0 0 0 / .1);   --photo: oklch(.754 .03 81);
+  /* Thương hiệu: bốn tông, mỗi bậc cùng một độ sáng (.92 nền, .86 hình, .80 khi rê hoặc chọn) */
+  --sky: oklch(.92 .024 243);     --sky-2: oklch(.86 .045 243);     --sky-3: oklch(.8 .068 243);
+  --blush: oklch(.92 .03 35);     --blush-2: oklch(.86 .058 35);    --blush-3: oklch(.8 .088 35);
+  --like: oklch(.585 .21 26);      /* món đã lưu: đỏ ấm, đi cùng blush */
+  --butter: oklch(.92 .08 93);    --butter-2: oklch(.86 .128 93);   --butter-3: oklch(.8 .154 91);
+  --leaf: oklch(.92 .03 133);     --leaf-2: oklch(.86 .061 133);    --leaf-3: oklch(.8 .092 133);
+  --mark: oklch(.82 .157 90);     /* hình vàng trong logo */
+
+  /* Chữ */
+  --font-sans: "Allo", system-ui, sans-serif;  --font-heading: var(--font-sans);
+  --text-xs: .8125rem;  --text-sm: .9375rem;  --text-base: 1.0625rem;  --text-lg: 1.1875rem;  --text-xl: 1.5rem;  --text-2xl: 1.875rem;
+  /* Ba cỡ co theo màn hình, luôn cộng một phần rem để phóng chữ hay phóng trang đều to lên */
+  --text-title: clamp(1.5rem, .25rem + 2.1vw, 2.125rem);  --text-heading: clamp(1.875rem, .5rem + 3.05vw, 3.25rem);  --text-display: clamp(2.5rem, .5rem + 5.05vw, 5.25rem);
+  --leading-tight: 1.1;  --leading-snug: 1.3;  --leading-normal: 1.55;
+
+  /* Bo góc theo thang Material 3, ghim từng bậc (skill shadcn, design-system#radius). px: phóng chữ to thì góc không phình.
+     sm nhấn, nhãn nhỏ | md ảnh nhỏ, ô nhập | lg ô ảnh món (gốc) | xl, 2xl khung, thẻ lớn | 4xl hộp thoại, sheet, khối lớn | control nút dáng viên thuốc.
+     Khối chạy hết bề ngang thì cạnh thẳng. Điện thoại thu nhỏ trong style.css. */
+  --radius: 16px;  --radius-control: 24px; /* đúng nửa chiều cao nút 48px (nút 56px đặt 28px): khai lớn hơn thì đoạn đầu và cuối lúc đổi góc không thấy gì, nhìn như khựng */
+  --radius-sm: 8px;  --radius-md: 12px;  --radius-lg: var(--radius);
+  --radius-xl: 20px;  --radius-2xl: 24px;  --radius-3xl: 24px;  --radius-4xl: 28px;
+  --radius-full: 999px;
+  --corner: superellipse(1.35); /* góc khung lớn cong mềm dần vào cạnh; trình duyệt chưa có thì là góc tròn thường */
+
+  /* Bóng */
+  --shadow-sm: 0 1px 2px oklch(.209 .015 267 / .08);
+  --shadow-lg: 0 16px 48px oklch(.209 .015 267 / .18);
+
+  /* Khoảng cách trang */
+  --pad: max(40px, env(safe-area-inset-left), env(safe-area-inset-right), (100vw - 1680px) / 2);  --bleed: 32px;  --inset: 32px;  --inset-sm: 24px;  --gap: 16px;  --head: 72px;  --top: 40px;  --sec: 120px;
+
+  /* Chuyển động */
+  --duration-fast: 150ms;  --duration-base: 250ms;  --duration-slow: 400ms;  --duration-exit: 150ms;
+  --smooth: cubic-bezier(.2, 0, 0, 1);  /* Lò xo thật như Material 3: vượt đích, lùi lại, lắng xuống. bouncy (tắt dần .7, vượt 5%) cho góc thẻ và hình, phóng nhỏ; nút tròn đổi góc bằng smooth vì vượt đích ở mức tròn hết cỡ thì chỉ thấy khựng; springy (.5, vượt 16%) chỉ cho hình của loại */
+  --bouncy: linear(0, .053, .178, .335, .496, .643, .767, .866, .939, .99, 1.022, 1.039, 1.045, 1.045, 1.04, 1.034, 1.026, 1.019, 1.013, 1.008, 1);
+  --springy: linear(0, .094, .309, .564, .799, .98, 1.097, 1.153, 1.162, 1.139, 1.1, 1.059, 1.023, .996, .981, .974, .974, .979, .986, .992, .998, 1.002, 1.004, 1.004, 1);
+}

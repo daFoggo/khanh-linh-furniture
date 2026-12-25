@@ -1,0 +1,119 @@
+/* Trang danh mục. Lưới, thẻ món, chip, chấm màu, hình loại và hộp thoại dùng lại của style.css; tệp này chỉ thêm phần riêng của trang */
+
+/* Hàng hình loại: bản thu nhỏ của hàng ở trang chủ. Loại đang xem biến hình, đậm màu, nhãn nền đen */
+.loai { --d: clamp(64px, 5.6vw, 88px); display: grid; grid-template-columns: repeat(auto-fit, minmax(max(11.11%, 5.5rem), 1fr)); margin: 0 var(--pad); position: relative; } /* relative: danh-muc.js tính chỗ cuộn theo offsetLeft */
+.loai a { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 12px 0 8px; border-radius: var(--radius-lg); }
+.loai .lab { font-size: var(--text-base); }
+.loai .all { --bg: var(--accent); --on: var(--foreground); --s0: var(--s-circle); --s1: var(--s-cookie9); --r: 40deg; } /* "Tất cả" không có món đại diện: hình mang số món */
+.loai .all b { position: absolute; inset: auto 0 0; height: var(--d); display: grid; place-items: center; font-size: calc(var(--d) * .36); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: color var(--duration-fast); }
+.loai [aria-current] .shape, .loai a:active .shape, .loai a:focus-visible .shape { clip-path: var(--s1); background: var(--on); rotate: var(--r); }
+.loai [aria-current] .shape { scale: 1.1; }
+.loai [aria-current] .cut, .loai a:focus-visible .cut { translate: -50% -6px; }
+.loai [aria-current] .lab { background: var(--foreground); color: var(--inverse-foreground); }
+.loai .all:is([aria-current], :active, :focus-visible) b { color: var(--inverse-foreground); }
+.loai a:active .shape { scale: .94; }
+
+/* Màn hình đang xem. Chưa vẽ thì giữ chỗ cao hơn màn hình, chân trang không ló lên rồi tụt xuống */
+main > .loai { padding-block: 20px 24px; }
+main > .view { margin-top: 48px; min-height: 60vh; }
+.view:empty { min-height: 140vh; }
+.cat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 4rem; margin-bottom: 20px; }
+.cat-head h1 { font-size: var(--text-heading); line-height: var(--leading-tight); min-width: 0; max-width: 100%; margin-right: 12px; scroll-margin-top: calc(var(--head) + 24px); }
+.cat-head.long h1 { font-size: var(--text-title); line-height: var(--leading-tight); }
+.cat-head h1:focus { outline: 0; } /* focus do trang tự đặt sau khi đổi lưới, để đọc lên tiêu đề mới */
+.cat-head .saved { margin-left: auto; } .saved[aria-current] { background: var(--foreground); color: var(--inverse-foreground); } .saved[aria-current] svg { fill: currentColor; }
+.on:not(.toast) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.on .chip { gap: 4px; padding: 0 10px 0 16px; background: var(--foreground); color: var(--inverse-foreground); }
+
+/* Thanh lọc: màu, khoảng giá, sắp xếp. Nhóm nào không đủ hai lựa chọn thì danh-muc.js không vẽ */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin: -4px 0 24px; }
+.grp { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.grp > span { color: var(--muted-foreground); font-size: var(--text-sm); margin-right: 4px; }
+.grp > div { display: flex; flex-wrap: wrap; }
+.grp > div:has(.chip) { gap: 8px; } .grp > div:has(.hue) { margin-left: -10px; } .grp > span { min-width: 2.25em; } /* chấm màu và chip bắt đầu cùng một mép */
+.tools .hue span { display: none; }
+.grp :disabled { opacity: .4; cursor: default; }
+.hue:disabled i { background-image: linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) !important; } /* gạch chéo: chấm mờ không bị nhìn nhầm thành một màu nhạt */
+.sort { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-left: 16px; border-radius: var(--radius-control); background: var(--muted); font-size: var(--text-sm); font-weight: 600; transition: border-radius var(--duration-base) var(--smooth), background-color var(--duration-fast); }
+.sort svg { width: 18px; height: 18px; stroke-width: 2.6; }
+.sort select { appearance: none; height: 44px; padding: 0 38px 0 0; border: 0; outline: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315181f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; font: inherit; color: inherit; cursor: pointer; }
+.sort:has(:focus-visible) { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.dock { display: none; }
+@media (width < 80em) { .tools .grp:has(+ .grp) { flex-basis: 100%; } } /* hẹp: Màu một hàng, khoảng giá và sắp xếp hàng dưới; thứ tự nhìn vẫn là thứ tự phím Tab */
+
+/* Đã lưu: ô của món vừa bỏ tim */
+.card.bo .tile { place-items: center; } .view .bo .empty { gap: 12px; padding: 8px; } .view .bo .empty p { font-size: var(--text-base); } /* ô của món vừa bỏ lưu */
+
+/* Không có món nào */
+.view .empty { padding: 32px 24px 56px; }
+.view .empty p { max-width: 40ch; font-size: var(--text-lg); }
+.sub { font-size: var(--text-title); line-height: var(--leading-tight); }
+.sub { margin: 24px 0; }
+
+/* Cuối trang: bốn phòng, mỗi phòng một ảnh, dẫn sang trang phong.html */
+.phong { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: 28px; }
+.phong a { display: grid; gap: 14px; align-content: start; }
+.phong img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; outline: 1px solid var(--outline-image); outline-offset: -1px; border-radius: var(--radius-2xl); background: var(--muted); transition: border-radius var(--duration-slow) var(--bouncy); }
+.phong span { display: grid; color: var(--muted-foreground); font-size: var(--text-sm); line-height: 1.45; }
+.phong b { color: var(--foreground); font-size: var(--text-lg); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.01em; }
+.phong a:active img { border-radius: var(--radius-lg); }
+
+/* Bộ lọc trên điện thoại: tấm trượt từ đáy, lên một đoạn ngắn rồi dừng */
+.loc { position: fixed; inset: auto 0 0; width: 100%; max-height: 84dvh; flex-direction: column; overflow: hidden; border-radius: var(--radius-4xl) var(--radius-4xl) 0 0; }
+.loc[open] { display: flex; }
+.loc-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--inset-sm) var(--inset-sm); }
+.loc .grp { display: grid; gap: 10px; } .loc .grp > span { color: var(--foreground); font-size: var(--text-base); font-weight: 600; }
+.loc .grp > div { gap: 8px; }
+.loc .hue { width: auto; display: inline-flex; gap: 8px; padding: 0 16px 0 10px; border-radius: var(--radius-control); background: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.loc .hue[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--foreground); }
+.loc-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px var(--inset-sm) max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--border); }
+.loc-foot :disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .loc { translate: 0 48px; }
+  .loc[open]:where(:not([data-closing])) { translate: 0 0; @starting-style { translate: 0 48px; } }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .loai a:hover .shape { clip-path: var(--s1); background: var(--on); rotate: var(--r); }
+  .loai a:hover .cut { translate: -50% -6px; }
+  .loai .all:hover b { color: var(--inverse-foreground); }
+  .tools .sort:hover { background: var(--accent); }
+  .on .chip:hover { background: var(--inverse-hover); }
+  .view:has(> .empty) .tile .like { opacity: 1; } /* câu chỉ dẫn nhắc hình trái tim: tim ở bốn món gợi ý phải thấy được ngay */
+  .phong a:hover img { border-radius: var(--radius-4xl); }
+  .phong a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+/* Hẹp hơn 960px: chín hình không đủ chỗ đứng một hàng, thành dải vuốt ngang */
+@media (width < 60em) {
+  .loai { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .loai::-webkit-scrollbar { display: none; }
+  .loai a { flex: 1 0 auto; min-width: 88px; padding-inline: 2px; } .loai a:focus-visible { outline-offset: -2px; } /* dải cuộn ngang cắt mất vòng focus nằm ngoài */
+}
+@media (width < 56em) {
+  .tools { column-gap: 16px; } .tools .chip { padding-inline: 12px; } /* bốn khoảng giá và ô sắp xếp vừa một hàng */
+}
+
+@media (width < 50em) {
+  .loai { --d: 60px; } main > .loai { padding: 8px 4px 12px; }
+  .loai a { min-width: 76px; gap: 6px; padding: 8px 0 4px; }
+  .loai .lab { min-height: 36px; padding: 0 10px; font-size: var(--text-sm); }
+  main > .view { margin-top: 24px; padding-bottom: 76px; } /* chỗ cho thanh lọc nổi khi cuộn hết lưới */
+  main > .by-room { margin-top: 8px; }
+  .cat-head { min-height: 3rem; margin-bottom: 16px; }
+  .cat-head h1 { font-size: var(--text-2xl); } .cat-head.long h1 { font-size: var(--text-xl); }
+  .cat-head .saved { padding: 0 14px; }
+  /* Thanh lọc nổi sát đáy màn hình, trong tầm ngón cái. Nằm trước lưới trong mã để bàn phím và trình đọc gặp bộ lọc trước món */
+  .dock { position: sticky; top: calc(100dvh - 64px - env(safe-area-inset-bottom)); z-index: 20; height: 0; max-width: 100%; display: flex; justify-content: center; align-items: start; pointer-events: none; }
+  .dock > * { pointer-events: auto; min-width: 0; min-height: 52px; display: inline-flex; align-items: center; gap: 8px; padding: 0 clamp(8px, 4.6vw, 18px); background: var(--foreground); color: var(--inverse-foreground); font-size: var(--text-sm); font-weight: 600; box-shadow: var(--shadow-lg); }
+  .dock > button { flex: none; } .dock > :first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); padding-left: 20px; } .dock > :last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; margin: 0; } .dock > :only-child { border-radius: var(--radius-control); }
+  .dock > * + * { border-left: 1px solid var(--inverse-border); }
+  .dock svg { width: 20px; height: 20px; stroke-width: 2.4; }
+  .dock b { min-width: 1.375rem; height: 1.375rem; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--background); color: var(--foreground); font-size: var(--text-xs); }
+  .dock .sort { padding-right: 0; }
+  .dock select { height: 52px; min-width: 0; text-overflow: ellipsis; font-size: 1rem; filter: invert(1); color: var(--foreground); } /* mũi tên và chữ cùng thành trắng; 16px để iPhone không tự phóng trang */
+  .dock :focus-visible, .dock .sort:has(:focus-visible) { outline: 2px solid var(--inverse-foreground); outline-offset: -5px; }
+  .view .empty { padding: 16px 8px 40px; } .view .empty p { font-size: var(--text-base); }
+  .phong { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--gap); margin-top: 16px; }
+  .phong img { border-radius: var(--radius-lg); } .phong b { font-size: var(--text-base); line-height: var(--leading-snug); }
+}

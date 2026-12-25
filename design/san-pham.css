@@ -1,0 +1,146 @@
+/* Trang sản phẩm. Biến, nút, ô ảnh, hàng món, lưới và hộp thoại dùng chung ở style.css */
+.sp > .back { width: fit-content; margin-bottom: 16px; }
+
+/* Quầy màu: sân khấu mang màu của loại, khay mua màu trắng nằm trong cùng một khối */
+.sp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 39%); min-height: clamp(540px, 100svh - 300px, 720px); padding: 12px; border-radius: var(--radius-2xl); background: var(--bg); }
+.sp-stage { position: sticky; top: calc(var(--head) + 16px); max-height: 720px; min-width: 0; min-height: 0; container-type: size; }
+.sp-pics { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--radius-2xl) - 12px); }
+.sp-pics::-webkit-scrollbar { display: none; }
+.sp-pic { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: start; display: grid; place-items: end center; background: var(--bg); } /* nền nằm ngay dưới ảnh: ảnh nền trắng hòa vào màu nền dù khối cha có tạo lớp riêng */
+.sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - 208px) * var(--ar)); margin-bottom: 116px; } /* món đứng trên dải góc chụp, không chạm nhãn giảm giá */
+.solo .sp-pic { place-items: center; } .solo .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - 144px) * var(--ar)); margin: 0; } /* chỉ một ảnh: đứng giữa sân khấu */
+.sp-pic.hang { place-items: start center; } .sp-pic.hang .cut { margin: 0; }
+.sp-pic .room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-stage > .off { left: 20px; top: 20px; width: 4.75rem; height: 4.75rem; font-size: var(--text-lg); }
+.sp-stage > .like { position: absolute; z-index: 2; right: 16px; top: 16px; width: 48px; height: 48px; border-radius: var(--radius-control); opacity: 1; }
+.sp-views { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; padding: 6px; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sp-views::-webkit-scrollbar { display: none; }
+.sp-views button { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 16px 4px 4px; border-radius: var(--radius-lg); background: var(--background); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; transition: border-radius var(--duration-base) var(--bouncy); }
+.sp-views button::after, .sp-tones button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow var(--duration-fast); }
+.sp-views [aria-pressed=true]::after, .sp-tones [aria-pressed=true]::after { box-shadow: inset 0 0 0 2px var(--foreground); }
+.sp-views button:active { border-radius: var(--radius-sm); }
+.th { width: 48px; height: 48px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-md); background: var(--muted); }
+.th .cut { width: min(38px, 34px * var(--ar)); }
+.th .room { width: 100%; height: 100%; object-fit: cover; }
+.sp-cap { position: absolute; z-index: 2; left: 16px; top: 16px; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--background); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 600; }
+.sp-stage > .off ~ .sp-cap { left: 108px; top: 38px; }
+.sp-which { position: absolute; z-index: 2; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border-radius: calc(var(--radius-md) + 6px); background: var(--background); font-size: var(--text-sm); font-weight: 600; }
+.sp-which img { width: 72px; height: 72px; border-radius: var(--radius-md); object-fit: cover; }
+
+.sp-tray { display: flex; flex-direction: column; min-width: 0; padding: var(--inset); border-radius: calc(var(--radius-2xl) - 12px); background: var(--background); }
+.sp-tray h1 { font-size: var(--text-title); line-height: var(--leading-tight); }
+.sp-tray > .mat { margin-top: 8px; font-size: var(--text-base); line-height: var(--leading-normal); }
+.sp-tray > .price { margin-top: 16px; font-size: min(var(--text-2xl), 9.4vw); line-height: var(--leading-snug); gap: 0 12px; } .sp-tray > .price s { font-size: var(--text-base); }
+.sp-note { margin-top: 4px; color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-normal); text-wrap: pretty; }
+.sp-tones { margin-top: 20px; }
+.sp-tones > p:first-child { font-size: var(--text-sm); line-height: var(--leading-normal); } .sp-tones b { font-weight: 600; }
+.sp-tones > div { display: flex; gap: 8px; margin: 2px 0 -6px; padding: 6px 0; } /* đệm chừa chỗ cho vòng focus, lớp mờ mép cắt mọi thứ ngoài khung */
+.sp-tones button { position: relative; flex: 0 1 72px; min-width: 0; height: 60px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--muted); transition: border-radius var(--duration-base) var(--bouncy); }
+.sp-tones button:active { border-radius: var(--radius-sm); }
+.sp-tones .cut { width: min(56px, 42px * var(--ar)); }
+/* Màu đang chọn: viền đậm và một dấu tích trong hình cookie, nhận ra được mà không cần nhìn màu */
+.sp-tones .ok { position: absolute; z-index: 1; right: -5px; top: -5px; width: 24px; height: 24px; display: grid; place-items: center; background: var(--foreground); color: var(--inverse-foreground); clip-path: var(--s-cookie9); scale: 0; transition: scale var(--duration-base) var(--springy); }
+.sp-tones .ok svg { width: 12px; height: 12px; stroke-width: 3.2; }
+.sp-tones [aria-pressed=true] .ok { scale: 1; }
+.sp-tones .sp-note { margin-top: 8px; }
+.sp-tray .qv-facts { margin-top: 20px; }
+.sp-tray .qv-facts b { font-weight: 600; }
+.sp-tray .qv-facts .sw { width: 16px; height: 16px; margin: 3px; }
+.sp-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: auto; padding-top: 24px; }
+.sp-buy .dep { text-wrap: pretty; }
+.sp-buy [role=status]:empty { margin-top: -10px; } /* trống thì chỉ bù khoảng cách, vẫn nằm trong cây để đọc được */ .sp-buy [role=status] { font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--muted-foreground); }
+
+/* Ảnh chụp và thông tin: lưới 4 cột như lưới sản phẩm, ảnh phòng chiếm 2 × 2 */
+.sp-story { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+.sp-ph { position: relative; min-height: 0; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-lg); background: var(--muted); }
+.sp-story { grid-auto-flow: dense; } /* ô nhỏ lấp chỗ trống cạnh ô rộng */
+.sp-ph.big { grid-column: span 2; grid-row: span 2; border-radius: var(--radius-2xl); aspect-ratio: auto; }
+.sp-ph.big::before { content: ""; display: block; padding-top: 100%; } /* ít nhất là vuông, cột bên cao hơn thì ảnh cao theo */
+.sp-ph.wide { grid-column: span 2; aspect-ratio: 2.05; }
+.sp-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-ph.big img, .sp-pic .room { border-radius: inherit; outline: 1px solid var(--outline-image); outline-offset: -1px; }
+.sp-ph { isolation: isolate; } .sp-ph:not(.big, .sp-sw) img { mix-blend-mode: multiply; } /* ảnh cận chụp nền trắng: nền thành màu ô, không tan vào trang */
+.sp-ph figcaption { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 5px 12px; border-radius: var(--radius-sm); background: var(--background); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 600; }
+.sp-ph.sp-sw { display: grid; place-items: center; background: var(--muted); }
+.sp-ph.sp-sw .shape { position: relative; height: 68%; aspect-ratio: 1; clip-path: var(--s-cookie9); } /* mẫu vải, gỗ, da cắt theo hình cookie như một miếng mẫu thật */
+.sp-info { grid-column: span 2; display: flex; flex-direction: column; padding: var(--inset-sm); border-radius: var(--radius-lg); background: var(--muted); }
+.sp-info.f-22 { grid-row: span 2; } .sp-info.f-3 { grid-column: span 3; } .sp-info.f-row { grid-column: 1 / -1; }
+.sp-info h2 { font-size: var(--text-xl); line-height: var(--leading-snug); letter-spacing: -.015em; }
+.sp-info dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14.375rem, 100%), 1fr)); gap: 16px 32px; margin-top: 16px; }
+.sp-info.f-row dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sp-info.f-22 dl { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 20px; } .sp-info.f-22 dl > div { padding: 16px 0; border-top: 1px solid var(--border); }
+.sp-info dt { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.sp-info dd { font-size: var(--text-base); line-height: var(--leading-normal); text-wrap: pretty; }
+.sp-info .link { display: inline-block; min-height: 0; padding: 4px 0; margin: -4px 0; }
+.sp-info .rows { margin-top: 8px; } .sp-info .rows li:first-child { border-top: 0; } .sp-info .thumb { background: var(--background); }
+
+.sp-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: 32px; }
+
+main :is(a, button), .foot a { scroll-margin-block: calc(var(--head) + var(--sp-h, 0px) + 16px) calc(var(--sp-h, 0px) + 24px); }
+/* Thanh mua: trượt ra dưới đầu trang khi nút mua chính đã khuất */
+.sp-bar { position: fixed; z-index: 25; left: 0; right: 0; top: var(--head); display: flex; align-items: center; gap: 16px; padding: 8px var(--pad); background: var(--background); box-shadow: 0 1px 0 var(--border); translate: 0 -110%; visibility: hidden; transition: translate var(--duration-base) var(--smooth), visibility 0s var(--duration-base); }
+body:has(.sp-bar.on) .toast { top: calc(100% + 4.5rem); } /* thông báo nằm dưới thanh mua, không đè lên nút Thêm vào giỏ */
+.sp-bar.on { translate: 0 0; visibility: visible; transition: translate var(--duration-base) var(--smooth); }
+.sp-bar p { flex: 1; min-width: 0; display: grid; } .sp-bar p b { font-weight: 600; }
+.sp-bar p > span { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.sp-bar .price { flex: none; font-size: var(--text-lg); } .sp-bar em { display: none; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sp-none { padding: 72px 24px 24px; } .sp-none h1 { font-size: var(--text-title); line-height: var(--leading-tight); } .sp-none p { max-width: 44ch; color: var(--muted-foreground); }
+.sp-none .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sp-tones button:hover, .sp-views button:hover .th { background: var(--accent); }
+}
+
+/* 1100 đến 1279: khay hẹp hơn */
+@media (width < 80em) { .sp-tray { padding: var(--inset-sm); } .sp-tones button { flex-basis: 64px; height: 56px; } }
+
+/* Dưới 900px và màn hình đứng: bố cục riêng. Ảnh ở trên, khối mua là nội dung trang, ảnh chụp xếp hai cột */
+@media (width < 56.25em) and (height > 31.25em), (width < 43.75em) {
+  main > .sp { margin-inline: 0; }
+  .sp > .back { margin-left: var(--pad); }
+  .sp-top { display: block; min-height: 0; padding: 0; border-radius: 0; background: none; }
+  .sp-stage { position: relative; top: 0; height: min(96vw, 54svh, 520px); margin-inline: var(--pad); border-radius: var(--radius-xl); background: var(--bg); }
+  .sp-pics { border-radius: inherit; }
+  .sp-pic .cut { width: min(var(--cap), 80cqw, (100cqh - 150px) * var(--ar)); margin-bottom: 92px; }
+  .solo .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - 112px) * var(--ar)); }
+  .sp-stage > .off { left: 12px; top: 12px; width: min(3.75rem, 20vw); height: min(3.75rem, 20vw); font-size: min(var(--text-base), 5.5vw); } .sp-stage > .off ~ .sp-cap { left: 80px; top: 24px; }
+  .sp-stage > .like { right: 12px; top: 12px; }
+  .sp-views { left: 0; right: 0; bottom: 6px; padding: 6px 12px; } .sp-views button { min-height: 52px; border-radius: var(--radius-md); } .sp-views .th { width: 44px; height: 44px; border-radius: var(--radius-sm); }
+  .sp-which { left: 12px; bottom: 12px; } .sp-which { border-radius: calc(var(--radius-sm) + 6px); } .sp-which img { width: 56px; height: 56px; border-radius: var(--radius-sm); }
+  .sp-tray { padding: 20px var(--pad) 0; border-radius: 0; }
+  .sp-tray > .price { margin-top: 12px; }
+  .sp-ph:only-of-type:not(.big) { grid-column: 1 / -1; aspect-ratio: 2.05; } /* chỉ có một ảnh: nằm ngang hết hàng */
+  .sp-tones > div { overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--pad)); padding: 6px var(--pad); overflow-x: auto; scrollbar-width: none; } .sp-tones button { flex: none; } .sp-tones .sp-note { min-height: 2lh; } /* câu một hay hai dòng thì nút mua vẫn đứng yên */
+  .sp-story { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 32px var(--pad) 0; }
+  .sp-ph, .sp-ph.big { border-radius: var(--radius-lg); }
+  .sp-info, .sp-info.f-3 { grid-column: 1 / -1; border-radius: var(--radius-lg); } .sp-info.f-22 { grid-row: auto; }
+  .sp-info dl, .sp-info.f-row dl { grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr)); gap: 12px 24px; }
+  .sp-h { margin-bottom: 20px; }
+  /* Thanh mua ở đáy màn hình, trong tầm ngón cái */
+  body:has(.sp-bar.on) .toast { top: calc(100% + 8px); }
+  .sp-bar { position: sticky; top: auto; bottom: 0; gap: 12px; padding: 8px var(--pad) max(8px, env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--border); translate: 0 110%; }
+  .sp-bar .th { display: none; } .sp-bar .btn { padding: 0 20px; }
+}
+@media (width < 37.5em) {
+  /* Dòng trên: tên màu, món một màu thì tên món. Dòng dưới: giá. Dài thì xuống dòng, không cắt */
+  .sp-bar { flex-wrap: wrap; } .sp-bar p { min-width: min-content; } .sp-bar .price, .sp-bar:not(.one) p b, .sp-bar.one #bar-tone { display: none; } .sp-bar em { display: block; } .sp-bar p > :not(em) { color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 500; }
+}
+/* Điện thoại xoay ngang: ảnh bên trái đứng yên, khay bên phải cuộn theo trang, không có thanh mua */
+@media (width < 56.25em) and (width >= 43.75em) and (height <= 31.25em) {
+  .sp-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; padding: 8px; border-radius: var(--radius-xl); align-items: start; }
+  .sp-stage { top: calc(var(--head) + 8px); height: calc(100svh - var(--head) - 24px); }
+  .sp-pics { border-radius: var(--radius-md); } .sp-tray { padding: 16px; border-radius: var(--radius-md); }
+  .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - 120px) * var(--ar)); margin-bottom: 80px; }
+  .sp-bar { display: none; }
+}
+/* Có ảnh phòng 2 × 2: hàng dưới cao đúng bằng ô ảnh, hàng trên lấy phần còn lại, nên mép dưới hai bên luôn thẳng */
+@media (width >= 56.25em), (width >= 43.75em) and (height <= 31.25em) {
+  .sp-story.has-big { grid-template-rows: 1fr auto; }
+  .sp-story:not(.has-big) .sp-ph { width: 100%; min-height: 100%; } /* bảng thông tin bên cạnh cao hơn thì ảnh cao theo */
+  .sp-ph.sp-sw.wide .shape { position: absolute; inset: 0; height: auto; aspect-ratio: auto; clip-path: none; } /* mẫu chất liệu nằm ngang: phủ kín ô */
+}
+main > .sp:empty { min-height: 100svh; } /* trước khi kịch bản chạy: chân trang không nhảy lên đầu rồi tụt xuống */
+
+/* Máy rất hẹp hoặc chữ rất to: nút mua hẹp lại */
+@media (width < 22.5em) { .sp-bar .btn { padding: 0 14px; } }

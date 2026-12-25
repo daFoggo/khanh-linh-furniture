@@ -1,0 +1,10 @@
+{
+  "name": "khanh-linh-tools",
+  "private": true,
+  "scripts": {
+    "test": "node test-design-md.mjs && node test-san-pham.mjs && node test-thanh-toan.mjs && node mua-thu.mjs && node mua-thu-kho.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1"
+  }
+}
