@@ -7,12 +7,12 @@
 <meta name="description" content="Sofa, ghế, bàn, giường, tủ và đèn có sẵn. Lọc theo màu và giá, giao và lắp tận nhà.">
 <link rel="preload" href="fonts/Allo-vi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shapes/shapes.css">
-<link rel="stylesheet" href="tokens.css?v=139">
-<link rel="stylesheet" href="style.css?v=139">
-<link rel="stylesheet" href="danh-muc.css?v=139">
-<script src="anh-mon.js?v=139" defer blocking="render"></script>
-<script src="app.js?v=139" defer blocking="render"></script>
-<script src="danh-muc.js?v=139" defer blocking="render"></script>
+<link rel="stylesheet" href="tokens.css?v=142">
+<link rel="stylesheet" href="style.css?v=142">
+<link rel="stylesheet" href="danh-muc.css?v=142">
+<script src="anh-mon.js?v=142" defer blocking="render"></script>
+<script src="app.js?v=142" defer blocking="render"></script>
+<script src="danh-muc.js?v=142" defer blocking="render"></script>
 <noscript><style>[data-open], .like-btn, .loai, .view, .by-room { display: none; }</style></noscript>
 </head>
 <body>
@@ -94,10 +94,10 @@
 
 <!-- Bộ lọc trên điện thoại: tấm trượt từ đáy, nút dưới cùng báo số món còn lại -->
 <dialog id="loc" class="loc" closedby="any" aria-labelledby="h-loc">
-  <div class="d-head"><h2 id="h-loc">Lọc</h2><button class="icon" data-close aria-label="Đóng bộ lọc"><svg><use href="#i-x"/></svg></button></div>
+  <div class="d-head"><h2 id="h-loc" tabindex="-1" autofocus>Lọc</h2><button class="icon" data-close aria-label="Đóng bộ lọc"><svg><use href="#i-x"/></svg></button></div>
   <p class="sr" role="status"></p>
   <div class="loc-body" id="loc-body"></div>
-  <div class="loc-foot"><button class="link" data-clear>Bỏ hết</button><button class="btn ink big" id="loc-go" data-close></button></div>
+  <div class="loc-foot"><button class="btn line big" data-clear>Bỏ hết</button><button class="btn ink big" id="loc-go" data-close></button></div>
 </dialog>
 <!-- Giỏ, menu, tìm kiếm và xem nhanh: app.js chèn vào, dùng chung mọi trang -->
 </body>

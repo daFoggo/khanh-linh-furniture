@@ -307,7 +307,7 @@ components:
   footer:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.inverse-foreground}"
-    rounded: "0px"
+    rounded: "{rounded.4xl}"
 ---
 
 # Khánh Linh
@@ -391,6 +391,8 @@ Các nút menu cạnh nhau cách 4px để nền của nút đang chọn và nú
 - Các ô trong một hàng cao bằng nhau, giá nằm cùng một dòng.
 - Mốc chính: dưới 800px là điện thoại, dưới 1100px thì đầu trang gọn lại. `head` ở khoảng giữa là 64px.
 - Vùng bấm nhỏ nhất là 44px.
+- Hàng nút ở đáy hộp: hai nút cùng cao, cách nhau 12px, nút phụ (viền) một phần và nút chính hai phần. Nút phụ không có việc để làm thì ẩn, nút chính rộng hết hàng. Không đặt liên kết chữ sát nút tô nền; cạnh chip thì cách 16px.
+- Tên khối trong trang không lớn hơn tên trang.
 - Bảng rộng cuộn trong khung của nó. Trang không cuộn ngang, kể cả ở 320px.
 
 ### CSS hiện đại
@@ -453,7 +455,8 @@ Chuyển động ngắn và chỉ để trả lời thao tác của khách.
 | `surface-exit` | Hộp thoại đóng, nhanh hơn lúc mở |
 
 - Ảnh đứng yên khi rê chuột. Đổi ảnh thì ảnh cũ giữ nguyên tới khi ảnh mới tải xong.
-- Vòng chờ chỉ hiện khi quá 400 ms, để lần tải nhanh không bị nháy.
+- Dấu chờ theo loading indicator của Material 3, dùng cho lần chờ dưới 5 giây: qua năm hình của shop, mỗi hình 650 ms, xoay đều 50° và nảy thêm 90° bằng `--springy`. Chỉ hiện khi quá 400 ms, để lần tải nhanh không bị nháy.
+- Thanh tiến độ dạng sóng (`.tien-do`) chỉ dùng khi có con số thật để đo, hiện là mức miễn phí giao trong giỏ. Sóng đứng yên, chỉ dài ra khi số tiền đổi; đủ mức thì duỗi thẳng và có dấu tích. Luôn có câu chữ nói cùng con số. Màu mực, không dùng xanh.
 - Nút đang chờ giữ nguyên bề rộng, vẫn nhận focus và không nhận thêm lần bấm.
 - Hiệu ứng rê chỉ chạy trên máy có chuột (`hover: hover` và `pointer: fine`).
 - Khi khách tắt chuyển động trong máy, hình và hộp thoại đổi ngay.
@@ -466,7 +469,7 @@ Khi nào nút đổi hình:
 | Chọn, bật tắt | Hình hay màu đổi và giữ nguyên khi đang chọn | Loại hàng, màu, bộ lọc, lưu món |
 | Bấm liền nhiều lần | Chỉ đổi màu nền, góc đứng yên | Nút − và + số lượng, nút + trên thẻ và trong hộp |
 
-`--bouncy` và `--springy` là đường cong lò xo thật viết bằng `linear()`. `--bouncy` vượt đích khoảng 5%, dùng cho góc thẻ, ô ảnh và hình. Nút tròn đổi góc bằng `--smooth`: góc đã tròn hết cỡ thì phần vượt đích không thấy được, chỉ thấy khựng. `radius-control` bằng đúng nửa chiều cao nút. `--springy` vượt khoảng 16%, chỉ dùng cho hình của loại.
+`--bouncy` và `--springy` là đường cong lò xo thật viết bằng `linear()`. `--bouncy` vượt đích khoảng 5%, dùng cho góc thẻ, ô ảnh và hình. Nút tròn đổi góc bằng `--smooth`: góc đã tròn hết cỡ thì phần vượt đích không thấy được, chỉ thấy khựng. `radius-control` bằng đúng nửa chiều cao nút. `--springy` vượt khoảng 16%, chỉ dùng cho hình của loại và dấu chờ.
 
 ## Voice & Content Strategy
 
@@ -489,14 +492,13 @@ Mỗi component có đủ biến thể, trạng thái và trường hợp khó �
 - Ô nhập: `@mau.html#o-nhap`
 - Điều hướng: `@mau.html#dieu-huong`
 - Thẻ, hàng món, giá: `@mau.html#du-lieu`
-- Chờ, trống, lỗi, thông báo: `@mau.html#phan-hoi`
-- Giỏ, tìm kiếm, menu, xem nhanh: `@mau.html#lop-phu`
-
-Hộp lọc trên điện thoại và mục lục dính của trang hỗ trợ chỉ có ở trang của chúng (`danh-muc.html`, `ho-tro.html`), chưa có trong trang mẫu.
+- Chờ, tiến độ, trống, lỗi, thông báo: `@mau.html#phan-hoi`
+- Giỏ, tìm kiếm, menu, bộ lọc điện thoại, xem nhanh: `@mau.html#lop-phu`
 
 ### Quy tắc chung
 
 - Vòng focus dày 2px, màu `ring`, cách phần tử 3px. Trên nền tối thì đổi sang trắng.
+- Hộp vừa mở thì con trỏ đứng ở tên hộp (ô tìm kiếm thì ở ô nhập), không ở nút đóng: Safari vẽ vòng focus quanh nút đóng dù khách chỉ chạm.
 - Ô nhập có nhãn luôn hiện, gợi ý nằm dưới ô. Lời báo lỗi thay đúng vào dòng gợi ý.
 - Đầu trang có tối đa 4 mục ngang: Sản phẩm, Theo phòng, Đang giảm, Hỗ trợ. Các loại hàng nằm trong bảng của mục Sản phẩm. Bảng mở bằng bấm, không chỉ bằng rê chuột, nên dùng được với bàn phím và màn hình cảm ứng.
 - Cả thẻ bấm được để xem nhanh, còn tên món là liên kết sang trang sản phẩm.
@@ -532,6 +534,7 @@ Cột phải ghi component trong `packages/ui` và biến thể gần nhất.
 | `.cau details` | Accordion | | |
 | `.card` | Card | `default` | Ô ảnh, giá, nút thêm, nút lưu |
 | `.rows li` | Item, ItemGroup | `default` | ItemMedia 72px |
+| `.tien-do` | Progress | | Dạng sóng, khe và chấm cuối |
 | `.sums` | Table hoặc `dl` | | Giữ `dl` là đủ |
 | `.empty` | Empty | EmptyMedia `icon` | Hình cookie9 sau icon |
 | `.toast` | Toast | | Nền `inverse`, nút "Xem giỏ" |

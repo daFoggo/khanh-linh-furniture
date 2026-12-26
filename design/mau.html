@@ -8,19 +8,19 @@
 <meta name="description" content="Component của web Khánh Linh với đủ biến thể và trạng thái.">
 <link rel="preload" href="fonts/Allo-vi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shapes/shapes.css">
-<link rel="stylesheet" href="tokens.css?v=139">
-<link rel="stylesheet" href="style.css?v=139">
-<link rel="stylesheet" href="trang-chu.css?v=139">
-<link rel="stylesheet" href="danh-muc.css?v=139">
+<link rel="stylesheet" href="tokens.css?v=142">
+<link rel="stylesheet" href="style.css?v=142">
+<link rel="stylesheet" href="trang-chu.css?v=142">
+<link rel="stylesheet" href="danh-muc.css?v=142">
 <link rel="stylesheet" href="san-pham.css">
 <link rel="stylesheet" href="phong.css">
 <link rel="stylesheet" href="thanh-toan.css">
-<link rel="stylesheet" href="ho-tro.css?v=139">
-<link rel="stylesheet" href="mau.css?v=139">
-<script src="anh-mon.js?v=139" defer blocking="render"></script>
-<script src="app.js?v=139" defer blocking="render"></script>
-<script src="danh-muc.js?v=139" defer blocking="render"></script>
-<script src="mau.js?v=139" defer blocking="render"></script>
+<link rel="stylesheet" href="ho-tro.css?v=142">
+<link rel="stylesheet" href="mau.css?v=142">
+<script src="anh-mon.js?v=142" defer blocking="render"></script>
+<script src="app.js?v=142" defer blocking="render"></script>
+<script src="danh-muc.js?v=142" defer blocking="render"></script>
+<script src="mau.js?v=142" defer blocking="render"></script>
 <noscript><style>[data-open], .like-btn { display: none; }</style></noscript>
 </head>
 <body>
@@ -145,6 +145,8 @@
     <nav class="loai zone m-loai" aria-label="Mẫu hình loại" data-m="loai"></nav>
     <h3>Chọn phòng</h3>
     <div data-m="phong"></div>
+    <h3>Mục lục trang hỗ trợ</h3>
+    <div data-m="muc"></div>
     <h3>Câu hỏi gập mở</h3>
     <div class="cau" data-m="cau"></div>
   </section>
@@ -169,6 +171,8 @@
 
   <section id="phan-hoi" aria-labelledby="h-ph">
     <h2 id="h-ph">Phản hồi</h2>
+    <h3>Tiến độ tới mức miễn phí giao</h3>
+    <div class="m-luoi m-to" data-m="tien-do"></div>
     <h3>Đang chờ và ảnh hỏng</h3>
     <div class="m-luoi m-to" data-m="cho"></div>
     <h3>Trống</h3>
@@ -212,5 +216,11 @@
     <p class="small">Ảnh minh họa: Amazon Berkeley Objects, CC BY 4.0</p>
   </div>
 </footer>
+<!-- Bộ lọc trên điện thoại: khung chép từ danh-muc.html, ruột do mau.js vẽ -->
+<dialog id="loc" class="loc" closedby="any" aria-labelledby="h-loc">
+  <div class="d-head"><h2 id="h-loc" tabindex="-1" autofocus>Lọc</h2><button class="icon" data-close aria-label="Đóng bộ lọc"><svg><use href="#i-x"/></svg></button></div>
+  <div class="loc-body" id="loc-body"></div>
+  <div class="loc-foot"><button class="btn line big" data-clear disabled>Bỏ hết</button><button class="btn ink big" data-close>Xem 6 món</button></div>
+</dialog>
 </body>
 </html>

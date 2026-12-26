@@ -102,7 +102,7 @@ h3 a { display: block; } /* tên món dẫn sang trang sản phẩm */
 .search-btn { flex: none; min-height: 48px; min-width: 48px; width: clamp(124px, 24vw - 140px, 300px); display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: var(--radius-control); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-sm); white-space: nowrap; transition: border-radius var(--duration-base) var(--smooth), background-color var(--duration-fast); }
 .search-btn svg { width: 20px; height: 20px; color: var(--foreground); }
 .zalo-link { min-height: 48px; padding: 0 20px; display: grid; place-items: center; border-radius: var(--radius-control); font-weight: 600; font-size: var(--text-base); transition: border-radius var(--duration-base) var(--smooth), background-color var(--duration-fast); }
-.count { position: absolute; top: 0; right: -2px; min-width: min(1.625rem, 26px); height: min(1.625rem, 26px); display: grid; place-items: center; padding: 0 4px; background: var(--primary); clip-path: var(--s-cookie9); color: var(--inverse-foreground); font-size: min(var(--text-xs), 13px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; } /* chữ phóng to không che biểu tượng giỏ */
+.count { position: absolute; top: 0; right: -2px; min-width: min(1.375rem, 22px); height: min(1.375rem, 22px); display: grid; place-items: center; padding: 0 4px; background: var(--primary); clip-path: var(--s-cookie9); color: var(--inverse-foreground); font-size: min(.75rem, 12px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; } /* chữ phóng to không che biểu tượng giỏ */
 .like-btn .count { background: var(--like); }
 .cart-btn { margin-right: -16px; } /* nét vẽ của icon, không phải khung nút, nằm đúng lề trang */
 .cart-btn { transition: border-radius var(--duration-base) var(--smooth), background-color var(--duration-fast), margin-right var(--duration-base) var(--smooth); } .cart-btn:has(.count:not([hidden])) { margin-right: 2px; } /* có hàng: mép huy hiệu nằm đúng lề, không thò ra ngoài */
@@ -302,7 +302,7 @@ main > .sale { padding: var(--bleed); border-radius: var(--radius-4xl); }
 .foot-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) fit-content(17rem); gap: 32px var(--gap); } /* cột liên hệ rộng theo chữ để email không gãy */
 .foot-links > div { display: grid; justify-items: start; margin-top: 4px; }
 .foot a { overflow-wrap: anywhere; }
-.foot-links a { max-width: 100%; min-height: 36px; min-width: 3.5rem; display: inline-flex; align-items: center; font-size: var(--text-base); }
+.foot-links a { max-width: 100%; min-height: 44px; min-width: 3.5rem; display: inline-flex; align-items: center; font-size: var(--text-base); }
 .logo.big { --nen: var(--foreground); --vang: var(--mark); display: block; width: fit-content; min-height: 0; margin: 0 0 -.12em -.03em; font-size: min(10.5cqw, 10rem); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
 .logo.big.wait .i::after { clip-path: var(--s-circle); scale: .5; }
 .foot-end p:last-child { text-box: trim-end cap alphabetic; } /* bỏ khoảng trống của dòng chữ để bốn phía nhìn bằng nhau */
@@ -321,7 +321,7 @@ main > .sale { padding: var(--bleed); border-radius: var(--radius-4xl); }
     mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to right, #000, transparent) 0 0 / var(--mo-dau) 100% no-repeat no-clip, linear-gradient(to right, transparent, #000) 100% 0 / var(--mo-cuoi) 100% no-repeat no-clip;
     animation: mo-dau linear both, mo-cuoi linear both; animation-timeline: scroll(self inline); animation-range: 0 2rem, calc(100% - 2rem) 100%; }
   /* Danh sách cuộn dọc cũng vậy: mép mờ thay cho đường kẻ, không còn hai vạch sát nhau khi cuộn dở một dòng */
-  .drawer > .rows, #lines { scroll-padding-block: 2rem;
+  .drawer > .rows, #lines, .loc-body { scroll-padding-block: 2rem;
     mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(#000, transparent) 0 0 / 100% var(--mo-dau) no-repeat no-clip, linear-gradient(transparent, #000) 0 100% / 100% var(--mo-cuoi) no-repeat no-clip;
     animation: mo-dau linear both, mo-cuoi linear both; animation-timeline: scroll(self block); animation-range: 0 2rem, calc(100% - 2rem) 100%; }
   @media (height > 45em) { .drawer .sums { border-top: 0; padding-top: 0; } }
@@ -332,19 +332,20 @@ main > .sale { padding: var(--bleed); border-radius: var(--radius-4xl); }
 
 /* Rỗng, đang tải */
 .empty { display: grid; justify-items: center; gap: 16px; padding: 40px 24px; text-align: center; }
-.empty p { max-width: 30ch; }
+.empty p { max-width: 30ch; text-wrap: balance; }
 .blob { width: 120px; height: 120px; display: grid; place-items: center; background: var(--muted); clip-path: var(--s-cookie9); }
 .blob svg { width: 36px; height: 36px; stroke-width: 1.5; }
 .says { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-/* Chờ: một hình biến qua năm hình của shop và xoay chậm. Trong nút ăn theo cỡ và màu chữ; trên ảnh là đĩa trắng 48px ở giữa, đọc được trên ảnh sáng lẫn tối */
+/* Chờ, nhịp của Material 3: mỗi hình 0,65 giây, xoay đều 50 độ và nảy thêm 90 độ. Năm hình của shop. Nảy ở góc xoay, không nảy ở đường viền: viền vượt khung sẽ bị cắt phẳng. Trong nút ăn theo cỡ và màu chữ; trên ảnh là đĩa trắng 48px ở giữa, đọc được trên ảnh sáng lẫn tối */
 .spinner { display: inline-block; flex: none; width: 1.25em; height: 1.25em; }
-.spinner::before, .loader::before { content: ""; display: block; width: 100%; height: 100%; background: currentColor; clip-path: var(--s-cookie9); animation: morph 4s var(--smooth) infinite, turn 4s linear infinite; }
+.spinner::before, .loader::before { content: ""; display: block; width: 100%; height: 100%; background: currentColor; clip-path: var(--s-cookie9); animation: morph 3.25s var(--smooth) infinite, hop 2.6s var(--springy) infinite, turn 4.68s linear infinite; }
 .loader, :is(.pic, .sp-pic, .room-photo) > .spinner { position: absolute; inset: 0; z-index: 2; margin: auto; width: 48px; height: 48px; padding: 9px; border-radius: 50%; background: var(--background); color: var(--primary); pointer-events: none; }
 .loader { opacity: 0; transition: opacity var(--duration-fast); }
 .loader::before { animation-play-state: paused; }
 .loading > .loader { opacity: 1; transition-delay: var(--duration-slow); } .loading > .loader::before { animation-play-state: running; } /* chỉ hiện khi chờ quá 0,4 giây */
 @keyframes morph { 0%, 100% { clip-path: var(--s-cookie9); } 20% { clip-path: var(--s-pentagon); } 40% { clip-path: var(--s-sunny); } 60% { clip-path: var(--s-cookie4); } 80% { clip-path: var(--s-flower); } }
-@keyframes turn { to { rotate: 360deg; } }
+@keyframes hop { 25% { rotate: 90deg; } 50% { rotate: 180deg; } 75% { rotate: 270deg; } to { rotate: 360deg; } }
+@keyframes turn { to { transform: rotate(360deg); } }
 @keyframes breathe { from { opacity: 1; } to { opacity: .4; } }
 
 /* Ảnh hỏng: giữ khung, chữ báo ở khung lớn; alt vẫn còn cho trình đọc */
@@ -375,6 +376,7 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
 .drawer.left { right: auto; left: max(8px, env(safe-area-inset-left)); width: min(400px, 100% - 16px); }
 .drawer[open] { display: flex; }
 .d-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px var(--inset-sm); }
+dialog [autofocus][tabindex]:focus { outline: 0; } /* hộp mở thì con trỏ đứng ở tên hộp: trình đọc đọc tên trước, Safari không vẽ vòng quanh nút đóng khi khách chỉ chạm */
 .d-head h2 { font-size: var(--text-2xl); line-height: var(--leading-snug); }
 .drawer > .rows { flex: 1; overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin; overscroll-behavior: contain; padding: 0 var(--inset-sm); }
 .drawer > .rows li:first-child { border-top: 0; }
@@ -386,6 +388,13 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
 .sums div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
 .sums dd { margin-left: auto; white-space: nowrap; }
 .sums .total { margin-top: 4px; font-size: var(--text-base); font-weight: 600; } .sums .total dd { font-size: min(var(--text-xl), 8vw); line-height: var(--leading-snug); font-weight: 700; }
+/* Tới mức miễn phí giao: thanh sóng của Material 3 (sóng cao 3, dài 40, nét 4, khe 4, chấm cuối 4). Màu mực vì xanh chỉ dành cho mua. Đủ mức thì sóng duỗi thẳng */
+.tien-do { flex: none; display: grid; gap: 8px; overflow: hidden; scrollbar-gutter: stable; scrollbar-width: thin; padding: 4px var(--inset-sm) 16px; font-size: var(--text-sm); line-height: var(--leading-snug); font-variant-numeric: tabular-nums; } .tien-do[hidden] { display: none; }
+.tien-do svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; stroke-width: 2.4; }
+.tien-do i { display: flex; align-items: center; gap: 4px; height: 10px; }
+.tien-do i::before { content: ""; flex: 0 1 var(--p); min-width: 10px; height: 10px; border-radius: 5px; background: var(--foreground); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M-20 5c7.3 4 12.7 4 20 0s12.7-4 20 0 12.7 4 20 0 12.7-4 20 0' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 0 50% / 40px 10px repeat-x; transition: flex-basis var(--duration-slow) var(--smooth); }
+.tien-do i::after { content: ""; flex: 1; min-width: 4px; height: 4px; border-radius: var(--radius-full); background: radial-gradient(circle closest-side, var(--foreground) 90%, transparent) 100% 50% / 4px 4px no-repeat var(--border); }
+.tien-do.full i::before { flex-basis: 100%; height: 4px; mask: none; } .tien-do.full i::after { display: none; }
 .dep { font-size: var(--text-sm); line-height: var(--leading-normal); font-variant-numeric: tabular-nums; }
 #order-msg:not(:empty) { margin: 0 var(--inset-sm) 16px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--butter); font-size: var(--text-sm); line-height: var(--leading-snug); }
 .qty { display: grid; grid-template-columns: 44px minmax(28px, auto) 44px; align-items: center; justify-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -520,8 +529,8 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
   .tile .cut { margin-bottom: calc(var(--th) * .14); } /* nút thêm đã xuống dòng giá */
   .card > .add, .sale .card > .add { top: auto; right: 0; bottom: 0; height: 44px; min-width: 44px; padding-left: 10px; } .card > .add span { display: none; } .card > .add::before { left: 22px; width: 50px; height: 50px; margin: -25px; }
   .card > .add.q { background: var(--muted); } .card > .add.q:is(:active, :focus-visible), .card > .add.done { background: var(--primary); }
-  .count { right: 2px; top: 2px; }
-  .card .price, .sale .card .price { min-height: 44px; align-content: center; padding: 0 50px 0 0; margin-top: auto; }
+  .count { right: 2px; }
+  .card .mat { margin-bottom: 4px; } .card .price, .sale .card .price { min-height: 44px; align-content: center; padding: 0 50px 0 0; margin-top: auto; }
   .like { right: 4px; top: 4px; background: none; } .like::before { content: ""; position: absolute; z-index: -1; inset: 5px; border-radius: 50%; background: var(--background); }
   .add svg + svg { left: 10px; }
   .off { left: 8px; top: 8px; width: 3rem; height: 3rem; font-size: var(--text-xs); }
@@ -547,7 +556,7 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
   .room-side { display: contents; } .room-photo { min-height: 0; aspect-ratio: 1; border-radius: var(--radius-2xl); } #room-all { width: 100%; margin-top: -4px; }
   .facts-say { grid-template-columns: 1fr; } .facts-say .btn { grid-area: auto; justify-self: start; margin-top: 4px; }
   .acts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; } .acts .btn { padding: 4px 12px; }
-  .foot { gap: 24px; border-radius: var(--radius-2xl); } .foot-top { gap: 24px; } .foot-links a { min-height: 44px; }
+  .foot { gap: 24px; border-radius: var(--radius-2xl); } .foot-top { gap: 24px; }
   .foot-rows { gap: 24px var(--gap); } .foot-links > div { margin-top: 4px; }
   .tel { min-height: 48px; } .logo.big { font-size: min(16cqw, 6rem); } .foot-end { flex-basis: 100%; text-align: start; }
 
@@ -585,6 +594,11 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
   .card, .card.wide { --th: calc((100cqw - 3 * var(--gap)) / 4); } .card.wide { grid-column: span 2; }
 }
 /* Chữ phóng to: thẻ hẹp đi so với chữ thì xếp thưa ra. Ở cỡ chữ thường hai điều kiện này không bao giờ xảy ra */
+/* Ô hẹp trên máy tính bảng: nút + xuống dòng giá như điện thoại, không che món đồ */
+@media (width >= 50em) { @container (width < 56rem) {
+  .grid > .card > .add { top: auto; right: 0; bottom: 0; } .grid > .card > .add span { display: none; } .grid > .card > .add.q:not(:hover, :active, :focus-visible, .done) { background: var(--muted); }
+  .grid > .card .price { min-height: 48px; align-content: center; padding: 0 52px 0 0; font-size: var(--text-base); } .grid .off { left: 8px; top: 8px; width: 3rem; height: 3rem; font-size: var(--text-xs); }
+} }
 @media (width >= 42em) { @container (max-width: 36rem) { .grid > .card { grid-column: span 2; --th: calc((100cqw - var(--gap)) / 2); } } }
 @media (width < 42em) { @container (max-width: 15.5rem) { .grid > .card { grid-column: 1 / -1; --th: 62cqw; } } }
 @media (width < 37.5em) { .notice .x { display: none; } .foot-rows { grid-template-columns: repeat(auto-fit, minmax(max(40%, 7rem), 1fr)); } #tai-khoan { grid-column: 1 / -1; } } /* chân trang hai cột, nhóm liên hệ cả hàng, mỗi liên kết một dòng vì email dài */
@@ -595,7 +609,7 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
 /* Màn hình thấp (điện thoại nhỏ hoặc xoay ngang, laptop thấp, phóng to 200%): cả tấm giỏ và menu cuộn một mạch, nút đóng dính ở đầu tấm, nút Đặt hàng dính ở đáy */
 @media (height <= 45em) {
   .drawer { overflow-y: auto; }
-  .drawer > .rows { flex: none; overflow: visible; }
+  .drawer > .rows { flex: none; overflow: visible; } .tien-do { overflow: visible; }
   .d-head { position: sticky; top: 0; z-index: 3; background: var(--background); }
   .d-foot { display: contents; } .d-foot > * { flex: none; margin: 8px var(--inset-sm) 0; } .d-foot > :last-child { margin-bottom: 20px; } .d-foot > .empty { margin: auto; }
   .drawer > .rows :is(a, button) { scroll-margin-block: 88px 96px; } /* đi bằng Tab không nằm dưới đầu giỏ hay nút Đặt hàng */
@@ -625,7 +639,7 @@ dialog[data-noi]:not([data-closing])::backdrop { transition: none; }
   dialog, .toast, .sp-bar, .sum, .opt { border: 1px solid CanvasText; }
   .hue i, .tones i, .dots i, .sw, .shape, .badge, .mark, .disc i, .off, .burst, .cau summary::after, .spinner::before, .loader::before { forced-color-adjust: none; }
   .hue i, .tones i, .dots i, .sw { border: 1px solid CanvasText; }
-  .cau summary::after { color: CanvasText; } .spinner::before, .loader::before { background: CanvasText; }
+  .cau summary::after { color: CanvasText; } .spinner::before, .loader::before { background: CanvasText; } .tien-do i::before, .tien-do i::after { forced-color-adjust: none; background-color: CanvasText; }
   :is(.chip, .hue, .tones button, .room-tabs button, .sp-tones button, .sp-views button, .qv-thumbs button)[aria-pressed=true]:not(:focus-visible),
   [aria-current]:not(:focus-visible):not(:has(.lab)), [aria-current] .lab, .day:has(:checked) .lab, .opt:has(:checked):not(:has(:focus-visible)) { outline: 2px solid Highlight; outline-offset: -2px; }
   .like[aria-pressed=true] svg { fill: Highlight; }

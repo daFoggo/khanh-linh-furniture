@@ -23,7 +23,7 @@ main > .view { margin-top: 48px; min-height: 60vh; }
 .cat-head h1:focus { outline: 0; } /* focus do trang tự đặt sau khi đổi lưới, để đọc lên tiêu đề mới */
 .cat-head .saved { margin-left: auto; } .saved[aria-current] { background: var(--foreground); color: var(--inverse-foreground); } .saved[aria-current] svg { fill: currentColor; }
 .on:not(.toast) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.on .chip { gap: 4px; padding: 0 10px 0 16px; background: var(--foreground); color: var(--inverse-foreground); }
+.on .chip:has(+ .link) { margin-right: 8px; } .on .chip { gap: 4px; padding: 0 10px 0 16px; background: var(--foreground); color: var(--inverse-foreground); }
 
 /* Thanh lọc: màu, khoảng giá, sắp xếp. Nhóm nào không đủ hai lựa chọn thì danh-muc.js không vẽ */
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin: -4px 0 24px; }
@@ -48,7 +48,7 @@ main > .view { margin-top: 48px; min-height: 60vh; }
 .view .empty { padding: 32px 24px 56px; }
 .view .empty p { max-width: 40ch; font-size: var(--text-lg); }
 .sub { font-size: var(--text-title); line-height: var(--leading-tight); }
-.sub { margin: 24px 0; }
+.sub { margin: 24px 0; } .by-room h2 { font-size: var(--text-title); } /* luôn nhỏ hơn tên trang ở trên */
 
 /* Cuối trang: bốn phòng, mỗi phòng một ảnh, dẫn sang trang phong.html */
 .phong { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: 28px; }
@@ -63,11 +63,12 @@ main > .view { margin-top: 48px; min-height: 60vh; }
 .loc[open] { display: flex; }
 .loc-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--inset-sm) var(--inset-sm); }
 .loc .grp { display: grid; gap: 10px; } .loc .grp > span { color: var(--foreground); font-size: var(--text-base); font-weight: 600; }
-.loc .grp > div { gap: 8px; }
+.loc .grp > div { gap: 8px; margin-left: 0; }
 .loc .hue { width: auto; display: inline-flex; gap: 8px; padding: 0 16px 0 10px; border-radius: var(--radius-control); background: var(--muted); font-size: var(--text-sm); font-weight: 600; }
 .loc .hue[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--foreground); }
-.loc-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px var(--inset-sm) max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--border); }
-.loc-foot :disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+/* Hai nút cùng cao, một phần và hai phần: việc chính rộng hơn mà nút phụ vẫn là nút. Chưa lọc gì thì chỉ còn nút chính */
+.loc-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; padding: 8px var(--inset-sm) max(var(--inset-sm), env(safe-area-inset-bottom)); } .loc-foot .btn { padding-inline: 12px; }
+.loc-foot :disabled { display: none; } .loc-foot:has(:disabled) { grid-template-columns: minmax(0, 1fr); }
 @media (prefers-reduced-motion: no-preference) {
   .loc { translate: 0 48px; }
   .loc[open]:where(:not([data-closing])) { translate: 0 0; @starting-style { translate: 0 48px; } }

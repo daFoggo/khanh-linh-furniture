@@ -222,14 +222,15 @@ const facts = () => `<section class="facts" aria-labelledby="h-facts"><div class
 
 // Hộp thoại dùng chung cho mọi trang, một nguồn: giỏ, menu, tìm kiếm, xem nhanh
 document.body.insertAdjacentHTML('beforeend', `<dialog id="cart" class="drawer right" closedby="any" aria-labelledby="h-cart">
-  <div class="d-head"><h2 id="h-cart">Giỏ hàng</h2><button class="icon" data-close aria-label="Đóng giỏ hàng">${ico('x')}</button></div>
+  <div class="d-head"><h2 id="h-cart" tabindex="-1" autofocus>Giỏ hàng</h2><button class="icon" data-close aria-label="Đóng giỏ hàng">${ico('x')}</button></div>
   <p class="sr" role="status" id="cart-live"></p>
+  <div class="tien-do" id="cart-free" hidden><p></p><i aria-hidden="true"></i></div>
   <ul class="rows" id="cart-list"></ul>
   <div class="d-foot" id="cart-foot"></div>
   <p role="status" id="order-msg"></p>
 </dialog>
 <dialog id="menu" class="drawer left" closedby="any" aria-label="Menu">
-  <div class="d-head"><span class="logo" role="img" aria-label="Khánh Linh">Khánh L<span class="i">i</span>nh</span><button class="icon" data-close aria-label="Đóng menu">${ico('x')}</button></div>
+  <div class="d-head"><span class="logo" role="img" aria-label="Khánh Linh" tabindex="-1" autofocus>Khánh L<span class="i">i</span>nh</span><button class="icon" data-close aria-label="Đóng menu">${ico('x')}</button></div>
   <nav class="menu-list" aria-label="Danh mục"></nav>
   <div class="menu-sub"><a href="danh-muc.html">Tất cả sản phẩm</a><a href="${to('saved')}">Đã lưu <b data-liked-n hidden></b></a><a href="${ROOM}">Mua theo phòng</a><a href="#tai-khoan">Đơn hàng và liên hệ</a>
     <nav class="menu-help" aria-labelledby="h-help"><p class="mat" id="h-help">Hỗ trợ</p><a href="${HELP}#giao-hang">Giao hàng</a><a href="${HELP}#bao-hanh">Bảo hành</a><a href="${HELP}#doi-tra">Đổi trả</a><a href="${HELP}#hoi-dap">Hỏi đáp</a><a href="${HELP}#showroom">Showroom</a></nav>
@@ -277,9 +278,12 @@ const drawCart = () => {
   if (gone && cart.has(gone.key)) gone = null;
   if (gone) list.splice(gone.at, 0, `<li class="undo"><p>Đã bỏ ${nameOf(gone.key)}</p><button class="link" data-undo>Hoàn tác</button></li>`);
   $('#cart-list').innerHTML = list.join('');
+  // Còn bao nhiêu thì được miễn phí giao. Khung nằm ngoài #cart-foot, không bị vẽ lại, nên thanh chạy tiếp từ mức cũ
+  const free = $('#cart-free'); free.hidden = !n; free.classList.toggle('full', !f); free.style.setProperty('--p', Math.min(100, goods / RULE.free * 100) + '%');
+  free.firstElementChild.innerHTML = f ? `Mua thêm <b>${vnd(RULE.free - goods)}</b> để được miễn phí giao và lắp` : `${ico('check')}Đơn này được miễn phí giao và lắp`;
   // Tiền hàng, phí giao, thành tiền: cùng số với dòng đầu trang, mục Trước khi bạn đặt và trang sản phẩm (RULE)
   $('#cart-foot').innerHTML = n ? `${stored ? '' : '<p class="mat">Trình duyệt đang chặn lưu trữ. Giỏ sẽ mất khi đóng trang.</p>'}<dl class="sums"><div><dt>Tiền hàng, ${n} món</dt><dd>${vnd(goods)}</dd></div><div><dt>Giao và lắp nội thành</dt><dd>${f ? vnd(f) : 'Miễn phí'}</dd></div><div class="total"><dt>Thành tiền</dt><dd>${vnd(goods + f)}</dd></div></dl>
-    <p class="dep">Cọc ${RULE.coc * 100}% tiền hàng: <b>${vnd(dep)}</b>, trả nốt <b>${vnd(rest)}</b> khi nhận.</p><p class="mat">${f ? `Mua thêm ${vnd(RULE.free - goods)} để được giao và lắp miễn phí. ` : ''}Ngoài nội thành Hà Nội, TP.HCM: báo phí trước khi giao.</p><a class="btn buy big" id="order" href="${PAY}">Đặt hàng</a><a class="btn line" href="${ZALO}" target="_blank" rel="noopener" data-ask="cart" data-msg="#order-msg">${ico('chat')}Hỏi về đơn này qua Zalo</a>`
+    <p class="dep">Cọc ${RULE.coc * 100}% tiền hàng: <b>${vnd(dep)}</b>, trả nốt <b>${vnd(rest)}</b> khi nhận.</p><p class="mat">Ngoài nội thành Hà Nội, TP.HCM: báo phí trước khi giao.</p><a class="btn buy big" id="order" href="${PAY}">Đặt hàng</a><a class="btn line" href="${ZALO}" target="_blank" rel="noopener" data-ask="cart" data-msg="#order-msg">${ico('chat')}Hỏi về đơn này qua Zalo</a>`
     : `<div class="empty">${empty('bag', 'Giỏ đang trống. Món bạn thêm sẽ nằm ở đây.', $('#grid') ? '<button class="btn ink" data-close>Xem sản phẩm</button>' : `<a class="btn ink" href="${catUrl('tat-ca')}">Xem sản phẩm</a>`)}</div>`;
   if (was) focus($$('#cart-list button, #cart-list a, #cart-foot a, #cart-foot button').find(e => sig(e) === was) || $('#cart [data-close]')); // vẽ lại thì nút cũ mất: đưa focus về đúng nút đó
 };
@@ -350,7 +354,7 @@ const toneNote = (p, t) => { const base = tones(p)[0][1].toLowerCase(); return p
 const toneLine = (p, t) => `<b>${t[1]}</b>${toneNote(p, t) && `. ${toneNote(p, t)}`}`;
 const openQv = (k, n) => { const p = by[k], ts = tones(p), t = tone(p, n), v = shots(p, t), zalo = `<a class="btn line" href="${ZALO}" target="_blank" rel="noopener" data-ask="${k}"${pick(t)} data-msg="#qv-msg">${ico('chat')}Hỏi món này qua Zalo</a>`;
   qv.dataset.k = k; qv.innerHTML = `<article>
-    <div class="d-head"><h2 id="qv-name">${p.n}</h2><button class="icon" data-close autofocus aria-label="Đóng xem nhanh">${ico('x')}</button></div>
+    <div class="d-head"><h2 id="qv-name" tabindex="-1" autofocus>${p.n}</h2><button class="icon" data-close aria-label="Đóng xem nhanh">${ico('x')}</button></div>
     <div class="qv-stage"><div class="qv-pics" id="qv-pics" tabindex="-1">${v.map(([, h]) => `<div class="pic">${h}</div>`).join('')}</div>${off(p)}
       ${v.length > 1 ? `<div class="qv-thumbs" role="group" aria-label="Ảnh của ${p.n}">${v.map(([s, h], i) => `<button data-shot="${i}" aria-pressed="${!i}" aria-label="Ảnh ${i + 1}, ${s.toLowerCase()}">${mini(h)}</button>`).join('')}</div>` : ''}</div>
     <div class="qv-info">
