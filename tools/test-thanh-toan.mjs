@@ -69,7 +69,7 @@ try {
 
   // Đơn dài: laptop thấp thì nút không đè lên dòng tiền, máy 600 thì mũi tên không rớt hàng. Chữ 200% thì tiền không bị cắt
   await p.evaluate(() => { localStorage.klCart = JSON.stringify(P.slice(0, 9).map(x => [x.k + '|' + (x.c && tones(x)[1] ? tones(x)[1][1] : ''), 9])); });
-  const was = p.viewportSize(); await p.setViewportSize({ width: 1000, height: 700 }); await p.reload(); assert.equal(await view(), 'form');
+  const was = p.viewportSize(); await p.setViewportSize({ width: 1024, height: 700 }); await p.reload(); assert.equal(await view(), 'form');
   assert.ok(await p.evaluate(() => document.querySelector('.sums').getBoundingClientRect().bottom <= document.querySelector('#go').getBoundingClientRect().top), 'nút đè lên tổng đơn');
   await p.setViewportSize({ width: 600, height: 900 }); assert.ok(await p.evaluate(() => document.querySelector('.sum-top').offsetHeight <= 48), 'thanh đơn gãy dòng');
   await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; }); await p.click('.sum-top');

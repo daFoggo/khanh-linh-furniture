@@ -2,7 +2,10 @@
   "name": "khanh-linh-tools",
   "private": true,
   "scripts": {
-    "test": "node test-design-md.mjs && node test-tien-do.mjs && node test-san-pham.mjs && node test-thanh-toan.mjs && node mua-thu.mjs && node mua-thu-kho.mjs"
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "lint": "cd .. && node tools/node_modules/eslint/bin/eslint.js -c tools/eslint.config.mjs design && node tools/node_modules/stylelint/bin/stylelint.mjs --config tools/stylelint.config.mjs \"design/src/*.css\" \"design/css/*.css\"",
+    "test": "pnpm lint && node test-design.mjs && node test-tien-do.mjs && node test-san-pham.mjs && node test-thanh-toan.mjs && node mua-thu.mjs && node mua-thu-kho.mjs"
   },
   "dependencies": {
     "playwright": "^1.66.1"
@@ -13,5 +16,16 @@
       "name": "pnpm",
       "version": ">=12"
     }
+  },
+  "devDependencies": {
+    "@html-eslint/parser": "^0.70.0",
+    "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-better-tailwindcss": "^4.12.0",
+    "postcss": "^8.5.35",
+    "stylelint": "^18.3.0",
+    "stylelint-config-recommended": "^19.1.0",
+    "tailwindcss": "^4.3.5"
   }
 }

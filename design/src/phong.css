@@ -1,0 +1,32 @@
+/* Trang mua theo phòng. Hàng món, thẻ, nút và dòng tiền dùng lại của style.css */
+
+/* Chọn phòng: ảnh phòng cắt theo hình, cùng cách nói với hàng chọn loại. Phòng đang xem đổi hình, nhãn nền đen */
+main > .phongs { margin-inline: var(--pad); --d: --spacing(24); @variant xl { --d: --spacing(32); } display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: --spacing(2); padding-block: --spacing(6) --spacing(5); }
+.phongs a { display: grid; justify-items: center; gap: --spacing(3); border-radius: var(--radius-tile); }
+.phongs img { width: var(--d); height: var(--d); object-fit: cover; background: var(--accent); clip-path: var(--s0); transition: clip-path var(--duration-slow) var(--ease-springy), scale var(--duration-slow) var(--ease-springy); }
+.phongs :is([aria-current], a:active, a:focus-visible) img { clip-path: var(--s1); }
+.phongs [aria-current] img { scale: 1.1; }
+.phongs [aria-current] .lab { background: var(--inverse); color: var(--inverse-foreground); }
+
+main > .phong-nay { margin-top: --spacing(14); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: --spacing(14); }
+.lead-photo { min-height: var(--container-xl); position: relative; border-radius: var(--radius-panel); overflow: hidden; background: var(--muted); }
+.lead-photo img { corner-shape: var(--corner); position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; outline: 1px solid var(--outline-image); outline-offset: -1px; }
+.lead-side { display: grid; align-content: center; padding-block: --spacing(2); }
+.lead-side h1 { font-size: var(--text-heading); line-height: var(--leading-tight); }
+.lead-side h1 + .mat { margin: --spacing(2) 0 --spacing(4); }
+.lead-side .sums { margin-bottom: --spacing(4); padding-top: --spacing(3); }
+.lead-side .btn + .mat { margin-top: --spacing(3); text-align: center; text-wrap: balance; }
+.them-mon .grid { margin-top: --spacing(8); }
+
+@media (hover: hover) and (pointer: fine) {
+  .phongs a:hover img { clip-path: var(--s1); }
+  .phongs a:not([aria-current]):hover .lab { background: var(--accent); }
+}
+@media (width < theme(--breakpoint-lg)) { main > .phong-nay { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(8); } }
+@media (width < theme(--breakpoint-md)) {
+  main > .phongs { margin-inline: var(--pad); --d: --spacing(16); grid-template-columns: repeat(auto-fit, minmax(max(24%, --spacing(16)), 1fr)); gap: --spacing(2) 0; padding: --spacing(3) --spacing(1); } /* chữ phóng to thì xuống hai hàng, nhãn không đè nhau */
+  .phongs a { gap: --spacing(1.5); } .phongs .lab { min-height: --spacing(10); max-width: 100%; padding: --spacing(1) --spacing(2); font-size: var(--text-xs); line-height: var(--leading-tight); text-align: center; text-wrap: balance; }
+  main > .phong-nay { grid-template-columns: minmax(0, 1fr); gap: --spacing(5); margin-top: --spacing(6); }
+  .lead-photo { min-height: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+  .them-mon .grid { margin-top: --spacing(5); }
+}

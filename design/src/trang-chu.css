@@ -1,0 +1,40 @@
+/* Riêng trang chủ bản rút gọn. Đầu trang, hình loại, lưới, khối giảm giá và theo phòng vẫn ở style.css */
+
+.came .hero h1, .came .panel { animation: none; } /* đi từ trang khác của shop về: các ô đầu trang hiện ngay, không mờ dần từ nền trắng */
+
+/* Tên món ở đầu trang dẫn sang trang sản phẩm; nằm trên lớp xem nhanh phủ cả ô */
+.panel h2 a { position: relative; z-index: 2; display: inline-block; pointer-events: auto; outline-offset: 0; padding-top: --spacing(1); margin-top: --spacing(-1); }
+@media (width < theme(--breakpoint-md)), (pointer: coarse) { .panel h2 a { padding: --spacing(3) 0; margin: --spacing(-3) 0; } }
+
+/* Tám món bán chạy nối liền hàng hình loại: cách trên ngắn hơn một mục thường */
+main > .best { margin-top: --spacing(16); }
+.best-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); min-height: --spacing(16); margin-bottom: --spacing(5); }
+.best h2 { font-size: var(--text-heading); }
+#saved b { font-variant-numeric: tabular-nums; }
+#grid:empty { min-height: 100svh; } /* trình duyệt bỏ qua blocking=render: giữ chỗ để phần dưới không nhảy */
+.more { width: fit-content; } /* nút giờ là liên kết: không tự co theo chữ như button */
+.room-acts { display: flex; flex-wrap: wrap; align-items: center; gap: --spacing(1) --spacing(5); margin-top: --spacing(4); } .room-acts #room-all { margin-top: 0; }
+#room-all { font-variant-numeric: tabular-nums; } #room-go { display: inline-flex; align-items: center; }
+/* Tên phòng đứng trước ảnh và danh sách trong mã, như trên điện thoại; máy tính đặt nó ở đầu cột phải */
+@media (width >= theme(--breakpoint-md)) { .rooms-body { grid-template-rows: auto 1fr; row-gap: 0; } .room-photo { grid-area: 1 / 1 / 3 / 2; } .room-tabs, .room-side { grid-column: 2; } }
+@media (width < theme(--breakpoint-xs)), (theme(--breakpoint-md) <= width < theme(--breakpoint-lg)) { #room-all i::before { content: none; } } /* giá xuống dòng riêng thì bỏ dấu chấm ngăn */
+@media (hover: hover) and (pointer: fine) {
+  .panel h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+/* Màn hình vừa: ba thẻ giảm giá cạnh khối chữ thì hẹp tới mức nút thêm đè lên giá. Khối chữ lên trên, ba thẻ trải hết bề ngang */
+@media (theme(--breakpoint-md) <= width < theme(--breakpoint-xl)) {
+  .sale { grid-template-columns: 1fr; }
+  .sale-say { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: --spacing(8); padding: --spacing(2) 0 --spacing(4); }
+  .sale-say .burst { grid-row: 1 / 4; margin: 0; } .sale h2 { margin-top: 0; } .sale-say > p:not(.burst) { margin: --spacing(2) 0 --spacing(4); }
+}
+@media (theme(--breakpoint-md) <= width < theme(--breakpoint-lg)) { .sale .card .price { font-size: var(--text-base); } }
+@media (width < theme(--breakpoint-md)) {
+  .shop h2 { padding: --spacing(4) --spacing(2) 0; } /* chữ cách mép khối như khối giảm giá */
+  main > .best { margin-top: --spacing(12); } .best-head { min-height: --spacing(11); margin-bottom: --spacing(3); }
+  /* Kịch bản xếp tám món cho hai cột tới mốc md: lưới trang chủ giữ hai cột, không theo bốn cột của trang danh mục */
+  #grid { grid-template-columns: repeat(auto-fit, minmax(max(40%, --spacing(32)), 1fr)); } #grid .card { grid-column: auto; --th: calc((100cqw - var(--gap)) / 2); } #grid .card.wide { grid-column: 1 / -1; --th: 62cqw; }
+  .more { width: auto; } .room-acts { justify-content: center; margin-top: --spacing(-1); } .room-acts #room-all { flex: 1 0 100%; }
+}
+/* Tám loại một hàng ở màn vừa: tên rộng hơn cột thì hàng tràn khỏi khối */
+@media (theme(--breakpoint-md) <= width < theme(--breakpoint-lg)) { .tabs { --d: --spacing(16); grid-template-columns: repeat(8, minmax(0, 1fr)); } .tabs .lab { padding: 0; } }
+@media (theme(--breakpoint-sm) <= width < theme(--breakpoint-md)) { #grid .card.wide { --th: 42cqw; } }

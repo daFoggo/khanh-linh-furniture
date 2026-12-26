@@ -1,6 +1,6 @@
 # Sơ đồ trang
 
-Trang chủ thôi gom hết mọi thứ. Có 6 loại trang, nằm trong `design/`, chung phong cách trang chủ đã duyệt.
+Web có 6 loại trang, nằm trong `design/`.
 
 | Trang | Đường dẫn | Có gì |
 |---|---|---|
@@ -16,7 +16,7 @@ Chưa làm: blog, so sánh, tài khoản, trang giới thiệu.
 ## Đường dẫn danh mục
 - `?loai=` nhận khóa trong `CATS`, thêm `tat-ca`, `giam`, `da-luu`. `?tim=<chữ>` là kết quả tìm kiếm.
 - Màu, khoảng giá, cách sắp xếp cũng nằm trên đường dẫn (`mau`, `gia`, `xep`). Tải lại, gửi link và nút Back phải ra đúng màn hình đó, đúng chỗ đang cuộn.
-- Đầu trang gom sáu loại vào nút "Sản phẩm", mở bảng nhỏ có shape. Trang đang xem được đánh dấu.
+- Đầu trang gom tám hình loại vào nút "Sản phẩm", mở bảng nhỏ có shape. Trang đang xem được đánh dấu.
 
 ## Chung
 - Shape: rê chuột ở trang chủ thì biến hình rồi mở trang danh mục; ở trang danh mục, chọn loại thì biến hình tại chỗ, lưới đổi mà không tải lại trang.
@@ -26,15 +26,9 @@ Chưa làm: blog, so sánh, tài khoản, trang giới thiệu.
 - Mỗi trang có một việc chính và một nút xanh chính. Trang nào cũng về được trang chủ và danh mục.
 
 ## Chính sách mẫu
-Khai báo một chỗ: `RULE` trong `design/app.js`. Đây là số liệu mẫu, thay trước khi mở bán.
+Con số khai báo một chỗ: `RULE` trong `design/app.js` (cọc, phí giao, ngày giao, bảo hành, đổi trả, ngày nghỉ). Đây là số liệu mẫu, thay trước khi mở bán. Phần không phải con số:
 
-| Việc | Giá trị mẫu |
-|---|---|
-| Cọc | 30% mọi đơn, trả nốt khi nhận. Hủy trước khi hàng rời kho: hoàn đủ cọc |
-| Giao và lắp nội thành Hà Nội, TP.HCM | Miễn phí từ 5.000.000 ₫; dưới mức đó 200.000 ₫ mỗi đơn, đã gồm lắp |
-| Nơi khác | 5 đến 8 ngày làm việc, báo phí trước khi giao |
-| Ngày nhận nội thành | 2 đến 4 ngày làm việc. Giao thứ Hai đến thứ Bảy. Đặt sau 16:00 tính từ ngày hôm sau |
-| Ngày nghỉ | Chủ nhật, 1/1, Tết 3/2 đến 11/2/2027, 30/4, 1/5, 2/9 |
-| Bảo hành | Khung và gỗ 24 tháng; vải, da, nệm, đèn 12 tháng |
-| Đổi trả | 7 ngày nếu hàng lỗi hoặc không đúng mẫu, shop chịu phí chở |
-| Giường | Chưa gồm nệm; ghi cỡ nệm hợp với khung theo kích thước của món |
+- Cọc áp dụng cho mọi đơn, trả nốt khi nhận. Hủy trước khi hàng rời kho thì hoàn đủ cọc.
+- Nội thành Hà Nội, TP.HCM: phí giao đã gồm lắp. Nơi khác báo phí trước khi giao.
+- Đổi trả khi hàng lỗi hoặc không đúng mẫu, shop chịu phí chở.
+- Giường chưa gồm nệm; ghi cỡ nệm hợp với khung theo kích thước của món.

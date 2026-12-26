@@ -1,0 +1,71 @@
+/* Token của Khánh Linh. Mọi giá trị lấy từ thang mặc định của Tailwind v4; ở đây chỉ gán vai trò cho chúng.
+   Tên màu theo shadcn để chép thẳng sang tanstart-kit. Thêm giá trị riêng thì phải ghi lý do ngay cạnh. */
+@theme static {
+  --font-sans: "Allo", system-ui, sans-serif;
+  --spacing: 4px; /* bằng 0.25rem của Tailwind ở cỡ chữ thường. Ghim bằng px để khách phóng chữ 200% thì chữ to lên, còn lề, ảnh và nút không phình theo rồi tràn màn hình */
+  --breakpoint-xs: 24rem; /* Tailwind không có mốc dưới 640px; điện thoại hẹp cần một mốc, lấy bằng container-sm */
+
+  /* Vai trò của cỡ chữ lớn và góc bo: đổi bậc theo màn hình ở cuối tệp */
+  --text-title: var(--text-2xl);  --text-heading: var(--text-3xl);  --text-display: var(--text-4xl);
+  --radius-tile: var(--radius-xl);      /* ô ảnh món, ô chọn */
+  --radius-card: var(--radius-2xl);     /* khung, thẻ lớn */
+  --radius-panel: var(--radius-3xl);    /* hộp thoại, sheet, khối thụt vào lề */
+  --radius-control: var(--radius-3xl);  /* nút, chip: đúng nửa chiều cao nút 48px, lớn hơn thì lúc đổi góc nhìn như khựng */
+  --height-short: 45rem;  --height-low: 32rem; /* màn hình thấp: laptop nhỏ hoặc phóng 200%, và điện thoại xoay ngang. Tailwind không có mốc theo chiều cao */
+  --radius-full: calc(infinity * 1px);
+
+  /* Lò xo của hình cắt: Tailwind không có đường cong vượt đích. bouncy vượt 5% cho góc thẻ và dấu tích, springy vượt 16% chỉ cho hình */
+  --ease-bouncy: linear(0, .053, .178, .335, .496, .643, .767, .866, .939, .99, 1.022, 1.039, 1.045, 1.045, 1.04, 1.034, 1.026, 1.019, 1.013, 1.008, 1);
+  --ease-springy: linear(0, .094, .309, .564, .799, .98, 1.097, 1.153, 1.162, 1.139, 1.1, 1.059, 1.023, .996, .981, .974, .974, .979, .986, .992, .998, 1.002, 1.004, 1.004, 1);
+}
+
+/* Cho phép viết bg-primary, text-muted-foreground, p-pad… trong HTML */
+@theme inline {
+  --color-background: var(--background);  --color-foreground: var(--foreground);  --color-popover: var(--popover);
+  --color-primary: var(--primary);  --color-primary-foreground: var(--primary-foreground);  --color-primary-hover: var(--primary-hover);  --color-primary-active: var(--primary-active);
+  --color-muted: var(--muted);  --color-muted-foreground: var(--muted-foreground);  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);  --color-success: var(--success);  --color-like: var(--like);
+  --color-border: var(--border);  --color-input: var(--input);  --color-ring: var(--ring);
+  --color-inverse: var(--inverse);  --color-inverse-foreground: var(--inverse-foreground);  --color-inverse-muted: var(--inverse-muted);
+  --spacing-pad: var(--pad);  --spacing-inset: var(--inset);  --spacing-inset-sm: var(--inset-sm);  --spacing-bleed: var(--bleed);  --spacing-gap: var(--gap);  --spacing-sec: var(--sec);
+}
+
+:root {
+  /* Vai trò màu */
+  --background: var(--color-white);         --foreground: var(--color-zinc-900);
+  --popover: var(--color-white);            --muted: var(--color-zinc-100);     --muted-foreground: var(--color-zinc-600);
+  --primary: var(--color-blue-700);         --primary-foreground: var(--color-white);  --primary-hover: var(--color-blue-800);  --primary-active: var(--color-blue-900);
+  --accent: var(--color-zinc-200);          --destructive: var(--color-red-700);       --success: var(--color-green-700);
+  --border: var(--color-zinc-200);          --input: var(--color-zinc-500);     --ring: var(--foreground);
+  /* Mặt tối: chân trang, thông báo, nút đen */
+  --inverse: var(--foreground);             --inverse-foreground: var(--color-white);  --inverse-muted: var(--color-zinc-400);
+  --inverse-hover: var(--color-zinc-700);   --inverse-border: var(--color-zinc-700);
+  --overlay: --alpha(var(--color-zinc-900) / 40%);  --outline-image: --alpha(var(--color-black) / 10%);  --photo: var(--color-stone-400);
+  /* Bốn tông thương hiệu: bậc nền, bậc 2 cho hình, bậc 3 khi rê hoặc chọn */
+  --sky: var(--color-sky-100);       --sky-2: var(--color-sky-200);       --sky-3: var(--color-sky-300);
+  --blush: var(--color-red-100);     --blush-2: var(--color-red-200);     --blush-3: var(--color-red-300);
+  --butter: var(--color-amber-100);  --butter-2: var(--color-amber-200);  --butter-3: var(--color-amber-300);
+  --leaf: var(--color-green-100);    --leaf-2: var(--color-green-200);    --leaf-3: var(--color-green-300);
+  --like: var(--color-red-600);      --mark: var(--color-amber-400);
+
+  /* Khoảng cách trang, bắt đầu từ điện thoại */
+  --pad: max(--spacing(4), env(safe-area-inset-left), env(safe-area-inset-right));
+  --bleed: --spacing(2);  --inset: --spacing(4);  --inset-sm: --spacing(4);  --gap: --spacing(3);  --head: --spacing(14);  --top: --spacing(4);  --sec: --spacing(16);
+
+  --corner: squircle; /* góc khung lớn cong mềm dần vào cạnh; trình duyệt chưa có thì là góc tròn thường */
+
+  /* Nhịp: duration-150, 200, 300 của Tailwind */
+  --duration-fast: 150ms;  --duration-base: 200ms;  --duration-slow: 300ms;  --duration-exit: 150ms;
+}
+@media (width >= theme(--breakpoint-md)) { :root {
+  --text-title: var(--text-3xl);  --text-heading: var(--text-4xl);  --text-display: var(--text-5xl);
+  --radius-tile: var(--radius-2xl);  --radius-card: var(--radius-3xl);  --radius-panel: var(--radius-4xl);
+  --pad: max(--spacing(10), env(safe-area-inset-left), env(safe-area-inset-right));
+  --bleed: --spacing(8);  --inset: --spacing(8);  --inset-sm: --spacing(6);  --gap: --spacing(4);  --head: --spacing(16);  --top: --spacing(10);  --sec: --spacing(28);
+} }
+@media (width >= theme(--breakpoint-lg)) { :root { --text-display: var(--text-6xl); } }
+@media (width >= theme(--breakpoint-xl)) { :root {
+  --text-heading: var(--text-5xl);  --text-display: var(--text-7xl);
+  --pad: max(--spacing(10), env(safe-area-inset-left), env(safe-area-inset-right), (100vw - theme(--breakpoint-2xl)) / 2); /* nội dung không rộng quá mốc 2xl */
+} }
+@media (prefers-contrast: more) { :root { --muted-foreground: var(--foreground); --inverse-muted: var(--inverse-foreground); --border: var(--input); --input: var(--foreground); --outline-image: var(--foreground); } }

@@ -11,7 +11,7 @@ console.assert(MORE.length === ROOMS.length && MORE.every((l, i) => new Set(l).s
 
 document.title = `${name} · Khánh Linh`;
 $('#phongs').innerHTML = ROOMS.map(([n, s, , p], i) => `<a href="${roomUrl(i)}"${i === at ? ' aria-current="page"' : ''} style="--s0:var(--s-${SHAPE[i][0]});--s1:var(--s-${SHAPE[i][1]})"><img src="${IMG}${s}-m.webp" alt="" width="1000" height="1000" style="object-position:${p}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'"><span class="lab">${n}</span></a>`).join('');
-$('#phong-nay').innerHTML = `<div class="lead-photo"><img ${sset(pic, '(max-width: 799px) 100vw, 58vw')} alt="${picAlt}" width="1000" height="1000" style="object-position:${pos}"></div>
+$('#phong-nay').innerHTML = `<div class="lead-photo"><img ${sset(pic, '(max-width: 767px) 100vw, 58vw')} alt="${picAlt}" width="1000" height="1000" style="object-position:${pos}"></div>
   <div class="lead-side"><h1 id="h-phong">${name}</h1><p class="mat">${keys.length} món trong ảnh, còn sẵn hàng</p>
     <h2 class="sr">Các món trong ảnh</h2><ul class="rows">${keys.map(k => row(by[k], addBtn(by[k]))).join('')}</ul>
     <dl class="sums"><div class="total"><dt>Cả ${keys.length} món</dt><dd>${vnd(sum)}</dd></div></dl>

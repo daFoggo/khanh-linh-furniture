@@ -55,7 +55,7 @@ const money = (s, label) => +(s.match(new RegExp(label + '[^₫]*?(\\d{1,3}(?:\\
 
   // 4. Mã món sai hoặc thiếu
   for (const q of ['?mon=khong-co', '']) { await p.goto(at('san-pham.html', q)); await p.waitForSelector('#sp-name');
-    ok(await p.locator('#sp-name').innerText() === 'Không tìm thấy món này' && await p.locator('.sp-none a[href*="danh-muc.html"]').count() === 1 && await p.locator('.sp-more article, .sp-more .card').count() > 0,
+    ok(await p.locator('#sp-name').innerText() === 'Không tìm thấy món này' && await p.locator('.sp-none a[href*="danh-muc.html"]').count() === 1 && await p.locator('[aria-labelledby="h-more"] article').count() > 0,
       `mã món sai (${q || 'không có mã'}): có lời báo, đường về danh mục và vài món gợi ý`); }
 
   // 5. Ngày giao (giờ Việt Nam), phí giao và tiền cọc: tính ở một chỗ trong app.js
@@ -121,7 +121,7 @@ for (const w of [390, 1024, 1440]) for (const [u, s] of [['san-pham.html?mon=sof
     return [...document.querySelectorAll(s)].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').map(e => e.getBoundingClientRect()).filter(q => q.left < m.left + pad - .6 || q.right > m.right - pad + .6).length; }, s);
   ok(!r, `${w}: ${u.split('.')[0]}, khối màu nằm đúng lề`); await ctx.close(); }
 { const { p, ctx } = await open(1440, 900); await p.goto(at('san-pham.html', '?mon=sofa-vang')); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.querySelectorAll('main > .facts').length === 1 && document.querySelectorAll('.helps a').length === 4 && [...document.querySelectorAll('.helps use')].every(u => document.querySelector(u.getAttribute('href')))), 'khối Trước khi bạn đặt: dùng facts() chung, đủ biểu tượng'); await ctx.close(); }
+  ok(await p.evaluate(() => document.querySelectorAll('main > #truoc-khi-dat').length === 1 && document.querySelectorAll('.helps a').length === 4 && [...document.querySelectorAll('.helps use')].every(u => document.querySelector(u.getAttribute('href')))), 'khối Trước khi bạn đặt: dùng facts() chung, đủ biểu tượng'); await ctx.close(); }
 { const { p, ctx } = await open(390, 844); await p.route(/\.(webp|png|jpe?g|avif)/, r => r.abort()); await p.goto(at('san-pham.html', '?mon=sofa-vang')); await p.waitForTimeout(400);
   ok(await p.evaluate(() => [...document.querySelectorAll('.sp-views img, .sp-tones img')].every(i => getComputedStyle(i).opacity === '0')), 'ảnh nhỏ hỏng: không hiện hình vỡ'); await ctx.close(); }
 await b.close();

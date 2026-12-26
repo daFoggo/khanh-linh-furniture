@@ -24,8 +24,8 @@ window.DM = { to, tab, pack };
 const view = $('#view');
 if (view) {
   const tabs = $('#loai'), sheet = $('#loc');
-  tabs.innerHTML = [ALLC, ...CATS].map(c => tab(c, '(max-width: 799px) 56px, 72px')).join('');
-  $('#phong').innerHTML = ROOMS.map(([n, s, alt, at, ks], i) => `<a href="${roomUrl(i)}"><img ${sset(s, '(max-width: 799px) 46vw, 23vw')} alt="${alt}" width="1000" height="1000" loading="lazy" style="object-position:${at}"><span><b>${n}</b>${ks.length} món</span></a>`).join('');
+  tabs.innerHTML = [ALLC, ...CATS].map(c => tab(c, '(max-width: 767px) 56px, 72px')).join('');
+  $('#phong').innerHTML = ROOMS.map(([n, s, alt, at, ks], i) => `<a href="${roomUrl(i)}"><img ${sset(s, '(max-width: 767px) 46vw, 23vw')} alt="${alt}" width="1000" height="1000" loading="lazy" style="object-position:${at}"><span><b>${n}</b>${ks.length} món</span></a>`).join('');
 
   // Màn hình đang xem đọc từ đường dẫn: tim thắng loai. Giá: "a-b" tính bằng triệu, bỏ trống một đầu là không chặn đầu đó, hai đầu ngược nhau thì bỏ.
   const read = search => { const q = new URLSearchParams(search), l = q.get('loai'), c = KEY[l] || l, g = /^(\d*\.?\d*)-(\d*\.?\d*)$/.exec(q.get('gia') || ''), lo = g && +g[1] || 0, hi = g && +g[2] || Infinity;

@@ -2,7 +2,7 @@
 const Q = new URLSearchParams(location.search), root = $('#sp');
 // Ảnh nhỏ hỏng: để ô trống, không hiện hình vỡ của trình duyệt (ảnh lớn đã có app.js lo)
 root.addEventListener('error', e => e.target.closest('.th, .sp-tones button')?.classList.add('no-img'), true);
-const STG = '(max-width: 899px) 80vw, 576px';
+const STG = '(max-width: 1023px) 80vw, 576px';
 // Ảnh nền trắng trên sân khấu hiện không quá nửa cỡ ảnh gốc (gốc 1000px, góc chụp và màu khác 1200px cạnh dài), để còn nét trên màn hình nét cao
 const capOf = a => Math.round(576 * Math.min(1, a.w / a.h));
 const onStage = (p, t) => t[3] ? tight(t[3], `--cap:${capOf(t[3])}px`, `${p.n}, màu ${t[1].toLowerCase()}`, STG)
@@ -19,16 +19,16 @@ const page = p => {
   let t = tone(p, Q.get('mau'));
   const sync = () => { try { history.replaceState(null, '', url(p.k, t[1])); } catch {} }; // tệp mở thẳng từ ổ đĩa thì trình duyệt không cho đổi địa chỉ
   if (Q.has('mau') && Q.get('mau') !== t[1]) sync(); // màu không có: sửa địa chỉ để không bị chia sẻ tiếp
-  const slides = p.scene ? [first(scene(p, 'room', '(max-width: 899px) 100vw, 60vw'))] : [first(onStage(p, t)), ...gs.map(a => tight(a, `--cap:${capOf(a)}px`, `${p.n}: ${a.n.toLowerCase()}`, STG))];
+  const slides = p.scene ? [first(scene(p, 'room', '(max-width: 1023px) 100vw, 60vw'))] : [first(onStage(p, t)), ...gs.map(a => tight(a, `--cap:${capOf(a)}px`, `${p.n}: ${a.n.toLowerCase()}`, STG))];
 
   // Ảnh chụp bên dưới: một ảnh phòng lớn, các ảnh cận và mẫu chất liệu nhỏ hơn, khối thông tin lấp chỗ còn lại
   const big = story.find(a => a.t === 'p'), small = story.filter(a => a !== big), T = small.length;
   const wide = (big ? T === 1 || T === 3 : T === 3) && (small.find(a => a.w / a.h > 1.2) || small.find(a => a.t === 'v') || small[0]); // lẻ ô: một ảnh nằm ngang hai cột
   const mates = p.scene ? P.filter(x => x.scene === p.scene && x !== p) : [];
-  const fc = p.scene ? (mates.length ? 'f-2' : 'f-row') : big ? (T === 0 ? 'f-22' : T < 3 ? 'f-2' : 'f-row') : T === 1 ? 'f-3' : T === 2 ? 'f-2' : 'f-row';
-  const ph = (a, cls) => a.t === 'v' ? `<figure class="sp-ph sp-sw${cls}"><span class="shape">${photo(a, '(max-width: 899px) 44vw, 22vw', `Mẫu chất liệu: ${a.n.toLowerCase()}`)}</span><figcaption>${a.n}</figcaption></figure>`
-    : `<figure class="sp-ph${cls}">${photo(a, cls ? '(max-width: 899px) 100vw, 48vw' : '(max-width: 899px) 50vw, 24vw', `${p.n}: ${a.n.toLowerCase()}`)}<figcaption>${a.n}${a === big ? '. Món khác trong ảnh bán riêng' : ''}</figcaption></figure>`;
-  const info = `<div class="sp-info ${fc}"><h2>Thông tin</h2><dl>
+  const fc = p.scene ? (mates.length ? '' : 'f-row') : big ? (T === 0 ? 'f-22' : T < 3 ? '' : 'f-row') : T === 1 ? 'f-3' : T === 2 ? '' : 'f-row';
+  const ph = (a, cls) => a.t === 'v' ? `<figure class="sp-ph sp-sw${cls}"><span class="shape">${photo(a, '(max-width: 1023px) 44vw, 22vw', `Mẫu chất liệu: ${a.n.toLowerCase()}`)}</span><figcaption>${a.n}</figcaption></figure>`
+    : `<figure class="sp-ph${cls}">${photo(a, cls ? '(max-width: 1023px) 100vw, 48vw' : '(max-width: 1023px) 50vw, 24vw', `${p.n}: ${a.n.toLowerCase()}`)}<figcaption>${a.n}${a === big ? '. Món khác trong ảnh bán riêng' : ''}</figcaption></figure>`;
+  const info = `<div class="sp-info${fc && ' ' + fc}"><h2>Thông tin</h2><dl>
     <div><dt>Kích thước</dt><dd>${dim(p)}${bed(p) ? `. ${bed(p)}` : ''}</dd></div>
     <div><dt>Chất liệu</dt><dd>${p.m}</dd></div>
     <div><dt>Màu</dt><dd>${ts.length > 1 ? `${ts.length} màu: ` : 'Một màu: '}${ts.map(x => x[1].toLowerCase()).join(', ')}</dd></div>
@@ -66,8 +66,8 @@ const page = p => {
     </div>
   </div>
   <div class="sp-story${big ? ' has-big' : ''}">${big ? ph(big, ' big') : ''}${big && fc !== 'f-row' ? info + tiles : tiles + info}
-    ${mates.length ? `<div class="sp-info f-2"><h2>Cũng có trong ảnh này</h2><ul class="rows">${mates.map(x => row(x, addBtn(x))).join('')}</ul></div>` : ''}</div>`;
-  root.insertAdjacentHTML('afterend', `<section class="sp-more" aria-labelledby="h-more"><div class="sp-h"><h2 id="h-more">${same.length ? `${cat[1]} khác` : 'Đang bán chạy'}</h2><a class="btn line" href="${same.length ? back : catUrl('tat-ca')}">${same.length ? `Xem cả ${same.length + 1} ${cat[8]}` : 'Xem tất cả sản phẩm'}</a></div>
+    ${mates.length ? `<div class="sp-info"><h2>Cũng có trong ảnh này</h2><ul class="rows">${mates.map(x => row(x, addBtn(x))).join('')}</ul></div>` : ''}</div>`;
+  root.insertAdjacentHTML('afterend', `<section aria-labelledby="h-more"><div class="sp-h"><h2 id="h-more">${same.length ? `${cat[1]} khác` : 'Đang bán chạy'}</h2><a class="btn line" href="${same.length ? back : catUrl('tat-ca')}">${same.length ? `Xem cả ${same.length + 1} ${cat[8]}` : 'Xem tất cả sản phẩm'}</a></div>
     <div class="grid">${also.map(x => card(x)).join('')}</div></section>${facts()}`);
   // Thanh mua: máy tính chỉ hiện khi nút mua chính đã trôi lên khỏi màn hình; điện thoại hiện bất cứ lúc nào không thấy nút mua chính, nên luôn mua được
   document.body.insertAdjacentHTML('beforeend', `<div class="sp-bar${ts.length > 1 ? '' : ' one'}" id="sp-bar" role="region" aria-label="Mua nhanh" inert><i class="th">${mini(p.scene ? crop(p, '48px') : onStage(p, t))}</i><p><b>${p.n}</b><span id="bar-tone">${ts.length > 1 ? `Màu ${t[1].toLowerCase()}` : p.m}</span><em>${vnd(p.p)}</em></p>${price(p)}${buyBtn(p, t).replace(' big', '')}</div>`);
@@ -101,6 +101,6 @@ const page = p => {
 const none = () => { document.title = 'Không tìm thấy món · Khánh Linh';
   root.innerHTML = `<div class="empty sp-none"><span class="blob">${ico('search')}</span><h1 id="sp-name">Không tìm thấy món này</h1><p>Đường dẫn có thể đã cũ hoặc gõ thiếu. Bạn xem tất cả sản phẩm hoặc tìm theo tên nhé.</p>
     <div class="acts"><a class="btn ink" href="${catUrl('tat-ca')}">Xem tất cả ${P.length} sản phẩm</a><button class="btn line" data-open="search">${ico('search')}Tìm theo tên</button></div></div>`;
-  root.insertAdjacentHTML('afterend', `<section class="sp-more" aria-labelledby="h-more"><div class="sp-h"><h2 id="h-more">Đang bán chạy</h2></div><div class="grid">${BEST.slice(0, 4).map(k => card({ ...by[k], w: 0 })).join('')}</div></section>`); };
+  root.insertAdjacentHTML('afterend', `<section aria-labelledby="h-more"><div class="sp-h"><h2 id="h-more">Đang bán chạy</h2></div><div class="grid">${BEST.slice(0, 4).map(k => card({ ...by[k], w: 0 })).join('')}</div></section>`); };
 
 by[Q.get('mon')] ? page(by[Q.get('mon')]) : none();

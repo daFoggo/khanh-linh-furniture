@@ -1,0 +1,13 @@
+/* Chỉ cho ESLint: gom CSS của mọi trang để linter biết đủ class. Web không nạp tệp này */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) theme(static);
+@import "../design/src/theme.css";
+@import "../design/src/style.css" layer(components);
+@import "../design/src/trang-chu.css" layer(components);
+@import "../design/src/danh-muc.css" layer(components);
+@import "../design/src/san-pham.css" layer(components);
+@import "../design/src/phong.css" layer(components);
+@import "../design/src/thanh-toan.css" layer(components);
+@import "../design/src/ho-tro.css" layer(components);
+@import "../design/src/mau.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);

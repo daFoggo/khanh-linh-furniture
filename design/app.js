@@ -72,7 +72,7 @@ const ROOMS = [
   ['Góc làm việc', 's-ban-lam-viec', 'Bàn làm việc gỗ, ghế vải xám và gương viền đen trước tường hồng', '50% 80%', ['cu', 'manh', 'soi']]];
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const RM = matchMedia('(prefers-reduced-motion: reduce)'), NARROW = matchMedia('(width < 50em)'); // NARROW: cùng ngưỡng với bố cục điện thoại trong CSS
+const RM = matchMedia('(prefers-reduced-motion: reduce)'), NARROW = matchMedia('(width < 48rem)'); // NARROW: cùng ngưỡng với bố cục điện thoại trong CSS
 const vnd = n => n.toLocaleString('vi-VN') + '\u00a0₫';
 const ico = i => `<svg aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const pct = p => Math.round((1 - p.p / p.o) * 100);
@@ -126,7 +126,7 @@ const alt = p => `${p.n}, ${p.m}${named(p, tones(p)[0]).slice(p.n.length)}`;
 const more = p => (A[p.k]?.anh || []).filter(a => !(p.k === 'ghe-khung-go' && a.t === 'p'));
 
 // Ảnh nhiều cỡ: trình duyệt chọn theo bề rộng hiển thị thật (sizes). img/mon (đã tách nền): 320, 640, 1000; ảnh phòng s-*: 1000, 1600, 2400
-const SZ = { hero: '(max-width: 499px) 85vw, (max-width: 1099px) 420px, 38vw', tile: '(max-width: 671px) 46vw, 23vw', wide: '(max-width: 671px) 72vw, 31vw', qv: '(max-width: 799px) 90vw, 520px' };
+const SZ = { hero: '(max-width: 639px) 85vw, (max-width: 1023px) 448px, 38vw', tile: '(max-width: 767px) 46vw, 23vw', wide: '(max-width: 767px) 93vw, 31vw', qv: '(max-width: 767px) 90vw, 520px' };
 const pset = (k, sizes) => `src="${MON}${k}-640.webp" srcset="${MON}${k}-320.webp 320w, ${MON}${k}-640.webp 640w, ${MON}${k}.webp 1000w" sizes="${sizes}"`;
 const sset = (s, sizes) => `src="${IMG}${s}-m.webp" srcset="${IMG}${s}-m.webp 1000w, ${IMG}${s}-1600.webp 1600w, ${IMG}${s}.webp 2400w" sizes="${sizes}"`;
 // Đặt món đồ theo khung thật của nó, để mọi món cùng đứng trên một đường nền.
@@ -135,7 +135,7 @@ const cut = (p, style, alt = '', kind = '', sizes = SZ.tile) => { const [x, y, w
   src = kind === 'w' ? `src="img/w-${p.k}-640.webp" srcset="img/w-${p.k}-640.webp 640w, img/w-${p.k}.webp 1000w" sizes="${sizes}"`
     : kind === 'fig' ? `src="img/c-${p.k}-240.webp" srcset="img/c-${p.k}-240.webp 240w, img/c-${p.k}-400.webp 400w, ${IMG}c-${p.k}.webp 720w" sizes="${sizes}"`
     : kind === 'c' ? `src="${IMG}c-${p.k}.webp"` : pset(p.k, sizes);
-  return `<span class="cut${kind ? ' alpha' : ''}" style="aspect-ratio:${w}/${h};--ar:${(w / h).toFixed(3)};${style}"><img ${src} alt="${alt}" width="${px}" height="${px}" loading="lazy" style="width:${1e5 / w}%;left:${-x / w * 100}%;top:${-y / h * 100}%"></span>`; };
+  return `<span class="cut" style="aspect-ratio:${w}/${h};--ar:${(w / h).toFixed(3)};${style}"><img ${src} alt="${alt}" width="${px}" height="${px}" loading="lazy" style="width:${1e5 / w}%;left:${-x / w * 100}%;top:${-y / h * 100}%"></span>`; };
 const scene = (p, cls, sizes) => `<img class="${cls}" ${sset(p.scene, sizes)} alt="${alt(p)}" width="1000" height="1000" loading="lazy" style="object-position:${p.at}">`;
 // Món chỉ có trong ảnh phòng: ảnh đã cắt sẵn vào đúng món (img/t-*)
 const crop = (p, sizes, alt = '') => `<img class="room" src="img/t-${p.k}-640.webp" srcset="img/t-${p.k}-240.webp 240w, img/t-${p.k}-640.webp 640w" sizes="${sizes}" alt="${alt}" width="640" height="640" loading="lazy">`;
@@ -152,13 +152,13 @@ const swap = (box, html) => { const tmp = document.createElement('div'), id = bo
   const slow = setTimeout(() => id === box.turn && box.clientWidth > 120 && !$('.spinner', box) && box.insertAdjacentHTML('beforeend', SPIN), 400); // ô ảnh nhỏ thì thôi, một dấu quay ở ảnh chính là đủ
   return i.decode().catch(() => {}).then(() => { clearTimeout(slow); if (id !== box.turn) return null;
     const good = i.naturalWidth > 0; box.replaceChildren(...tmp.childNodes); box.classList.toggle('no-img', !good); return good; }); };
-// Nút đang chờ: vẫn giữ focus và bề rộng, bấm thêm không ăn (chặn ở dưới)
+// Nút đang chờ: vẫn giữ focus và bề rộng, bấm thêm không ăn (chặn ở dưới). Có icon thì dấu chờ thay đúng chỗ icon, không có thì đứng trước chữ
 const busy = (btn, on) => { if (on === (btn.ariaDisabled === 'true')) return;
-  if (on) { btn.style.width = btn.offsetWidth + 'px'; btn.setAttribute('aria-disabled', 'true'); btn.insertAdjacentHTML('afterbegin', SPIN); }
+  if (on) { btn.style.width = btn.getBoundingClientRect().width + 'px'; btn.setAttribute('aria-disabled', 'true'); const i = !btn.matches('.two') && $('svg', btn); if (i) i.insertAdjacentHTML('afterend', SPIN); else btn.insertAdjacentHTML('afterbegin', SPIN); }
   else { btn.style.width = ''; btn.removeAttribute('aria-disabled'); $('.spinner', btn)?.remove(); } };
 document.addEventListener('click', e => { if (e.target.closest('[aria-disabled=true]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 // Ảnh hỏng: khung ghi "Chưa tải được ảnh" thay cho mẩu alt bị cắt; ảnh về được thì gỡ
-const noImg = (i, bad) => i.matches?.('img') && i.closest('.tile, .pic, .sp-pic, .sp-ph, .panel, .thumb, .lead-photo, .room-photo, .fig, .th, .sp-tones button')?.classList.toggle('no-img', bad);
+const noImg = (i, bad) => i.matches?.('img') && i.closest('.tile, .pic, .sp-pic, .sp-ph, .panel, .thumb, .lead-photo, .room-cell, .fig, .th, .sp-tones button')?.classList.toggle('no-img', bad);
 document.addEventListener('error', e => noImg(e.target, true), true);
 document.addEventListener('load', e => noImg(e.target, false), true);
 $$('img').forEach(i => i.complete && i.currentSrc && !i.naturalWidth && noImg(i, true)); // ảnh viết sẵn trong HTML có thể đã hỏng trước khi tệp này chạy
@@ -213,7 +213,7 @@ const row = (p, end, mat, t) => `<li>${thumb(p, t)}<div>${info(p, mat, t)}</div>
 const empty = (icon, text, more = '') => `<span class="blob">${ico(icon)}</span><p>${text}</p>${more}`;
 
 // Khối "Trước khi bạn đặt", một nguồn cho mọi trang: trả về trọn <section>. Bản đầy đủ nằm ở trang hỗ trợ
-const facts = () => `<section class="facts" aria-labelledby="h-facts"><div class="facts-say"><h2 id="h-facts">Trước khi bạn đặt</h2><p>Còn điều gì chưa rõ, nhắn Zalo. Nhân viên trả lời từ ${GIO}.</p><a class="btn line" href="${ZALO}" target="_blank" rel="noopener">${ico('chat')}Nhắn Zalo</a></div><ul class="helps">${[
+const facts = () => `<section id="truoc-khi-dat" aria-labelledby="h-facts"><div class="facts-say"><h2 id="h-facts">Trước khi bạn đặt</h2><p>Còn điều gì chưa rõ, nhắn Zalo. Nhân viên trả lời từ ${GIO}.</p><a class="btn line" href="${ZALO}" target="_blank" rel="noopener">${ico('chat')}Nhắn Zalo</a></div><ul class="helps">${[
   ['giao-hang', 'truck', 'sunny', 'butter-2', `Giao trong ${RULE.ngay.join('\u00a0đến\u00a0')}\u00a0ngày làm việc`, `Nội thành Hà Nội, TP.HCM. Thợ lắp xong mới về. Miễn phí cho đơn từ ${vnd(RULE.free)}`],
   ['bao-hanh', 'shield', 'gem', 'leaf-2', `Bảo hành ${RULE.bh[0]}\u00a0tháng khung và gỗ`, `Vải, da, nệm và đèn ${RULE.bh[1]}\u00a0tháng. ${BACK}`],
   ['hoi-dap', 'card', 'clover', 'blush-2', `Cọc ${RULE.coc * 100}% khi đặt`, 'Phần còn lại trả khi nhận hàng. Hủy trước khi hàng rời kho thì hoàn đủ số tiền đã trả'],
@@ -261,7 +261,6 @@ drawLiked();
 // Chữ chính sách trong đầu trang, chân trang: số có sẵn trong HTML để trang đọc được khi không có JavaScript, ở đây viết lại từ RULE
 const SAY = { free: vnd(RULE.free), trieu: `${RULE.free / 1e6}\u00a0triệu`, gio: GIO };
 $$('[data-rule]').forEach(e => e.textContent = SAY[e.dataset.rule]);
-addEventListener('scroll', () => head?.classList.toggle('stuck', scrollY > 8), { passive: true }); // trang không có đầu trang vẫn chạy
 
 // Giỏ hàng. Khóa mỗi dòng là "mã món|màu"
 const count = () => [...cart.values()].reduce((a, b) => a + b, 0), sum = () => [...cart].reduce((a, [k, q]) => a + by[k.split('|')[0]].p * q, 0);
@@ -294,6 +293,9 @@ $('#cart').addEventListener('close', () => { if (gone) { gone = null; drawCart()
 let timer;
 const quiet = () => { const t = $('#toast'); if (!t) return; clearTimeout(timer); if (t.contains(document.activeElement)) focus($('.cart-btn')); t.classList.remove('on'); };
 const rest = () => { clearTimeout(timer); timer = setTimeout(() => $('#toast').contains(document.activeElement) || quiet(), 6000); };
+// Dải vuốt ngang: món ló một mẩu thì trình duyệt coi là đã thấy, không tự cuộn tới khi đi bằng Tab
+document.addEventListener('focusin', e => { const t = e.target, box = t.matches(':focus-visible') && t.closest('.strip, .sale-cards, .loai, .muc, .sp-views, .sp-tones > div'); if (!box) return;
+  const a = t.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.left < b.left - 2 || a.right > Math.min(b.right, innerWidth) + 2) t.scrollIntoView({ block: 'nearest', inline: 'start' }); });
 ['pointerenter', 'focusin'].forEach(e => $('#toast')?.addEventListener(e, () => clearTimeout(timer)));
 ['pointerleave', 'focusout'].forEach(e => $('#toast')?.addEventListener(e, rest));
 const say = text => { const t = $('#toast'); if (!t) return;
@@ -305,7 +307,7 @@ const added = (keys, btn) => { const full = keys.every(k => cart.get(k) >= MAX);
     btn.classList.add('done'); clearTimeout(btn.t); btn.t = setTimeout(() => btn.classList.remove('done'), 1400); }
   const text = (full ? `Giỏ đã có ${MAX} ${nameOf(keys[0])}, là mức tối đa` : `Đã thêm ${keys.length > 1 ? keys.length + ' món' : nameOf(keys[0])}`) + (stored ? '' : '. Giỏ sẽ mất khi đóng trang');
   const m = $('#search').open ? $('#q-msg') : $('#qv').open && $('#qv-msg'); // hộp thoại đang mở che mất thông báo nổi: nói trong hộp, kèm số món vì ở đó không thấy nút giỏ
-  m ? m.innerHTML = `<span>${m.id === 'q-msg' && !full && stored ? text.replace(/^(\S+ \S+)(.*)$/, '$1<span class="sr">$2</span>') : text}. Giỏ có ${count()} món.</span> <button class="link" data-open="cart">Xem giỏ</button>` : say(text); // trong tìm kiếm chỉ hiện câu ngắn cho vừa một dòng, tên món vẫn được đọc lên
+  m ? m.innerHTML = `<span>${m.id === 'q-msg' && !full && stored ? text.replace(/^(\S+ \S+)(.*)$/, '$1<span class="sr">$2</span>') : text}. Giỏ có ${count()} món.</span> <button class="link" data-open="cart">Xem giỏ</button>` : say(text); m && m.scrollIntoView({ block: 'nearest' }); // trong tìm kiếm chỉ hiện câu ngắn cho vừa một dòng, tên món vẫn được đọc lên
 };
 
 // Tìm kiếm, không cần gõ dấu
@@ -342,7 +344,7 @@ $('.search-form').onsubmit = e => { e.preventDefault(); if (matchMedia('(pointer
 
 // Xem nhanh
 const qv = $('#qv');
-const SQ = '(max-width: 799px) 100vw, 550px';
+const SQ = '(max-width: 767px) 100vw, 550px';
 // Ảnh chính theo màu đang chọn, rồi một ảnh trong phòng và một ảnh cận nếu có. Món chỉ có ảnh phòng: cả phòng, rồi phóng vào món
 const main = (p, t, style, sizes) => t[3] ? tight(t[3], style, `${p.n}, màu ${t[1].toLowerCase()}`, sizes) : cut(p, style, alt(p), p.a ? 'c' : '', sizes);
 const shots = (p, t) => { const a = more(p);

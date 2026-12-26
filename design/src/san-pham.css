@@ -1,0 +1,146 @@
+/* Trang sản phẩm. Biến, nút, ô ảnh, hàng món, lưới và hộp thoại dùng chung ở style.css */
+.sp > .back { width: fit-content; margin-bottom: --spacing(4); }
+
+/* Quầy màu: sân khấu mang màu của loại, khay mua màu trắng nằm trong cùng một khối */
+.sp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--container-sm), 39%); min-height: clamp(var(--container-lg), 100svh - --spacing(72), var(--container-2xl)); padding: --spacing(3); border-radius: var(--radius-card); background: var(--bg); }
+.sp-stage { position: sticky; top: calc(var(--head) + --spacing(4)); max-height: var(--container-2xl); min-width: 0; min-height: 0; container-type: size; }
+.sp-pics { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--radius-card) - --spacing(3)); }
+.sp-pics::-webkit-scrollbar { display: none; }
+.sp-pic { position: relative; flex: 0 0 100%; overflow: hidden; scroll-snap-align: start; display: grid; place-items: end center; background: var(--bg); } /* nền nằm ngay dưới ảnh: ảnh nền trắng hòa vào màu nền dù khối cha có tạo lớp riêng */
+.sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - --spacing(52)) * var(--ar)); margin-bottom: --spacing(28); } /* món đứng trên dải góc chụp, không chạm nhãn giảm giá */
+.solo .sp-pic { place-items: center; } .solo .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - --spacing(36)) * var(--ar)); margin: 0; } /* chỉ một ảnh: đứng giữa sân khấu */
+.sp-pic.hang { place-items: start center; } .sp-pic.hang .cut { margin: 0; }
+.sp-pic .room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-stage > .off { left: --spacing(5); top: --spacing(5); font-size: var(--text-lg); }
+.sp-stage > .like { position: absolute; z-index: 2; right: --spacing(4); top: --spacing(4); width: --spacing(12); height: --spacing(12); border-radius: var(--radius-control); opacity: 1; }
+.sp-views { position: absolute; z-index: 2; left: --spacing(2.5); right: --spacing(2.5); bottom: --spacing(2.5); padding: --spacing(1.5); display: flex; gap: --spacing(2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sp-views::-webkit-scrollbar { display: none; }
+.sp-views button { position: relative; flex: none; display: flex; align-items: center; gap: --spacing(2.5); min-height: --spacing(14); padding: --spacing(1) --spacing(4) --spacing(1) --spacing(1); border-radius: var(--radius-tile); background: var(--background); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; transition: border-radius var(--duration-slow) var(--ease-bouncy); }
+.sp-views button::after, .sp-tones button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow var(--duration-fast); }
+.sp-views [aria-pressed=true]::after, .sp-tones [aria-pressed=true]::after { box-shadow: inset 0 0 0 2px var(--foreground); }
+.sp-views button:active { border-radius: var(--radius-lg); }
+.th { width: --spacing(12); height: --spacing(12); flex: none; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-xl); background: var(--muted); }
+.th .cut { width: min(--spacing(10), --spacing(8) * var(--ar)); }
+.th .room { width: 100%; height: 100%; object-fit: cover; }
+.sp-cap { position: absolute; z-index: 2; left: --spacing(4); top: --spacing(4); padding: --spacing(1.5) --spacing(3); border-radius: var(--radius-lg); background: var(--background); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 600; }
+.sp-stage > .off ~ .sp-cap { left: --spacing(28); top: --spacing(10); }
+.sp-which { position: absolute; z-index: 2; left: --spacing(4); bottom: --spacing(4); display: flex; align-items: center; gap: --spacing(3); padding: --spacing(1.5) --spacing(4) --spacing(1.5) --spacing(1.5); border-radius: calc(var(--radius-xl) + --spacing(1.5)); background: var(--background); font-size: var(--text-sm); font-weight: 600; }
+.sp-which img { width: --spacing(16); height: --spacing(16); border-radius: var(--radius-xl); object-fit: cover; }
+
+.sp-tray { display: flex; flex-direction: column; min-width: 0; padding: var(--inset); border-radius: calc(var(--radius-card) - --spacing(3)); background: var(--background); }
+.sp-tray h1 { font-size: var(--text-title); line-height: var(--leading-tight); }
+.sp-tray > .mat { margin-top: --spacing(2); font-size: var(--text-base); line-height: var(--leading-normal); }
+.sp-tray > .price { margin-top: --spacing(4); white-space: normal; overflow-wrap: anywhere; font-size: var(--text-3xl); line-height: var(--leading-snug); gap: 0 --spacing(3); } .sp-tray > .price s { font-size: var(--text-base); }
+.sp-note { margin-top: --spacing(1); color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-normal); text-wrap: pretty; }
+.sp-tones { margin-top: --spacing(5); }
+.sp-tones > p:first-child { font-size: var(--text-sm); line-height: var(--leading-normal); } .sp-tones b { font-weight: 600; }
+.sp-tones > div { display: flex; gap: --spacing(2); margin: --spacing(0.5) 0 --spacing(-1.5); padding: --spacing(1.5) 0; } /* đệm chừa chỗ cho vòng focus, lớp mờ mép cắt mọi thứ ngoài khung */
+.sp-tones button { position: relative; flex: 0 1 --spacing(16); min-width: 0; height: --spacing(16); display: grid; place-items: center; border-radius: var(--radius-xl); background: var(--muted); transition: border-radius var(--duration-slow) var(--ease-bouncy); }
+.sp-tones button:active { border-radius: var(--radius-lg); }
+.sp-tones .cut { width: min(--spacing(14), --spacing(10) * var(--ar)); }
+/* Màu đang chọn: viền đậm và một dấu tích trong hình cookie, nhận ra được mà không cần nhìn màu */
+.sp-tones .ok { position: absolute; z-index: 1; right: --spacing(-1); top: --spacing(-1); width: --spacing(6); height: --spacing(6); display: grid; place-items: center; background: var(--inverse); color: var(--inverse-foreground); clip-path: var(--s-cookie9); scale: 0; transition: scale var(--duration-slow) var(--ease-springy); }
+.sp-tones .ok svg { width: --spacing(3); height: --spacing(3); stroke-width: 3; }
+.sp-tones [aria-pressed=true] .ok { scale: 1; }
+.sp-tones .sp-note { margin-top: --spacing(2); }
+.sp-tray .qv-facts { margin-top: --spacing(5); }
+.sp-tray .qv-facts b { font-weight: 600; }
+.sp-tray .qv-facts .sw { width: --spacing(4); height: --spacing(4); margin: --spacing(1); }
+.sp-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: --spacing(2.5); margin-top: auto; padding-top: --spacing(6); }
+.sp-buy .dep { text-wrap: pretty; }
+.sp-buy [role=status]:empty { margin-top: --spacing(-2.5); } /* trống thì chỉ bù khoảng cách, vẫn nằm trong cây để đọc được */ .sp-buy [role=status] { font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--muted-foreground); }
+
+/* Ảnh chụp và thông tin: lưới 4 cột như lưới sản phẩm, ảnh phòng chiếm 2 × 2 */
+.sp-story { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+.sp-ph { position: relative; min-height: 0; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-tile); background: var(--muted); }
+.sp-story { grid-auto-flow: dense; } /* ô nhỏ lấp chỗ trống cạnh ô rộng */
+.sp-ph.big { grid-column: span 2; grid-row: span 2; border-radius: var(--radius-card); aspect-ratio: auto; }
+.sp-ph.big::before { content: ""; display: block; padding-top: 100%; } /* ít nhất là vuông, cột bên cao hơn thì ảnh cao theo */
+.sp-ph.wide { grid-column: span 2; aspect-ratio: 2 / 1; }
+.sp-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-ph.big img, .sp-pic .room { corner-shape: var(--corner); border-radius: inherit; outline: 1px solid var(--outline-image); outline-offset: -1px; }
+.sp-ph { isolation: isolate; } .sp-ph:not(.big, .sp-sw) img { mix-blend-mode: multiply; } /* ảnh cận chụp nền trắng: nền thành màu ô, không tan vào trang */
+.sp-ph figcaption { position: absolute; left: --spacing(3); bottom: --spacing(3); max-width: calc(100% - --spacing(6)); padding: --spacing(1) --spacing(3); border-radius: var(--radius-lg); background: var(--background); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 600; }
+.sp-ph.sp-sw { display: grid; place-items: center; background: var(--muted); }
+.sp-ph.sp-sw .shape { position: relative; height: 70%; aspect-ratio: 1; clip-path: var(--s-cookie9); } /* mẫu vải, gỗ, da cắt theo hình cookie như một miếng mẫu thật */
+.sp-info { grid-column: span 2; display: flex; flex-direction: column; padding: var(--inset-sm); border-radius: var(--radius-tile); background: var(--muted); }
+.sp-info.f-22 { grid-row: span 2; } .sp-info.f-3 { grid-column: span 3; } .sp-info.f-row { grid-column: 1 / -1; }
+.sp-info h2 { font-size: var(--text-2xl); line-height: var(--leading-snug); letter-spacing: var(--tracking-tight); }
+.sp-info dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(--spacing(56), 100%), 1fr)); gap: --spacing(4) --spacing(8); margin-top: --spacing(4); }
+.sp-info.f-row dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sp-info.f-22 dl { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: --spacing(5); } .sp-info.f-22 dl > div { padding: --spacing(4) 0; border-top: 1px solid var(--border); }
+.sp-info dt { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.sp-info dd { font-size: var(--text-base); line-height: var(--leading-normal); text-wrap: pretty; }
+.sp-info .link { display: inline-block; min-height: 0; padding: --spacing(3) 0; margin: --spacing(-3) 0; }
+.sp-info .rows { margin-top: --spacing(2); } .sp-info .rows li:first-child { border-top: 0; } .sp-info .thumb { background: var(--background); }
+
+.sp-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: --spacing(4) --spacing(8); margin-bottom: --spacing(8); }
+
+main :is(a, button), .foot a { scroll-margin-block: calc(var(--head) + var(--sp-h, --spacing(0)) + --spacing(4)) calc(var(--sp-h, --spacing(0)) + --spacing(6)); }
+/* Thanh mua: trượt ra dưới đầu trang khi nút mua chính đã khuất */
+.sp-bar { position: fixed; z-index: 30; left: 0; right: 0; top: var(--head); display: flex; align-items: center; gap: --spacing(4); padding: --spacing(2) var(--pad); background: var(--background); box-shadow: 0 1px 0 var(--border); translate: 0 -110%; visibility: hidden; transition: translate var(--duration-base) var(--ease-out), visibility 0s var(--duration-base); }
+body:has(.sp-bar.on) .toast { top: calc(100% + --spacing(20)); } /* thông báo nằm dưới thanh mua, không đè lên nút Thêm vào giỏ */
+.sp-bar.on { translate: 0 0; visibility: visible; transition: translate var(--duration-base) var(--ease-out); }
+.sp-bar p { flex: 1; min-width: 0; display: grid; } .sp-bar p b { font-weight: 600; }
+.sp-bar p > span { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.sp-bar .price { flex: none; font-size: var(--text-lg); } .sp-bar em { display: none; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sp-none { padding: --spacing(16) --spacing(6) --spacing(6); } .sp-none h1 { font-size: var(--text-title); line-height: var(--leading-tight); } .sp-none p { max-width: var(--container-md); color: var(--muted-foreground); }
+.sp-none .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: --spacing(2); }
+
+@media (hover: hover) and (pointer: fine) {
+  .sp-tones button:hover, .sp-views button:hover .th { background: var(--accent); }
+}
+
+/* Từ lg tới xl: khay hẹp hơn */
+@media (width < theme(--breakpoint-xl)) { .sp-tray { padding: var(--inset-sm); } .sp-tones button { flex-basis: --spacing(16); height: --spacing(14); } }
+
+/* Màn hình hẹp hoặc đứng: bố cục riêng. Ảnh ở trên, khối mua là nội dung trang, ảnh chụp xếp hai cột */
+@media (width < theme(--breakpoint-lg)) and (height > theme(--height-low)), (width < theme(--breakpoint-md)) {
+  main > .sp { margin-inline: 0; }
+  .sp > .back { margin-left: var(--pad); }
+  .sp-top { display: block; min-height: 0; padding: 0; border-radius: 0; background: none; }
+  .sp-stage { position: relative; top: 0; height: min(100vw, 50svh, var(--container-lg)); margin-inline: var(--pad); border-radius: var(--radius-card); background: var(--bg); }
+  .sp-pics { border-radius: inherit; }
+  .sp-pic .cut { width: min(var(--cap), 80cqw, (100cqh - --spacing(36)) * var(--ar)); margin-bottom: --spacing(24); }
+  .solo .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - --spacing(28)) * var(--ar)); }
+  .sp-stage > .off { left: --spacing(3); top: --spacing(3); font-size: var(--text-base); } .sp-stage > .off ~ .sp-cap { left: --spacing(20); top: --spacing(6); }
+  .sp-stage > .like { right: --spacing(3); top: --spacing(3); }
+  .sp-views { left: 0; right: 0; bottom: --spacing(1.5); padding: --spacing(1.5) --spacing(3); } .sp-views button { min-height: --spacing(12); border-radius: var(--radius-xl); } .sp-views .th { width: --spacing(11); height: --spacing(11); border-radius: var(--radius-lg); }
+  .sp-which { left: --spacing(3); bottom: --spacing(3); } .sp-which { border-radius: calc(var(--radius-lg) + --spacing(1.5)); } .sp-which img { width: --spacing(14); height: --spacing(14); border-radius: var(--radius-lg); }
+  .sp-tray { padding: --spacing(5) var(--pad) 0; border-radius: 0; }
+  .sp-tray > .price { margin-top: --spacing(3); }
+  .sp-ph:only-of-type:not(.big) { grid-column: 1 / -1; aspect-ratio: 2 / 1; } /* chỉ có một ảnh: nằm ngang hết hàng */
+  .sp-tones > div { overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--pad)); padding: --spacing(1.5) var(--pad); overflow-x: auto; scrollbar-width: none; } .sp-tones button { flex: none; width: --spacing(16); } .sp-tones .sp-note { min-height: 2lh; } /* câu một hay hai dòng thì nút mua vẫn đứng yên */
+  .sp-story { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: --spacing(8) var(--pad) 0; }
+  .sp-ph, .sp-ph.big { border-radius: var(--radius-tile); }
+  .sp-info, .sp-info.f-3 { grid-column: 1 / -1; border-radius: var(--radius-tile); } .sp-info.f-22 { grid-row: auto; }
+  .sp-info dl, .sp-info.f-row dl { grid-template-columns: repeat(auto-fit, minmax(min(--spacing(48), 100%), 1fr)); gap: --spacing(3) --spacing(6); }
+  .sp-h { margin-bottom: --spacing(5); }
+  /* Thanh mua ở đáy màn hình, trong tầm ngón cái */
+  body:has(.sp-bar.on) .toast { top: calc(100% + --spacing(2)); }
+  .sp-bar { position: sticky; top: auto; bottom: 0; gap: --spacing(3); padding: --spacing(2) var(--pad) max(--spacing(2), env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--border); translate: 0 110%; }
+  .sp-bar .th { display: none; } .sp-bar .btn { padding: 0 --spacing(5); }
+}
+@media (width < theme(--breakpoint-sm)) {
+  /* Dòng trên: tên màu, món một màu thì tên món. Dòng dưới: giá. Dài thì xuống dòng, không cắt */
+  .sp-bar { flex-wrap: wrap; } .sp-bar p { min-width: min-content; } .sp-bar .price, .sp-bar:not(.one) p b, .sp-bar.one #bar-tone { display: none; } .sp-bar em { display: block; } .sp-bar p > :not(em) { color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: 500; }
+}
+/* Điện thoại xoay ngang: ảnh bên trái đứng yên, khay bên phải cuộn theo trang, không có thanh mua */
+@media (width < theme(--breakpoint-lg)) and (width >= theme(--breakpoint-md)) and (height <= theme(--height-low)) {
+  .sp-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; padding: --spacing(2); border-radius: var(--radius-card); align-items: start; }
+  .sp-stage { top: calc(var(--head) + --spacing(2)); height: calc(100svh - var(--head) - --spacing(6)); }
+  .sp-pics { border-radius: var(--radius-xl); } .sp-tray { padding: --spacing(4); border-radius: var(--radius-xl); }
+  .sp-pic .cut { width: min(var(--cap), 84cqw, (100cqh - --spacing(28)) * var(--ar)); margin-bottom: --spacing(20); }
+  .sp-bar { display: none; }
+}
+/* Có ảnh phòng 2 × 2: hàng dưới cao đúng bằng ô ảnh, hàng trên lấy phần còn lại, nên mép dưới hai bên luôn thẳng */
+@media (width >= theme(--breakpoint-lg)), (width >= theme(--breakpoint-md)) and (height <= theme(--height-low)) {
+  .sp-story.has-big { grid-template-rows: 1fr auto; }
+  .sp-story:not(.has-big) .sp-ph { width: 100%; min-height: 100%; } /* bảng thông tin bên cạnh cao hơn thì ảnh cao theo */
+  .sp-ph.sp-sw.wide .shape { position: absolute; inset: 0; height: auto; aspect-ratio: auto; clip-path: none; } /* mẫu chất liệu nằm ngang: phủ kín ô */
+}
+main > .sp:empty { min-height: 100svh; } /* trước khi kịch bản chạy: chân trang không nhảy lên đầu rồi tụt xuống */
+
+/* Máy rất hẹp hoặc chữ rất to: nút mua hẹp lại */
+@media (width < theme(--breakpoint-xs)) { .sp-bar .btn { padding: 0 --spacing(3.5); } }

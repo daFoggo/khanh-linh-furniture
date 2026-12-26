@@ -1,0 +1,527 @@
+/* Bản dựng từ design/src/danh-muc.css, đừng sửa ở đây. Dựng lại: node tools/build.mjs */
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer components {
+  .loai {
+    --d: calc(var(--spacing, 4px) * 16);
+    @media (width >= 80rem) {
+      --d: calc(var(--spacing, 4px) * 20);
+    }
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(11.11%, calc(var(--spacing, 4px) * 24)), 1fr));
+    margin: 0 var(--pad);
+    position: relative;
+  }
+  .loai a {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: calc(var(--spacing, 4px) * 2);
+    padding: calc(var(--spacing, 4px) * 3) 0 calc(var(--spacing, 4px) * 2);
+    border-radius: var(--radius-tile);
+  }
+  .loai .lab {
+    font-size: var(--text-base);
+  }
+  .loai .all {
+    --bg: var(--accent);
+    --on: var(--foreground);
+    --s0: var(--s-circle);
+    --s1: var(--s-cookie9);
+    --r: 40deg;
+  }
+  .loai .all b {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--d);
+    display: grid;
+    place-items: center;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--duration-fast);
+  }
+  .loai [aria-current] .shape, .loai a:active .shape, .loai a:focus-visible .shape {
+    clip-path: var(--s1);
+    background: var(--on);
+    rotate: var(--r);
+  }
+  .loai [aria-current] .shape {
+    scale: 1.1;
+  }
+  .loai [aria-current] .cut, .loai a:focus-visible .cut {
+    translate: -50% calc(var(--spacing, 4px) * -1.5);
+  }
+  .loai [aria-current] .lab {
+    background: var(--inverse);
+    color: var(--inverse-foreground);
+  }
+  .loai .all:is([aria-current], :active, :focus-visible) b {
+    color: var(--inverse-foreground);
+  }
+  .loai a:active .shape {
+    scale: .95;
+  }
+  main > .loai {
+    padding-block: calc(var(--spacing, 4px) * 5) calc(var(--spacing, 4px) * 6);
+  }
+  main > .view {
+    margin-top: calc(var(--spacing, 4px) * 12);
+    min-height: 50svh;
+  }
+  .view:empty {
+    min-height: 100svh;
+  }
+  .cat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing, 4px) * 2) calc(var(--spacing, 4px) * 3);
+    min-height: calc(var(--spacing, 4px) * 16);
+    margin-bottom: calc(var(--spacing, 4px) * 5);
+  }
+  .cat-head h1 {
+    font-size: var(--text-heading);
+    line-height: var(--leading-tight);
+    min-width: 0;
+    max-width: 100%;
+    margin-right: calc(var(--spacing, 4px) * 3);
+    scroll-margin-top: calc(var(--head) + calc(var(--spacing, 4px) * 6));
+  }
+  .cat-head.long h1 {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+  }
+  .cat-head h1:focus {
+    outline: 0;
+  }
+  .cat-head .saved {
+    margin-left: auto;
+  }
+  .saved[aria-current] {
+    background: var(--inverse);
+    color: var(--inverse-foreground);
+  }
+  .saved[aria-current] svg {
+    fill: currentColor;
+  }
+  .on:not(.toast) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing, 4px) * 2);
+  }
+  .on .chip:has(+ .link) {
+    margin-right: calc(var(--spacing, 4px) * 2);
+  }
+  .on .chip {
+    gap: var(--spacing, 4px);
+    padding: 0 calc(var(--spacing, 4px) * 2.5) 0 calc(var(--spacing, 4px) * 4);
+    background: var(--inverse);
+    color: var(--inverse-foreground);
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing, 4px) * 2) calc(var(--spacing, 4px) * 8);
+    margin: calc(var(--spacing, 4px) * -1) 0 calc(var(--spacing, 4px) * 6);
+  }
+  .grp {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing, 4px);
+    min-width: 0;
+  }
+  .grp > span {
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    margin-right: var(--spacing, 4px);
+  }
+  .grp > div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .grp > div:has(.chip) {
+    gap: calc(var(--spacing, 4px) * 2);
+  }
+  .grp > div:has(.hue) {
+    margin-left: calc(var(--spacing, 4px) * -2.5);
+  }
+  .grp > span {
+    min-width: calc(var(--spacing, 4px) * 8);
+  }
+  .tools .hue span {
+    display: none;
+  }
+  .grp :disabled {
+    opacity: .4;
+    cursor: default;
+  }
+  .hue:disabled i {
+    background-image: linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) !important;
+  }
+  .sort {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing, 4px) * 1.5);
+    min-height: calc(var(--spacing, 4px) * 11);
+    padding-left: calc(var(--spacing, 4px) * 4);
+    border-radius: var(--radius-control);
+    background: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: border-radius var(--duration-base) var(--ease-out), background-color var(--duration-fast);
+  }
+  .sort svg {
+    width: calc(var(--spacing, 4px) * 4);
+    height: calc(var(--spacing, 4px) * 4);
+    stroke-width: 3;
+  }
+  .sort select {
+    appearance: none;
+    height: calc(var(--spacing, 4px) * 11);
+    padding: 0 calc(var(--spacing, 4px) * 10) 0 0;
+    border: 0;
+    outline: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right calc(var(--spacing, 4px) * 3) center / calc(var(--spacing, 4px) * 4) no-repeat;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .sort:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .dock {
+    display: none;
+  }
+  @media (width < 80rem) {
+    .tools .grp:has(+ .grp) {
+      flex-basis: 100%;
+    }
+  }
+  .card.bo .tile {
+    place-items: center;
+  }
+  .view .bo .empty {
+    gap: calc(var(--spacing, 4px) * 3);
+    padding: calc(var(--spacing, 4px) * 2);
+  }
+  .view .bo .empty p {
+    font-size: var(--text-base);
+  }
+  .view .empty {
+    padding: calc(var(--spacing, 4px) * 8) calc(var(--spacing, 4px) * 6) calc(var(--spacing, 4px) * 14);
+  }
+  .view .empty p {
+    max-width: var(--container-sm);
+    font-size: var(--text-lg);
+  }
+  .sub {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+    margin: calc(var(--spacing, 4px) * 6) 0;
+  }
+  .by-room h2 {
+    font-size: var(--text-title);
+  }
+  .phong {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-top: calc(var(--spacing, 4px) * 7);
+  }
+  .phong a {
+    display: grid;
+    gap: calc(var(--spacing, 4px) * 3.5);
+    align-content: start;
+  }
+  .phong img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    outline: 1px solid var(--outline-image);
+    outline-offset: -1px;
+    border-radius: var(--radius-card);
+    background: var(--muted);
+    transition: border-radius var(--duration-slow) var(--ease-bouncy);
+  }
+  .phong span {
+    display: grid;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+  .phong b {
+    color: var(--foreground);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    font-weight: 600;
+    letter-spacing: var(--tracking-normal);
+  }
+  .phong a:active img {
+    border-radius: var(--radius-tile);
+  }
+  .loc {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - calc(var(--spacing, 4px) * 24));
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+  .loc[open] {
+    display: flex;
+  }
+  .loc-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing, 4px) * 5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--spacing, 4px) * 2) var(--inset-sm) var(--inset-sm);
+  }
+  .loc .grp {
+    display: grid;
+    gap: calc(var(--spacing, 4px) * 2.5);
+  }
+  .loc .grp > span {
+    color: var(--foreground);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .loc .grp > div {
+    gap: calc(var(--spacing, 4px) * 2);
+    margin-left: 0;
+  }
+  .loc .hue {
+    width: auto;
+    display: inline-flex;
+    gap: calc(var(--spacing, 4px) * 2);
+    padding: 0 calc(var(--spacing, 4px) * 4) 0 calc(var(--spacing, 4px) * 2.5);
+    border-radius: var(--radius-control);
+    background: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .loc .hue[aria-pressed=true] {
+    box-shadow: inset 0 0 0 2px var(--foreground);
+  }
+  .loc-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: calc(var(--spacing, 4px) * 3);
+    padding: calc(var(--spacing, 4px) * 2) var(--inset-sm) max(var(--inset-sm), env(safe-area-inset-bottom));
+  }
+  .loc-foot .btn {
+    padding-inline: calc(var(--spacing, 4px) * 3);
+  }
+  .loc-foot :disabled {
+    display: none;
+  }
+  .loc-foot:has(:disabled) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .loc {
+      translate: 0 calc(var(--spacing, 4px) * 12);
+    }
+    .loc[open]:where(:not([data-closing])) {
+      translate: 0 0;
+      @starting-style {
+        translate: 0 calc(var(--spacing, 4px) * 12);
+      }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .loai a:hover .shape {
+      clip-path: var(--s1);
+      background: var(--on);
+      rotate: var(--r);
+    }
+    .loai a:hover .cut {
+      translate: -50% calc(var(--spacing, 4px) * -1.5);
+    }
+    .loai .all:hover b {
+      color: var(--inverse-foreground);
+    }
+    .tools .sort:hover {
+      background: var(--accent);
+    }
+    .on .chip:hover {
+      background: var(--inverse-hover);
+    }
+    .view:has(> .empty) .tile .like {
+      opacity: 1;
+    }
+    .phong a:hover img {
+      border-radius: var(--radius-panel);
+    }
+    .phong a:hover b {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (width < 64rem) {
+    .loai {
+      display: flex;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .loai::-webkit-scrollbar {
+      display: none;
+    }
+    main > .loai {
+      padding-inline: calc(var(--spacing, 4px) * 4);
+    }
+    .loai .lab {
+      padding-inline: calc(var(--spacing, 4px) * 3);
+    }
+    .loai a {
+      flex: 1 0 auto;
+      min-width: calc(var(--spacing, 4px) * 20);
+      padding-inline: calc(var(--spacing, 4px) * 0.5);
+    }
+    .loai a:focus-visible {
+      outline-offset: -2px;
+    }
+    .tools {
+      column-gap: calc(var(--spacing, 4px) * 4);
+    }
+    .tools .chip {
+      padding-inline: calc(var(--spacing, 4px) * 3);
+    }
+  }
+  @media (width < 48rem) {
+    .loai {
+      --d: calc(var(--spacing, 4px) * 16);
+    }
+    main > .loai {
+      padding: calc(var(--spacing, 4px) * 2) var(--spacing, 4px) calc(var(--spacing, 4px) * 3);
+    }
+    .loai a {
+      min-width: calc(var(--spacing, 4px) * 20);
+      gap: calc(var(--spacing, 4px) * 1.5);
+      padding: calc(var(--spacing, 4px) * 2) 0 var(--spacing, 4px);
+    }
+    .loai .lab {
+      min-height: calc(var(--spacing, 4px) * 9);
+      padding: 0 calc(var(--spacing, 4px) * 2.5);
+      font-size: var(--text-sm);
+    }
+    main > .view {
+      margin-top: calc(var(--spacing, 4px) * 6);
+      padding-bottom: calc(var(--spacing, 4px) * 20);
+    }
+    main > .by-room {
+      margin-top: calc(var(--spacing, 4px) * 2);
+    }
+    .cat-head {
+      min-height: calc(var(--spacing, 4px) * 12);
+      margin-bottom: calc(var(--spacing, 4px) * 4);
+    }
+    .cat-head h1 {
+      font-size: var(--text-3xl);
+    }
+    .cat-head.long h1 {
+      font-size: var(--text-2xl);
+    }
+    .cat-head .saved {
+      padding: 0 calc(var(--spacing, 4px) * 3.5);
+    }
+    .dock {
+      position: sticky;
+      top: calc(100dvh - calc(var(--spacing, 4px) * 16) - env(safe-area-inset-bottom));
+      z-index: 20;
+      height: 0;
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      pointer-events: none;
+    }
+    .dock > * {
+      pointer-events: auto;
+      min-width: 0;
+      min-height: calc(var(--spacing, 4px) * 12);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing, 4px) * 2);
+      padding: 0 calc(var(--spacing, 4px) * 3);
+      background: var(--inverse);
+      color: var(--inverse-foreground);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      box-shadow: var(--shadow-2xl);
+    }
+    .dock > button {
+      flex: none;
+    }
+    .dock > :first-child {
+      border-radius: var(--radius-control) 0 0 var(--radius-control);
+      padding-left: calc(var(--spacing, 4px) * 5);
+    }
+    .dock > :last-child {
+      border-radius: 0 var(--radius-control) var(--radius-control) 0;
+      margin: 0;
+    }
+    .dock > :only-child {
+      border-radius: var(--radius-control);
+    }
+    .dock > * + * {
+      border-left: 1px solid var(--inverse-border);
+    }
+    .dock svg {
+      width: calc(var(--spacing, 4px) * 5);
+      height: calc(var(--spacing, 4px) * 5);
+    }
+    .dock b {
+      min-width: calc(var(--spacing, 4px) * 6);
+      height: calc(var(--spacing, 4px) * 6);
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-lg);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: var(--text-xs);
+    }
+    .dock .sort {
+      padding-right: 0;
+    }
+    .dock select {
+      height: calc(var(--spacing, 4px) * 12);
+      min-width: 0;
+      text-overflow: ellipsis;
+      font-size: var(--text-base);
+      filter: invert(1);
+      color: var(--foreground);
+    }
+    .dock :focus-visible, .dock .sort:has(:focus-visible) {
+      outline: 2px solid var(--inverse-foreground);
+      outline-offset: -4px;
+    }
+    .view .empty {
+      padding: calc(var(--spacing, 4px) * 4) calc(var(--spacing, 4px) * 2) calc(var(--spacing, 4px) * 10);
+    }
+    .view .empty p {
+      font-size: var(--text-base);
+    }
+    .phong {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--spacing, 4px) * 5) var(--gap);
+      margin-top: calc(var(--spacing, 4px) * 4);
+    }
+    .phong img {
+      border-radius: var(--radius-tile);
+    }
+    .phong b {
+      font-size: var(--text-base);
+      line-height: var(--leading-snug);
+    }
+  }
+}

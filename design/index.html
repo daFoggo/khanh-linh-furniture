@@ -5,19 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Khánh Linh, nội thất có sẵn cho căn hộ</title>
 <meta name="description" content="Sofa, ghế, bàn, giường, tủ và đèn có sẵn. Giao và lắp tận nhà.">
-<link rel="stylesheet" href="shapes/shapes.css">
+<link rel="stylesheet" href="shapes/shapes.css?v=3abf3cf7">
 <!-- Từ trang khác của shop quay về: bỏ màn dựng đầu trang, trang hiện đủ ngay -->
 <script>document.referrer.startsWith(location.origin) && document.documentElement.classList.add('came')</script>
 <link rel="preload" href="fonts/Allo-vi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=142">
-<link rel="stylesheet" href="style.css?v=142">
-<link rel="stylesheet" href="trang-chu.css?v=142">
+<link rel="stylesheet" href="css/app.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/trang-chu.css?v=3abf3cf7">
 <!-- blocking=render: lần vẽ đầu tiên đã có đủ món, không có lúc trang hiện khung trống rồi mới lấp. Trình duyệt chưa hỗ trợ thì bỏ qua thuộc tính này -->
-<script src="anh-mon.js?v=142" defer blocking="render"></script>
-<script src="app.js?v=142" defer blocking="render"></script>
-<script src="danh-muc.js?v=142" defer blocking="render"></script>
-<script src="trang-chu.js?v=142" defer blocking="render"></script>
-<noscript><style>[data-open], .like-btn, .panel:not(.photo), .shop, .best, .sale, .rooms, .helps { display: none; }</style></noscript>
+<script src="anh-mon.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="app.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="danh-muc.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="trang-chu.js?v=3abf3cf7" defer blocking="render"></script>
+<noscript><style>[data-open], .like-btn, .panel:not(.photo), .shop, .best, .sale, #theo-phong, .helps { display: none; }</style></noscript>
 </head>
 <body>
 <svg style="display:none">
@@ -71,7 +70,7 @@
   <section class="hero" aria-label="Món nổi bật">
     <h1>Nội thất có sẵn, giao và lắp tận nhà</h1>
     <div class="strip" id="strip" role="group" aria-label="Bốn món nổi bật kèm giá">
-      <article class="panel photo" data-hero="banh"><img class="room" src="img/s-ghe-nhung-xanh-m.webp" srcset="img/s-ghe-nhung-xanh-m.webp 1000w, img/s-ghe-nhung-xanh-1600.webp 1600w, img/s-ghe-nhung-xanh.webp 2400w" sizes="(max-width: 499px) 85vw, (max-width: 1099px) 420px, 38vw" alt="Ghế bành Rêu, nhung xanh rêu, chân thép" width="1000" height="1000" fetchpriority="high" decoding="sync" style="object-position:38% 50%"></article>
+      <article class="panel photo" data-hero="banh"><img class="room" src="img/s-ghe-nhung-xanh-m.webp" srcset="img/s-ghe-nhung-xanh-m.webp 1000w, img/s-ghe-nhung-xanh-1600.webp 1600w, img/s-ghe-nhung-xanh.webp 2400w" sizes="(max-width: 639px) 85vw, (max-width: 1023px) 448px, 38vw" alt="Ghế bành Rêu, nhung xanh rêu, chân thép" width="1000" height="1000" fetchpriority="high" decoding="sync" style="object-position:38% 50%"></article>
       <article class="panel" data-hero="ghe-nhung-cam" style="--bg:var(--sky);--on:var(--sky-2)"></article>
       <article class="panel" data-hero="tab" style="--bg:var(--blush);--on:var(--blush-2)"></article>
       <article class="panel" data-hero="den-xanh" style="--bg:var(--butter);--on:var(--butter-2)"></article>
@@ -99,11 +98,11 @@
     <div class="sale-cards" id="sale-grid" role="group" aria-label="Ba món đang giảm"></div>
   </section>
 
-  <section class="rooms" id="theo-phong" aria-labelledby="h-rooms">
+  <section id="theo-phong" aria-labelledby="h-rooms">
     <h2 id="h-rooms">Mua theo phòng</h2>
     <div class="rooms-body">
       <div class="room-tabs" role="group" aria-label="Chọn phòng"></div>
-      <div class="room-photo" id="room-photo"><img class="on" src="img/s-goc-doc-sach-m.webp" srcset="img/s-goc-doc-sach-m.webp 1000w, img/s-goc-doc-sach-1600.webp 1600w, img/s-goc-doc-sach.webp 2400w" sizes="(max-width: 799px) 100vw, 55vw" width="1000" height="1000" alt="Ghế bành da nâu cam, sofa nhung xanh rêu và bàn góc mặt gỗ trong phòng khách trắng" loading="lazy" style="object-position:50% 60%"><i class="loader"></i></div>
+      <div class="room-photo" id="room-photo"><div class="room-track" tabindex="-1"><div class="room-cell"><img src="img/s-goc-doc-sach-m.webp" srcset="img/s-goc-doc-sach-m.webp 1000w, img/s-goc-doc-sach-1600.webp 1600w, img/s-goc-doc-sach.webp 2400w" sizes="(max-width: 767px) 100vw, 55vw" width="1000" height="1000" alt="Ghế bành da nâu cam, sofa nhung xanh rêu và bàn góc mặt gỗ trong phòng khách trắng" loading="lazy" style="object-position:50% 60%"></div></div><i class="loader"></i></div>
       <div class="room-side">
         <ul class="rows" id="room-list"></ul>
         <div class="room-acts"><button class="btn line two" id="room-all"></button><a class="link" id="room-go" href="phong.html?phong=khach">Xem riêng phòng khách</a></div>

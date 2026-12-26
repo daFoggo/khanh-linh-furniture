@@ -7,20 +7,19 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Component của web Khánh Linh với đủ biến thể và trạng thái.">
 <link rel="preload" href="fonts/Allo-vi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="shapes/shapes.css">
-<link rel="stylesheet" href="tokens.css?v=142">
-<link rel="stylesheet" href="style.css?v=142">
-<link rel="stylesheet" href="trang-chu.css?v=142">
-<link rel="stylesheet" href="danh-muc.css?v=142">
-<link rel="stylesheet" href="san-pham.css">
-<link rel="stylesheet" href="phong.css">
-<link rel="stylesheet" href="thanh-toan.css">
-<link rel="stylesheet" href="ho-tro.css?v=142">
-<link rel="stylesheet" href="mau.css?v=142">
-<script src="anh-mon.js?v=142" defer blocking="render"></script>
-<script src="app.js?v=142" defer blocking="render"></script>
-<script src="danh-muc.js?v=142" defer blocking="render"></script>
-<script src="mau.js?v=142" defer blocking="render"></script>
+<link rel="stylesheet" href="shapes/shapes.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/app.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/trang-chu.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/danh-muc.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/san-pham.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/phong.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/thanh-toan.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/ho-tro.css?v=3abf3cf7">
+<link rel="stylesheet" href="css/mau.css?v=3abf3cf7">
+<script src="anh-mon.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="app.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="danh-muc.js?v=3abf3cf7" defer blocking="render"></script>
+<script src="mau.js?v=3abf3cf7" defer blocking="render"></script>
 <noscript><style>[data-open], .like-btn { display: none; }</style></noscript>
 </head>
 <body>
@@ -42,7 +41,7 @@
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 5v14M3.500 15.500 7 19l3.500-3.500M13 7h8M13 12h5.500M13 17h3"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M7 17 17 7M8.500 7H17v8.500"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10.500L6 19.500V16H4z"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.500-5.700-6.500-11a6.500 6.500 0 0 1 13 0c0 5.300-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
@@ -69,11 +68,11 @@
 </header>
 <p class="sr" role="status" id="live"></p>
 
-<!-- Khung (bộ icon, đầu trang, chân trang) chép từ ho-tro.html. Mọi khối [data-m] do mau.js vẽ bằng component thật -->
+<!-- Bộ icon gốc nằm ở trang này. Đầu trang, chân trang chép từ index.html. Mọi khối [data-m] do mau.js vẽ bằng component thật -->
 <main id="top">
   <header class="m-mo">
     <h1>Mẫu component Khánh Linh</h1>
-    <p>Các component dùng chung của web, đặt cạnh nhau với đủ trạng thái. Trang nạp đúng CSS và hàm của web, nên sửa component là trang này đổi theo. Cột <b>Mặc định</b> bấm được thật và dùng chung giỏ với web; các cột còn lại đã ghim trạng thái. Quy tắc bằng lời: <a class="link" href="DESIGN.md">DESIGN.md</a></p>
+    <p>Các component dùng chung của web, đặt cạnh nhau với đủ trạng thái. Trang nạp đúng CSS và hàm của web, nên sửa component là trang này đổi theo. Cột <b>Mặc định</b> bấm được thật và dùng chung giỏ với web; các cột còn lại đã ghim trạng thái. Dòng <b>Viết bằng</b> dưới mỗi tên lấy từ <a class="link" href="COMPONENTS.md">COMPONENTS.md</a>. Quy tắc: <a class="link" href="DESIGN.md">DESIGN.md</a></p>
     <nav class="m-muc" aria-label="Các phần của trang mẫu">
       <a class="chip" href="#nen-tang">Nền tảng</a><a class="chip" href="#nut">Nút</a><a class="chip" href="#o-nhap">Ô nhập</a><a class="chip" href="#dieu-huong">Điều hướng</a><a class="chip" href="#du-lieu">Hiển thị món</a><a class="chip" href="#phan-hoi">Phản hồi</a><a class="chip" href="#lop-phu">Lớp phủ</a><a class="chip" href="#nen-tranh">Nên và không nên</a><a class="chip" href="#man-mau">Màn ví dụ</a>
     </nav>
@@ -85,7 +84,7 @@
     <p class="m-loi">Mỗi ô là một cặp nền và chữ có thật trên web. Tỉ lệ tương phản đo ngay trên trình duyệt này. Chữ cần từ 4,5; viền ô nhập và vòng focus cần từ 3.</p>
     <div class="m-cap" data-m="cap"></div>
     <h3 id="tong-mau">Bốn tông thương hiệu</h3>
-    <p class="m-loi">Cùng bậc thì cùng độ sáng: bậc nền cho khối lớn, bậc 2 cho hình, bậc 3 khi rê hoặc chọn. Chữ trên cả ba bậc luôn là màu chữ chính.</p>
+    <p class="m-loi">Bậc nền cho khối lớn, bậc 2 cho hình, bậc 3 khi rê hoặc chọn. Chữ trên cả ba bậc luôn là màu chữ chính.</p>
     <div class="m-tong" data-m="tong"></div>
     <h3 id="chu">Cỡ chữ</h3>
     <div data-m="chu"></div>
@@ -109,10 +108,10 @@
 
   <section id="nut" aria-labelledby="h-nut">
     <h2 id="h-nut">Nút và hành động</h2>
-    <h3>Nút chữ</h3>
+    <h3 id="c-nut-chu">Nút chữ</h3>
     <p class="m-loi">Xanh chỉ dành cho việc chính của màn hình. Nút đang chờ giữ nguyên bề rộng, vẫn nhận focus và không nhận thêm lần bấm.</p>
     <div data-m="btn"></div>
-    <h3>Nút thêm, nút icon, chip, liên kết</h3>
+    <h3 id="c-nut-nho">Nút thêm, nút icon, chip, liên kết</h3>
     <div data-m="nho"></div>
     <h3>Trường hợp khó</h3>
     <div class="m-hang" data-m="btn-kho"></div>
@@ -120,64 +119,64 @@
 
   <section id="o-nhap" aria-labelledby="h-on">
     <h2 id="h-on">Ô nhập</h2>
-    <h3>Ô điền</h3>
+    <h3 id="c-o-dien">Ô điền</h3>
     <p class="m-loi">Lời báo lỗi thay vào đúng dòng gợi ý, nên trang không xô. Web không có ô bị khóa.</p>
     <div data-m="f"></div>
-    <h3>Ô chọn một</h3>
+    <h3 id="c-o-chon">Ô chọn một</h3>
     <div data-m="opt"></div>
-    <h3>Ngày giao</h3>
+    <h3 id="c-ngay">Ngày giao</h3>
     <div class="days m-days" data-m="day"></div>
-    <h3>Tìm kiếm, sắp xếp, số lượng</h3>
+    <h3 id="c-o-nho">Tìm kiếm, sắp xếp, số lượng</h3>
     <div data-m="nhap-nho"></div>
-    <h3>Chọn màu</h3>
+    <h3 id="c-chon-mau">Chọn màu</h3>
     <p class="m-loi">Chấm màu có dấu gạch chéo khi đang lọc, ô ảnh màu có dấu tích: nhận ra được mà không cần phân biệt màu.</p>
     <div data-m="mau"></div>
   </section>
 
   <section id="dieu-huong" aria-labelledby="h-dh">
     <h2 id="h-dh">Điều hướng</h2>
-    <h3>Đầu trang và đường dẫn</h3>
+    <h3 id="c-dau-trang">Đầu trang và đường dẫn</h3>
     <div data-m="nav"></div>
     <h3>Ô loại trong bảng Sản phẩm</h3>
     <p class="m-loi">Bảng mở bằng bấm. Bấm nút Sản phẩm ở cột Mặc định phía trên để xem bảng thật.</p>
     <div class="m-ohang" data-m="hang"></div>
-    <h3>Hình loại</h3>
+    <h3 id="c-hinh-loai">Hình loại</h3>
     <nav class="loai zone m-loai" aria-label="Mẫu hình loại" data-m="loai"></nav>
-    <h3>Chọn phòng</h3>
+    <h3 id="c-chon-phong">Chọn phòng</h3>
     <div data-m="phong"></div>
-    <h3>Mục lục trang hỗ trợ</h3>
+    <h3 id="c-muc-luc">Mục lục trang hỗ trợ</h3>
     <div data-m="muc"></div>
-    <h3>Câu hỏi gập mở</h3>
+    <h3 id="c-cau-hoi">Câu hỏi gập mở</h3>
     <div class="cau" data-m="cau"></div>
   </section>
 
   <section id="du-lieu" aria-labelledby="h-dl">
     <h2 id="h-dl">Hiển thị món</h2>
-    <h3>Thẻ món, trạng thái</h3>
+    <h3 id="c-the">Thẻ món, trạng thái</h3>
     <div class="grid" data-m="card"></div>
-    <h3>Thẻ món, các kiểu</h3>
+    <h3 id="c-the-kieu">Thẻ món, các kiểu</h3>
     <div class="grid" data-m="card-kieu"></div>
     <h3>Thẻ món, trường hợp khó</h3>
     <div class="grid" data-m="card-kho"></div>
-    <h3>Thẻ trong khối giảm giá</h3>
+    <h3 id="c-the-giam">Thẻ trong khối giảm giá</h3>
     <div class="sale m-sale"><div class="sale-cards" data-m="sale"></div></div>
-    <h3>Hàng món</h3>
+    <h3 id="c-hang">Hàng món</h3>
     <div class="m-doi" data-m="row"></div>
-    <h3>Giá, nhãn giảm, chấm màu</h3>
+    <h3 id="c-gia">Giá, nhãn giảm, chấm màu</h3>
     <div data-m="gia"></div>
-    <h3>Tổng tiền</h3>
+    <h3 id="c-tong">Tổng tiền</h3>
     <div class="m-hep" data-m="tien"></div>
   </section>
 
   <section id="phan-hoi" aria-labelledby="h-ph">
     <h2 id="h-ph">Phản hồi</h2>
-    <h3>Tiến độ tới mức miễn phí giao</h3>
+    <h3 id="c-tien-do">Tiến độ tới mức miễn phí giao</h3>
     <div class="m-luoi m-to" data-m="tien-do"></div>
-    <h3>Đang chờ và ảnh hỏng</h3>
+    <h3 id="c-cho">Đang chờ và ảnh hỏng</h3>
     <div class="m-luoi m-to" data-m="cho"></div>
-    <h3>Trống</h3>
+    <h3 id="c-trong">Trống</h3>
     <div class="m-luoi m-to" data-m="trong"></div>
-    <h3>Thông báo và lỗi</h3>
+    <h3 id="c-bao">Thông báo và lỗi</h3>
     <div class="m-luoi m-to" data-m="bao"></div>
   </section>
 
