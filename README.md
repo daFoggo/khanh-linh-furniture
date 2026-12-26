@@ -38,9 +38,9 @@ Cần Node.js và web đang mở ở cổng 4829.
 
 ```
 cd tools
-npm install
-npx playwright install chromium webkit
-npm test
+pnpm install
+pnpm exec playwright install chromium webkit
+pnpm test
 ```
 
 ## Chưa kiểm
