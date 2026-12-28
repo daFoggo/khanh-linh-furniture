@@ -18,15 +18,22 @@ const alertVariants = cva(
   }
 )
 
+const show = (alert: HTMLElement | null) => {
+  alert?.scrollIntoView({ block: "nearest" })
+}
+
+/* An alert may appear far from what the person pressed, so it comes into view. A note is part of the page and stays where it is. */
 function Alert({
   className,
   variant,
+  role = "alert",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
-      role="alert"
+      role={role}
+      ref={role === "alert" ? show : undefined}
       className={cn(alertVariants({ variant }), className)}
       {...props}
     />

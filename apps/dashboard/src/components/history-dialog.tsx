@@ -33,7 +33,7 @@ export function HistoryDialog({
   revisions,
   isBusy,
   error,
-  restoreError,
+  renderRestoreError,
   renderContent,
   onRestore,
   onClose,
@@ -42,7 +42,7 @@ export function HistoryDialog({
   revisions: Revision[] | undefined
   isBusy: boolean
   error: ReactNode
-  restoreError: ReactNode
+  renderRestoreError: (version: number) => ReactNode
   renderContent: (version: number, actions: ReactNode) => ReactNode
   onRestore: (revision: { from: number; version: number }) => void
   onClose: () => void
@@ -96,7 +96,7 @@ export function HistoryDialog({
                       version,
                       current !== undefined && version !== current && (
                         <>
-                          {restoreError}
+                          {renderRestoreError(version)}
                           <Button
                             variant="outline"
                             disabled={isBusy}

@@ -86,7 +86,10 @@ export function FaqHistoryDialog({
           />
         )
       }
-      restoreError={restore.isError && <FaqError error={restore.error} />}
+      renderRestoreError={(version) =>
+        restore.isError &&
+        restore.variables.from === version && <FaqError error={restore.error} />
+      }
       renderContent={(version, actions) => (
         <OldFaq id={id} version={version}>
           {actions}
