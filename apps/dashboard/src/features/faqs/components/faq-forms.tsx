@@ -1,5 +1,8 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
-import { validationLogic } from "@workspace/core/form/create-app-form"
+import {
+  useIsDirty,
+  validationLogic,
+} from "@workspace/core/form/create-app-form"
 import { faqSchema } from "@workspace/db/content"
 import type { Faq } from "@workspace/db/content"
 import { marks } from "@workspace/db/marks"
@@ -22,6 +25,7 @@ import {
 } from "../queries"
 import type { SavedFaq } from "../schemas"
 import { FaqError } from "./faq-error"
+import { FaqStatus } from "./faq-status"
 import { FaqText } from "./faq-text"
 
 type Props = { faq: SavedFaq; onClose: () => void }
@@ -69,8 +73,16 @@ function FaqForm({
     },
   })
 
+  const isDirty = useIsDirty(form)
+
   return (
-    <WorkDialog title={title} size="lg" isBusy={isBusy} onClose={onClose}>
+    <WorkDialog
+      title={title}
+      size="lg"
+      isBusy={isBusy}
+      isDirty={isDirty}
+      onClose={onClose}
+    >
       {newer}
       <form.AppForm>
         <form.Form
@@ -131,13 +143,18 @@ export function NewFaqDialog({ onClose }: Pick<Props, "onClose">) {
 
 export function EditFaqDialog({ faq, onClose }: Props) {
   const update = useMutation(updateFaqMutation)
-  const { data: faqs } = useSuspenseQuery(faqsQuery)
+  const { refetch } = useSuspenseQuery(faqsQuery)
   const [seen, setSeen] = useState(faq)
+  const [isUnread, setIsUnread] = useState(false)
   const { id } = faq
 
-  const showNewer = () => {
+  const showNewer = async () => {
+    const { data } = await refetch()
+    const newer = data?.find((other) => other.id === id) ?? seen
+    setIsUnread(newer.version === seen.version)
+    if (newer.version === seen.version) return
     update.reset()
-    setSeen(faqs.find((other) => other.id === id) ?? seen)
+    setSeen(newer)
   }
 
   return (
@@ -149,6 +166,11 @@ export function EditFaqDialog({ faq, onClose }: Props) {
       newer={
         seen.version !== faq.version && (
           <NewerVersion key={seen.version}>
+            {seen.isHidden !== faq.isHidden && (
+              <div>
+                <FaqStatus isHidden={seen.isHidden} />
+              </div>
+            )}
             <FaqText {...seen} />
           </NewerVersion>
         )
@@ -156,7 +178,12 @@ export function EditFaqDialog({ faq, onClose }: Props) {
       error={
         update.isError &&
         (isStale(update.error) ? (
-          <StaleNotice onShow={showNewer} />
+          <StaleNotice
+            isUnread={isUnread}
+            onShow={() => {
+              void showNewer()
+            }}
+          />
         ) : (
           <FaqError error={update.error} />
         ))

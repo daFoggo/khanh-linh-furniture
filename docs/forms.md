@@ -102,9 +102,13 @@ Where nothing can be saved twice, such as sign-in, pass the form's own text as `
 
 The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `WorkDialog` in `src/components/work-dialog.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. The parent renders them only while they are open, so that nothing typed stays for the next time.
 
+Give `WorkDialog` `isDirty={useIsDirty(form)}` when it holds a form. Escape, a click outside and Cancel then ask before they throw away what was typed. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
+
+A failure scrolls into view by itself, because in a long dialog it may be below the fold. A failed read is not a failed save: give it its own text and a button that tries again, as `FaqHistoryDialog` does.
+
 ### When somebody else saved first
 
-The server function throws `ApiError(409, { code: "stale" })`. Keep what the person typed: show `StaleNotice` in place of the error, and after its button `NewerVersion` above the fields. From then on send the version they have now seen. `EditFaqDialog` in `features/faqs` is the example.
+The server function throws `ApiError(409, { code: "stale" })`. Keep what the person typed: show `StaleNotice` in place of the error, and after its button `NewerVersion` above the fields. The newer version says when it is hidden, and `isUnread` says that it could not be read. From then on send the version they have now seen. `EditFaqDialog` in `features/faqs` is the example.
 
 ## Confirm with a toast
 

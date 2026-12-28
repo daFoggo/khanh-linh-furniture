@@ -13,11 +13,19 @@ import { m } from "@/paraglide/messages"
 export const isStale = (error: unknown) =>
   error instanceof ApiError && error.code === "stale"
 
-export function StaleNotice({ onShow }: { onShow: () => void }) {
+export function StaleNotice({
+  isUnread,
+  onShow,
+}: {
+  isUnread: boolean
+  onShow: () => void
+}) {
   return (
     <Alert>
       <AlertTitle>{m.stale_title()}</AlertTitle>
-      <AlertDescription>{m.stale_text()}</AlertDescription>
+      <AlertDescription>
+        {isUnread ? m.stale_unread() : m.stale_text()}
+      </AlertDescription>
       <div className="pt-1">
         <Button variant="outline" onClick={onShow}>
           {m.stale_show()}
@@ -28,15 +36,16 @@ export function StaleNotice({ onShow }: { onShow: () => void }) {
 }
 
 const focus = (element: HTMLElement | null) => {
-  element?.focus()
+  element?.focus({ preventScroll: true })
+  element?.scrollIntoView({ block: "start" })
 }
 
 export function NewerVersion({ children }: { children: ReactNode }) {
   return (
     <AlertRegion label={m.stale_newer()} ref={focus}>
       <AlertTitle>{m.stale_newer()}</AlertTitle>
-      {children}
       <AlertDescription>{m.stale_newer_text()}</AlertDescription>
+      {children}
     </AlertRegion>
   )
 }

@@ -33,7 +33,7 @@ type TextProps = { label: string; hint?: string } & Pick<
   "autoComplete" | "maxLength" | "placeholder"
 >
 
-function useTextField(hint: string | undefined) {
+function useTextField(fullHint: string | undefined, hintIsTheRule = false) {
   const field = useFieldContext<string>()
   const id = useId()
   const { errors, isValid } = field.state.meta
@@ -43,8 +43,10 @@ function useTextField(hint: string | undefined) {
     ({ submissionAttempts }) => submissionAttempts > 0
   )
   const isWrong = !isValid && (submitted || leftFilled)
+  const hint = isWrong && hintIsTheRule ? undefined : fullHint
 
   return {
+    hint,
     errors: isWrong ? errors : [],
     input: {
       id,
@@ -56,7 +58,10 @@ function useTextField(hint: string | undefined) {
       },
       value: field.state.value,
       "aria-invalid": isWrong,
-      "aria-describedby": isWrong || hint ? `${id}-text` : undefined,
+      "aria-describedby":
+        [isWrong && `${id}-error`, hint && `${id}-hint`]
+          .filter(Boolean)
+          .join(" ") || undefined,
       onBlur: () => {
         field.handleBlur()
         setLeftFilled(field.state.value !== "")
@@ -85,22 +90,19 @@ function LabelledField({
     <Field data-invalid={errors.length > 0}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {children}
-      {errors.length > 0 ? (
-        <FieldError id={`${id}-text`} errors={errors} />
-      ) : (
-        hint && <FieldDescription id={`${id}-text`}>{hint}</FieldDescription>
-      )}
+      {errors.length > 0 && <FieldError id={`${id}-error`} errors={errors} />}
+      {hint && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
     </Field>
   )
 }
 
 export function TextField({
   label,
-  hint,
+  hint: fullHint,
   type = "text",
   ...props
 }: TextProps & { type?: "text" | "email" }) {
-  const { errors, input } = useTextField(hint)
+  const { errors, hint, input } = useTextField(fullHint)
 
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
@@ -111,10 +113,10 @@ export function TextField({
 
 export function TextareaField({
   label,
-  hint,
+  hint: fullHint,
   ...props
 }: Pick<TextProps, "label" | "hint" | "maxLength">) {
-  const { errors, input } = useTextField(hint)
+  const { errors, hint, input } = useTextField(fullHint)
 
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
@@ -125,12 +127,12 @@ export function TextareaField({
 
 export function PasswordField({
   label,
-  hint,
+  hint: fullHint,
   showLabel,
   hideLabel,
   ...props
 }: TextProps & { showLabel: string; hideLabel: string }) {
-  const { errors, input } = useTextField(hint)
+  const { errors, hint, input } = useTextField(fullHint, true)
   const [isShown, setIsShown] = useState(false)
   const hydrated = useHydrated()
 

@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm"
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm"
 
 import type { Db, Tx } from "./client.server.ts"
 import { type Faq, faqSchema } from "./content.ts"
@@ -55,7 +55,7 @@ export const setFaqHidden = (
   { id, version, isHidden }: Target & { isHidden: boolean },
   userId: number | null
 ) =>
-  saveWithHistory(
+  saveWithHistory<"unchanged">(
     db,
     {
       entity: "faq",
@@ -68,10 +68,14 @@ export const setFaqHidden = (
       const [data] = await tx
         .update(faq)
         .set({ hiddenAt: isHidden ? sql`now()` : null })
-        .where(eq(faq.id, id))
+        .where(
+          and(
+            eq(faq.id, id),
+            isHidden ? isNull(faq.hiddenAt) : isNotNull(faq.hiddenAt)
+          )
+        )
         .returning({ question: faq.question, answer: faq.answer })
-      if (!data) throw new Error(`question ${id} is missing`)
-      return { data }
+      return data ? { data } : { refused: "unchanged" }
     }
   )
 

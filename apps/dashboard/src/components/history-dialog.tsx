@@ -33,6 +33,7 @@ export function HistoryDialog({
   revisions,
   isBusy,
   error,
+  restoreError,
   renderContent,
   onRestore,
   onClose,
@@ -41,7 +42,8 @@ export function HistoryDialog({
   revisions: Revision[] | undefined
   isBusy: boolean
   error: ReactNode
-  renderContent: (version: number) => ReactNode
+  restoreError: ReactNode
+  renderContent: (version: number, actions: ReactNode) => ReactNode
   onRestore: (revision: { from: number; version: number }) => void
   onClose: () => void
 }) {
@@ -90,19 +92,24 @@ export function HistoryDialog({
               {version === opened && (
                 <ItemFooter>
                   <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-                    {renderContent(version)}
-                    {current !== undefined && version !== current && (
-                      <Button
-                        variant="outline"
-                        disabled={isBusy}
-                        focusableWhenDisabled
-                        onClick={() => {
-                          onRestore({ from: version, version: current })
-                        }}
-                      >
-                        {isBusy && <Spinner variant="shapes" />}
-                        {m.history_restore()}
-                      </Button>
+                    {renderContent(
+                      version,
+                      current !== undefined && version !== current && (
+                        <>
+                          {restoreError}
+                          <Button
+                            variant="outline"
+                            disabled={isBusy}
+                            focusableWhenDisabled
+                            onClick={() => {
+                              onRestore({ from: version, version: current })
+                            }}
+                          >
+                            {isBusy && <Spinner variant="shapes" />}
+                            {m.history_restore()}
+                          </Button>
+                        </>
+                      )
                     )}
                   </div>
                 </ItemFooter>

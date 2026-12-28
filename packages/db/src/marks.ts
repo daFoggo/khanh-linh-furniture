@@ -18,14 +18,10 @@ const values: Record<Mark, (policy: Policy) => string> = {
   tra: ({ returnDays }) => String(returnDays),
 }
 
-const pattern = /\{([^{}]*)\}/g
-const find = (name = "") => marks.find((mark) => mark === name)
+const known = new RegExp(`\\{(${marks.join("|")})\\}`, "g")
 
 export const hasUnknownMark = (text: string) =>
-  text.matchAll(pattern).some(([, name]) => !find(name))
+  /[{}]/.test(text.replaceAll(known, ""))
 
 export const fillMarks = (text: string, policy: Policy) =>
-  text.replaceAll(pattern, (whole, name: string) => {
-    const mark = find(name)
-    return mark ? values[mark](policy) : whole
-  })
+  text.replaceAll(known, (_whole, mark: Mark) => values[mark](policy))

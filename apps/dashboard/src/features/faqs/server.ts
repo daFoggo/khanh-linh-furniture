@@ -49,7 +49,7 @@ export async function addFaq(user: User, values: Faq) {
 }
 
 async function save(
-  run: () => Promise<number | "stale" | "unreadable">
+  run: () => Promise<number | "stale" | "unreadable" | "unchanged">
 ): Promise<void> {
   const result = await orUnavailable(run)
   if (result === "stale") throw new ApiError(409, { code: "stale" })
