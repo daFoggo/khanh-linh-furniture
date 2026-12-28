@@ -77,6 +77,8 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - Đóng ui-flow: có, cạnh `mau.html#c-the`, `#c-gia`. Skill audit: `better-layout`, `better-typography`, `better-accessibility`.
 - Standards: `docs/ui.md`; `docs/testing.md`.
 - Để lại cho chặng 3: hàm tính ô rộng và trang 24 món nằm trong `apps/web`, vì chỉ máy chủ biết danh sách và cách sắp. Trang mẫu đặt sẵn `span`. e2e của danh mục kiểm `aria-current` của liên kết lọc, liên kết lọc đang chọn mà không còn món vẫn bấm được để bỏ lọc, và sắp xếp khi tắt JavaScript vẫn giữ bộ lọc.
+- Khác lúc viết plan: thêm `Badge variant="inverse"` cho "Tạm hết"; `ProductGrid` là `<ul>`, `ProductTile` là `<li>`, để người nghe màn hình biết có bao nhiêu món; `photoReady` ở máy chủ trả ngay, không nhớ gì.
+- Để lại cho chặng 3, thêm: tiêu đề thẻ là `h3`, nên trang danh mục cần một `h2` phía trên lưới; `loading` của ảnh mặc định là `lazy`, app đặt `eager` cho hàng đầu; ô rộng có ảnh phòng thì chọn ảnh ngang hoặc đặt điểm lấy nét; tên món đã có ở nút xem nhanh, tim và tiêu đề, nên app cân nhắc `alt=""` cho ảnh trên thẻ.
 
 ### 5. Chọn màu, chọn cỡ, dải ảnh món
 

@@ -19,6 +19,9 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        inverse: "bg-inverse text-inverse-foreground",
+        /* Blue is for buying and for a lower price. The size is in em, so that it grows with the text. */
+        sale: "size-[4em] -rotate-8 bg-primary p-0 text-xs font-bold text-primary-foreground tabular-nums shape-cookie12 lg:text-sm",
       },
     },
     defaultVariants: {

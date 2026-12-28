@@ -1,0 +1,1 @@
+Photos from [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), CC BY 4.0, cut out and made smaller. The original of each stands in `prototype/design/img/nguon.json`.
