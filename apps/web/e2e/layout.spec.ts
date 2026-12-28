@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { findTooWide, setLargeText } from "../../../tooling/large-text"
+import { checkElements, requireElements } from "./helpers/elements"
 import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
 const languages = [
@@ -80,13 +81,14 @@ for (const width of [768, 1024, 1280, 1440]) {
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
     await expect(page.getByRole("link", { name: "Password" })).toBeVisible()
     expect(
-      await page
-        .locator("[data-slot=sidebar-menu-button]")
-        .evaluateAll((rows) =>
+      await checkElements(
+        page.locator("[data-slot=sidebar-menu-button]"),
+        "[data-slot=sidebar-menu-button]",
+        (rows) =>
           rows
             .filter((row) => row.scrollHeight > row.clientHeight)
             .map((row) => row.textContent)
-        )
+      )
     ).toEqual([])
     await page.getByRole("link", { name: "Password" }).click()
     await expect(page).toHaveURL("/dashboard/password")
@@ -114,7 +116,9 @@ for (const isTouch of [false, true]) {
       )
       const measure = async () => {
         const { x = 0, width = 0 } = (await bar.boundingBox()) ?? {}
-        const uneven = await controls.evaluateAll(
+        return (
+          await requireElements(controls, "folded sidebar controls")
+        ).evaluateAll(
           (nodes, { left, right, least }) =>
             nodes.flatMap((node) => {
               const box = node.getBoundingClientRect()
@@ -134,7 +138,6 @@ for (const isTouch of [false, true]) {
             }),
           { left: x, right: x + width, least: isTouch ? 44 : 32 }
         )
-        return uneven
       }
       await expect.poll(measure).toEqual([])
     })

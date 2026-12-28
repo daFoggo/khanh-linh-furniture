@@ -270,3 +270,58 @@ test("every TanStack skill we name is installed", () => {
   )
   expect(named.filter((id) => !installed.includes(`"${id}"`))).toEqual([])
 }, 30_000)
+
+const dashboardRefs = /\/dashboard\b|APP=dashboard|DASHBOARD_ORIGIN/
+
+const outsideDashboard = globSync(
+  [
+    "Dockerfile",
+    ".github/workflows/*.yml",
+    "tooling/**",
+    "apps/web/{.env.example,*.ts,src/**}",
+    "packages/*/src/**",
+  ],
+  {
+    exclude: [
+      "**/__tests__/**",
+      "**/e2e/**",
+      "**/routeTree.gen.ts",
+      "**/paraglide/**",
+    ],
+    withFileTypes: true,
+  }
+)
+  .filter((entry) => entry.isFile())
+  .map((entry) => join(entry.parentPath, entry.name).replaceAll("\\", "/"))
+  .toSorted()
+
+function unlistedDashboardFiles(
+  candidates: readonly string[],
+  guide: string,
+  readText = read
+) {
+  return candidates.filter(
+    (file) => dashboardRefs.test(readText(file)) && !guide.includes(file)
+  )
+}
+
+test("finds a file outside apps/dashboard that names /dashboard without docs/apps.md listing it", () => {
+  const sample = new Map([
+    ["apps/web/src/routes/new.tsx", 'href="/dashboard"'],
+    ["apps/web/src/routes/ok.tsx", 'href="/dashboard"'],
+    ["apps/web/src/routes/plain.tsx", 'href="/"'],
+  ])
+  expect(
+    unlistedDashboardFiles(
+      [...sample.keys()],
+      "Change `apps/web/src/routes/ok.tsx`.",
+      (file) => sample.get(file) ?? ""
+    )
+  ).toEqual(["apps/web/src/routes/new.tsx"])
+})
+
+test("every file outside apps/dashboard that hardcodes /dashboard or APP=dashboard is named in docs/apps.md", () => {
+  expect(
+    unlistedDashboardFiles(outsideDashboard, read("docs/apps.md"))
+  ).toEqual([])
+})

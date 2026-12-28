@@ -1,4 +1,5 @@
 import { logError } from "@workspace/core/request/log"
+import { readBody } from "@workspace/core/request/read-body"
 import { maxPhotoBytes } from "@workspace/db/photo-sizes"
 import type { storePhoto } from "@workspace/db/photos"
 
@@ -34,47 +35,6 @@ function storeErrorResponse(
 ) {
   const [status, code] = errorResponses[error]
   return json({ code }, status)
-}
-
-async function readBody(
-  request: Request,
-  maxBytes: number,
-  timeoutMs: number
-): Promise<Uint8Array | "too_large" | "too_slow" | "aborted"> {
-  if (Number(request.headers.get("Content-Length")) > maxBytes) {
-    return "too_large"
-  }
-  if (!request.body) return new Uint8Array()
-
-  const timedOut = AbortSignal.timeout(timeoutMs)
-  const stopped = AbortSignal.any([request.signal, timedOut])
-  const reader = request.body.getReader()
-  const stop = () => void reader.cancel().catch(() => {})
-  stopped.addEventListener("abort", stop, { once: true })
-  if (stopped.aborted) stop()
-
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    let step = await reader.read()
-    while (!step.done) {
-      total += step.value.byteLength
-      if (total > maxBytes) {
-        stop()
-        return "too_large"
-      }
-      chunks.push(step.value)
-      // oxlint-disable-next-line no-await-in-loop -- stream chunks arrive in order
-      step = await reader.read()
-    }
-  } catch {
-    return timedOut.aborted ? "too_slow" : "aborted"
-  } finally {
-    stopped.removeEventListener("abort", stop)
-  }
-  if (timedOut.aborted) return "too_slow"
-  if (request.signal.aborted) return "aborted"
-  return Buffer.concat(chunks, total)
 }
 
 export function createPhotoUploadHandler({

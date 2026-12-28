@@ -1,9 +1,14 @@
 import { eq, sql } from "drizzle-orm"
-import { beforeAll, expect, test } from "vite-plus/test"
+import { beforeAll, expect, test, vi } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
 import { session, user } from "../schema.server.ts"
-import { endSession, findSession, startSession } from "../sessions.server.ts"
+import {
+  endSession,
+  endSessions,
+  findSession,
+  startSession,
+} from "../sessions.server.ts"
 import { changeUser } from "../users.server.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -42,6 +47,26 @@ test("a session names its user until it ends", async () => {
   expect(await findSession(db, token)).toBeUndefined()
 })
 
+test("endSessions deletes multiple tokens in one query and leaves others", async () => {
+  const [a, b, c, keep] = await Promise.all([
+    signedIn(),
+    signedIn(),
+    signedIn(),
+    signedIn(),
+  ])
+  const query = vi.spyOn(db.$client, "query")
+  try {
+    await endSessions(db, [a.token, b.token, c.token])
+    expect(query).toHaveBeenCalledTimes(1)
+  } finally {
+    query.mockRestore()
+  }
+  expect(await findSession(db, a.token)).toBeUndefined()
+  expect(await findSession(db, b.token)).toBeUndefined()
+  expect(await findSession(db, c.token)).toBeUndefined()
+  expect(await findSession(db, keep.token)).toMatchObject({ id: keep.saved.id })
+})
+
 test("the database never holds the token", async () => {
   const { saved, token } = await signedIn()
   const [row] = await db
@@ -63,6 +88,9 @@ test("a session lasts seven days, and signing in clears the old ones", async () 
     .set({ expiresAt: sql`now() - interval '1 second'` })
     .where(eq(session.userId, saved.id))
   expect(await findSession(db, token)).toBeUndefined()
+  const other = await person()
+  await startSession(db, other)
+  expect(await db.$count(session, eq(session.userId, saved.id))).toBe(0)
   await startSession(db, saved)
   expect(await db.$count(session, eq(session.userId, saved.id))).toBe(1)
 })

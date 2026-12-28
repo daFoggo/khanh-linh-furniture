@@ -14,9 +14,7 @@ export function LanguageSwitch<Locale extends string>({
   locales,
   current,
   localize,
-  showNames = false,
 }: {
-  showNames?: boolean
   label: string
   locales: readonly Locale[]
   current: Locale
@@ -39,14 +37,8 @@ export function LanguageSwitch<Locale extends string>({
           hrefLang={locale}
           aria-current={locale === current || undefined}
         >
-          {showNames ? (
-            nameOf(locale)
-          ) : (
-            <>
-              {locale.toUpperCase()}
-              <VisuallyHidden>{nameOf(locale)}</VisuallyHidden>
-            </>
-          )}
+          {locale.toUpperCase()}
+          <VisuallyHidden>{nameOf(locale)}</VisuallyHidden>
         </ButtonLink>
       ))}
     </ButtonGroup>

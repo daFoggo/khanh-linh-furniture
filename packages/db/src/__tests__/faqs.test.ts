@@ -1,7 +1,12 @@
 import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
-import { faqSchema } from "../content.ts"
+import {
+  faqSchema,
+  promotionSchema,
+  roomSchema,
+  showroomSchema,
+} from "../content.ts"
 import {
   createFaq,
   listFaqs,
@@ -138,4 +143,53 @@ test.each([
 ])("the answer %s", (answer, issues) => {
   const result = faqSchema.safeParse({ question: "?", answer })
   expect(result.error?.issues ?? []).toMatchObject(issues)
+})
+
+test("content schemas refuse control characters, keeping newlines and tabs in answers", async () => {
+  expect(
+    faqSchema.safeParse({ question: "Hỏi\nnhanh", answer: "Có." }).success
+  ).toBe(false)
+  expect(
+    faqSchema.safeParse({ question: "Hỏi\tnhanh", answer: "Có." }).success
+  ).toBe(false)
+  expect(
+    faqSchema.safeParse({ question: "Hỏi?", answer: "Dòng 1\tCột 2\n\nDòng 2" })
+      .success
+  ).toBe(true)
+  const savedId = await createFaq(
+    db,
+    { question: "Dán từ Word?", answer: "Mục 1\tGiá trị\nMục 2" },
+    null
+  )
+  expect(await read(savedId)).toMatchObject({
+    answer: "Mục 1\tGiá trị\nMục 2",
+  })
+  expect(
+    faqSchema.safeParse({ question: "Hỏi?", answer: "Dòng 1\u0001Dòng 2" })
+      .success
+  ).toBe(false)
+  expect(
+    showroomSchema.safeParse({ name: "\u0001Showroom", address: "Hà Nội" })
+      .success
+  ).toBe(false)
+  expect(
+    roomSchema.safeParse({
+      slug: "phong-khach",
+      name: "Phòng\tKhách",
+      photoId: "a".repeat(32),
+      alt: "Phòng khách",
+      focusX: 50,
+      focusY: 50,
+      products: [],
+    }).success
+  ).toBe(false)
+  expect(
+    promotionSchema.safeParse({
+      name: "Giảm\u0007giá",
+      percent: 10,
+      startsOn: "2026-01-01",
+      endsOn: "2026-01-10",
+      productIds: [],
+    }).success
+  ).toBe(false)
 })

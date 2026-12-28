@@ -1,11 +1,16 @@
+import { EventEmitter, once } from "node:events"
+
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { holdScripts } from "./helpers/hold-requests"
+import { endSessionToken, newPerson } from "./helpers/people"
 import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
 const menuOf = (page: Page, name: string) =>
   accountMenu(page, new RegExp(`^Account menu of ${name}$`))
+
+const passwordUrl = (url: URL) => url.pathname === "/dashboard/password"
 
 test("a guest signs in, returns to the page, and signs out", async ({
   page,
@@ -79,9 +84,100 @@ test("a background refresh without a session opens the sign-in page", async ({
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword", {
-    timeout: 3000,
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
+})
+
+test("an ended session keeps its cookie on / and photo upload, then deletes it and warns once at sign-in", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const name = await newPerson()
+  await page.goto("/login?redirect=/dashboard/password")
+  await signIn(page, name)
+  await expect(menuOf(page, name)).toBeVisible()
+  const [cookie] = await context.cookies()
+  expect(cookie).toBeDefined()
+  if (!cookie) throw new Error("missing session cookie")
+  await endSessionToken(cookie.value)
+
+  await page.goto("/")
+  expect(await context.cookies()).toMatchObject([
+    { name: cookie.name, value: cookie.value },
+  ])
+
+  const upload = await page.request.post("/dashboard/api/photos", {
+    headers: { origin: baseURL ?? "" },
+    data: Buffer.from("not-a-photo"),
   })
+  expect(upload.status()).toBe(401)
+  expect(await context.cookies()).toMatchObject([
+    { name: cookie.name, value: cookie.value },
+  ])
+
+  await page.goto("/dashboard/password")
+  await expect(page).toHaveURL(
+    "/login?redirect=%2Fdashboard%2Fpassword&error=ended"
+  )
+  await expect(page.getByText("Your session has ended")).toBeVisible()
+  expect(await context.cookies()).toEqual([])
+
+  await page.goto("/dashboard/password")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
+  await expect(page.getByText("Your session has ended")).toHaveCount(0)
+})
+
+test("a late response for an ended session never deletes a parallel sign-in cookie", async ({
+  page,
+  context,
+}) => {
+  const name = await newPerson()
+  await page.goto("/login?redirect=/dashboard/password")
+  await signIn(page, name)
+  await expect(menuOf(page, name)).toBeVisible()
+  const [first] = await context.cookies()
+  expect(first).toBeDefined()
+  if (!first) throw new Error("missing first session cookie")
+  await endSessionToken(first.value)
+
+  const gate = new EventEmitter()
+  const fetched = once(gate, "fetched")
+  const released = once(gate, "release")
+  let deleteHeaders: string[] = []
+  await page.route(passwordUrl, async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 })
+    deleteHeaders = response
+      .headersArray()
+      .filter((header) => header.name.toLowerCase() === "set-cookie")
+      .map((header) => header.value)
+    gate.emit("fetched")
+    await released
+    await route.fulfill({ response })
+  })
+
+  const staleVisit = page.goto("/dashboard/password")
+  await fetched
+  expect(
+    deleteHeaders.some((header) => header.startsWith(`${first.name}=`))
+  ).toBe(true)
+
+  const other = await context.newPage()
+  await other.goto("/login?redirect=/dashboard/password")
+  await signIn(other, name)
+  await expect(menuOf(other, name)).toBeVisible()
+  const afterSignIn = await context.cookies()
+  const second = afterSignIn.find((cookie) => cookie.value !== first.value)
+  expect(second).toBeDefined()
+
+  gate.emit("release")
+  await staleVisit
+  await page.unroute(passwordUrl)
+
+  const remaining = await context.cookies()
+  expect(remaining.some((cookie) => cookie.value === second?.value)).toBe(true)
+  await other.reload()
+  await expect(other).toHaveURL("/dashboard/password")
+  await expect(menuOf(other, name)).toBeVisible()
 })
 
 test("stays on this site after sign-in", async ({ page }) => {

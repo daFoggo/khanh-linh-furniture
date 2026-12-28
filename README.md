@@ -4,7 +4,7 @@ Website nội thất. Khách xem hàng và hỏi qua Zalo; chủ shop và nhân 
 
 It is built on [tanstart-kit](https://github.com/daFoggo/tanstart-kit): [how to bring a fix in](docs/kit.md).
 
-TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/db` (Postgres: products, accounts, photos), `packages/auth` (the session and the guards) and `packages/core` (shared errors, requests, forms and theme).
+TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/db` (Postgres: products, accounts, photos), `packages/auth` (the session and the guards) and `packages/core` (shared errors, requests and forms).
 
 Requires Node.js 26, pnpm and Docker for the database. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
 
@@ -97,7 +97,7 @@ Or build the [Docker image](docs/operations.md#docker-image).
 
 ## Components
 
-`packages/ui` already holds almost every shadcn/ui component, so look there first. Add a missing one from the repository root:
+`packages/ui` holds the shared shadcn/ui components used by the apps, so look there first. Add a missing one from the repository root:
 
 ```bash
 pnpm dlx shadcn@latest add <name> -c packages/ui

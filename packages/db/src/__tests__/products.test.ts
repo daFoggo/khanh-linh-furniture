@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm"
 import { beforeAll, expect, test, vi } from "vite-plus/test"
+import { z } from "zod/mini"
 
 import type { Db } from "../client.server.ts"
 import type { Product } from "../product.ts"
@@ -245,4 +246,94 @@ test("a published product keeps a main photo, a draft needs none", async () => {
       { userId: null, publish: true }
     )
   ).toBe("no-main-photo")
+})
+
+test("saving removes only dropped options by id, never by a temporary prefix", async () => {
+  const { id } = await create()
+  const { product } = await read(id)
+  const [firstColour, secondColour] = product.colours
+  const firstId = firstColour?.id
+  const secondId = secondColour?.id
+  if (
+    !firstColour ||
+    !secondColour ||
+    firstId === undefined ||
+    secondId === undefined
+  ) {
+    throw new Error("no id")
+  }
+  await admin.$client.query("update colour set name = $1 where id = $2", [
+    `\u0001${secondId}`,
+    firstId,
+  ])
+  const withTab = {
+    ...product,
+    description: "Chất liệu\tGỗ sồi\nBảo hành\t24 tháng",
+  }
+  expect(await saveProduct(db, id, 1, withTab, null)).toBe(2)
+  expect((await read(id)).product.description).toBe(withTab.description)
+
+  const controlColour: Product = {
+    ...structuredClone(product),
+    slug: "ky-tu-tam",
+    colours: [
+      { ...firstColour, id: undefined, name: "\u0001Nâu" },
+      { ...secondColour, id: undefined, name: "\u0001Kem" },
+    ],
+  }
+  for (const row of controlColour.variants) {
+    row.colour = row.colour === "Nâu" ? "\u0001Nâu" : "\u0001Kem"
+  }
+  for (const photo of controlColour.photos) {
+    if (photo.colour) {
+      photo.colour = photo.colour === "Nâu" ? "\u0001Nâu" : "\u0001Kem"
+    }
+  }
+  const error: unknown = await createProduct(db, controlColour, {
+    userId: null,
+    publish: false,
+  }).catch((reason: unknown) => reason)
+  expect(error).toBeInstanceOf(z.core.$ZodError)
+
+  const plainVariant = {
+    colour: null,
+    size: "1m6",
+    price: 5000,
+    stock: { state: "in-stock" as const },
+  }
+  const plain: Product = {
+    ...sample,
+    slug: "khong-mau",
+    colours: [],
+    variants: [plainVariant],
+    photos: [],
+  }
+  const plainId = await createProduct(db, plain, {
+    userId: null,
+    publish: false,
+  })
+  if (typeof plainId === "string") throw new Error(plainId)
+  const plainVariants = await variantIds(plainId)
+  expect(
+    await saveProduct(
+      db,
+      plainId,
+      1,
+      {
+        ...plain,
+        variants: [{ ...plainVariant, price: 6000 }],
+      },
+      null
+    )
+  ).toBe(2)
+  expect(await variantIds(plainId)).toEqual(plainVariants)
+
+  const live = await create(true)
+  await admin.$client.query(
+    "insert into revision (entity, entity_id, version, action, data) values ('product', $1, 9, 'saved', $2::jsonb)",
+    [live.id, JSON.stringify({ ...live.product, photos: [] })]
+  )
+  const beforeLive = await read(live.id)
+  expect(await restoreProduct(db, live.id, 1, 9, null)).toBe("no-main-photo")
+  expect(await read(live.id)).toEqual(beforeLive)
 })

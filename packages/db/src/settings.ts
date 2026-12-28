@@ -1,8 +1,10 @@
 import { z } from "zod/mini"
 
-const text = z.string().check(z.trim(), z.minLength(1), z.maxLength(200))
-const long = z.string().check(z.trim(), z.minLength(1), z.maxLength(20_000))
-const later = z.string().check(z.trim(), z.maxLength(200))
+import { line, multiline, optionalLine } from "./text.ts"
+
+const text = line()
+const long = multiline(1, 20_000)
+const later = optionalLine()
 const money = z.int().check(z.gte(0), z.maximum(2_000_000_000))
 const count = z.int().check(z.gte(0), z.maximum(365))
 const clock = z.string().check(z.regex(/^([01]?\d|2[0-3]):[0-5]\d$/))

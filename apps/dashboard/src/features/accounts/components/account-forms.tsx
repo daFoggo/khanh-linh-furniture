@@ -31,8 +31,11 @@ const roleChoices = () => [
 ]
 
 const refusedEmail = (error: unknown) =>
-  fieldErrors<"email">(error, {
+  fieldErrors<keyof NewAccount>(error, {
+    name: {},
     email: { email_taken: m.accounts_email_taken() },
+    role: {},
+    password: {},
   })
 
 const noAccount: NewAccount = {

@@ -1,6 +1,6 @@
 # Bring a fix of the kit in
 
-This repository started from [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `600a377`. Its sign-in, tables and example pages were replaced or removed, so a commit there that touches them does not apply here.
+This repository started from [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `e956b43`. Its sign-in, tables and example pages were replaced or removed, so a commit there that touches them does not apply here.
 
 ```bash
 git remote add kit https://github.com/daFoggo/tanstart-kit.git # once

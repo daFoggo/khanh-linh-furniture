@@ -145,13 +145,33 @@ test("a file that is no good photo leaves nothing", async () => {
     .jpeg()
     .toBuffer()
   const heic = Buffer.from("\0\0\0\u0018ftypheic\0\0\0\0mif1heic", "latin1")
+  const heicWithAvif = Buffer.from(
+    "\0\0\0\u001cftypheic\0\0\0\0mif1heicavif",
+    "latin1"
+  )
+  const mif1WithHeicAndAvif = Buffer.from(
+    "\0\0\0\u001cftypmif1\0\0\0\0mif1heicavif",
+    "latin1"
+  )
+  const mp4TrailingAvif = Buffer.from(
+    "\0\0\0\u0018ftypisom\0\0\0\0isommp42mdatavif",
+    "latin1"
+  )
+  const mp4SplitAvif = Buffer.from(
+    "\0\0\0\u0018ftypisom\0\0\0\0xxavifyy",
+    "latin1"
+  )
   const answers = await Promise.all(
     [
       Buffer.from("một tệp chữ đổi đuôi thành .jpg"),
       Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
       Buffer.alloc(0),
       heic,
+      heicWithAvif,
+      mif1WithHeicAndAvif,
       Buffer.from("\0\0\0\u0018ftypisom\0\0\0\0isommp42", "latin1"),
+      mp4TrailingAvif,
+      mp4SplitAvif,
       jpeg.subarray(0, jpeg.length / 2),
       Buffer.alloc(25 * 1024 * 1024 + 1, png),
       claimSize(png, 10_001, 10_000),
@@ -162,6 +182,10 @@ test("a file that is no good photo leaves nothing", async () => {
     { error: "unsupported" },
     { error: "unsupported" },
     { error: "heic" },
+    { error: "heic" },
+    { error: "heic" },
+    { error: "unsupported" },
+    { error: "unsupported" },
     { error: "unsupported" },
     { error: "broken" },
     { error: "too-large" },

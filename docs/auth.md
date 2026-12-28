@@ -42,7 +42,7 @@ It prints a new password once. For an account that exists, it also unlocks it an
 - 12 to 128 characters, hashed with `scrypt` in `packages/db/src/password.server.ts`. The settings are part of the stored text, so they can be raised later.
 - One hash takes 64 MB. A process runs two at once and lets 20 wait; more get 503.
 - An unknown email, a wrong password and a locked account take one hash each and get the same answer.
-- Five wrong tries in 15 minutes for one email from one address block it for 15 minutes. `CLIENT_IP_HEADER` names the header in which the proxy puts that address. Without it only the email counts, and a stranger can block the sign-in of someone whose email they know. A change of the password counts on its own, for each account.
+- Five wrong tries in 15 minutes for one email from one address block it for 15 minutes. `CLIENT_IP_HEADER` names the header in which the proxy puts that address: use a single-address header overwritten by the proxy, such as `CF-Connecting-IP` or `X-Real-IP`. `X-Forwarded-For` is refused (every request fails with status 500 and the log names it, like any invalid variable) because a visitor can prepend fake addresses to bypass the limit. Without `CLIENT_IP_HEADER` only the email counts, and a stranger can block the sign-in of someone whose email they know. A change of the password counts on its own, for each account.
 - The counts are in memory: restarting web clears them.
 
 ## Sessions
@@ -51,7 +51,7 @@ A session ends 7 days after the sign-in, at the sign-out, when the account is lo
 
 Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user. The dashboard also reads the user again each time its tab gets the focus. When a session ended by itself, `signInAgain` adds `error=ended` to the address of the sign-in, which then says so. When it ends during a call from the browser, sign-in returns to the page in the address bar: `packages/core/src/request/server-fn-fetch.ts` sends its address in the header `X-Return-To`, and `safeReturnTo` checks it.
 
-While the database is down, public pages work, the dashboard answers 503, and nobody loses the session. Sign-out shows an error then, because the session would live on.
+While the database is down, pages that do not read it still open, pages that read it and the dashboard answer 503, and nobody loses the session. Sign-out shows an error then, because the session would live on.
 
 ## Two people in one browser
 

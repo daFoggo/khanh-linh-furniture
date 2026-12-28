@@ -1,7 +1,9 @@
 import { z } from "zod/mini"
 
-const text = z.string().check(z.trim(), z.minLength(1), z.maxLength(200))
-const optionName = z.string().check(z.trim())
+import { line, multiline, noControl } from "./text.ts"
+
+const text = line()
+const optionName = z.string().check(z.trim(), noControl)
 const centimetres = z.int().check(z.positive(), z.maximum(2000))
 const percent = z.int().check(z.gte(0), z.lte(100))
 const permille = z.int().check(z.gte(0), z.lte(1000))
@@ -74,7 +76,7 @@ export const productSchema = z
     name: text,
     categoryId: z.int32(),
     material: text,
-    description: z.string().check(z.trim(), z.maxLength(5000)),
+    description: multiline(0, 5000),
     specs: z
       .array(z.object({ label: text, value: text }))
       .check(z.maxLength(30)),

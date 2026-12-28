@@ -12,6 +12,8 @@ import { photo } from "./schema.server.ts"
 const maxPixels = 100_000_000
 const maxRunning = 2
 
+sharp.concurrency(maxRunning)
+
 let running = 0
 const waiting: (() => void)[] = []
 
@@ -27,14 +29,54 @@ async function inTurn<T>(run: () => Promise<T>) {
   }
 }
 
+const heicBrands = new Set([
+  "heic",
+  "heix",
+  "hevc",
+  "hevx",
+  "heim",
+  "heis",
+  "hevm",
+  "hevs",
+])
+const avifBrands = new Set(["avif", "avis"])
+const heifFallbackBrands = new Set(["mif1", "msf1"])
+
+function isobmffType(bytes: Uint8Array) {
+  if (bytes.length < 16) return undefined
+  const boxSize =
+    ((bytes[0] ?? 0) * 0x1_00_00_00 +
+      ((bytes[1] ?? 0) << 16) +
+      ((bytes[2] ?? 0) << 8) +
+      (bytes[3] ?? 0)) >>>
+    0
+  if (boxSize < 16 || boxSize > bytes.length) return undefined
+  const box = Buffer.from(bytes.subarray(0, boxSize)).toString("latin1")
+  if (!box.startsWith("ftyp", 4)) return undefined
+  const major = box.slice(8, 12)
+  if (heicBrands.has(major)) return "heic"
+  if (avifBrands.has(major)) return "avif"
+  const compatible: string[] = []
+  for (let offset = 16; offset + 4 <= boxSize; offset += 4) {
+    compatible.push(box.slice(offset, offset + 4))
+  }
+  if (compatible.some((brand) => heicBrands.has(brand))) return "heic"
+  if (compatible.some((brand) => avifBrands.has(brand))) return "avif"
+  if (
+    heifFallbackBrands.has(major) ||
+    compatible.some((brand) => heifFallbackBrands.has(brand))
+  ) {
+    return "heic"
+  }
+  return undefined
+}
+
 function typeOf(bytes: Uint8Array) {
-  const head = Buffer.from(bytes.subarray(0, 64)).toString("latin1")
+  const head = Buffer.from(bytes.subarray(0, 12)).toString("latin1")
   if (head.startsWith("\u00FF\u00D8\u00FF")) return "jpeg"
   if (head.startsWith("\u0089PNG\r\n\u001A\n")) return "png"
   if (head.startsWith("RIFF") && head.startsWith("WEBP", 8)) return "webp"
-  if (!head.startsWith("ftyp", 4)) return undefined
-  if (/avi[fs]/.test(head)) return "avif"
-  return /hei[cfmsx]|hev[cmsx]|mif1|msf1/.test(head) ? "heic" : undefined
+  return isobmffType(bytes)
 }
 
 async function writeWhole(file: string, bytes: Uint8Array) {

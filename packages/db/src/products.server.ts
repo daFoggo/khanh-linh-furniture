@@ -4,7 +4,6 @@ import {
   eq,
   getTableColumns,
   notInArray,
-  type SQLWrapper,
   sql,
 } from "drizzle-orm"
 import { DatabaseError } from "pg"
@@ -25,8 +24,7 @@ import {
   variant,
 } from "./schema.server.ts"
 
-const temporaryName = (id: SQLWrapper) => sql`chr(1) || ${id}`
-const isTemporary = (name: SQLWrapper) => sql`starts_with(${name}, chr(1))`
+const temporaryName = () => sql`chr(1) || gen_random_uuid()`
 
 export function readProduct(db: Db | Tx, id: number) {
   return "$client" in db
@@ -115,10 +113,7 @@ async function saveColours(
 ) {
   const ofProduct = eq(colour.productId, productId)
   const saved = await tx.select().from(colour).where(ofProduct)
-  await tx
-    .update(colour)
-    .set({ name: temporaryName(colour.id) })
-    .where(ofProduct)
+  await tx.update(colour).set({ name: temporaryName() }).where(ofProduct)
   const { kept, added } = splitSaved(
     saved,
     colours.map(({ id, name, hex, hue }, position) => ({
@@ -130,32 +125,37 @@ async function saveColours(
       position,
     }))
   )
-  if (kept.length > 0)
-    await tx
-      .insert(colour)
-      .overridingSystemValue()
-      .values(kept)
-      .onConflictDoUpdate({
-        target: colour.id,
-        set: {
-          name: sql`excluded.name`,
-          hex: sql`excluded.hex`,
-          hue: sql`excluded.hue`,
-          position: sql`excluded.position`,
-        },
-      })
-  if (added.length > 0) await tx.insert(colour).values(added)
-  const rows = await tx.select().from(colour).where(ofProduct)
-  return new Map(rows.map((row) => [row.name, row.id]))
+  const keptRows =
+    kept.length > 0
+      ? await tx
+          .insert(colour)
+          .overridingSystemValue()
+          .values(kept)
+          .onConflictDoUpdate({
+            target: colour.id,
+            set: {
+              name: sql`excluded.name`,
+              hex: sql`excluded.hex`,
+              hue: sql`excluded.hue`,
+              position: sql`excluded.position`,
+            },
+          })
+          .returning({ id: colour.id, name: colour.name })
+      : []
+  const addedRows =
+    added.length > 0
+      ? await tx
+          .insert(colour)
+          .values(added)
+          .returning({ id: colour.id, name: colour.name })
+      : []
+  return new Map([...keptRows, ...addedRows].map((row) => [row.name, row.id]))
 }
 
 async function saveSizes(tx: Tx, productId: number, sizes: Product["sizes"]) {
   const ofProduct = eq(size.productId, productId)
   const saved = await tx.select().from(size).where(ofProduct)
-  await tx
-    .update(size)
-    .set({ name: temporaryName(size.id) })
-    .where(ofProduct)
+  await tx.update(size).set({ name: temporaryName() }).where(ofProduct)
   const { kept, added } = splitSaved(
     saved,
     sizes.map(({ id, name, width, depth, height }, position) => ({
@@ -168,24 +168,32 @@ async function saveSizes(tx: Tx, productId: number, sizes: Product["sizes"]) {
       position,
     }))
   )
-  if (kept.length > 0)
-    await tx
-      .insert(size)
-      .overridingSystemValue()
-      .values(kept)
-      .onConflictDoUpdate({
-        target: size.id,
-        set: {
-          name: sql`excluded.name`,
-          width: sql`excluded.width`,
-          depth: sql`excluded.depth`,
-          height: sql`excluded.height`,
-          position: sql`excluded.position`,
-        },
-      })
-  if (added.length > 0) await tx.insert(size).values(added)
-  const rows = await tx.select().from(size).where(ofProduct)
-  return new Map(rows.map((row) => [row.name, row.id]))
+  const keptRows =
+    kept.length > 0
+      ? await tx
+          .insert(size)
+          .overridingSystemValue()
+          .values(kept)
+          .onConflictDoUpdate({
+            target: size.id,
+            set: {
+              name: sql`excluded.name`,
+              width: sql`excluded.width`,
+              depth: sql`excluded.depth`,
+              height: sql`excluded.height`,
+              position: sql`excluded.position`,
+            },
+          })
+          .returning({ id: size.id, name: size.name })
+      : []
+  const addedRows =
+    added.length > 0
+      ? await tx
+          .insert(size)
+          .values(added)
+          .returning({ id: size.id, name: size.name })
+      : []
+  return new Map([...keptRows, ...addedRows].map((row) => [row.name, row.id]))
 }
 
 const idOf = (ids: Map<string, number>, name: string) => {
@@ -256,12 +264,25 @@ async function saveParts(
         })
       )
     )
+  const keptColourIds = [...colourIds.values()]
   await tx
     .delete(colour)
-    .where(and(eq(colour.productId, productId), isTemporary(colour.name)))
+    .where(
+      keptColourIds.length > 0
+        ? and(
+            eq(colour.productId, productId),
+            notInArray(colour.id, keptColourIds)
+          )
+        : eq(colour.productId, productId)
+    )
+  const keptSizeIds = [...sizeIds.values()]
   await tx
     .delete(size)
-    .where(and(eq(size.productId, productId), isTemporary(size.name)))
+    .where(
+      keptSizeIds.length > 0
+        ? and(eq(size.productId, productId), notInArray(size.id, keptSizeIds))
+        : eq(size.productId, productId)
+    )
 }
 
 async function readSaved(tx: Tx, id: number) {

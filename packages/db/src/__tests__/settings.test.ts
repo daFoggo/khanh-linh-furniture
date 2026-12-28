@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { expect, test } from "vite-plus/test"
 
 import { setting } from "../schema.server.ts"
+import { settingsSchema } from "../settings.ts"
 import { readSettings } from "../settings.server.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -47,4 +48,49 @@ test("the settings are read whole or not at all", async () => {
     .set({ value: { privacy: "" } })
     .where(eq(setting.key, "legal"))
   await expect(readSettings(db)).rejects.toThrow("complaints")
+})
+
+test("settings refuse control characters, keeping newlines and tabs in legal texts", async () => {
+  expect(
+    settingsSchema.safeParse({
+      ...values,
+      seller: { ...values.seller, name: "Khánh\nLinh" },
+    }).success
+  ).toBe(false)
+  expect(
+    settingsSchema.safeParse({
+      ...values,
+      seller: { ...values.seller, name: "Khánh\tLinh" },
+    }).success
+  ).toBe(false)
+  expect(
+    settingsSchema.safeParse({
+      ...values,
+      seller: { ...values.seller, address: "Số 1\u0001Hà Nội" },
+    }).success
+  ).toBe(false)
+  const legalWithTab = {
+    privacy: "Đoạn 1.\tChi tiết\n\nĐoạn 2.",
+    complaints: "Bước 1.\tGọi Zalo\r\nBước 2.",
+  }
+  expect(
+    settingsSchema.safeParse({
+      ...values,
+      legal: legalWithTab,
+    }).success
+  ).toBe(true)
+  const { db } = await createTestDb()
+  await db.insert(setting).values(
+    Object.entries({ ...values, legal: legalWithTab }).map(([key, value]) => ({
+      key,
+      value,
+    }))
+  )
+  expect(await readSettings(db)).toEqual({ ...values, legal: legalWithTab })
+  expect(
+    settingsSchema.safeParse({
+      ...values,
+      legal: { ...values.legal, privacy: "Đoạn\u00011." },
+    }).success
+  ).toBe(false)
 })

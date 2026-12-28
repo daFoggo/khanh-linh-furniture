@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto"
 
-import { and, eq, gt, isNull, lt, sql } from "drizzle-orm"
+import { and, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm"
 
 import type { Db } from "./client.server.ts"
 import { session, user } from "./schema.server.ts"
@@ -28,9 +28,7 @@ export const startSession = (
       )
       .for("share")
     if (!active) return undefined
-    await tx
-      .delete(session)
-      .where(and(eq(session.userId, id), lt(session.expiresAt, sql`now()`)))
+    await tx.delete(session).where(lt(session.expiresAt, sql`now()`))
     const token = randomBytes(32).toString("base64url")
     await tx.insert(session).values({
       tokenHash: hashToken(token),
@@ -63,6 +61,11 @@ export async function findSession(
   return found
 }
 
-export async function endSession(db: Db, token: string) {
-  await db.delete(session).where(eq(session.tokenHash, hashToken(token)))
+export async function endSessions(db: Db, tokens: readonly string[]) {
+  if (tokens.length === 0) return
+  await db
+    .delete(session)
+    .where(inArray(session.tokenHash, tokens.map(hashToken)))
 }
+
+export const endSession = (db: Db, token: string) => endSessions(db, [token])

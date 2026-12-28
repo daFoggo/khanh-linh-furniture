@@ -11,7 +11,8 @@ import {
 } from "../session"
 
 const hasEnded = vi.hoisted(() => vi.fn<() => boolean>(() => false))
-vi.mock("../instance.server", () => ({ auth: { hasEnded } }))
+const clearEnded = vi.hoisted(() => vi.fn<() => void>())
+vi.mock("../instance.server", () => ({ auth: { hasEnded, clearEnded } }))
 const setResponseHeader = vi.hoisted(() =>
   vi.fn<(name: string, value: string) => void>()
 )
@@ -54,6 +55,7 @@ test.each([
   [{ Accept: "text/html" }, "/projects?page=2"],
   [{}, undefined],
 ])("a guest who sent %j comes back to %s", async (headers, path) => {
+  clearEnded.mockReset()
   const request = new Request("https://app.test/projects?page=2", {
     headers: new Headers(Object.entries(headers)),
   })
@@ -68,6 +70,7 @@ test.each([
   await expect(result).rejects.toMatchObject({
     options: { to: "/login", search: { redirect: path } },
   })
+  expect(clearEnded).toHaveBeenCalledTimes(1)
 })
 
 function callFrom(headers: HeadersInit) {
@@ -132,6 +135,7 @@ test("staffRoute answers 401 JSON for a guest without calling next or reading th
     },
     { highWaterMark: 0 }
   )
+  clearEnded.mockReset()
   const next = vi.fn<() => unknown>()
   const init: RequestInit & { duplex: "half" } = {
     method: "POST",
@@ -146,6 +150,7 @@ test("staffRoute answers 401 JSON for a guest without calling next or reading th
     context: { session: null },
   })
   expect(next).not.toHaveBeenCalled()
+  expect(clearEnded).not.toHaveBeenCalled()
   expect(request.bodyUsed).toBe(false)
   expect(bodyRead).toBe(false)
   if (!(response instanceof Response)) throw new Error("expected a Response")

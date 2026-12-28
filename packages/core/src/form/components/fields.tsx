@@ -14,11 +14,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
-import { Textarea } from "@workspace/ui/components/textarea"
 import { useId, useState } from "react"
 import type { ChangeEvent, ComponentProps, ReactNode } from "react"
 
@@ -27,13 +22,16 @@ const { fieldContext, formContext, useFieldContext, useFormContext } =
 
 export { fieldContext, formContext, useFormContext }
 
-type TextInput = HTMLInputElement | HTMLTextAreaElement
+type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 type TextProps = { label: string; hint?: string } & Pick<
   ComponentProps<"input">,
   "autoComplete" | "maxLength" | "placeholder"
 >
 
-function useTextField(fullHint: string | undefined, hintIsTheRule = false) {
+export function useFieldControl<Element extends FieldElement>(
+  fullHint: string | undefined,
+  hintIsTheRule = false
+) {
   const field = useFieldContext<string>()
   const id = useId()
   const { errors, isValid } = field.state.meta
@@ -51,9 +49,9 @@ function useTextField(fullHint: string | undefined, hintIsTheRule = false) {
     input: {
       id,
       name: field.name,
-      ref: (input: TextInput | null) => {
-        if (input && input.value !== field.state.value) {
-          field.handleChange(input.value)
+      ref: (element: Element | null) => {
+        if (element && element.value !== field.state.value) {
+          field.handleChange(element.value)
         }
       },
       value: field.state.value,
@@ -66,14 +64,14 @@ function useTextField(fullHint: string | undefined, hintIsTheRule = false) {
         field.handleBlur()
         setLeftFilled(field.state.value !== "")
       },
-      onChange: (event: ChangeEvent<TextInput>) => {
+      onChange: (event: ChangeEvent<Element>) => {
         field.handleChange(event.target.value)
       },
     },
   }
 }
 
-function LabelledField({
+export function LabelledField({
   id,
   label,
   hint,
@@ -102,25 +100,11 @@ export function TextField({
   type = "text",
   ...props
 }: TextProps & { type?: "text" | "email" }) {
-  const { errors, hint, input } = useTextField(fullHint)
+  const { errors, hint, input } = useFieldControl<HTMLInputElement>(fullHint)
 
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
       <Input {...props} {...input} type={type} />
-    </LabelledField>
-  )
-}
-
-export function TextareaField({
-  label,
-  hint: fullHint,
-  ...props
-}: Pick<TextProps, "label" | "hint" | "maxLength">) {
-  const { errors, hint, input } = useTextField(fullHint)
-
-  return (
-    <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
-      <Textarea {...props} {...input} />
     </LabelledField>
   )
 }
@@ -132,7 +116,10 @@ export function PasswordField({
   hideLabel,
   ...props
 }: TextProps & { showLabel: string; hideLabel: string }) {
-  const { errors, hint, input } = useTextField(fullHint, true)
+  const { errors, hint, input } = useFieldControl<HTMLInputElement>(
+    fullHint,
+    true
+  )
   const [isShown, setIsShown] = useState(false)
   const hydrated = useHydrated()
 
@@ -161,43 +148,6 @@ export function PasswordField({
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-    </LabelledField>
-  )
-}
-
-export function ChoiceField({
-  label,
-  choices,
-}: {
-  label: string
-  choices: { value: string; label: string }[]
-}) {
-  const field = useFieldContext<string>()
-  const id = useId()
-
-  return (
-    <LabelledField
-      id={id}
-      label={label}
-      hint={undefined}
-      errors={field.state.meta.errors}
-    >
-      <NativeSelect
-        id={id}
-        name={field.name}
-        value={field.state.value}
-        aria-invalid={!field.state.meta.isValid}
-        onBlur={field.handleBlur}
-        onChange={(event) => {
-          field.handleChange(event.target.value)
-        }}
-      >
-        {choices.map((choice) => (
-          <NativeSelectOption key={choice.value} value={choice.value}>
-            {choice.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
     </LabelledField>
   )
 }

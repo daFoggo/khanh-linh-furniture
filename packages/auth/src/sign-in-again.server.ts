@@ -11,11 +11,13 @@ export function signInAgain() {
     request && wantsPage(request) ? new URL(request.url) : {}
   const isWrite = request?.method === "POST"
   const path = request?.headers.get("X-Return-To") ?? pathname + search
+  const error = isWrite || auth.hasEnded() ? "ended" : undefined
+  auth.clearEnded()
   return redirect({
     to: "/login",
     search: {
       redirect: path ? safeReturnTo(path) : undefined,
-      error: isWrite || auth.hasEnded() ? "ended" : undefined,
+      error,
     },
   })
 }

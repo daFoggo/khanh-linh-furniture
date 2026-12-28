@@ -1,8 +1,8 @@
-import { createAppForm } from "@workspace/core/form/create-app-form"
+import { createEditingForm } from "@workspace/core/form/create-editing-form"
 
 import { m } from "@/paraglide/messages"
 
-export const { useAppForm, fieldErrors } = createAppForm({
+export const { useAppForm, fieldErrors } = createEditingForm({
   required: m.form_required,
   tooShort: m.form_too_short,
   tooLong: m.form_too_long,

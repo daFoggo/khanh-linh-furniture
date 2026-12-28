@@ -14,10 +14,12 @@ import { FormError } from "@/components/form-error"
 import { m } from "@/paraglide/messages"
 import { changePasswordMutation } from "../queries"
 import { passwordChangeSchema } from "../schemas"
+import type { PasswordChange } from "../schemas"
 
 const refused = (error: unknown) =>
-  fieldErrors<"current">(error, {
+  fieldErrors<keyof PasswordChange>(error, {
     current: { wrong_password: m.password_wrong() },
+    next: {},
   })
 
 const failure = (error: unknown) =>
