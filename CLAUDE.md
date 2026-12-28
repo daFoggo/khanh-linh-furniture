@@ -11,14 +11,16 @@ The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `600a377`
 - Fix a fault where it comes from. When a review, a correction, `reflect` or your own work shows that the cause is in the kit or in the sdlc plugin, not in this shop, send a subagent to fix it there in the same session:
   - The clones are beside this repo: `../tanstart-kit` and `../ai-native-sdlc`. Never edit a copy under `plugins/cache`.
   - The subagent works in its own git worktree on a new branch, follows that repo's rules and sdlc lane, and commits there. Give it the evidence, not your fix. Keep building here meanwhile.
-  - Pushing, merging and releasing there need the owner's word: list the waiting branches at the end of your report.
+  - The main agent pushes that branch, opens the pull request and merges it by the rule on pushing below.
   - Name the upstream branch or commit as the guard in the line of `docs/sdlc/lessons.md`. Bring a fix of the kit in here once it is on its `main`.
 - Use pnpm, and `pnpm dlx` for one-off tools.
 - Verify with `pnpm check && pnpm knip && pnpm test`; each exits 0. CI also runs `pnpm test:e2e`, so run it when a route, a server function or the router changes.
 - Before you change or review a file that others import, run `pnpm graph impact <file>`. It changes no tracked file, and it counts every import except the few that its last line names, so do not rebuild its list by searching. For the uses of one name, use `git grep`. [Details](docs/project-structure.md#see-what-a-change-reaches).
 - Check an API in the current docs or the installed package before you use it. These libraries change fast.
 - TanStack ships skills with the installed version; load them as described below. When one disagrees with this repo's docs or lint, the repo wins.
-- Use Conventional Commits without attribution lines. Commit a change once its checks pass and its review is closed. Push only when asked.
+- Use Conventional Commits without attribution lines. Commit a change once its checks pass and its review is closed.
+- The owner decided on 2026-12-28, for this repo, the kit and the sdlc plugin: push a branch, open a pull request, and merge it once its review is closed and CI is green. Never push to `main` directly or merge on a red CI.
+- The owner delegated the approval of each stage's spec and the choice of looks that `prototype/` does not have. Stop only when the spec of version one turns out wrong, or a Must is still open after the third review.
 
 <!-- intent-skills:start -->
 
