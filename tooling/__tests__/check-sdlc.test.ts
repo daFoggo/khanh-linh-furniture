@@ -106,6 +106,10 @@ const madeOn = (on: string, row = "| 1 | PASS | `pnpm test` |") =>
 const withSpec = (text: string) =>
   judge({ [review]: "" }, { others: { [spec]: text } })
 
+const lists = (text: string) =>
+  judge({ [spec]: `Different from what the owner asked: nothing.${text}` })
+const seen = "\n\n## Thứ có sẵn đã xem\n\nKhông có gì hợp.\n"
+
 describe("a new page", () => {
   const owes = "needs a row in `## Screens`"
 
@@ -224,7 +228,7 @@ describe("a new record", () => {
   })
 
   test("a new spec says where it differs from the request", () => {
-    const say = (text: string) => judge({ [spec]: text })
+    const say = (text: string) => judge({ [spec]: text + seen })
     expect(say("# Spec")).toContain("Different from what the owner asked:")
     expect(say("Different from what the owner asked:\n\nMore")).toBeDefined()
     expect(say("**Different from what the owner asked:** ")).toBeDefined()
@@ -235,6 +239,17 @@ describe("a new record", () => {
       say("Points: 0. Different from what the owner asked: nothing.")
     ).toBeUndefined()
     expect(judge({ [spec]: "# Spec" }, { added: [] })).toBeUndefined()
+  })
+
+  test("a new spec says what already exists", () => {
+    const owes = "## Thứ có sẵn đã xem"
+    expect(lists("")).toContain(owes)
+    expect(lists("\n\n## Thứ có sẵn đã xem\n\n## Next\n\nText")).toContain(owes)
+    expect(lists("\n\n## Thứ có sẵn đã xem:\n")).toContain(owes)
+    expect(lists("\n\n## Thứ có sẵn đã xem\n\n<!-- todo\n-->\n")).toContain(
+      owes
+    )
+    expect(lists(seen)).toBeUndefined()
   })
 })
 

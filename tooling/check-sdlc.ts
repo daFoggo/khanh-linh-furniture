@@ -139,13 +139,23 @@ function recordProblems(file: string, { read }: Commit) {
 
 function specProblems({ added, read }: Commit) {
   const line = "Different from what the owner asked:"
+  const title = "Thứ có sẵn đã xem"
   return added
     .filter((file) => spec.test(file))
-    .filter((file) => !new RegExp(`${line}[ *]*[^\\s*]`).test(read(file) ?? ""))
-    .map(
-      (file) =>
-        `${file} needs the line "${line}" with what differs, or "nothing".`
-    )
+    .flatMap((file) => {
+      const text = read(file) ?? ""
+      const problems: string[] = []
+      if (!new RegExp(`${line}[ *]*[^\\s*]`).test(text))
+        problems.push(
+          `${file} needs the line "${line}" with what differs, or "nothing".`
+        )
+      const seen = section(text, title).replace(/^.*/, "")
+      if (!seen.replaceAll(/<!--[\s\S]*?-->/g, "").trim())
+        problems.push(
+          `${file} needs \`## ${title}\`: what the framework, the installed libraries, the skills and the official docs already offer for this, used or not, and why.`
+        )
+      return problems
+    })
 }
 
 function reviewProblems({ files, message }: Commit, records: string[]) {
