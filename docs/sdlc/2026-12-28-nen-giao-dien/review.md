@@ -53,6 +53,7 @@ Giữ cách không tải trước: chữ đọc được sớm hơn, và lúc đ
 | `tooling/__tests__/css-sources.test.ts`, không lấy CSS của prototype | thêm `@import` tới `prototype/design/css/style.css` trong `apps/web/src/styles.css`                                                                                                                                                                                                        | "no CSS takes a file of the prototype"                                                                                                                                                                                                                                                                          |
 | `packages/ui/gallery/gallery.spec.ts`, phần 3b                       | bỏ lần lượt: `--ring` trong `surface-inverse`; `slashed` và `forced-color-adjust-none` của `Swatch`; vòng theo radio; chuyển động `clip-path`; viền của `Shape` ở forced colors; nền mực của `secondary`; `--tone-2` mặc định; luật tắt chuyển động; rồi cắt chính liên kết bao quanh hình | mỗi lần đúng test canh phần đó đỏ; trước khi có code cả 9 test đỏ                                                                                                                                                                                                                                               |
 | `packages/ui/gallery/gallery.spec.ts`, sau audit của 3b              | chạy trước khi sửa                                                                                                                                                                                                                                                                         | quầng trắng quanh chấm, cỡ hình khi chọn và khi nhấn, vòng focus ở forced colors: 3 test đỏ                                                                                                                                                                                                                     |
+| `packages/ui/gallery/gallery.spec.ts`, sau R1 của 3b                 | chạy trước khi sửa; rồi bỏ riêng `#locked-wins`, và trả `background-color` về `ease-springy`                                                                                                                                                                                               | nút `secondary` đang chọn và bị khóa, nút `link` khóa, hai hình trong liên kết khóa đổi vẻ dưới chuột; màu của hình nảy                                                                                                                                                                                         |
 
 ## R1
 
@@ -156,7 +157,7 @@ Ngày 29/12/2026, phần 1 đến 3 chuyển từ `1f28e28` sang `2c42a06`. Mã 
 
 ## Phần 3b, 29/12/2026
 
-Chưa có review riêng: plan đặt một R1 cho phần 3b đến 7 sau khi 7b vào main. Phần này đóng bằng audit của `ui-flow`, một agent mới, `better-ui` và `better-accessibility`. 9 điểm:
+Audit của `ui-flow` chạy trước R1: một agent mới, `better-ui` và `better-accessibility`. 9 điểm:
 
 1. Vòng focus mất trên nút đang chọn ở forced colors nền tối: đã sửa ở `button` và `toggle`. Lỗi có từ phần 3.
 2. Quầng trắng 2px quanh mọi chấm màu: đã sửa.
@@ -171,3 +172,16 @@ Chưa có review riêng: plan đặt một R1 cho phần 3b đến 7 sau khi 7b 
 CSS nặng thêm 3,6 KB vì `Shape` mang đủ mười hình: loại hàng nào dùng hình nào là dữ liệu. Trang chủ còn 16.285 byte tới mức 200.000.
 
 Kiểm trên nền `40f7e0e`: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0 (tooling 355 qua, 25 bỏ qua); với `E2E_PORT=4273`: web 213 qua, trang mẫu 97 qua, 3 bỏ qua vì chỉ Chromium giả được forced colors. Không thử: iPad thật, trình đọc màn hình thật, Firefox.
+
+### R1 của phần 3b
+
+Base: `40f7e0e`. Snapshot: `ee30d9f`. Counts: 1 Must, 0 Should, 1 Minor.
+
+1. **Must**, `button.tsx`: `secondary` vừa đang chọn vừa bị khóa đổi sang `inverse-hover` khi rê, chữ còn khoảng 1,4:1. Đã sửa ở gốc: `data-disabled` trong `globals.css` mang trọng số của một id không tồn tại, nên không cặp trạng thái nào thắng được nó, ở mọi component. Test "a locked control looks the same under the mouse, also when it is chosen" nay quét mọi control bị khóa của mục Nút và Hình thay cho năm tên. Nó tìm thêm hai chỗ cùng kiểu, đã sửa: gạch chân của nút `link` khóa dịch khi rê, và `Shape` trong liên kết khóa vẫn đổi hình, co lại khi nhấn.
+2. **Minor**, `shape.tsx`: màu nền nảy quá đích. Đã sửa: `transition-shape` cho màu `ease-out` 200 ms, hình, góc xoay và cỡ vẫn nảy. Đúng cả khi máy tắt chuyển động.
+
+Quyết định của người giữ nhánh chính: liên kết lọc đang chọn không bao giờ bị khóa, kể cả khi không còn món. Ghi ở mục 10 của spec, và ở phần để lại cho chặng 3 của plan.
+
+Hai test đọc trang quá sớm trên WebKit cũng được sửa: cỡ chữ theo màn hình nay chờ trang xếp lại, đường cong đọc từ kiểu đã tính thay vì từ chuyển động đang chạy.
+
+Kiểm sau khi sửa: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0 (tooling 355 qua, 25 bỏ qua); với `E2E_PORT=4273`: web 213 qua, trang mẫu 91 qua, 3 bỏ qua. Trang mẫu ít test hơn trước vì một test quét mọi control khóa thay cho mỗi tên một test.

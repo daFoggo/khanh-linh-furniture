@@ -76,7 +76,7 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - Test that proves it: `cutout.test.ts` viết trước, với số tính tay cho ảnh 800 × 1200 và 1600 × 900: khung 0, 0, 1000, 1000 giữ đúng tỉ lệ ảnh, khung lệch thì góc khung trùng góc hộp. Không so với `prototype/`. `products.spec.ts`: ảnh đo trên màn hình không méo; năm kiểu giá trong cây accessibility; giá chín chữ số ở 320px và chữ 200% xuống dòng; nhãn giảm lớn theo chữ; nút xem nhanh khóa thì ảnh không xám đi; thứ tự Tab trên Chromium trùng thứ tự mắt trong lưới có ô rộng.
 - Đóng ui-flow: có, cạnh `mau.html#c-the`, `#c-gia`. Skill audit: `better-layout`, `better-typography`, `better-accessibility`.
 - Standards: `docs/ui.md`; `docs/testing.md`.
-- Để lại cho chặng 3: hàm tính ô rộng và trang 24 món nằm trong `apps/web`, vì chỉ máy chủ biết danh sách và cách sắp. Trang mẫu đặt sẵn `span`. e2e của danh mục kiểm `aria-current` của liên kết lọc, và sắp xếp khi tắt JavaScript vẫn giữ bộ lọc.
+- Để lại cho chặng 3: hàm tính ô rộng và trang 24 món nằm trong `apps/web`, vì chỉ máy chủ biết danh sách và cách sắp. Trang mẫu đặt sẵn `span`. e2e của danh mục kiểm `aria-current` của liên kết lọc, liên kết lọc đang chọn mà không còn món vẫn bấm được để bỏ lọc, và sắp xếp khi tắt JavaScript vẫn giữ bộ lọc.
 
 ### 5. Chọn màu, chọn cỡ, dải ảnh món
 
@@ -154,7 +154,7 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - `review.md` và `lessons.md` là hai tệp ai cũng thêm dòng, vì hook đòi. Khi merge thì giữ dòng của cả hai bên.
 - Mỗi worktree đặt `E2E_PORT` riêng, cách nhau 100: 4273, 4373, 4473. Trang mẫu lấy cổng đó cộng 90.
 - Thứ tự merge: 4, 6, 7a, 5, rồi 7b.
-- Review là của cả thay đổi, không của từng phần. R1 đọc từ commit cuối của `nen-giao-dien` (phần 1 đến 3 trên nền chặng 2) sau khi 7b merge; phần 1 đến 3 đã khép.
+- Review: 3b có R1 riêng (Base `40f7e0e`). Phần 4, 5, 6, 7a, 7b mỗi PR một R1, tối đa hai lượt hẹp sau đó. Phần 1 đến 3 đã khép.
 
 ## Risks
 

@@ -6,11 +6,34 @@ export const style = (locator: Locator, name: string) =>
     name
   )
 
+export const easingOf = (control: Locator, property: string) =>
+  control.evaluate((node, name) => {
+    const { transitionProperty, transitionTimingFunction } =
+      getComputedStyle(node)
+    const curves =
+      transitionTimingFunction.match(/[\w-]+(?:\([^()]*\))?/g) ?? []
+    const place = transitionProperty.split(", ").indexOf(name)
+    return place < 0 ? "none" : curves[place % curves.length]
+  }, property)
+
 export const looksOf = (control: Locator) =>
-  control.evaluate((node) => {
-    const { backgroundColor, color, borderRadius } = getComputedStyle(node)
-    return { backgroundColor, color, borderRadius }
-  })
+  control.evaluate((node) =>
+    [node, ...node.querySelectorAll("*")].map((part) => {
+      const look = getComputedStyle(part)
+      return [
+        look.backgroundColor,
+        look.color,
+        look.borderTopColor,
+        look.borderRadius,
+        look.boxShadow,
+        look.textUnderlineOffset,
+        look.opacity,
+        look.scale,
+        look.rotate,
+        look.clipPath,
+      ].join("; ")
+    })
+  )
 
 export const heights = {
   comfortable: { sm: 44, default: 48, lg: 56 },

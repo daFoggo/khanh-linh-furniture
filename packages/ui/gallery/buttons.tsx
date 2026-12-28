@@ -233,6 +233,38 @@ export function Buttons() {
           Đang bày
         </Toggle>
       </Row>
+      <Row name="Đang chọn và bị khóa">
+        {variants.map(([variant]) => (
+          <Button key={variant} variant={variant} aria-pressed disabled>
+            {`Kiểu ${variant}`}
+          </Button>
+        ))}
+        {(["secondary", "outline", "ghost"] as const).map((variant) => (
+          <ButtonLink
+            key={variant}
+            variant={variant}
+            aria-current="true"
+            render={<LockedLink />}
+          >
+            {`Liên kết ${variant}`}
+          </ButtonLink>
+        ))}
+        <Toggle disabled defaultPressed>
+          Bật tắt
+        </Toggle>
+        <Toggle variant="like" aria-label="Lưu đèn" disabled defaultPressed>
+          <IconHeart aria-hidden="true" />
+        </Toggle>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Đỏ"
+          aria-pressed
+          disabled
+        >
+          <Swatch color={colors[0].color} />
+        </Button>
+      </Row>
       <Row name="Chip">
         <ToggleGroup multiple defaultValue={["cam"]} aria-label="Màu">
           {["Vàng, cam", "Xanh lá", "Trắng, kem"].map((name, index) => (
