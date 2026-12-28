@@ -160,8 +160,17 @@ const nested = [
 ] as const
 
 test("a corner runs parallel to the corner around it", async ({ page }) => {
-  const uneven = () =>
-    page.evaluate(
+  const uneven = async () => {
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document
+            .getAnimations()
+            .some((animation) => animation instanceof CSSTransition)
+        )
+      )
+      .toBe(false)
+    return page.evaluate(
       (pairs) =>
         pairs.flatMap(([outside, inside]) =>
           [...document.querySelectorAll(outside)].flatMap((outer) => {
@@ -184,6 +193,7 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
         ),
       nested
     )
+  }
   await page.goto("/login?redirect=/dashboard/accounts")
   await expect(page.getByLabel("Email")).toBeEnabled()
   expect.soft(await uneven()).toEqual([])
