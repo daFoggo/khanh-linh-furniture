@@ -1,0 +1,21 @@
+# Review: Giao diện sạch
+
+Status: open
+
+Look chosen: A, 5 of its 6 votes (B 2 to 0, D 2 to 0, C 1 to 1); taken from the others: the soft grey behind the open page in the menu, and the grey tile behind a product photo, which the design already has.
+
+## Compare
+
+Sáu màn, mỗi bản một agent mới, hai hãng. Người chấm không dựng bản nào, xem ảnh ghép ở 1280 và 390 px; lượt sau đổi bên và đổi hãng. Người chấm chưa qua bài thử của `ui-flow` (8 trên 10 cặp), nên phiếu là lời khuyên.
+
+| Cặp                                                 | Lượt 1 (Claude) | Lượt 2 (Gemini, đổi bên) | Kết quả |
+| --------------------------------------------------- | --------------- | ------------------------ | ------- |
+| A, nét mảnh, với B, mảng màu                        | A               | A                        | A       |
+| B với C, mặt trắng trên nền nhạt                    | C               | C                        | C       |
+| C với A                                             | A               | C                        | hòa     |
+| A với D (A, nút tròn, nút phụ và chip là mảng nhạt) | A               | A                        | A       |
+
+Lý do lặp lại: B lặp nút xanh dưới từng món và có khay quanh hàng; C còn nền xám quanh hộp trắng, đúng thứ chủ dự án chê; D nhiều mảng xám hơn A.
+
+Ruling: nút giữ hình tròn dù phiếu nghiêng về góc nhỏ của A — chủ dự án đã chốt vẻ của `prototype/design/DESIGN.md`, và hai trang họ dẫn (M3, locodeck) đều dùng nút tròn — sai thì đổi một token, `--radius-control`.
+Ruling: chip giữ mảng nhạt, đang chọn màu mực — cùng lý do, và người chấm thấy nó rõ hơn viền mảnh của A — sai thì đổi một biến thể.
