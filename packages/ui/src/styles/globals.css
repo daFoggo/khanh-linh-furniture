@@ -11,24 +11,25 @@
 
 /* why: the site is light only; without this line the `dark:` classes of shadcn would follow the visitor's device */
 @custom-variant dark (&:is(.dark, .dark *));
-/* why: shadcn writes this one inside :where(), so any hover or active class beat it and a disabled button lit up under the mouse. It counts aria-disabled too, which the router sets on a link */
-@custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"]));
+/* why: shadcn writes this one inside :where(), so any hover or active class beat it and a disabled button lit up under the mouse. It counts aria-disabled too, which the router sets on a link. The id matches nothing: it only lends its weight, so that no pair of states, such as chosen and under the mouse, is stronger than locked */
+@custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"], #locked-wins));
 /* why: a filter is a link and a room is a button, so what is chosen comes in three ways */
 @custom-variant chosen (&:is([aria-current="page"], [aria-current="true"], [aria-pressed="true"]));
-/* The link or button around it is under the mouse, pressed, chosen or has the focus. */
+/* The link or button around it is under the mouse, pressed, chosen or has the focus. A locked one does not answer the mouse. */
 @custom-variant engaged {
   :is(a, button):is(
-      :active,
       :focus-visible,
       [aria-current="page"],
       [aria-current="true"],
-      [aria-pressed="true"]
+      [aria-pressed="true"],
+      :active:not(:disabled, [data-disabled], [aria-disabled="true"])
     )
     & {
     @slot;
   }
   @media (hover: hover) {
-    :is(a, button):hover & {
+    :is(a, button):hover:not(:disabled, [data-disabled], [aria-disabled="true"])
+      & {
       @slot;
     }
   }
@@ -1590,6 +1591,15 @@
     background-color 150ms var(--ease-out),
     border-color 150ms var(--ease-out),
     opacity 150ms var(--ease-out);
+}
+
+/* The color does not bounce. It stands third, where the rule for less motion at the end of this file has its background color. */
+@utility transition-shape {
+  transition:
+    clip-path 300ms var(--ease-springy),
+    rotate 300ms var(--ease-springy),
+    background-color 200ms var(--ease-out),
+    scale 300ms var(--ease-springy);
 }
 
 @utility corner {

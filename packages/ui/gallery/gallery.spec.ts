@@ -2,7 +2,14 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 import { setLargeText } from "../../../tooling/large-text"
-import { cutLabels, heights, looksOf, measureControls, style } from "./measure"
+import {
+  cutLabels,
+  easingOf,
+  heights,
+  looksOf,
+  measureControls,
+  style,
+} from "./measure"
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/")
@@ -79,8 +86,8 @@ for (const { width, title, heading, display, tile, pad, sec } of [
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    const [titlePx, headingPx, displayPx, corner, padPx, secPx] =
-      await Promise.all([
+    await expect(async () => {
+      const sizes = await Promise.all([
         style(page.locator("[data-size=title]"), "font-size"),
         style(page.locator("[data-size=heading]"), "font-size"),
         style(page.locator("[data-size=display]"), "font-size"),
@@ -88,9 +95,10 @@ for (const { width, title, heading, display, tile, pad, sec } of [
         style(page.locator("[data-space=pad]"), "width"),
         style(page.locator("[data-space=sec]"), "width"),
       ])
-    expect([titlePx, headingPx, displayPx, corner, padPx, secPx]).toEqual(
-      [title, heading, display, tile, pad, sec].map((size) => `${size}px`)
-    )
+      expect(sizes).toEqual(
+        [title, heading, display, tile, pad, sec].map((size) => `${size}px`)
+      )
+    }).toPass({ timeout: 5000 })
   })
 }
 
@@ -189,29 +197,31 @@ test("a button that sends keeps its size and the focus, and answers no second pr
   await expect(send).toHaveAttribute("aria-disabled", "true")
 })
 
-for (const name of [
-  "Mua ngay",
-  "Trang chủ",
-  "Xem chi tiết",
-  "Dưới 15 triệu",
-  "Hết hàng",
-  "Đang bày",
-]) {
-  test(`a disabled control looks the same under the mouse: ${name}`, async ({
-    page,
-  }) => {
-    const control = page
-      .locator("#nut [data-disabled]")
-      .and(page.getByRole("button", { name }))
-    await control.evaluate((node) => {
-      node.style.transition = "none"
-    })
-    const before = await looksOf(control)
+test("a locked control looks the same under the mouse, also when it is chosen", async ({
+  page,
+}) => {
+  await page.addStyleTag({ content: "* { transition: none !important }" })
+  const locked = page.locator(
+    ":is(#nut, #hinh) :is([data-disabled], [aria-disabled=true])"
+  )
+  expect(await locked.count()).toBeGreaterThanOrEqual(24)
+  for (const control of await locked.all()) {
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await page.mouse.move(0, 0)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    const [name, rest] = [await control.textContent(), await looksOf(control)]
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
     await control.hover({ force: true })
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    expect.soft(await looksOf(control), `hover: ${name}`).toEqual(rest)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
     await page.mouse.down()
-    expect(await looksOf(control)).toEqual(before)
-  })
-}
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    expect.soft(await looksOf(control), `press: ${name}`).toEqual(rest)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await page.mouse.up()
+  }
+})
 
 test("whatever cannot be pressed has the grey of a locked button", async ({
   page,
@@ -447,13 +457,7 @@ test("a shape changes under the mouse and under the focus, and stays changed whe
   ])
   expect(await style(shape, "clip-path")).toBe(rest)
   await link.hover()
-  expect(
-    await shape.evaluate((node) =>
-      node
-        .getAnimations()
-        .map((move) => move instanceof CSSTransition && move.transitionProperty)
-    )
-  ).toContain("clip-path")
+  expect(await easingOf(shape, "clip-path")).toMatch(/^linear/)
   await expect(shape).toHaveCSS("clip-path", active)
   await expect(shape).not.toHaveCSS("background-color", color)
   await page.mouse.move(0, 0)
@@ -466,6 +470,18 @@ test("a shape changes under the mouse and under the focus, and stays changed whe
     await cutOf(page, "cookie12")
   )
 })
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the color of a shape does not bounce, motion: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion })
+    const link = page.getByRole("link", { name: "Hình ghế" })
+    expect(await easingOf(shapeOf(link), "background-color")).toBe(
+      "cubic-bezier(0, 0, 0.2, 1)"
+    )
+  })
+}
 
 test("a shape changes at once when the visitor wants no motion", async ({
   page,

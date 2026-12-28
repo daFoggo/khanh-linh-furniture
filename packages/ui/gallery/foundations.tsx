@@ -91,6 +91,7 @@ type Kind = {
   active: ShapeName
   tone?: Tone
   current?: "page"
+  locked?: boolean
 }
 const kinds: Kind[] = [
   { name: "Hình sofa", tone: "sky", shape: "cookie4", active: "cookie6" },
@@ -105,6 +106,21 @@ const kinds: Kind[] = [
     current: "page",
   },
   { name: "Hình tất cả", shape: "circle", active: "cookie12" },
+  {
+    name: "Hình bị khóa",
+    tone: "sky",
+    shape: "cookie4",
+    active: "cookie6",
+    locked: true,
+  },
+  {
+    name: "Hình đang chọn và bị khóa",
+    tone: "leaf",
+    shape: "circle",
+    active: "cookie9",
+    current: "page",
+    locked: true,
+  },
 ]
 const rooms: Kind[] = [
   { name: "Hình phòng khách", shape: "circle", active: "cookie4" },
@@ -219,10 +235,11 @@ export function Foundations() {
           ))}
         </div>
         <div className={grid}>
-          {kinds.map(({ name, tone, current, ...kind }) => (
+          {kinds.map(({ name, tone, current, locked, ...kind }) => (
             <a
               key={name}
-              href="#hinh"
+              href={locked ? undefined : "#hinh"}
+              aria-disabled={locked}
               aria-current={current}
               className={cn(
                 tone && toneClasses[tone],

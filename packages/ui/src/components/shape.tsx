@@ -3,7 +3,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 /* why: an edge for forced colors. The cut takes a border away, so what is inside takes the same cut, 2 px further in */
 const shapeVariants = cva(
-  "block transition-[clip-path,background-color,rotate,scale] duration-300 ease-springy in-chosen:scale-110 in-[:is(a,button):active]:scale-95 forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none",
+  "block transition-shape in-chosen:scale-110 in-[:is(a,button):active:not([data-disabled],[aria-disabled=true])]:scale-95 forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none",
   {
     variants: {
       shape: {

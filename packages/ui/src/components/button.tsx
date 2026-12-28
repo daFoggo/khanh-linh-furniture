@@ -22,7 +22,7 @@ const buttonVariants = cva(
           "hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted data-disabled:bg-transparent chosen:bg-accent chosen:has-data-[slot=swatch]:bg-transparent",
         destructive:
           "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13",
-        link: "underline underline-offset-2 hover:underline-offset-4 forced-colors:border-0 data-disabled:bg-transparent",
+        link: "underline underline-offset-2 hover:underline-offset-4 forced-colors:border-0 data-disabled:bg-transparent data-disabled:underline-offset-2",
       },
       size: {
         default:
