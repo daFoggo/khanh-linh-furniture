@@ -1,7 +1,7 @@
 # The database of development, `pnpm test` and `pnpm test:e2e`: docker compose up -d --wait
 services:
   postgres:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_DB: khanh_linh
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only}
