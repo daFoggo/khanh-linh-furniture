@@ -1,6 +1,6 @@
 # Spec: Nền giao diện của Khánh Linh
 
-Status: draft. Source: chặng "Nền giao diện" trong [spec bản 1](../2026-12-28-ban-1/spec.md) và lời chủ dự án ngày 28/12/2026. Record: none
+Status: approved (28/12/2026, chủ dự án giao quyền tự duyệt spec từng chặng). Source: chặng "Nền giao diện" trong [spec bản 1](../2026-12-28-ban-1/spec.md) và lời chủ dự án ngày 28/12/2026. Record: none
 
 Số đo gốc, tài liệu đã đọc và nguồn trên web nằm ở [research.md](research.md).
 
@@ -490,5 +490,5 @@ Added, không ai yêu cầu: bật nén ở máy chủ, xóa 31 component thừa
 
 ## Open questions carried forward
 
-- Khi khách lọc theo màu, giá trên thẻ là giá thấp nhất của cả món hay của màu đang lọc? Đề nghị: của màu đang lọc, để không ghi giá mà màu đó không có. Chốt ở chặng 3.
+- Khi khách lọc theo màu, giá trên thẻ là giá thấp nhất của cả món hay của màu đang lọc? Đã chốt: của màu đang lọc, ghi ở mục 3 của spec bản 1.
 - Phím tắt và chuột phải trong dashboard: chờ nhân viên dùng thật rồi quyết.
