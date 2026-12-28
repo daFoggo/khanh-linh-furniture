@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto"
+import { existsSync } from "node:fs"
 import { mkdir, rename, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 
@@ -84,6 +85,10 @@ async function writeWhole(file: string, bytes: Uint8Array) {
   try {
     await writeFile(partial, bytes)
     await rename(partial, file)
+  } catch (error) {
+    const isTaken =
+      error instanceof Error && "code" in error && error.code === "EPERM"
+    if (!isTaken || !existsSync(file)) throw error
   } finally {
     await rm(partial, { force: true })
   }
