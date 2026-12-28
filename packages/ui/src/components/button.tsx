@@ -4,38 +4,37 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
+/* why: a spinner takes the place of the icon beside it. Without an icon it takes its room from both paddings, so the button keeps its width and its lines. A link has no padding to give: it takes no spinner */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border-2 border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:aria-[current=page]:bg-[SelectedItem]! forced-colors:aria-[current=page]:text-[SelectedItemText]! forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=true]:bg-[SelectedItem]! forced-colors:aria-[current=true]:text-[SelectedItemText]! forced-colors:aria-[current=true]:forced-color-adjust-none data-disabled:border-transparent data-disabled:bg-accent data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),black_10%)]",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
+        inverse:
+          "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-[current=page]:bg-accent dark:aria-[current=true]:bg-accent forced-colors:aria-[current=true]:bg-[SelectedItem]! forced-colors:aria-[current=true]:text-[SelectedItemText]! forced-colors:aria-[current=true]:forced-color-adjust-none",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border-foreground hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted aria-[current=page]:bg-inverse aria-[current=page]:text-inverse-foreground aria-[current=true]:bg-inverse aria-[current=true]:text-inverse-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted aria-[current=page]:bg-accent aria-[current=true]:bg-accent data-disabled:bg-transparent",
         destructive:
-          "bg-destructive/10 text-destructive outline-none hover:bg-destructive/15 focus-visible:border-destructive focus-visible:ring-destructive focus-visible:outline-hidden dark:bg-destructive/20 dark:hover:bg-destructive/25",
-        link: "text-primary underline-offset-4 hover:underline dark:text-accent-foreground",
+          "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13",
+        link: "underline underline-offset-2 hover:underline-offset-4 forced-colors:border-0 data-disabled:bg-transparent",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        wrap: "min-h-8 gap-1.5 px-2.5 py-1 text-center whitespace-normal",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+          "control gap-2 px-5.5 py-0.5 text-base/snug has-[>[data-slot=spinner]]:px-2.5 has-[>[data-slot=spinner]+svg]:px-5.5 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:-ml-0.5 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5 [&>svg:first-child]:-ml-0.5",
+        sm: "control-sm gap-1.5 px-3.5 py-0.5 text-sm/snug has-[>[data-slot=spinner]]:px-1.25 has-[>[data-slot=spinner]+svg]:px-3.5 [&_svg]:stroke-3 [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=spinner]]:size-3 [&>[data-slot=spinner]:has(+svg)]:size-4",
+        lg: "control-lg gap-2 px-7.5 py-0.5 text-base/snug not-data-disabled:active:rounded-xl has-[>[data-slot=spinner]]:px-4.5 has-[>[data-slot=spinner]+svg]:px-7.5 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:-ml-0.5 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5 [&>svg:first-child]:-ml-0.5",
+        icon: "control w-(--control-height) shrink-0 text-base [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-6 [&>[data-slot=spinner]]:p-0.5",
         "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+          "control-sm w-(--control-height) shrink-0 text-sm [&_svg:not([class*='size-'])]:size-5 [&>[data-slot=spinner]]:size-5 [&>[data-slot=spinner]]:p-0.5",
       },
     },
+    compoundVariants: [
+      { variant: "link", size: ["default", "sm", "lg"], className: "px-0" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -71,7 +70,7 @@ function ButtonLink({
       {
         className: cn(
           buttonVariants({ variant, size }),
-          "aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          "aria-disabled:pointer-events-none",
           className
         ),
       },

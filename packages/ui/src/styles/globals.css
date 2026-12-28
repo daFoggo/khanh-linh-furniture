@@ -11,6 +11,8 @@
 
 /* why: the site is light only; without this line the `dark:` classes of shadcn would follow the visitor's device */
 @custom-variant dark (&:is(.dark, .dark *));
+/* why: shadcn writes this one inside :where(), so any hover or active class beat it and a disabled button lit up under the mouse. It counts aria-disabled too, which the router sets on a link */
+@custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"]));
 @custom-variant short (@media (height <= 45rem));
 @custom-variant low (@media (height <= 32rem));
 
@@ -1314,6 +1316,59 @@
 
 @theme inline {
   --animate-page-progress: page-progress 1.2s ease-in-out infinite;
+  --animate-appear: appear 150ms var(--ease-out) 400ms both;
+  --animate-breathe: breathe 1.6s ease-in-out infinite alternate;
+  /* why: Material 3's rhythm: 650 ms for each of five shapes, 50 degrees of even turning and 90 more that bounce. The turn bounces and the outline does not, or its edge would be cut */
+  --animate-shapes:
+    morph 3.25s var(--ease-out) infinite, hop 2.6s var(--ease-springy) infinite,
+    turn 4.68s linear infinite;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes breathe {
+    to {
+      opacity: 0.4;
+    }
+  }
+  @keyframes morph {
+    0%,
+    100% {
+      clip-path: var(--shape-cookie9);
+    }
+    20% {
+      clip-path: var(--shape-pentagon);
+    }
+    40% {
+      clip-path: var(--shape-sunny);
+    }
+    60% {
+      clip-path: var(--shape-cookie4);
+    }
+    80% {
+      clip-path: var(--shape-flower);
+    }
+  }
+  @keyframes hop {
+    25% {
+      rotate: 90deg;
+    }
+    50% {
+      rotate: 180deg;
+    }
+    75% {
+      rotate: 270deg;
+    }
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
   --font-heading: var(--font-sans);
 
   --color-background: var(--background);

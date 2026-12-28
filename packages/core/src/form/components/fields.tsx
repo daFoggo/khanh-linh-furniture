@@ -128,7 +128,7 @@ export function PasswordField({
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
-            size="icon-xs"
+            size="icon-sm"
             aria-label={isShown ? hideLabel : showLabel}
             disabled={!hydrated}
             onClick={() => {

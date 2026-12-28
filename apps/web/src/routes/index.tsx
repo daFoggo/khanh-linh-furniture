@@ -40,7 +40,7 @@ function Landing() {
           </ButtonLink>
         )}
         {user && hasDashboard && (
-          <ButtonLink size="wrap" href={localizeHref("/dashboard")}>
+          <ButtonLink href={localizeHref("/dashboard")}>
             {m.home_dashboard()}
           </ButtonLink>
         )}
