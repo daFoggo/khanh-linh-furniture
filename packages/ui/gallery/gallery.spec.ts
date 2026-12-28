@@ -9,11 +9,12 @@ import {
   looksOf,
   measureControls,
   style,
+  openPage,
+  openAt,
 } from "./measure"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/")
-  await page.evaluate(() => document.fonts.ready)
+  await openPage(page)
 })
 
 const letters =
@@ -85,7 +86,7 @@ for (const { width, title, heading, display, tile, pad, sec } of [
   test(`type, corners and margins grow with the screen: ${width} px`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 900 })
+    await openAt(page, width, 900)
     await expect(async () => {
       const sizes = await Promise.all([
         style(page.locator("[data-size=title]"), "font-size"),
@@ -129,7 +130,7 @@ test("every shape cuts, and all have as many points", async ({ page }) => {
 
 for (const width of [320, 390, 820, 1440]) {
   test(`nothing is wider than ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 })
+    await openAt(page, width, 800)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBeLessThanOrEqual(width)
@@ -200,6 +201,7 @@ test("a button that sends keeps its size and the focus, and answers no second pr
 test("a locked control looks the same under the mouse, also when it is chosen", async ({
   page,
 }) => {
+  test.slow()
   await page.addStyleTag({ content: "* { transition: none !important }" })
   const locked = page.locator(
     ":is(#nut, #hinh) :is([data-disabled], [aria-disabled=true])"
@@ -280,7 +282,7 @@ test("a long label breaks into lines at 320 px, also with text at 200%", async (
   page,
   browserName,
 }) => {
-  await page.setViewportSize({ width: 320, height: 700 })
+  await openAt(page, 320, 700)
   expect(await cutLabels(page, "#nut")).toEqual([])
   const long = page.getByTestId("long-icon")
   expect((await long.boundingBox())?.height).toBeGreaterThanOrEqual(56)

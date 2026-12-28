@@ -2,11 +2,10 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 import { setLargeText } from "../../../tooling/large-text"
-import { cutLabels, looksOf, style } from "./measure"
+import { cutLabels, looksOf, style, openPage, openAt } from "./measure"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/")
-  await page.evaluate(() => document.fonts.ready)
+  await openPage(page)
 })
 
 const tileOf = (page: Page, name: string) =>
@@ -109,7 +108,7 @@ for (const { width, columns } of [
   test(`${columns} columns at ${width} px, the photos of a row equally high, no hole`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 900 })
+    await openAt(page, width, 900)
     await expect.poll(() => columnsOf(page)).toBe(columns)
     await expect(async () => {
       const medias = await page
@@ -161,6 +160,25 @@ test("the five kinds of price in the words of a screen reader", async ({
   )
 })
 
+test("the lines of a price stand 1.375 times its size apart", async ({
+  page,
+}) => {
+  const lines = await page
+    .locator("#mon [data-slot=price]")
+    .evaluateAll((prices) =>
+      prices.map((price) => {
+        const { fontSize, lineHeight } = getComputedStyle(price)
+        const size = price.getAttribute("data-size")
+        return `${size} ${parseFloat(lineHeight) / parseFloat(fontSize)}`
+      })
+    )
+  expect([...new Set(lines)].toSorted()).toEqual([
+    "default 1.375",
+    "lg 1.375",
+    "sm 1.375",
+  ])
+})
+
 const pushedOut = (page: Page) =>
   page
     .locator("#mon :is([data-slot=price], h3, dd)")
@@ -174,7 +192,7 @@ for (const width of [320, 390, 820, 1440]) {
   test(`a price of nine digits and a long name stay in their column at ${width} px`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 900 })
+    await openAt(page, width, 900)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.clientWidth))
       .toBeLessThanOrEqual(width)
@@ -194,7 +212,7 @@ test.describe("text at 200%", () => {
   }) => {
     const sale = page.locator("#mon [data-slot=badge]").first()
     const before = await sale.evaluate((node) => node.clientWidth)
-    await page.setViewportSize({ width: 320, height: 800 })
+    await openAt(page, 320, 800)
     await setLargeText(page)
     await expect.poll(() => columnsOf(page)).toBe(1)
     await expect.poll(() => pushedOut(page)).toEqual([])
@@ -220,7 +238,7 @@ test.describe("text at 200%", () => {
     test(`no price breaks inside its number at ${width} px`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 800 })
+      await openAt(page, width, 800)
       await setLargeText(page)
       await expect.poll(() => columnsOf(page)).toBe(1)
       const broken = await page
@@ -239,7 +257,7 @@ test.describe("text at 200%", () => {
   }
 
   test("a tablet gets two columns", async ({ page }) => {
-    await page.setViewportSize({ width: 820, height: 800 })
+    await openAt(page, 820, 800)
     await setLargeText(page)
     await expect.poll(() => columnsOf(page)).toBe(2)
   })
@@ -385,34 +403,46 @@ test("a photo has the corner of its tile", async ({ page, browserName }) => {
   }
 })
 
-test("a photo that does not load leaves a plain tile, and its words for a screen reader", async ({
-  page,
-}) => {
+const brokenPhotos = async (page: Page) => {
   await page.route("**/*.webp", (route) => route.abort())
   await page.reload()
-  for (const [name, words] of [
-    ["Đèn mất ảnh", /^Đèn thả Phễu/],
-    ["Ghế ảnh phòng", /^Ghế bành Thu/],
-  ] as const) {
-    const image = tileOf(page, name).getByRole("img")
-    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
-    await expect(image).toHaveAccessibleName(words)
-    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
-    await expect(image).toHaveCSS("color", "rgba(0, 0, 0, 0)")
-    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
-    const cover = await image.evaluate((node) => {
-      const { content, position, backgroundColor } = getComputedStyle(
-        node,
-        "::after"
-      )
-      return { content, position, isClear: backgroundColor.endsWith(" 0)") }
-    })
-    expect(cover, name).toEqual({
-      content: '""',
-      position: "absolute",
-      isClear: false,
-    })
+  return {
+    cutout: tileOf(page, "Đèn mất ảnh").getByRole("img"),
+    photo: tileOf(page, "Ghế ảnh phòng").getByRole("img"),
   }
+}
+
+test("a photo that does not load keeps its words for a screen reader and hides them from the eye", async ({
+  page,
+}) => {
+  const { cutout, photo } = await brokenPhotos(page)
+  await expect(cutout).toHaveAccessibleName(/^Đèn thả Phễu/)
+  await expect(photo).toHaveAccessibleName(/^Ghế bành Thu/)
+  await expect(cutout).toHaveCSS("color", "rgba(0, 0, 0, 0)")
+  await expect(photo).toHaveCSS("color", "rgba(0, 0, 0, 0)")
+})
+
+const coverOf = (image: Locator) =>
+  image.evaluate((node) => {
+    const { content, position, backgroundColor } = getComputedStyle(
+      node,
+      "::after"
+    )
+    return { content, position, isClear: backgroundColor.endsWith(" 0)") }
+  })
+
+test("a photo that does not load leaves a plain tile", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === "webkit",
+    "Safari reports the style of ::after on a broken photo but does not draw it: its question mark stays"
+  )
+  const cover = { content: '""', position: "absolute", isClear: false }
+  const { cutout, photo } = await brokenPhotos(page)
+  expect(await coverOf(cutout)).toEqual(cover)
+  expect(await coverOf(photo)).toEqual(cover)
 })
 
 test("the focus of the heart has a white band, so it shows on a dark photo", async ({
