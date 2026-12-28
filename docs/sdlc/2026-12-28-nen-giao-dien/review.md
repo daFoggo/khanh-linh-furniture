@@ -247,10 +247,14 @@ Không thử: iPad thật, trình đọc màn hình thật, Firefox.
 
 ### R1 của phần 4
 
-Status: open. Base: `dc69bf2`. Snapshot: `836a03b`. Counts: 0 Must, 0 Should, 3 Minor. Cả ba, và chỗ còn hở ở trên, đã sửa; chờ R2.
+Status: closed 2026-12-29, hai trong ba lượt. Base: `dc69bf2`. Snapshot: `836a03b`. Counts: 0 Must, 0 Should, 3 Minor. Cả ba, và chỗ còn hở ở trên, đã sửa.
 
 1. **Minor**, `price.tsx`: `cn` bỏ `leading-snug` vì class cỡ chữ đứng sau. Đã sửa: đặt sau cỡ chữ ở từng `size`; giá lớn 30px nay có dòng 41,25px thay vì 45px. Test "the lines of a price stand 1.375 times its size apart". Đã soát các component khác có `leading-*`: không chỗ nào bị bỏ như vậy.
 2. **Minor**, `products.spec.ts`: test ảnh hỏng qua trên WebKit dù ô vẫn hiện dấu "?". Đã sửa: tách phần đo `::after` thành test riêng, bỏ qua ở WebKit kèm lý do; chữ cho trình đọc màn hình vẫn đo ở cả hai. Chú thích của `cutout.tsx` và `photo.tsx` ghi rõ Safari không che.
 3. **Minor**, `gallery/img/README.md`: sáu ảnh không truy được về gốc. Đã sửa: mỗi ảnh có tên tệp prototype, đối chiếu trùng từng byte, và mã ảnh gốc. `t-thu` cắt từ phòng `s-goc-doc-sach`.
 4. Test chập chờn "a long label breaks into lines at 320 px": không dùng `expect.poll`, vì chờ không chữa được. Trang đã rộng 320px nhưng WebKit vẫn áp media query của màn rộng (lưới 5 cột, lề 40px); đo liên tục 3 giây vẫn 335px, ép xếp lại thì đúng 320px. Đã sửa: `openAt` trong `measure.ts` đặt cỡ màn rồi mới mở trang, như tài liệu Playwright khuyên, và mọi test đổi cỡ màn của trang mẫu đều dùng. Cách cũ hỏng 2 trên 250, 4 trên 500 và ít nhất 4 trên 500 lượt; cách mới 0 trên 600, cùng mức tải.
 5. Thấy khi chạy lại: "a locked control looks the same under the mouse, also when it is chosen" hết hạn 30 giây một lần trên WebKit khi máy bận; chạy gần như một mình nó đã mất 13 đến 17 giây vì đi qua từng control bị khóa. Đã thêm `test.slow()`, phép đo giữ nguyên.
+
+### R2 của phần 4
+
+Hẹp, tính từ `abbabeb` sau khi rebase lên `6b01685`. Bốn điểm trên đều đã sửa đúng, không có lỗi mới. Counts: must=0 should=0 minor=0. Kết luận: ship.
