@@ -5,7 +5,7 @@ import { afterAll, beforeAll, expect, test } from "vite-plus/test"
 
 const name = "lint-classes-probe.tsx"
 const places = {
-  shared: `packages/ui/src/components/${name}`,
+  shared: `packages/ui/gallery/${name}`,
   web: `apps/web/src/__tests__/${name}`,
   dashboard: `apps/dashboard/src/__tests__/${name}`,
 }

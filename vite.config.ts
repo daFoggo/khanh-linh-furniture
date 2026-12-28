@@ -242,7 +242,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["packages/ui/src/**"],
+        files: ["packages/ui/{src,gallery}/**"],
         rules: uiImportRules,
       },
       {

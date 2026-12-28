@@ -77,16 +77,31 @@ function linear(l: number, c: number, h: number) {
   ].map((value) => Math.min(1, Math.max(0, value)))
 }
 
-const luminance = (name: string) => {
-  const [r = 0, g = 0, b = 0] = color(name)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+const gamma = (value: number) =>
+  value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
+const inverseGamma = (value: number) =>
+  value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+
+function over(front: string, percent: number, back: string) {
+  const under = color(back).map(gamma)
+  return color(front).map((value, index) =>
+    inverseGamma(
+      (gamma(value) * percent + (under[index] ?? 0) * (100 - percent)) / 100
+    )
+  )
 }
-function contrast(front: string, back: string) {
+
+const luminance = ([r = 0, g = 0, b = 0]: number[]) =>
+  0.2126 * r + 0.7152 * g + 0.0722 * b
+
+function contrastOf(front: number[], back: number[]) {
   const [high = 0, low = 0] = [luminance(front), luminance(back)].toSorted(
     (a, b) => b - a
   )
   return (high + 0.05) / (low + 0.05)
 }
+const contrast = (front: string, back: string) =>
+  contrastOf(color(front), color(back))
 
 const tones = ["sky", "red", "amber", "green"].flatMap((name) =>
   [100, 200, 300].map((step) => `--color-${name}-${step}`)
@@ -139,6 +154,38 @@ const classes = readdirSync(components).map((file) => ({
   file,
   source: readFileSync(new URL(file, components), "utf8"),
 }))
+
+test("red text stays readable on its own tint, also under the mouse and pressed", () => {
+  const tints = classes.flatMap(({ file, source }) =>
+    [...source.matchAll(/"[^"\n]*\btext-destructive\b[^"\n]*"/g)].flatMap(
+      ([names]) =>
+        names
+          .slice(1, -1)
+          .split(" ")
+          .filter((name) => !name.startsWith("dark:"))
+          .flatMap((name) => {
+            const percent = /bg-destructive\/(\d+)$/.exec(name)?.[1]
+            return percent ? [{ file, name, percent: Number(percent) }] : []
+          })
+    )
+  )
+  expect(tints.length).toBeGreaterThan(3)
+  const weak = tints.flatMap(({ file, name, percent }) =>
+    ["--background", "--muted"]
+      .map((back) => ({
+        back,
+        ratio: contrastOf(
+          color("--destructive"),
+          over("--destructive", percent, back)
+        ),
+      }))
+      .filter(({ ratio }) => ratio < 4.5)
+      .map(
+        ({ back, ratio }) => `${file} ${name} on ${back}: ${ratio.toFixed(2)}`
+      )
+  )
+  expect(weak).toEqual([])
+})
 
 test("a focus ring has an outline for forced colors", () => {
   const missing = classes.flatMap(({ file, source }) =>
