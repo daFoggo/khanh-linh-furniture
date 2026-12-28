@@ -3,6 +3,7 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
+import { IconChevronRight } from "@tabler/icons-react"
 
 import { Separator } from "@workspace/ui/components/separator"
 
@@ -12,7 +13,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
       role="list"
       data-slot="item-group"
       className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2 has-data-[variant=row]:gap-0",
         className
       )}
       {...props}
@@ -35,13 +36,15 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden [a]:transition-colors [a]:hover:bg-muted",
+  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden [a]:transition-colors [a]:not-data-[variant=row]:hover:bg-muted",
   {
     variants: {
       variant: {
         default: "border-transparent",
         outline: "border-border bg-card text-card-foreground",
         muted: "border-transparent bg-muted/50",
+        /* In a group, thin lines part the rows. */
+        row: "rounded-none border-0 border-b last:border-b-0 [a]:hover:row-tint",
         panel: "rounded-xl bg-card text-card-foreground ring-1 ring-border",
       },
       size: {
@@ -52,6 +55,7 @@ const itemVariants = cva(
     },
     compoundVariants: [
       { variant: "panel", size: "default", className: "border-0 px-4 py-3" },
+      { variant: "row", size: "default", className: "gap-4 px-0 py-4" },
     ],
     defaultVariants: {
       variant: "default",
@@ -86,6 +90,30 @@ function Item({
 
 function ItemGroupItem(props: React.ComponentProps<typeof Item>) {
   return <Item role="listitem" {...props} />
+}
+
+/* A list of ways to go on: each row is one link. */
+function ItemLinks({ className, ...props }: React.ComponentProps<"ul">) {
+  return (
+    <ul
+      data-slot="item-links"
+      className={cn("flex w-full flex-col divide-y", className)}
+      {...props}
+    />
+  )
+}
+
+function ItemLink({ children, ...props }: React.ComponentProps<typeof Item>) {
+  return (
+    <li>
+      <Item variant="row" {...props}>
+        {children}
+        <ItemActions>
+          <IconChevronRight aria-hidden="true" />
+        </ItemActions>
+      </Item>
+    </li>
+  )
 }
 
 const itemMediaVariants = cva(
@@ -206,6 +234,8 @@ export {
   ItemActions,
   ItemGroup,
   ItemGroupItem,
+  ItemLink,
+  ItemLinks,
   ItemSeparator,
   ItemTitle,
   ItemDescription,

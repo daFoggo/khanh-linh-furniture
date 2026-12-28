@@ -12,7 +12,6 @@ import {
   AlertTitle,
 } from "@workspace/ui/components/alert"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -27,9 +26,11 @@ import {
   ItemDescription,
   ItemGroup,
   ItemGroupItem,
+  ItemLink,
+  ItemLinks,
   ItemTitle,
 } from "@workspace/ui/components/item"
-import { PlainText } from "@workspace/ui/components/plain-text"
+import { EmailText, PlainText } from "@workspace/ui/components/plain-text"
 import {
   Sidebar,
   SidebarContent,
@@ -45,6 +46,7 @@ import {
   SidebarUser,
 } from "@workspace/ui/components/sidebar"
 import { SkeletonText } from "@workspace/ui/components/skeleton"
+import { Status } from "@workspace/ui/components/status"
 import {
   Table,
   TableBody,
@@ -59,12 +61,12 @@ import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
 import { Block } from "./block"
 
 const people = [
-  { name: "Lan", email: "lan@example.test", status: "Đang dùng" },
-  { name: "Tuấn", email: "tuan@example.test", status: "Đã khóa" },
+  { name: "Lan", email: "lan@example.test", isLocked: false },
+  { name: "Tuấn", email: "tuan@example.test", isLocked: true },
   {
     name: "Nguyễn Hoàng Bảo Trâm Anh Thư Quỳnh Như",
     email: "nguyen.hoang.bao.tram.anh.thu.quynh.nhu@example.test",
-    status: "Đang dùng",
+    isLocked: false,
   },
 ]
 
@@ -81,14 +83,18 @@ function People() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {people.map(({ name, email, status }) => (
+        {people.map(({ name, email, isLocked }) => (
           <TableRow key={email}>
             <TableHead scope="row" wrap>
               {name}
-              <TableNote>{email}</TableNote>
+              <TableNote>
+                <EmailText>{email}</EmailText>
+              </TableNote>
             </TableHead>
             <TableCell>
-              <Badge variant="secondary">{status}</Badge>
+              <Status variant={isLocked ? "locked" : "on"}>
+                {isLocked ? "Đã khóa" : "Đang dùng"}
+              </Status>
             </TableCell>
             <TableCell>
               <Button
@@ -182,6 +188,20 @@ export function Dashboard() {
             )
           )}
         </ItemGroup>
+        <ItemLinks aria-label="Việc">
+          {pages.map(({ name }) => (
+            <ItemLink
+              key={name}
+              render={<a href="#dashboard" aria-label={name} />}
+            >
+              <ItemContent>
+                <ItemTitle>{name}</ItemTitle>
+                <ItemDescription>Mở trang này.</ItemDescription>
+              </ItemContent>
+            </ItemLink>
+          ))}
+        </ItemLinks>
+        <Status variant="off">Đang ẩn</Status>
         <Card>
           <CardHeader>
             <CardTitle>Thẻ</CardTitle>

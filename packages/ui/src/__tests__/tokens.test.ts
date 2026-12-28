@@ -129,7 +129,6 @@ const text: Record<string, string[]> = {
     "--popover",
     "--muted",
     "--accent",
-    "--frame",
     ...tones,
   ],
   "--muted-foreground": ["--background", "--muted", "--accent"],
