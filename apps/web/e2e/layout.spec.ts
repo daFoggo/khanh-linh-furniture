@@ -78,6 +78,16 @@ for (const width of [768, 1024, 1280, 1440]) {
     await setLargeText(page)
     await openAs(page, "lan", "/dashboard/")
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
+    await expect(page.getByRole("link", { name: "Password" })).toBeVisible()
+    expect(
+      await page
+        .locator("[data-slot=sidebar-menu-button]")
+        .evaluateAll((rows) =>
+          rows
+            .filter((row) => row.scrollHeight > row.clientHeight)
+            .map((row) => row.textContent)
+        )
+    ).toEqual([])
     await page.getByRole("link", { name: "Password" }).click()
     await expect(page).toHaveURL("/dashboard/password")
     await expect(page.getByRole("dialog")).toBeHidden()

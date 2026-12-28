@@ -46,6 +46,7 @@ Vẻ ngoài không đổi.
 - Test that proves it: `gallery.spec.ts` đo chiều cao 44, 48, 56 và 32, 40, 48; đo lại với `hasTouch`; góc bằng nửa chiều cao; đang nhấn thì góc 8px; đang gửi thì bề rộng không đổi và còn focus; nhãn dài ở 320px và chữ 200% thì xuống dòng, không tràn. 17 chỗ gọi `size="wrap"` đổi về cỡ thường.
 - Đóng ui-flow: có, cạnh `mau.html#c-nut-chu` và `#c-nut-nho`. Skill audit: `better-ui`, `better-motion`, `better-accessibility`.
 - Standards: `docs/ui.md`; `docs/forms.md` (nút đang gửi).
+- Khi dựng: ô nhập, ô có nút và ô chọn cũng theo `control`, vì đứng cạnh nút mà thấp hơn thì lệch; phần còn lại của ô nhập vẫn ở phần 7. `Toggle` và `ToggleGroup` bỏ `size`, `spacing`, `outline`, `segmented`, còn `ButtonGroup` bỏ `orientation`: không nơi nào dùng. Biến thể `data-disabled` của shadcn nằm trong `:where()` nên thua `hover:`, vì vậy viết lại trong `globals.css`. Tám lỗi mà audit của phần 2 tìm ra được sửa ở đây, gồm vài dòng của `sidebar`, `page`, `dialog`, `sheet`, `alert-dialog` và `field`.
 
 ### 4. Thẻ món
 
@@ -80,6 +81,8 @@ Vẻ ngoài không đổi.
 - Standards: `docs/ui.md`; `docs/forms.md`; `docs/tables.md`.
 
 Phần này lớn nhất. Nếu một phiên không xong thì tách ở ranh giới sẵn có: khung trang khách trước, ô nhập và dashboard sau. Mỗi nửa có commit và audit riêng.
+
+- Chuyển từ phần 3: `SubmitButton` cần một vùng `role="status"` nói đang gửi; audit thấy trình đọc màn hình không nghe gì.
 
 ## Thứ tự và phần chạy song song
 

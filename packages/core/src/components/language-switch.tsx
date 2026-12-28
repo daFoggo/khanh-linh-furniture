@@ -28,11 +28,12 @@ export function LanguageSwitch<Locale extends string>({
   })
 
   return (
-    <ButtonGroup aria-label={label} className="flex-wrap">
+    <ButtonGroup variant="spaced" aria-label={label}>
       {locales.map((locale) => (
         <ButtonLink
           key={locale}
           variant="outline"
+          size="sm"
           href={localize(href, { locale })}
           lang={locale}
           hrefLang={locale}

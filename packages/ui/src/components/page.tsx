@@ -57,7 +57,7 @@ function PageTitle({
       data-slot="page-title"
       tabIndex={-1}
       className={cn(
-        "min-w-0 font-heading text-xl leading-8 font-semibold tracking-tight text-balance wrap-anywhere outline-none sm:group-data-[size=lg]/frame:text-3xl sm:group-data-[size=lg]/frame:leading-9",
+        "min-w-0 font-heading text-xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none sm:group-data-[size=lg]/frame:text-3xl",
         className
       )}
       {...props}

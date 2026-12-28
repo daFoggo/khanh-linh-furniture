@@ -19,7 +19,7 @@ export function LoginPage({
   return (
     <EntryPage
       back={
-        <ButtonLink variant="ghost" render={<Link to="/" />}>
+        <ButtonLink variant="ghost" size="sm" render={<Link to="/" />}>
           <IconChevronLeft aria-hidden="true" data-icon="inline-start" />
           {m.home_link()}
         </ButtonLink>

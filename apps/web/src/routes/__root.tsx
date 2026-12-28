@@ -46,7 +46,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="flex min-h-svh flex-col">
+      <body data-density="comfortable" className="flex min-h-svh flex-col">
         <NonceProvider nonce={nonce}>{children}</NonceProvider>
         <Scripts />
       </body>

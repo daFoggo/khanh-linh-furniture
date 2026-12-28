@@ -95,18 +95,24 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 
 ### Group things
 
-| Use                       | For                                                                                                                                    |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Page`, `PageHeading`     | every screen: `PageHeading` from `@workspace/core` takes the title and at most one sentence as `lead`, then the content                |
-| `Frame`                   | things that belong together: a tray with its title in `FrameHeader` and one or more `Card` panels. Never a frame in a frame            |
-| `Card`                    | one panel, alone or in a frame. A table goes straight into it, without `CardContent`                                                   |
-| `StatePage`               | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage` |
-| `ButtonLink`              | a link that looks like a button. `aria-current` marks the chosen one                                                                   |
-| `ToggleGroup` `segmented` | two to five choices that apply at once                                                                                                 |
-| `Table`                   | facts, one per row, each name a row header: see Accounts                                                                               |
-| `Item` `variant="panel"`  | one setting: its name and hint on one side, its control on the other                                                                   |
+| Use                      | For                                                                                                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Page`, `PageHeading`    | every screen: `PageHeading` from `@workspace/core` takes the title and at most one sentence as `lead`, then the content                                                                       |
+| `Frame`                  | things that belong together: a tray with its title in `FrameHeader` and one or more `Card` panels. Never a frame in a frame                                                                   |
+| `Card`                   | one panel, alone or in a frame. A table goes straight into it, without `CardContent`                                                                                                          |
+| `StatePage`              | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage`                                                        |
+| `Button`                 | `default` is blue: buying, or the main action, once on a screen. `inverse` is the strong button that does not buy. `outline` and `ghost` are second; `link` sits in text and takes no spinner |
+| `ButtonLink`             | a link that looks like a button. `aria-current` marks the chosen one                                                                                                                          |
+| `ToggleGroup`            | choices that apply at once. `variant="chip"` for words, `"swatch"` with a `ToggleSwatch` for colors. `Toggle` `variant="like"` is the heart                                                   |
+| `ButtonGroup`            | `spaced` for buttons in a row, `footer` for the foot of a dialog, `joined` when they are one control                                                                                          |
+| `CountBadge`             | the number on an icon button of 48 px. The button says it in its `aria-label`                                                                                                                 |
+| `Spinner`                | `variant="shapes"` in a button that sends and for a wait of the whole page. Without a `label` a screen reader hears nothing                                                                   |
+| `Table`                  | facts, one per row, each name a row header: see Accounts                                                                                                                                      |
+| `Item` `variant="panel"` | one setting: its name and hint on one side, its control on the other                                                                                                                          |
 
 A surface that sits inside another with a small gap has the outer radius minus the gap, so a field at the edge of a `Card` uses `InputGroup` `variant="panel"`.
+
+A button never has a fixed height: a long label breaks into lines and the button grows. Do not add `h-*`, `whitespace-nowrap` or an own color to one.
 
 A focus ring keeps its full color: at half strength it misses 3:1.
 
