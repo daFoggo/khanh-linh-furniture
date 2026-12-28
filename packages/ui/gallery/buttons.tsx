@@ -10,11 +10,13 @@ import { ButtonGroup } from "@workspace/ui/components/button-group"
 import { CountBadge } from "@workspace/ui/components/count-badge"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { Toggle, ToggleSwatch } from "@workspace/ui/components/toggle"
+import { Swatch } from "@workspace/ui/components/swatch"
+import { Toggle } from "@workspace/ui/components/toggle"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
 import { useState } from "react"
 import type { ComponentProps, ReactNode } from "react"
 
@@ -23,6 +25,7 @@ import { Block } from "./block"
 const variants = [
   ["default", "Mua ngay"],
   ["inverse", "Hỏi qua Zalo"],
+  ["secondary", "Dưới 15 triệu"],
   ["outline", "Xem chi tiết"],
   ["ghost", "Trang chủ"],
   ["link", "Bỏ hết bộ lọc"],
@@ -37,6 +40,50 @@ function Row({ name, children }: { name: string; children: ReactNode }) {
       <h3 className="text-lg font-semibold">{name}</h3>
       <div className="flex flex-wrap items-center gap-4">{children}</div>
     </div>
+  )
+}
+
+const colors = [
+  { color: "#c2703d", name: "Cam", "aria-current": "true" },
+  { color: "#f5efe2", name: "Kem" },
+  { color: "#ffffff", name: "Trắng" },
+  { color: "#2f4a3a", name: "Rêu" },
+  {
+    color: "#33527a",
+    name: "Xanh dương, không có món",
+    href: undefined,
+    render: <LockedLink />,
+  },
+  {
+    color: "#eadfc8",
+    name: "Be, không có món",
+    href: undefined,
+    render: <LockedLink />,
+  },
+] as const
+const materials = [
+  { color: "#6b4a34", name: "Da nâu", defaultChecked: true },
+  { color: "#f5efe2", name: "Vải kem" },
+  { color: "#2f4a3a", name: "Vải rêu", disabled: true },
+]
+
+function Rooms() {
+  const [room, setRoom] = useState("Phòng khách")
+  return (
+    <ButtonGroup variant="spaced" aria-label="Phòng">
+      {["Phòng khách", "Phòng ngủ"].map((name) => (
+        <Button
+          key={name}
+          variant="secondary"
+          aria-pressed={name === room}
+          onClick={() => {
+            setRoom(name)
+          }}
+        >
+          {name}
+        </Button>
+      ))}
+    </ButtonGroup>
   )
 }
 
@@ -199,25 +246,63 @@ export function Buttons() {
           ))}
         </ToggleGroup>
       </Row>
+      <Row name="Liên kết lọc và chọn tại chỗ">
+        <ButtonGroup variant="spaced" aria-label="Loại hàng">
+          <ButtonLink variant="secondary" size="sm" href="#nut">
+            Bàn
+          </ButtonLink>
+          <ButtonLink
+            variant="secondary"
+            size="sm"
+            href="#nut"
+            aria-current="true"
+          >
+            Ghế
+          </ButtonLink>
+          <ButtonLink
+            variant="secondary"
+            size="sm"
+            href="#nut"
+            aria-current="page"
+          >
+            Sofa
+          </ButtonLink>
+          <ButtonLink variant="secondary" size="sm" render={<LockedLink />}>
+            Đèn, không có món
+          </ButtonLink>
+        </ButtonGroup>
+        <Rooms />
+      </Row>
       <Row name="Chấm màu">
-        <ToggleGroup defaultValue={["#c2703d"]} aria-label="Lọc theo màu">
-          {[
-            ["#c2703d", "Cam"],
-            ["#f5efe2", "Kem"],
-            ["#2f4a3a", "Rêu"],
-            ["#33527a", "Xanh dương, không có món"],
-          ].map(([color = "", name = ""]) => (
-            <ToggleGroupItem
-              key={color}
-              variant="swatch"
-              value={color}
-              aria-label={name}
-              disabled={name.endsWith("không có món")}
+        <ButtonGroup variant="spaced" aria-label="Lọc theo màu">
+          {colors.map(({ color, name, ...state }) => (
+            <ButtonLink
+              key={name}
+              variant="ghost"
+              size="icon-sm"
+              href="#nut"
+              {...state}
             >
-              <ToggleSwatch color={color} />
-            </ToggleGroupItem>
+              <Swatch color={color} />
+              <VisuallyHidden>{name}</VisuallyHidden>
+            </ButtonLink>
           ))}
-        </ToggleGroup>
+        </ButtonGroup>
+        <fieldset className="flex flex-wrap gap-4">
+          <legend className="sr-only">Chất liệu</legend>
+          {materials.map(({ color, name, ...state }) => (
+            <label key={name} className="flex items-center gap-2">
+              <input type="radio" name="chat-lieu" {...state} />
+              <Swatch color={color} />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+        <span className="flex gap-1">
+          {colors.map(({ color, name }) => (
+            <Swatch key={name} color={color} className="size-3" />
+          ))}
+        </span>
       </Row>
       <Row name="Lưu món">
         <div className="flex gap-4 rounded-tile bg-muted p-4">
@@ -232,6 +317,16 @@ export function Buttons() {
       <Row name="Trên nền xám">
         <div data-testid="grey" className="rounded-tile bg-muted p-4">
           <Button variant="ghost">Trang sau</Button>
+        </div>
+      </Row>
+      <Row name="Trên nền mực">
+        <div
+          data-testid="ink"
+          className="flex flex-wrap gap-4 rounded-tile surface-inverse p-4"
+        >
+          <Button>Hỏi qua Zalo</Button>
+          <Button variant="secondary">Xem giỏ</Button>
+          <Button variant="link">Hoàn tác</Button>
         </div>
       </Row>
       <Row name="Hàng nút">

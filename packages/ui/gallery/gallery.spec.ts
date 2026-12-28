@@ -2,12 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 import { setLargeText } from "../../../tooling/large-text"
-
-const style = (locator: Locator, name: string) =>
-  locator.evaluate(
-    (element, property) => getComputedStyle(element).getPropertyValue(property),
-    name
-  )
+import { cutLabels, heights, looksOf, measureControls, style } from "./measure"
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/")
@@ -133,23 +128,6 @@ for (const width of [320, 390, 820, 1440]) {
   })
 }
 
-const heights = {
-  comfortable: { sm: 44, default: 48, lg: 56 },
-  compact: { sm: 32, default: 40, lg: 48 },
-}
-
-const measure = (page: Page, density: string, size: string) =>
-  page
-    .locator(`[data-density=${density}] [data-size=${size}]`)
-    .evaluateAll((controls) =>
-      controls.map((control) => ({
-        name: control.getAttribute("aria-label") ?? control.textContent,
-        isInput: control.tagName === "INPUT",
-        height: control.getBoundingClientRect().height,
-        radius: getComputedStyle(control).borderTopLeftRadius,
-      }))
-    )
-
 for (const isTouch of [false, true]) {
   test.describe(isTouch ? "with a finger" : "with a mouse", () => {
     test.use({ hasTouch: isTouch, isMobile: isTouch })
@@ -160,7 +138,7 @@ for (const isTouch of [false, true]) {
         test(`${density} ${size} is ${height} px high, with round ends`, async ({
           page,
         }) => {
-          const controls = await measure(page, density, size)
+          const controls = await measureControls(page, density, size)
           expect(controls.length).toBeGreaterThanOrEqual(6)
           for (const control of controls) {
             expect(control.height, control.name ?? "").toBe(height)
@@ -215,7 +193,7 @@ for (const name of [
   "Mua ngay",
   "Trang chủ",
   "Xem chi tiết",
-  "Xanh dương, không có món",
+  "Dưới 15 triệu",
   "Hết hàng",
   "Đang bày",
 ]) {
@@ -225,18 +203,13 @@ for (const name of [
     const control = page
       .locator("#nut [data-disabled]")
       .and(page.getByRole("button", { name }))
-    const looks = () =>
-      control.evaluate((node) => {
-        const { backgroundColor, color, borderRadius } = getComputedStyle(node)
-        return { backgroundColor, color, borderRadius }
-      })
     await control.evaluate((node) => {
       node.style.transition = "none"
     })
-    const before = await looks()
+    const before = await looksOf(control)
     await control.hover({ force: true })
     await page.mouse.down()
-    expect(await looks()).toEqual(before)
+    expect(await looksOf(control)).toEqual(before)
   })
 }
 
@@ -293,34 +266,18 @@ test("with forced colors a chip, a heart and the chosen page keep their edge", a
   ).toHaveCSS("border-top-width", "0px")
 })
 
-const cutLabels = (page: Page) =>
-  page.evaluate(() => [
-    ...(document.documentElement.scrollWidth > window.innerWidth
-      ? [`the page: ${document.documentElement.scrollWidth}`]
-      : []),
-    ...Array.from(document.querySelectorAll("#nut button, #nut a"))
-      .filter(
-        (button) =>
-          button.scrollWidth > button.clientWidth ||
-          button.scrollHeight > button.clientHeight
-      )
-      .filter((button) => !button.querySelector("[data-slot=count-badge]"))
-      .map((button) => button.textContent)
-      .filter(Boolean),
-  ])
-
 test("a long label breaks into lines at 320 px, also with text at 200%", async ({
   page,
   browserName,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 })
-  expect(await cutLabels(page)).toEqual([])
+  expect(await cutLabels(page, "#nut")).toEqual([])
   const long = page.getByTestId("long-icon")
   expect((await long.boundingBox())?.height).toBeGreaterThanOrEqual(56)
   if (browserName !== "chromium") return
   await setLargeText(page)
   await page.reload()
-  expect(await cutLabels(page)).toEqual([])
+  expect(await cutLabels(page, "#nut")).toEqual([])
 })
 
 test("a chosen toggle says so and looks so", async ({ page }) => {
@@ -347,4 +304,261 @@ test("a spinner stands still when the visitor wants no motion", async ({
   expect(await animation()).toContain("morph")
   await page.emulateMedia({ reducedMotion: "reduce" })
   expect(await animation()).toBe("breathe")
+})
+
+const white = "rgb(255, 255, 255)"
+
+test("a chosen link or button of the quiet kind is ink, and a locked one is not", async ({
+  page,
+}) => {
+  const ink = await style(
+    page.locator("[data-size=default]", { hasText: "Hỏi qua Zalo" }).first(),
+    "background-color"
+  )
+  for (const chosen of [
+    page.getByRole("link", { name: "Ghế", exact: true }),
+    page.getByRole("link", { name: "Sofa", exact: true }),
+    page.getByRole("button", { name: "Phòng khách" }),
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
+    await expect.soft(chosen).toHaveCSS("background-color", ink)
+    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
+    await expect.soft(chosen).toHaveCSS("color", white)
+  }
+  for (const other of [
+    page.getByRole("link", { name: "Bàn", exact: true }),
+    page.getByRole("button", { name: "Phòng ngủ" }),
+    page.getByRole("link", { name: "Đèn, không có món" }),
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
+    await expect.soft(other).not.toHaveCSS("background-color", ink)
+  }
+})
+
+test("on ink the focus ring of a button is white", async ({ page }) => {
+  const buttons = page.getByTestId("ink").getByRole("button")
+  await expect(page.getByTestId("ink")).toHaveCSS("color", white)
+  expect(await buttons.count()).toBeGreaterThanOrEqual(3)
+  for (const button of await buttons.all()) {
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await button.focus()
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await expect.soft(button).toHaveCSS("outline-color", white)
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await expect.soft(button).toHaveCSS("outline-style", "solid")
+  }
+})
+
+const swatchOf = (link: Locator) => link.locator("[data-slot=swatch]")
+
+test("a chosen color has a ring and a cross, a locked one a line through it", async ({
+  page,
+}) => {
+  const chosen = swatchOf(page.getByRole("link", { name: "Cam", exact: true }))
+  const other = swatchOf(page.getByRole("link", { name: "Kem", exact: true }))
+  const locked = swatchOf(page.getByRole("link", { name: "Xanh dương" }))
+  await expect(chosen.locator("svg")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Cam", exact: true })).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)"
+  )
+  await expect(other.locator("svg")).toBeHidden()
+  expect(await style(chosen, "box-shadow")).not.toBe(
+    await style(other, "box-shadow")
+  )
+  expect(await style(other, "box-shadow")).not.toContain(white)
+  await expect(other).toHaveCSS("background-image", "none")
+  await expect(locked).toHaveCSS("background-image", /^linear-gradient/)
+})
+
+test("a color in a field with a radio follows the radio", async ({ page }) => {
+  const color = (name: string) =>
+    swatchOf(page.locator("label", { hasText: name }))
+  await expect(color("Da nâu").locator("svg")).toBeHidden()
+  await expect(color("Vải kem")).toHaveCSS("background-image", "none")
+  await expect(color("Vải rêu")).toHaveCSS(
+    "background-image",
+    /^linear-gradient/
+  )
+  const ring = await style(color("Da nâu"), "box-shadow")
+  expect(await style(color("Vải kem"), "box-shadow")).not.toBe(ring)
+  await page.getByRole("radio", { name: "Vải kem" }).check()
+  await expect(color("Vải kem")).toHaveCSS("box-shadow", ring)
+})
+
+test("with forced colors a swatch keeps its color and its line, and a shape has an edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium emulates forced colors")
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" })
+  const swatch = (name: string) => swatchOf(page.getByRole("link", { name }))
+  await expect(swatch("Kem")).toHaveCSS(
+    "background-color",
+    "rgb(245, 239, 226)"
+  )
+  await expect(swatch("Kem")).toHaveCSS("border-top-width", "1px")
+  await expect(swatch("Xanh dương")).toHaveCSS(
+    "background-color",
+    "rgb(51, 82, 122)"
+  )
+  await expect(swatch("Xanh dương")).toHaveCSS(
+    "background-image",
+    /^linear-gradient/
+  )
+  const edges = await page.locator("[data-slot=shape]").evaluateAll((shapes) =>
+    shapes.map((shape) => {
+      const inside =
+        shape.firstElementChild === null
+          ? getComputedStyle(shape, "::after")
+          : getComputedStyle(shape.firstElementChild)
+      return {
+        edge:
+          getComputedStyle(shape).backgroundColor !== inside.backgroundColor,
+        cut: inside.clipPath === getComputedStyle(shape).clipPath,
+        width: shape.clientWidth - Number.parseFloat(inside.width),
+      }
+    })
+  )
+  expect(edges.length).toBeGreaterThanOrEqual(6)
+  for (const edge of edges)
+    expect(edge).toEqual({ edge: true, cut: true, width: 4 })
+})
+
+const cutOf = (page: Page, name: string) =>
+  style(page.locator(`[data-shape=${name}]`), "clip-path")
+const shapeOf = (link: Locator) => link.locator("[data-slot=shape]")
+
+test("a shape changes under the mouse and under the focus, and stays changed when chosen", async ({
+  page,
+}) => {
+  const link = page.getByRole("link", { name: "Hình ghế" })
+  const shape = shapeOf(link)
+  const [rest, active] = [
+    await cutOf(page, "clover"),
+    await cutOf(page, "flower"),
+  ]
+  const [color, colorOfChosen] = await Promise.all([
+    style(shape, "background-color"),
+    style(
+      shapeOf(page.getByRole("link", { name: "Hình tủ" })),
+      "background-color"
+    ),
+  ])
+  expect(await style(shape, "clip-path")).toBe(rest)
+  await link.hover()
+  expect(
+    await shape.evaluate((node) =>
+      node
+        .getAnimations()
+        .map((move) => move instanceof CSSTransition && move.transitionProperty)
+    )
+  ).toContain("clip-path")
+  await expect(shape).toHaveCSS("clip-path", active)
+  await expect(shape).not.toHaveCSS("background-color", color)
+  await page.mouse.move(0, 0)
+  await expect(shape).toHaveCSS("clip-path", rest)
+  await link.focus()
+  await expect(shape).toHaveCSS("clip-path", active)
+  expect(colorOfChosen).not.toBe(color)
+  await expect(shapeOf(page.getByRole("link", { name: "Hình tủ" }))).toHaveCSS(
+    "clip-path",
+    await cutOf(page, "cookie12")
+  )
+})
+
+test("a shape changes at once when the visitor wants no motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const active = await cutOf(page, "flower")
+  const link = page.getByRole("link", { name: "Hình ghế" })
+  await link.hover()
+  expect(await style(shapeOf(link), "clip-path")).toBe(active)
+})
+
+test("a shape cuts neither the link around it nor its focus ring", async ({
+  page,
+}) => {
+  for (const name of ["Hình ghế", "Hình phòng khách"]) {
+    const link = page.getByRole("link", { name })
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await link.focus()
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    const cuts = await link.evaluate((node) => {
+      const found = []
+      for (let box: Element | null = node; box; box = box.parentElement) {
+        const { clipPath, overflowX } = getComputedStyle(box)
+        if (clipPath !== "none" || overflowX !== "visible")
+          found.push(box.tagName)
+      }
+      return found
+    })
+    expect(cuts, name).toEqual([])
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await expect(link).toHaveCSS("outline-width", "2px")
+  }
+})
+
+test("a shape without a tone is grey, shows on a grey surface too, and a screen reader does not hear it", async ({
+  page,
+}) => {
+  const shape = shapeOf(page.getByRole("link", { name: "Hình tất cả" }))
+  const locked = page.locator("#nut button[data-disabled]", {
+    hasText: "Mua ngay",
+  })
+  await expect(shape).toHaveCSS(
+    "background-color",
+    await style(locked, "background-color")
+  )
+  await expect(shape).not.toHaveCSS(
+    "background-color",
+    await style(page.getByTestId("grey"), "background-color")
+  )
+  await expect(shape).toHaveAttribute("aria-hidden", "true")
+})
+
+test("a chosen shape is larger, and a pressed one smaller", async ({
+  page,
+}) => {
+  await expect(shapeOf(page.getByRole("link", { name: "Hình tủ" }))).toHaveCSS(
+    "scale",
+    "1.1"
+  )
+  const link = page.getByRole("link", { name: "Hình ghế" })
+  await expect(shapeOf(link)).toHaveCSS("scale", "none")
+  await link.hover()
+  await page.mouse.down()
+  await expect(shapeOf(link)).toHaveCSS("scale", "0.95")
+})
+
+test("with forced colors the focus shows on what is chosen, and what is locked looks locked", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium emulates forced colors")
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" })
+  const system = (name: string) =>
+    page.evaluate((color) => {
+      const probe = document.createElement("p")
+      probe.style.color = color
+      document.body.append(probe)
+      const found = getComputedStyle(probe).color
+      probe.remove()
+      return found
+    }, name)
+  const highlight = await system("Highlight")
+  for (const chosen of [
+    page.getByRole("link", { name: "Ghế", exact: true }),
+    page.getByRole("button", { name: "Phòng khách" }),
+    page.getByRole("button", { name: "Vàng, cam" }),
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await chosen.focus()
+    // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+    await expect.soft(chosen).toHaveCSS("outline-color", highlight)
+  }
+  const locked = page.getByRole("link", { name: "Đèn, không có món" })
+  await expect(locked).toHaveCSS("color", await system("GrayText"))
+  await expect(locked).toHaveCSS("border-top-color", await system("GrayText"))
 })

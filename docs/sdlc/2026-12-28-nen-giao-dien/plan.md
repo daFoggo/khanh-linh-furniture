@@ -62,6 +62,8 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - Test that proves it: vòng focus của nút trên `surface-inverse` có màu trắng, đỏ khi bỏ dòng `--ring`; `Swatch` khóa có gạch chéo, và ở forced colors còn thấy màu; `Shape` biến dạng khi rê, đổi ngay khi máy tắt chuyển động; vòng focus của cha không bị cắt.
 - Đóng ui-flow: có, cạnh `mau.html#hinh`. Skill audit: `better-ui`, `better-accessibility`.
 - Standards: `docs/ui.md`.
+- Khi dựng, thêm vào `globals.css` những thứ phần sau cần mà không được sửa tệp này nữa: biến thể `chosen:` và `engaged:`, class `slashed` (gạch chéo, phần 5 dùng lại cho cỡ không bán), và tông xám khi món không có tông. `cn-tables.ts` dựng lại thì không đổi.
+- Tệp spec của sáu mục còn trống chưa tạo, vì chưa có gì để đo: phần nào dựng mục nào thì tạo tệp đó, không ai tranh ai. Hàm đo chung ở `gallery/measure.ts`. `Swatch`, `Shape` và nền mực đo trong `gallery.spec.ts`.
 
 ### 4. Thẻ món
 
@@ -114,6 +116,8 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
   - `Section` có tên từ `SectionTitle`; `SkipLink` nhận `href` khác
 - Đóng ui-flow: có, cạnh `index.html`, `mau.html#c-dau-trang`, `#c-hinh-loai`. Skill audit: một lượt `better-interface`.
 - Standards: `docs/ui.md`.
+
+- Để lại từ audit của 3b: mục đang mở của `ShapeNav` có nhãn nền mực chữ trắng, vì riêng hình thì khó biết mục nào đang chọn; mục "Tất cả" khi rê và khi chọn có hình màu mực, số màu trắng.
 
 ### 7b. Ô nhập và dashboard
 

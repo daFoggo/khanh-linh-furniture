@@ -6,7 +6,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 /* why: a spinner takes the place of the icon beside it. Without an icon it takes its room from both paddings, so the button keeps its width and its lines. A link has no padding to give: it takes no spinner */
 const buttonVariants = cva(
-  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border-2 border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:aria-[current=page]:bg-[SelectedItem]! forced-colors:aria-[current=page]:text-[SelectedItemText]! forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=true]:bg-[SelectedItem]! forced-colors:aria-[current=true]:text-[SelectedItemText]! forced-colors:aria-[current=true]:forced-color-adjust-none data-disabled:border-transparent data-disabled:bg-accent data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
+  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border-2 border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:focus-visible:outline-[Highlight] data-disabled:border-transparent data-disabled:bg-accent data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:chosen:bg-[SelectedItem]! forced-colors:chosen:text-[SelectedItemText]! forced-colors:chosen:forced-color-adjust-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
   {
     variants: {
       variant: {
@@ -14,10 +14,12 @@ const buttonVariants = cva(
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
         inverse:
           "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-accent active:bg-accent aria-expanded:bg-accent forced-colors:border-[ButtonBorder] data-disabled:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
         outline:
-          "border-foreground hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted aria-[current=page]:bg-inverse aria-[current=page]:text-inverse-foreground aria-[current=true]:bg-inverse aria-[current=true]:text-inverse-foreground",
+          "border-foreground hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted chosen:bg-inverse chosen:text-inverse-foreground",
         ghost:
-          "hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted aria-[current=page]:bg-accent aria-[current=true]:bg-accent data-disabled:bg-transparent",
+          "hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted data-disabled:bg-transparent chosen:bg-accent chosen:has-data-[slot=swatch]:bg-transparent",
         destructive:
           "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13",
         link: "underline underline-offset-2 hover:underline-offset-4 forced-colors:border-0 data-disabled:bg-transparent",
