@@ -680,6 +680,77 @@ test("with forced colors a field with a button is ringed as one", async ({
   ).toHaveCSS("outline-width", "2px")
 })
 
+for (const id of ["ten", "vai", "loi"]) {
+  test(`a field in focus has a thin ink edge and a soft ring: ${id}`, async ({
+    page,
+  }) => {
+    await stopMotion(page)
+    const field = page.locator(`#o-thuong-${id}`)
+    const ink = await style(page.locator("body"), "color")
+    await field.focus()
+    await expect(field).toHaveCSS("border-top-color", ink)
+    await expect(field).toHaveCSS("border-top-width", "1px")
+    const rings = () => edgesOf(page, `#o-thuong-${id}`)
+    const soft = (await rings()).filter(({ width }) => width > 1)
+    expect(soft).toHaveLength(1)
+    expect(soft[0]?.contrast).toBeGreaterThan(1.2)
+    expect(soft[0]?.contrast).toBeLessThan(2)
+    await page.emulateMedia({ contrast: "more" })
+    await openPage(page)
+    await stopMotion(page)
+    await field.focus()
+    const strong = (await rings()).find(({ width }) => width > 1)
+    expect(strong?.contrast).toBeGreaterThan(7)
+  })
+}
+
+test("a field with a button wears the same focus as a plain one", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  const plain = page.locator("#o-thuong-ten")
+  await plain.focus()
+  const look = await Promise.all(
+    ["border-top-color", "box-shadow"].map((name) => style(plain, name))
+  )
+  await page.locator("#o-thuong-khoa").focus()
+  const group = page.getByTestId("o-thuong").locator("[data-slot=input-group]")
+  expect(
+    await Promise.all(
+      ["border-top-color", "box-shadow"].map((name) => style(group, name))
+    )
+  ).toEqual(look)
+})
+
+test("a row in focus keeps its ring under the mouse", async ({ page }) => {
+  await stopMotion(page)
+  const row = page.locator("a[data-slot=item][data-variant=row]").first()
+  await row.focus()
+  const ring = await style(row, "box-shadow")
+  expect(ring).toContain("0px 0px 0px 2px")
+  await row.hover()
+  await expect(row).toHaveCSS("box-shadow", ring)
+})
+
+test("a long email breaks only before a dot or the @", async ({ page }) => {
+  await openAt(page, 320, 700)
+  const parts = await page
+    .locator("[data-slot=table-note]")
+    .evaluateAll((notes) =>
+      notes.map((note) =>
+        [...note.childNodes]
+          .filter((node) => node instanceof Text)
+          .map((node) => {
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            return [...range.getClientRects()].map(({ top }) => top)
+          })
+      )
+    )
+  expect(parts.flat().filter((tops) => tops.length !== 1)).toEqual([])
+  expect(parts.some((tops) => new Set(tops.flat()).size > 1)).toBe(true)
+})
+
 test("every layer of the page is measured", async ({ page }) => {
   await expect(page.locator("[data-opens]")).toHaveText(layers)
 })
@@ -745,9 +816,15 @@ const longLayers = [
 
 for (const { isLarge, width, height } of phones) {
   for (const { name, slot, parts } of longLayers) {
+    if (isLarge && slot === "dialog") continue
     test(`only the body of a long ${slot} scrolls at ${width} px`, async ({
       page,
+      browserName,
     }) => {
+      test.skip(
+        isLarge && browserName !== "chromium",
+        "Only Chromium sets large text"
+      )
       if (isLarge) await setLargeText(page)
       await openAt(page, width, height)
       await stopMotion(page)
@@ -777,6 +854,25 @@ for (const { isLarge, width, height } of phones) {
     })
   }
 }
+
+test("on a phone with large text a long dialog scrolls as a whole", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium sets large text")
+  await setLargeText(page)
+  await openAt(page, 320, 568)
+  await stopMotion(page)
+  const layer = await openLayer(page, "Mở hộp dài")
+  expect(
+    await layer
+      .locator("[data-slot=dialog-body]")
+      .evaluate((box) => box.scrollHeight - box.clientHeight)
+  ).toBe(0)
+  const footer = layer.locator("[data-slot=dialog-footer]")
+  await footer.scrollIntoViewIfNeeded()
+  expect(await isInView(footer)).toBe(true)
+})
 
 test("a layer has a button to close it when the app names it", async ({
   page,

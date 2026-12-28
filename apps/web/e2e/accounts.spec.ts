@@ -52,6 +52,20 @@ test("an owner adds a person, who signs in", async ({ page, browser }) => {
   )
 })
 
+test("on a phone the role and the lock stand under the name", async ({
+  page,
+}) => {
+  const name = await newPerson()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openAs(page, "chu", "/dashboard/accounts")
+  const head = page.getByRole("rowheader").filter({ hasText: name })
+  await expect(head.getByText("Staff")).toBeVisible()
+  await expect(head.getByText("Active", { exact: true })).toBeVisible()
+  const lock = await act(page, name, "Lock")
+  await lock.getByRole("button", { name: "Lock" }).click()
+  await expect(head.getByText("Locked", { exact: true })).toBeVisible()
+})
+
 test("a locked person leaves at once, and comes back after the unlock", async ({
   page,
   browser,

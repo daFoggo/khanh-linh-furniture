@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 
 export async function openPage(page: Page) {
   await page.goto("/")
+  await page.locator("main").waitFor()
   await page.evaluate(() => document.fonts.ready)
 }
 

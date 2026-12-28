@@ -3,7 +3,7 @@
   "error_bad_url_title": "Địa chỉ trang không hợp lệ",
   "error_forbidden_text": "Tài khoản của bạn không mở được trang này.",
   "error_forbidden_title": "Bạn không có quyền truy cập",
-  "error_not_found": "Trang này không tồn tại hoặc đã bị xoá.",
+  "error_not_found": "Trang này không tồn tại hoặc đã bị xóa.",
   "error_not_found_title": "Không tìm thấy trang",
   "error_offline_text": "Hãy kiểm tra kết nối mạng rồi thử lại.",
   "error_offline_title": "Không kết nối được với dịch vụ",
