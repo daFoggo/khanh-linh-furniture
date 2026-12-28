@@ -71,20 +71,20 @@ Ngoài phạm vi bản 1: giỏ hàng, đặt hàng, thanh toán, tài khoản k
 
 Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: khóa ngoại, mã món và đường dẫn không trùng, giá từ 1.000 và chia hết cho 1.000, phần trăm giảm 1–90, ngày kết thúc sau ngày bắt đầu. Tiền là `integer` (đồng), thời điểm là `timestamptz`, dữ liệu JSON là `jsonb`. Tìm kiếm không dấu dùng tiện ích `unaccent` có sẵn của Postgres.
 
-| Bảng | Cột chính |
-|---|---|
-| `category` | tên, đường dẫn, vị trí, hình và màu theo prototype; có loại "Khác" không nằm ở hàng hình |
-| `product` | mã, đường dẫn, tên, loại, chất liệu, giá, rộng/sâu/cao, bán chạy, ô rộng, cỡ trong ô, vị trí, `published_at`, `hidden_at`, `version` |
-| `colour` | món, tên, mã màu, nhóm lọc, vị trí |
-| `photo` | mã băm nội dung, rộng, cao, có nền trong suốt hay không |
-| `product_photo` | món, màu (có thể trống), ảnh, vai trò, vị trí, chữ thay ảnh, điểm lấy nét, khung món đồ |
-| `room`, `room_product` | ảnh phòng, chữ thay ảnh, điểm lấy nét, `version`; món và vị trí |
-| `promotion`, `promotion_product` | phần trăm, bắt đầu, kết thúc, `version`; món |
-| `post` | đường dẫn, tiêu đề, tóm tắt, ảnh bìa, nội dung JSON, `published_at`, `version` |
-| `faq`, `showroom` | nội dung, vị trí, `version` |
-| `setting` | khóa, giá trị JSON qua Zod, `version` |
-| `revision` | loại, mã, `version`, bản JSON đầy đủ, người sửa, thời điểm |
-| `user`, `session` | email, tên, vai trò, mật khẩu băm, `disabled_at`; mã phiên băm, hạn |
+| Bảng                             | Cột chính                                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `category`                       | tên, đường dẫn, vị trí, hình và màu theo prototype; có loại "Khác" không nằm ở hàng hình                                             |
+| `product`                        | mã, đường dẫn, tên, loại, chất liệu, giá, rộng/sâu/cao, bán chạy, ô rộng, cỡ trong ô, vị trí, `published_at`, `hidden_at`, `version` |
+| `colour`                         | món, tên, mã màu, nhóm lọc, vị trí                                                                                                   |
+| `photo`                          | mã băm nội dung, rộng, cao, có nền trong suốt hay không                                                                              |
+| `product_photo`                  | món, màu (có thể trống), ảnh, vai trò, vị trí, chữ thay ảnh, điểm lấy nét, khung món đồ                                              |
+| `room`, `room_product`           | ảnh phòng, chữ thay ảnh, điểm lấy nét, `version`; món và vị trí                                                                      |
+| `promotion`, `promotion_product` | phần trăm, bắt đầu, kết thúc, `version`; món                                                                                         |
+| `post`                           | đường dẫn, tiêu đề, tóm tắt, ảnh bìa, nội dung JSON, `published_at`, `version`                                                       |
+| `faq`, `showroom`                | nội dung, vị trí, `version`                                                                                                          |
+| `setting`                        | khóa, giá trị JSON qua Zod, `version`                                                                                                |
+| `revision`                       | loại, mã, `version`, bản JSON đầy đủ, người sửa, thời điểm                                                                           |
+| `user`, `session`                | email, tên, vai trò, mật khẩu băm, `disabled_at`; mã phiên băm, hạn                                                                  |
 
 **Lưu.** Một transaction: cập nhật với điều kiện `version` khớp, cập nhật màu theo id (không xóa rồi tạo lại, để giữ liên kết ảnh), ghi `revision`. Giá bán tính ở một hàm duy nhất trong `packages/db`, cả danh sách, trang món và lọc giá đều dùng.
 

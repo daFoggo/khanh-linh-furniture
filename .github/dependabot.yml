@@ -1,0 +1,62 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Matches pnpm, which refuses versions younger than a day
+    cooldown:
+      default-days: 1
+    ignore:
+      - dependency-name: "@types/node" # follows .nvmrc
+        update-types: ["version-update:semver-major"]
+      - dependency-name: recharts # the version that shadcn's chart is written for
+      - dependency-name: vite # the version inside vite-plus: change both by hand
+    groups:
+      # Alone, because the patch in patches/ stops each new router version
+      router:
+        patterns:
+          [
+            "@tanstack/react-router*",
+            "@tanstack/react-start",
+            "@tanstack/router-core",
+          ]
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 1
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories: [/, /apps/keycloak-theme]
+    # Change the Node major by hand, with .nvmrc and Vercel's Node.js Version
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 1
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directory: /
+    ignore:
+      - dependency-name: tanstart-keycloak # built here, not in a registry
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 1
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

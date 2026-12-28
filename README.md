@@ -1,5 +1,105 @@
 # Khánh Linh
 
-Website nội thất. Mã của bản chính thức sẽ nằm ở gốc repo, hiện chưa có.
+Website nội thất. Khách xem hàng và hỏi qua Zalo; chủ shop và nhân viên tự sửa nội dung. Phạm vi bản 1: [spec](docs/sdlc/2026-12-28-ban-1/spec.md). Bản thiết kế mẫu: [prototype](prototype/README.md).
 
-`prototype/` là bản thiết kế mẫu, giữ lại để tham chiếu. Cách mở xem: [prototype/README.md](prototype/README.md).
+The rest of this page comes from the kit the site is built on, [tanstart-kit](https://github.com/daFoggo/tanstart-kit).
+
+## The kit
+
+TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests, forms, theme and the Redis client).
+
+Requires Node.js 26 and pnpm. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+cp apps/web/.env.local apps/dashboard/.env.local
+echo "WEB_ORIGIN=http://localhost:3000" >> apps/dashboard/.env.local
+pnpm --filter web dev:api # fake backend; any email, password "password"
+pnpm dev      # http://localhost:3000 and /dashboard, in a second terminal
+pnpm check    # format, lint, types (`pnpm fix` repairs what it can)
+pnpm test     # unit tests, cached
+pnpm test:e2e # Playwright against a production build
+pnpm knip     # unused files, exports and dependencies
+pnpm build    # cached
+pnpm graph impact <file> # what depends on a file, needs uv
+```
+
+[Vite+](https://viteplus.dev/guide/) runs all of it except Playwright and Knip. Lint, format and staged-file rules live in the root `vite.config.ts`; app plugins live in `apps/web/vite.config.ts`. Git hooks are in `.vite-hooks`; commit messages follow Conventional Commits.
+
+The first e2e run needs a browser: `pnpm --filter web exec playwright install chromium`.
+
+## Structure
+
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/dashboard/preferences` (a form) and `/dashboard/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
+
+## Agent skills
+
+Skills live in `.agents/skills`, which Codex and Antigravity read. Claude Code reads `.claude/skills`, which holds one relative symlink per skill, so edit only `.agents/skills` and add a link with each new skill. `skills-lock.json` records where the copied ones come from.
+
+On Windows, turn on Developer Mode and clone with symlinks, or Claude Code finds no skills:
+
+```bash
+git clone -c core.symlinks=true https://github.com/daFoggo/tanstart-kit.git
+```
+
+## Required: the sdlc plugin
+
+Every change made with an agent follows the [sdlc process](https://github.com/daFoggo/ai-native-sdlc). Install its plugin once per machine, for each tool you use:
+
+```bash
+# Claude Code
+claude plugin marketplace add daFoggo/ai-native-sdlc
+claude plugin install sdlc@ai-native-sdlc --scope user
+
+# Codex, then trust its hooks with /hooks
+codex plugin marketplace add daFoggo/ai-native-sdlc
+codex plugin add sdlc@ai-native-sdlc
+
+# Antigravity
+agy plugin install https://github.com/daFoggo/ai-native-sdlc
+```
+
+Start Claude Code at the repository root: a session started in a subfolder loads neither the plugin nor this check. Until the plugin is installed, Claude Code and Antigravity refuse to edit files here. Codex only reads the rule in `AGENTS.md`.
+
+Whatever tool made it, a commit that changes code, lint rules, hooks or CI must include its `docs/sdlc/<date>-<slug>/review.md`. The commit hook and CI refuse it otherwise. Two trailers cover the other cases: `Sdlc-Review: <path>` cites a review that is already committed, and `Sdlc-Lane: S` marks a change with no new logic. A new page always needs a review. Merges and `git revert` pass. [What a record must hold](docs/sdlc/README.md).
+
+## Environment variables
+
+`apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. [Where a secret goes](docs/project-structure.md#secrets). Never give one the `VITE_` prefix.
+
+## Languages and theme
+
+English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each app, and in the one of `packages/core` when both apps say the same. The landing page, the sign-in page and the dashboard's sidebar switch the language and the theme. [How it works](docs/language-and-search.md).
+
+## Sign-in
+
+Everything under `/dashboard` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak with [our theme](docs/auth.md#its-pages) (user `lan`, password `password`) and a mailbox for its emails at `http://localhost:8025`; `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).
+
+## Deploy
+
+[Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
+
+To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Add the variables from `apps/web/.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
+
+Anywhere else, run the Node.js server after `pnpm build`:
+
+```bash
+node apps/web/.output/server/index.mjs
+```
+
+Or build the [Docker image](docs/operations.md#docker-image).
+
+## Components
+
+`packages/ui` already holds almost every shadcn/ui component, so look there first. Add a missing one from the repository root:
+
+```bash
+pnpm dlx shadcn@latest add <name> -c packages/ui
+```
+
+Shared components go to `packages/ui/src/components`. Import them from the `ui` package:
+
+```tsx
+import { Button } from "@workspace/ui/components/button"
+```

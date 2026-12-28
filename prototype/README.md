@@ -72,4 +72,4 @@ iPhone thật, Firefox và trình đọc màn hình.
 - Ảnh: [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), CC BY 4.0. Đã cắt, tách nền và đổi cỡ. Ảnh gốc của từng món ghi trong `design/img/nguon.json` và `design/img/sp/nguon.json`.
 - Phông chữ: [Allo](https://allo.joshpuckett.me/), SIL OFL, xem `design/fonts/Allo-OFL.txt`. Đã rút gọn cho tiếng Việt.
 - Shape: tọa độ từ MaterialShapes của AndroidX, Apache 2.0.
-- Skill: xem `../.claude/skills/LICENSES.md`.
+- Skill: xem `../.agents/skills/LICENSES.md`.
