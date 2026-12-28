@@ -81,11 +81,28 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 
 ### Add or change a shared component
 
-1. Look in `packages/ui` first: it holds almost every shadcn component, with fixes for contrast, focus and the security policy. Use `toast` there, not `sonner`, which the policy blocks. For anything else, load `shadcn` and [add it](../README.md#components).
-2. Give a new look a `variant`, not a class from the app. When a component of your own collects boolean props, or its parts must share state, load `vercel-composition-patterns`.
-3. Read what `shadcn` added. Never let it overwrite an existing file: that drops the fixes, and `git diff` shows it. Then run `pnpm exec vp check --fix` for the format.
-4. Pass every text it shows. Some components carry English words, such as "Close", "More" or "Loading", and give the text a screen reader hears.
-5. Check it with `better-accessibility`: keyboard, focus, name, contrast. shadcn's defaults do not always reach 4.5:1.
+`prototype/` is a picture to look at. Take no HTML, CSS, class name or JavaScript from it; `prototype/no-import` refuses the import. Build on shadcn, edited in place, and stop at the first step that works:
+
+1. a token in `globals.css`
+2. a `variant` or a `size` of a component that exists
+3. a composition of parts that exist. Only the app knows what the business calls a thing: it puts the icon and the text of a stock state together
+4. `pnpm dlx shadcn@latest add <name> -c packages/ui`
+5. a primitive of Base UI, with the names and the structure that shadcn would give it
+6. new code, for a part that only this shop has and that does almost nothing, such as a price or a cut shape
+
+Never wrap a button in a second button, and keep shadcn's names. When a component collects boolean props, or its parts must share state, load `vercel-composition-patterns`. For step 4, load `shadcn`, use `toast` and not `sonner`, which the security policy blocks, and run `pnpm exec vp check --fix`.
+
+After every step:
+
+- Pass every text it shows, also the one that only a screen reader hears. Some files of shadcn carry English words, such as "Close" or "Loading".
+- Check keyboard, focus, name and contrast with `better-accessibility`. shadcn's defaults do not always reach 4.5:1.
+- A new file adds its styles to web at once. When only the dashboard uses it, add its [`@source not` line](#the-styles-of-one-app).
+
+Take a new version from shadcn only for a fix, for accessibility, or when Base UI changes its API. `shadcn add` must never write over an edited file, and its `--diff` mixes shadcn's changes with ours. Let git separate them:
+
+1. The first time, make a branch `shadcn` from `main`. Put the untouched originals of our version in it (tanstart-kit added them in `04a554c` and `eb71273`), commit, and merge it into `main` with `git merge -s ours`, so that git knows them and `main` stays as it is.
+2. On the branch `shadcn`, run `shadcn add <name> --overwrite` and commit only that.
+3. Merge it into a branch of `main`. A conflict is now a line that both sides changed.
 
 ### Set the look of a product
 
@@ -129,6 +146,7 @@ A focus ring keeps its full color: at half strength it misses 3:1.
 | `semantic-tokens-only`: a palette color such as `red-500`       | use the token for that meaning                                                          |
 | `layout-only-classname`: a class restyles a component           | add a variant in `packages/ui`; from the app, pass only size, margin and position       |
 | `markup/components-only`: a raw HTML tag in an app              | use the component it names, or add it to `packages/ui`                                  |
+| `prototype/no-import`: a file of `prototype/`                   | build it from the components in `packages/ui`                                           |
 | `markup/layout-only`: a look on a plain element or a link       | use a component or a variant of `packages/ui`; an app's own class only places and sizes |
 | `wrapped-libraries` or `@base-ui/`: a direct import             | use or add the component in `packages/ui`                                               |
 | `icon-button-label`: a button without a name                    | add an `aria-label` from the messages                                                   |
