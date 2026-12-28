@@ -34,7 +34,7 @@ for (const [app, path] of [
   ["web", "/"],
   ["dashboard", "/dashboard/no-such-page"],
 ] as const) {
-  test(`${app} sends its scripts and styles compressed`, async ({
+  test(`the server of ${app} sends its own scripts and styles compressed`, async ({
     request,
   }) => {
     const url = `${originOf(app)}${path}`

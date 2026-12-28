@@ -98,6 +98,49 @@ for (const width of [768, 1024, 1280, 1440]) {
   })
 }
 
+for (const isTouch of [false, true]) {
+  test.describe(isTouch ? "with a finger" : "with a mouse", () => {
+    test.use({ hasTouch: isTouch, isMobile: isTouch })
+
+    test("the folded menu holds its buttons in one straight column", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1180, height: 820 })
+      await openAs(page, "ada", "/dashboard/")
+      await page.getByRole("button", { name: "Show or hide the menu" }).click()
+      const bar = page.locator("[data-slot=sidebar-container]")
+      const controls = bar.locator(
+        "[data-slot=sidebar-trigger], [data-slot=sidebar-menu-button]"
+      )
+      const measure = async () => {
+        const { x = 0, width = 0 } = (await bar.boundingBox()) ?? {}
+        const uneven = await controls.evaluateAll(
+          (nodes, { left, right, least }) =>
+            nodes.flatMap((node) => {
+              const box = node.getBoundingClientRect()
+              const mark = node
+                .querySelector("svg, [data-slot=avatar]")
+                ?.getBoundingClientRect()
+              const middle = mark ? mark.left + mark.width / 2 : 0
+              return box.left < left ||
+                box.right > right ||
+                box.width < least ||
+                box.height < least ||
+                Math.abs(middle - (left + right) / 2) > 1
+                ? [
+                    `${node.textContent}: ${box.width}x${box.height} at ${box.left}, mark at ${middle}, bar to ${right}`,
+                  ]
+                : []
+            }),
+          { left: x, right: x + width, least: isTouch ? 44 : 32 }
+        )
+        return uneven
+      }
+      await expect.poll(measure).toEqual([])
+    })
+  })
+}
+
 const menuTexts = {
   "": {
     toggle: "Show or hide the menu",

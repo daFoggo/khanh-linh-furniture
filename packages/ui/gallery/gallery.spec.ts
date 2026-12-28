@@ -124,7 +124,7 @@ test("every shape cuts, and all have as many points", async ({ page }) => {
   expect(points[0]).toBeGreaterThan(50)
 })
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 390, 820, 1440]) {
   test(`nothing is wider than ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     expect(
