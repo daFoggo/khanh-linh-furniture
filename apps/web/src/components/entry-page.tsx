@@ -1,6 +1,4 @@
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
-import { Frame, FrameFooter } from "@workspace/ui/components/frame"
 import { Page } from "@workspace/ui/components/page"
 import type { ReactNode } from "react"
 
@@ -19,18 +17,10 @@ export function EntryPage({
 }) {
   return (
     <Page size="md">
-      {back && <div>{back}</div>}
-      <Frame size="lg">
-        <Card>
-          <CardHeader>
-            <PageHeading title={title} lead={lead} />
-          </CardHeader>
-          <CardContent>{children}</CardContent>
-        </Card>
-        <FrameFooter>
-          <LanguageSwitch />
-        </FrameFooter>
-      </Frame>
+      {back && <div className="-mb-2 -ml-3.75 md:-mb-4">{back}</div>}
+      <PageHeading title={title} lead={lead} />
+      {children}
+      <LanguageSwitch />
     </Page>
   )
 }

@@ -65,10 +65,15 @@ test("the landing gives its content room, and the name one line on a phone", asy
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto("/")
   const heading = page.getByRole("heading", { level: 1 })
-  const tray = await page.locator("[data-slot=frame]").boundingBox()
+  const main = await page.getByRole("main").boundingBox()
   const name = await heading.boundingBox()
-  expect(tray?.width).toBeGreaterThan(440)
-  expect((name?.x ?? 0) - (tray?.x ?? 0)).toBeGreaterThan(32)
+  expect(main?.width).toBeGreaterThan(440)
+  expect((name?.x ?? 0) - (main?.x ?? 0)).toBeGreaterThan(32)
+  expect(
+    await heading.evaluate((text) =>
+      parseFloat(getComputedStyle(text).fontSize)
+    )
+  ).toBeGreaterThanOrEqual(30)
   await page.setViewportSize({ width: 320, height: 640 })
   const lines = await heading.evaluate(
     (element) =>
