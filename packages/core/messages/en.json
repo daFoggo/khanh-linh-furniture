@@ -25,10 +25,5 @@
   "form_unanswered": "The service did not answer, so this may already be saved. Check before you try again. Your text is still here.",
   "language_label": "Language",
   "logout": "Sign out",
-  "logout_failed": "Could not sign out. Try again.",
-  "theme_dark": "Dark",
-  "theme_failed": "Could not save the theme. Try again.",
-  "theme_label": "Theme",
-  "theme_light": "Light",
-  "theme_system": "System"
+  "logout_failed": "Could not sign out. Try again."
 }

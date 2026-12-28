@@ -1,13 +1,14 @@
 import outtrue from "outtrue/configs/recommended.json" with { type: "json" }
 import { defineConfig } from "vite-plus"
 
-import { importRules } from "./tooling/lint-boundaries"
+import { importRules, uiImportRules } from "./tooling/lint-boundaries"
 
 const anyNameButRoute = "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))"
 
 const generated = [
   "**/routeTree.gen.ts",
   "**/src/paraglide/**",
+  "packages/ui/src/lib/cn-tables.ts",
   ".agents/**",
   ".claude/**",
   "prototype/**",
@@ -44,9 +45,14 @@ export default defineConfig({
       "@tanstack/eslint-plugin-query",
       "./tooling/lint-comments.ts",
       "./tooling/lint-markup.ts",
+      { name: "tailwind", specifier: "eslint-plugin-better-tailwindcss" },
       ...outtrue.jsPlugins,
     ],
     settings: {
+      "better-tailwindcss": {
+        cwd: `${import.meta.dirname}/packages/ui`,
+        entryPoint: "src/styles/globals.css",
+      },
       outtrue: {
         primitives: "src/components",
         alias: { "@/": "src/", "@workspace/ui/": "src/" },
@@ -114,6 +120,13 @@ export default defineConfig({
       "@tanstack/query/prefer-query-options": "error",
     },
     overrides: [
+      {
+        files: ["{apps,packages}/*/{src,gallery}/**/*.tsx"],
+        rules: {
+          "tailwind/no-unknown-classes": "error",
+          "tailwind/no-conflicting-classes": "error",
+        },
+      },
       {
         files: ["apps/*/src/**", "packages/core/src/**"],
         rules: {
@@ -206,7 +219,6 @@ export default defineConfig({
         files: ["packages/ui/src/{components,hooks,lib}/**"],
         rules: {
           "outtrue/layout-only-classname": "off",
-          "outtrue/no-raw-values": "off",
           "outtrue/no-reach-in-selectors": "off",
           "outtrue/text-contrast": "off",
           "outtrue/no-important": "off",
@@ -230,6 +242,14 @@ export default defineConfig({
         },
       },
       {
+        files: ["packages/ui/src/**"],
+        rules: uiImportRules,
+      },
+      {
+        files: ["packages/ui/src/lib/utils.ts"],
+        rules: { "no-restricted-imports": "off" },
+      },
+      {
         files: [
           "apps/*/src/env.server.ts",
           "packages/{auth,core,db}/src/env.server.ts",
@@ -247,10 +267,7 @@ export default defineConfig({
         rules: importRules("shared", "server"),
       },
       {
-        files: [
-          "packages/auth/src/{functions,session}.ts",
-          "packages/core/src/theme/functions.ts",
-        ],
+        files: ["packages/auth/src/{functions,session}.ts"],
         rules: importRules("shared", "functions"),
       },
       {
@@ -259,10 +276,6 @@ export default defineConfig({
           "packages/core/src/request/middleware.ts",
         ],
         rules: importRules("shared", "server"),
-      },
-      {
-        files: ["packages/core/src/theme/queries.ts"],
-        rules: importRules("shared", "queries"),
       },
       {
         files: ["apps/*/src/features/*/*"],

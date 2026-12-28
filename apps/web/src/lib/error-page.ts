@@ -20,7 +20,6 @@ export function errorPage({
   const inLocale = { locale }
   return renderErrorPage({
     status,
-    request,
     requestId,
     locale,
     homeHref: localizeHref("/", inLocale),

@@ -10,6 +10,11 @@ type Pattern = { regex: string; message: string }
 
 const direction =
   "Imports go routes -> features -> components, lib. Combine features in a route."
+const merging: Path = {
+  name: "cn",
+  message:
+    'Import cn from "@workspace/ui/lib/utils": it knows our tokens, and this one drops text-title beside a color.',
+}
 const upward: Pattern = {
   regex: "^(@|\\.\\.(/\\.\\.)*)/(features|routes)(/|$)",
   message: direction,
@@ -23,6 +28,22 @@ const layers: Record<Layer, Pattern[]> = {
   shared: [upward],
 }
 
+export const uiImportRules = {
+  "no-restricted-imports": [
+    "error" as const,
+    {
+      paths: [merging],
+      patterns: [
+        {
+          regex: "^@workspace/([^u]|u[^i]|ui[^/])",
+          message:
+            "packages/ui draws and knows no text, price, address or data. Take them as props, or put the component in packages/core.",
+        },
+      ],
+    },
+  ] satisfies [string, object],
+}
+
 export function importRules(layer: Layer, role?: Role) {
   const patterns: Pattern[] = [
     ...layers[layer],
@@ -33,6 +54,7 @@ export function importRules(layer: Layer, role?: Role) {
     },
   ]
   const paths: Path[] = [
+    merging,
     {
       name: "react",
       importNames: [

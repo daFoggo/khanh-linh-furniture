@@ -97,7 +97,6 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const chosen of [
       page.getByRole("link", { name: "Password", exact: true }),
       page.getByRole("link", { name: "English" }),
-      page.getByRole("button", { name: "System" }),
     ]) {
       // oxlint-disable-next-line no-await-in-loop -- one control after the other
       const colors = await chosen.evaluate((element) => {

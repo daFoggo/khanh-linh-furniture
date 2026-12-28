@@ -13,9 +13,10 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 | Tables, saving, prices, photos, accounts     | `__tests__/` in `packages/db/`       | `pnpm test`     |
 | Pages, redirects, cookies, two users at once | `apps/web/e2e/`                      | `pnpm test:e2e` |
 | The dashboard, through web's address         | `apps/web/e2e/dashboard.spec.ts`     | `pnpm test:e2e` |
+| Tokens and shared components, on their own   | `packages/ui/gallery/`               | `pnpm test:e2e` |
 | Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
 
-E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`.
+E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`. The gallery uses 5650, or 90 above `E2E_PORT`. It also runs in WebKit: `pnpm --filter ui exec playwright install chromium webkit` once.
 
 Each run makes the database `e2e_<port>` again, with three people: `chu` is an owner, `lan` and `minh` are staff, all with the password `password` and an address at `example.test`. A test that changes an account makes its own person with `newPerson()` from `e2e/helpers/people.ts`, because all tests run at once on one database.
 

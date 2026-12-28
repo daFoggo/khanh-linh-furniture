@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { openAs } from "./helpers/sign-in"
+
+async function colorsOn(page: Page, colorScheme: "light" | "dark") {
+  await page.emulateMedia({ colorScheme })
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll("body, body *"), (element) => {
+      const { color, backgroundColor, borderTopColor } =
+        getComputedStyle(element)
+      return `${element.tagName} ${color} ${backgroundColor} ${borderTopColor}`
+    })
+  )
+}
+
+for (const path of ["/login", "/%", "/dashboard/"]) {
+  test(`${path} is light on a dark device, also with an old cookie`, async ({
+    page,
+    baseURL,
+  }) => {
+    if (path.startsWith("/dashboard")) await openAs(page, "lan", path)
+    await page
+      .context()
+      .addCookies([{ name: "theme", value: "dark", url: baseURL }])
+    await page.goto(baseURL + path, { waitUntil: "networkidle" })
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "light")
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(255, 255, 255)"
+    )
+    const light = await colorsOn(page, "light")
+    expect(await colorsOn(page, "dark")).toEqual(light)
+  })
+}

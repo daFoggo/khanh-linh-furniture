@@ -7,6 +7,9 @@
       "entry": [".claude/hooks/*.mjs"],
       "ignoreDependencies": ["@commitlint/cli"]
     },
+    "packages/ui": {
+      "entry": ["gallery/main.tsx"]
+    },
     "packages/db": {
       "entry": ["drizzle.config.ts", "scripts/*.ts"]
     },

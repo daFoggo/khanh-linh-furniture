@@ -84,30 +84,6 @@ test.describe("without JavaScript", () => {
       await expect(page.getByRole("link", { name: text.retry })).toBeVisible()
     })
   }
-
-  for (const [theme, scheme, background] of [
-    ["", "light", "oklch(0.991 0 0)"],
-    ["", "dark", "oklch(0.173 0 0)"],
-    ["dark", "light", "oklch(0.173 0 0)"],
-    ["light", "dark", "oklch(0.991 0 0)"],
-  ] as const) {
-    test(`the theme ${theme || "of the system"} on a ${scheme} system`, async ({
-      page,
-      baseURL,
-    }) => {
-      if (theme) {
-        await page
-          .context()
-          .addCookies([{ name: "theme", value: theme, url: baseURL }])
-      }
-      await page.emulateMedia({ colorScheme: scheme })
-      await page.goto(`${baseURL}/%`)
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        background
-      )
-    })
-  }
 })
 
 const program = { Accept: "*/*" }

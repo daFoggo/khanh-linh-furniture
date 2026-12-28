@@ -20,7 +20,6 @@ export function errorPage({
   const inLocale = { locale }
   return renderErrorPage({
     status,
-    request,
     requestId,
     locale,
     homeHref: localizeHref(import.meta.env.BASE_URL, inLocale),

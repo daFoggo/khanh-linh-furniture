@@ -95,7 +95,7 @@ The field gets the message and the focus, and the user can correct it and send a
 | no answer: a lost connection, a proxy error, 502, 503 and 504 | it may be saved already, so check first; the text is still there |
 | everything else                                               | `fallback`, the form's own text                                  |
 
-Where nothing can be saved twice, such as sign-in or the theme, pass the form's own text as `unanswered` too.
+Where nothing can be saved twice, such as sign-in, pass the form's own text as `unanswered` too.
 
 ### In a dialog
 

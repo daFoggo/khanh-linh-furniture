@@ -2,38 +2,68 @@ import { readFileSync, readdirSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-const css = readFileSync(
-  new URL("../styles/globals.css", import.meta.url),
-  "utf8"
-)
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8").replace(
+    /\/\*[^]*?\*\//g,
+    ""
+  )
+const css = read("../styles/globals.css")
+const design = read("../../../../prototype/design/src/theme.css")
+const tailwind = read("../../node_modules/tailwindcss/theme.css")
 const components = new URL("../components/", import.meta.url)
 
-type Color = { l: number; c: number; h: number; alpha: number }
+const screens = [
+  "",
+  ...["md", "lg", "xl"].map((name) => `width >= theme(--breakpoint-${name})`),
+  "prefers-contrast: more",
+]
 
-const blocks = [...css.matchAll(/(?:^|\n)\s*(?:@variant dark|:root) \{/g)].map(
-  ({ index }) => css.slice(index, css.indexOf("\n  }", index) + 1 || undefined)
-)
-
-function tokens(marker: string) {
-  const block = blocks.find((text) => text.includes(marker)) ?? ""
+function valuesAt(source: string, media: string) {
+  const start = media ? source.indexOf(`@media (${media})`) : 0
+  const next = source.indexOf("\n@media", start)
+  const block = source
+    .slice(start, next === -1 ? undefined : next)
+    .replace(/@theme inline \{[^]*?\n\}/g, "")
   return new Map(
-    [
-      ...block.matchAll(
-        /--([\w-]+): oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+)%)?\)/g
-      ),
-    ].map(([, name = "", l, c, h, alpha = "100"]) => [
-      name,
-      { l: Number(l), c: Number(c), h: Number(h), alpha: Number(alpha) / 100 },
-    ])
+    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(
+      ([, name = "", value = ""]) => [
+        name,
+        value
+          .replace(/\s+/g, " ")
+          .replace(/\( | \)/g, (space) => space.trim())
+          .replace(/(^|[ (])\.(?=\d)/g, "$10."),
+      ]
+    )
   )
 }
 
-const themes = {
-  light: tokens("--background: oklch(0.99"),
-  dark: tokens("--background: oklch(0.17"),
+const elsewhere =
+  /^--(?:(?:sky|blush|butter|leaf)(?:-\d)?|duration-.+|height-.+|corner|radius-(?:control|full))$/
+
+for (const screen of screens) {
+  test(`the values of the design: ${screen || "a phone"}`, () => {
+    const ours = valuesAt(css, screen)
+    const theirs = [...valuesAt(design, screen)].filter(
+      ([name]) => !elsewhere.test(name)
+    )
+    expect(theirs.length).toBeGreaterThan(0)
+    expect(theirs.map(([name]) => [name, ours.get(name)])).toEqual(theirs)
+  })
 }
 
-function rgb({ l, c, h }: Color) {
+const palette = new Map([...valuesAt(tailwind, ""), ...valuesAt(css, "")])
+
+function color(name: string): number[] {
+  const value = palette.get(name) ?? ""
+  const reference = /^var\((.+)\)$/.exec(value)?.[1]
+  if (reference) return color(reference)
+  if (value === "#fff") return [1, 1, 1]
+  const [, l, c, h] = /^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)$/.exec(value) ?? []
+  if (!l || !c || !h) throw new Error(`${name} is not a color: ${value}`)
+  return linear(Number(l) / 100, Number(c), Number(h))
+}
+
+function linear(l: number, c: number, h: number) {
   const angle = (h * Math.PI) / 180
   const a = c * Math.cos(angle)
   const b = c * Math.sin(angle)
@@ -47,143 +77,82 @@ function rgb({ l, c, h }: Color) {
   ].map((value) => Math.min(1, Math.max(0, value)))
 }
 
-const encode = (v: number) =>
-  v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055
-const decode = (v: number) =>
-  v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-
-function blend(front: Color, back: Color) {
-  const under = rgb(back)
-  return rgb(front).map((value, index) =>
-    decode(
-      encode(value) * front.alpha +
-        encode(under[index] ?? 0) * (1 - front.alpha)
-    )
-  )
+const luminance = (name: string) => {
+  const [r = 0, g = 0, b = 0] = color(name)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
-
-function ratio(one: number[], two: number[]) {
-  const [high = 0, low = 0] = [one, two]
-    .map(([r = 0, g = 0, b = 0]) => 0.2126 * r + 0.7152 * g + 0.0722 * b)
-    .toSorted((a, b) => b - a)
+function contrast(front: string, back: string) {
+  const [high = 0, low = 0] = [luminance(front), luminance(back)].toSorted(
+    (a, b) => b - a
+  )
   return (high + 0.05) / (low + 0.05)
 }
 
-const contrast = (front: Color, back: Color) =>
-  ratio(blend(front, back), rgb(back))
+const tones = ["sky", "red", "amber", "green"].flatMap((name) =>
+  [100, 200, 300].map((step) => `--color-${name}-${step}`)
+)
 
-const text = [
-  ["foreground", "background"],
-  ["foreground", "muted"],
-  ["card-foreground", "card"],
-  ["popover-foreground", "popover"],
-  ["muted-foreground", "background"],
-  ["muted-foreground", "card"],
-  ["muted-foreground", "muted"],
-  ["muted-foreground", "sidebar"],
-  ["muted-foreground", "sidebar-accent"],
-  ["primary-foreground", "primary"],
-  ["secondary-foreground", "secondary"],
-  ["accent-foreground", "accent"],
-  ["destructive", "background"],
-  ["destructive", "card"],
-  ["sidebar-foreground", "sidebar"],
-  ["sidebar-accent-foreground", "sidebar-accent"],
-] as const
-const surfaces = [
-  "background",
-  "card",
-  "popover",
-  "muted",
-  "secondary",
-  "accent",
-  "sidebar",
-] as const
+const text: Record<string, string[]> = {
+  "--foreground": [
+    "--background",
+    "--card",
+    "--popover",
+    "--muted",
+    "--accent",
+    "--frame",
+    ...tones,
+  ],
+  "--muted-foreground": ["--background", "--muted", "--accent"],
+  "--primary": ["--background", "--muted"],
+  "--primary-foreground": ["--primary", "--primary-hover", "--primary-active"],
+  "--secondary-foreground": ["--secondary"],
+  "--accent-foreground": ["--accent"],
+  "--destructive": ["--background", "--muted"],
+  "--inverse-foreground": ["--inverse", "--inverse-hover"],
+  "--inverse-muted": ["--inverse"],
+  "--sidebar-foreground": ["--sidebar"],
+  "--sidebar-accent-foreground": ["--sidebar-accent"],
+  "--sidebar-primary-foreground": ["--sidebar-primary"],
+}
+const marks: Record<string, string[]> = {
+  "--input": ["--background", "--card"],
+  "--ring": ["--background", "--muted", "--accent", ...tones],
+  "--success": ["--background"],
+  "--like": ["--background", "--muted"],
+  "--inverse-foreground": ["--inverse"],
+}
 
-for (const [theme, colors] of Object.entries(themes)) {
-  const color = (name: string) => {
-    const found = colors.get(name)
-    if (!found) throw new Error(`No --${name} in ${theme}`)
-    return found
-  }
-
-  test.each(text)(`${theme}: %s reads on %s`, (front, back) => {
-    expect(contrast(color(front), color(back))).toBeGreaterThanOrEqual(4.5)
-  })
-
-  test.each(surfaces)(`${theme}: the focus ring shows on %s`, (back) => {
-    expect(contrast(color("ring"), color(back))).toBeGreaterThanOrEqual(3)
-  })
-
-  test(`${theme}: no two surfaces look the same`, () => {
-    const names = ["background", "card", "muted", "secondary", "accent"]
-    for (const [index, one] of names.entries()) {
-      for (const two of names.slice(index + 1)) {
-        const [a, b] = [color(one), color(two)]
-        const distance = Math.hypot(a.l - b.l, a.c - b.c)
-        expect(distance, `${one} and ${two}`).toBeGreaterThan(0.008)
-      }
-    }
-  })
-
-  test(`${theme}: a hovered button keeps its text readable`, () => {
-    const tint = theme === "light" ? 0.15 : 0.25
-    const fill = blend({ ...color("destructive"), alpha: tint }, color("card"))
-    expect(ratio(rgb(color("destructive")), fill)).toBeGreaterThanOrEqual(4.5)
-    const primary = color("primary")
-    const hovered = { ...primary, l: primary.l * 0.9, c: primary.c * 0.9 }
-    expect(
-      contrast(color("primary-foreground"), hovered)
-    ).toBeGreaterThanOrEqual(4.5)
+for (const [pairs, least] of [
+  [text, 4.5],
+  [marks, 3],
+] as const) {
+  test.each(
+    Object.entries(pairs).flatMap(([front, backs]) =>
+      backs.map((back) => [front, back] as const)
+    )
+  )(`%s on %s has a contrast of at least ${least}`, (front, back) => {
+    expect(contrast(front, back)).toBeGreaterThanOrEqual(least)
   })
 }
 
-test("more contrast gives every border 3:1", () => {
-  const block = css.slice(css.indexOf("@media (prefers-contrast: more)"))
-  for (const name of ["border", "input", "sidebar-border"]) {
-    const found = [
-      ...block.matchAll(
-        new RegExp(` --${name}: oklch\\(([01]) 0 0 / (\\d+)%\\)`, "g")
-      ),
-    ].map(([, l, alpha]) => ({
-      l: Number(l),
-      c: 0,
-      h: 0,
-      alpha: Number(alpha) / 100,
-    }))
-    expect(found).toHaveLength(2)
-    for (const [index, theme] of [themes.light, themes.dark].entries()) {
-      for (const under of ["background", "card", "sidebar"]) {
-        const [front, back] = [found[index], theme.get(under)]
-        if (!front || !back) throw new Error(`No --${name} or --${under}`)
-        expect(contrast(front, back)).toBeGreaterThanOrEqual(3)
-      }
-    }
-  }
-})
+const classes = readdirSync(components).map((file) => ({
+  file,
+  source: readFileSync(new URL(file, components), "utf8"),
+}))
 
 test("a focus ring has an outline for forced colors", () => {
-  const missing = readdirSync(components).flatMap((file) =>
-    (readFileSync(new URL(file, components), "utf8").match(/"[^"\n]*"/g) ?? [])
-      .filter((classes) => /[\s"]focus-visible:ring-(?!0)/.test(classes))
-      .filter((classes) => !classes.includes("focus-visible:outline-hidden"))
+  const missing = classes.flatMap(({ file, source }) =>
+    (source.match(/"[^"\n]*"/g) ?? [])
+      .filter((names) => /[\s"]focus-visible:ring-(?!0)/.test(names))
+      .filter((names) => !names.includes("focus-visible:outline-hidden"))
       .map(() => file)
   )
   expect(missing).toEqual([])
 })
 
-test("a card stands out from its frame in both themes", () => {
-  for (const theme of Object.values(themes)) {
-    expect(theme.get("card")?.l).toBeGreaterThan(theme.get("frame")?.l ?? 1)
-    expect(theme.get("sidebar")).toEqual(theme.get("background"))
-  }
-})
-
 test("no component draws a faint focus ring or animates everything", () => {
-  const faint = readdirSync(components).filter((file) =>
-    /ring-(?:ring|destructive)\/\d|transition-all/.test(
-      readFileSync(new URL(file, components), "utf8")
-    )
+  const faint = classes.filter(({ source }) =>
+    /ring-(?:ring|destructive)\/\d|transition-all/.test(source)
   )
-  expect(faint).toEqual([])
+  expect(faint.map(({ file }) => file)).toEqual([])
 })

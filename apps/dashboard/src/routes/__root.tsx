@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
 import {
   HeadContent,
@@ -7,7 +6,6 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router"
-import { themeQuery } from "@workspace/core/theme/queries"
 import { NonceProvider } from "@workspace/ui/components/csp"
 import { PageProgress, SkipLink } from "@workspace/ui/components/page"
 import { Toaster } from "@workspace/ui/components/toast"
@@ -20,8 +18,6 @@ import appCss from "@/styles.css?url"
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
 }>()({
-  loader: ({ context }) =>
-    context.queryClient.query({ ...themeQuery, staleTime: "static" }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -35,12 +31,11 @@ export const Route = createRootRouteWithContext<{
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { data: theme } = useQuery(themeQuery)
   const isLoading = useRouterState({ select: (state) => state.isLoading })
   const nonce = useRouter().options.ssr?.nonce
 
   return (
-    <html lang={getLocale()} className={theme === "system" ? undefined : theme}>
+    <html lang={getLocale()}>
       <head>
         <HeadContent />
       </head>

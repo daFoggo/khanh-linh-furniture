@@ -243,17 +243,6 @@ test("the landing follows at once when another tab signs in as someone else", as
   await expect(page.getByText("You are signed in as lan")).toBeVisible()
 })
 
-test("the dashboard follows the theme chosen on web", async ({ page }) => {
-  await openAs(page, "lan", "/")
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === "POST"
-  )
-  await page.getByRole("button", { name: "Dark" }).click()
-  await saved
-  await page.goto("/dashboard")
-  await expect(page.locator("html")).toHaveClass("dark")
-})
-
 test("a folded sidebar shows a failed sign-out in the menu", async ({
   page,
 }) => {

@@ -31,7 +31,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Show text | a message in both `messages/*.json` of the app, or of `packages/core` when both apps show it; then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
 | Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
-| Style for dark mode, change colors | tokens or `dark:`; dark tokens stay in `@variant dark` | [theme](../../../docs/language-and-search.md#theme) | |
+| Change a color, a size or a corner | a token in `globals.css`, then `pnpm --filter ui tables`; the site is light only | [tokens](../../../docs/ui.md#tokens) | |
 | Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web`; `… dashboard dashboard` for the second app | [image](../../../docs/operations.md#docker-image) | |
 | Read or change the database | a function in `packages/db`, called from the feature's `server.ts` | [database](../../../docs/database.md) | |
 | Test | failing test first; e2e on a real database with its own people | [testing](../../../docs/testing.md) | |

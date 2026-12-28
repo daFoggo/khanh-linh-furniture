@@ -451,7 +451,7 @@ Riêng của shop, không đưa lên kit: tông màu, hình, thẻ món, giá, p
 - Token, `cn build`, tông, hình, `rounded-control` theo chiều cao, `short:` đều đã biên dịch thử bằng Tailwind 4.3.5 của repo.
 - Biến hình và `popover` đã chạy trên cả ba trình duyệt.
 - Không đụng đăng nhập, tiền hay dữ liệu khách. Cookie giao diện bị bỏ, không thêm cookie nào.
-- `unproven, accepted` cho tới phần 2 của plan, vì cần phông đã cắt mới đo được: tải trước phông Allo có làm chữ hiện sớm hơn không. Kit đo thấy tải trước làm chậm 0,25 giây với Geist; prototype thì đang tải trước. Đo lại bằng Playwright với mạng 4G ở phần 2 của plan, rồi giữ cách nhanh hơn.
+- Không tải trước phông Allo: đo ở phần 2 của plan, mạng 4G giả lập, năm lần mỗi cách, chữ đầu tiên hiện sớm hơn 48 ms ở trang chủ và 72 ms ở trang đăng nhập khi không tải trước. Đổi lại, chữ chuyển sang Allo muộn hơn 0,3 giây, trang không xô. Số ở `review.md`.
 - Trang chủ trong chặng này còn tiếng Anh: tối đa 185.761 byte (JavaScript hôm nay cộng CSS mới), dưới mức 200 KB. Trang đăng nhập khoảng 200 KB cho tới khi bỏ tiếng Anh ở chặng 3, nên chỉ ghi số.
 - `unproven, accepted`, vì đầu trang, chân trang và tìm kiếm thật chưa có: 21 KB còn lại đủ cho đầu trang, chân trang và tìm kiếm thật. Mục 6 đo lại ở mỗi phần và ở chặng 3.
 - `unproven, accepted`: số đo cho trang khách dùng dữ liệu giả. Trang thật chỉ có ở chặng 3.

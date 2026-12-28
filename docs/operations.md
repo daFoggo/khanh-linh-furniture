@@ -59,7 +59,7 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 ## The static error page
 
-`src/lib/error-page.ts` writes a page without scripts for failures that the router cannot show. It takes the language from the URL and the theme from the cookie. Two places use it, because each sees failures that the other does not. Both are small files over `@workspace/core/request/server-entry` and `@workspace/core/request/error-handler`:
+`src/lib/error-page.ts` writes a page without scripts for failures that the router cannot show. It takes the language from the URL. Two places use it, because each sees failures that the other does not. Both are small files over `@workspace/core/request/server-entry` and `@workspace/core/request/error-handler`:
 
 | Place                  | Catches                                                               | Reference |
 | ---------------------- | --------------------------------------------------------------------- | --------- |

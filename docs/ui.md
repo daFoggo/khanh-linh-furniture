@@ -4,36 +4,54 @@ How to build and change what users see. The skill `ui-flow` holds the stages fro
 
 ## Where a decision goes
 
-| Decision                                     | Put it in                                                                                                                                    |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| A color                                      | a token in `packages/ui/src/styles/globals.css`: a light and a dark value, its `-foreground` pair, and a `--color-*` line in `@theme inline` |
-| A font                                       | its package and CSS `@import` in `globals.css`, then `--font-*` in `@theme inline`. See [Fonts](#fonts)                                      |
-| A corner radius                              | `--radius` in the same file                                                                                                                  |
-| The look of a shared control                 | a `variant` or `size` of the component in `packages/ui/src/components`                                                                       |
-| The layout of one screen                     | the component in `features/<name>/components`                                                                                                |
-| Text                                         | [messages](language-and-search.md#write-text)                                                                                                |
-| Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values                                                                   |
+| Decision                                     | Put it in                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| A color, a size, a corner                    | a [token](#tokens) in `packages/ui/src/styles/globals.css`                 |
+| The font                                     | `packages/ui/src/fonts`. See [Font](#font)                                 |
+| The look of a shared control                 | a `variant` or `size` of the component in `packages/ui/src/components`     |
+| The layout of one screen                     | the component in `features/<name>/components`                              |
+| Text                                         | [messages](language-and-search.md#write-text)                              |
+| Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values |
 
 ## The styles of one app
 
 Each app loads one file, `src/styles.css`. It imports the shared theme and names the folders in which Tailwind looks for classes. `apps/web/src/styles.css` leaves out the components that only the dashboard uses, with one `@source not` for each, so that visitors do not download their styles. When web starts to use such a component, `tooling/__tests__/css-sources.test.ts` fails: delete its line. No other CSS file may exist.
 
-## Fonts
+## Tokens
 
-The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its plain CSS files. Its `geist/font/*` entries are for Next.js only.
+`globals.css` is the only place with values. Tailwind's own scales are the base; a role such as `primary` or `rounded-tile` points to a step of them. Components name roles only. The values come from `prototype/design/src/theme.css`, and `tokens.test.ts` fails when the two differ or a pair of colors is too close.
 
-| Class                    | Use it for                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
-| `font-sans`, the default | all text and controls                                                                              |
-| `font-mono`              | code, and values that people compare or copy. `<code>`, `<pre>` and `<kbd>` have it already        |
-| `font-serif`             | at most one heading on a page, `text-3xl` or larger. Never controls, body text or `--font-heading` |
+| Class                                                                                | Use it for                                                                                                  |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `bg-primary`, `bg-primary-hover`, `bg-primary-active`                                | buying, and the main action of a page                                                                       |
+| `bg-inverse`, `text-inverse-foreground`, `text-inverse-muted`                        | a dark surface, and the strong button that does not buy                                                     |
+| `tone-sky`, `tone-blush`, `tone-butter`, `tone-leaf`                                 | the tone of a kind of furniture: put it on a parent, then use `bg-tone`, `bg-tone-2` and `bg-tone-3` inside |
+| `text-title`, `text-heading`, `text-display`                                         | headings. They grow with the screen by themselves, so write no `md:text-…`                                  |
+| `rounded-tile`, `rounded-card`, `rounded-panel`                                      | a photo of a product, a large box, a dialog. Add `corner` for the soft curve                                |
+| `control-sm`, `control`, `control-lg` with `rounded-control`                         | the least height of anything to press, and half of it as its corner                                         |
+| `p-pad`, `p-bleed`, `p-inset`, `p-inset-sm`, `gap-gap`, `h-head`, `mt-top`, `mt-sec` | the spaces of a page, also with `m`, `w` and the like                                                       |
+| `shape-circle` to `shape-gem`                                                        | the ten cut shapes                                                                                          |
+| `ease-bouncy`, `ease-springy`                                                        | corners and shapes that move. Colors use `ease-out`                                                         |
+| `transition-control`                                                                 | the corner and the colors of a control, never its place                                                     |
+| `short:`, `low:`                                                                     | a window at most 45rem or 32rem high                                                                        |
 
-- Geist Serif has one weight. `font-medium` and `font-bold` do nothing on it, because `globals.css` turns the fake bold off.
-- There is no italic file. Import one before you use `italic`.
-- A font downloads only when a page uses it. We do not preload: in our test the first text then came a quarter of a second later.
-- Do not run `shadcn add font-geist`. It installs the Fontsource version, and 6.0.0 draws the two marks of `ấ` or `ề` on top of each other in Chromium ([fontsource#1986](https://github.com/fontsource/fontsource/issues/1986)).
-- Geist Sans and Mono have no `₫`, so it comes from a font of the system. Look at it before you show prices.
-- After a change to a font, look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome. A font can hold every letter and still draw it wrong.
+- A new `--text-…`, `--radius-…` or `--spacing-…` changes how `cn` merges classes. Run `pnpm --filter ui tables`; a test says so when you forget. Take `cn` from `@workspace/ui/lib/utils`: the one in the package `cn` drops `text-title` beside a color.
+- `data-density` on `<body>` sets the three heights: `comfortable` is 44, 48 and 56 px, `compact` is 32, 40 and 48 px and becomes comfortable on a touch screen.
+- The site is light only. Keep the line `@custom-variant dark` in `globals.css`: without it the `dark:` classes of shadcn follow the visitor's device, and the page turns half dark. `light-only.spec.ts` checks this.
+- `--spacing` is 4 px, not 0.25rem: with text at 200% the text grows and the margins do not.
+
+## Font
+
+Allo, one variable file for all text: `packages/ui/src/fonts/Allo-vi.woff2`, 91 KB, weights 400 to 700, its optical sizes kept. It is cut from the file of the prototype to Vietnamese, English and the signs of a price.
+
+- There is no italic and no weight above 700. Import a file before you use one.
+- Prices, counts and dates use `tabular-nums`.
+- We do not preload it. On a slow 4G connection (1.6 Mbit/s, 150 ms) the first text came after 0.65 s without a preload and 0.70 s with one, on the sign-in page 0.68 s and 0.76 s. Allo itself came 0.3 s later without it, but nothing moved when it did.
+- After a change to the font, run `pnpm --filter ui test:e2e` and look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome. A font can hold every letter and still draw it wrong.
+
+## The gallery
+
+`pnpm --filter ui gallery` opens every token and shared component on `http://localhost:5650`. Add a new component there first, with all its states, before a page uses it. `packages/ui/gallery/gallery.spec.ts` measures them in Chromium and in WebKit, the engine of Safari.
 
 ## Steps for each kind of work
 
@@ -69,10 +87,10 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 4. Pass every text it shows. Some components carry English words, such as "Close", "More" or "Loading", and give the text a screen reader hears.
 5. Check it with `better-accessibility`: keyboard, focus, name, contrast. shadcn's defaults do not always reach 4.5:1.
 
-### Set the theme of a product
+### Set the look of a product
 
 1. Choose the direction, then the tokens with `better-colors` and `better-typography`, or apply a preset with `shadcn`.
-2. Change them in `globals.css`. Keep shadcn's token names, because its components use them, and keep the dark values in [`@variant dark`](language-and-search.md#theme).
+2. Change them in `globals.css`. Keep shadcn's token names, because its components use them.
 3. Write the reasons in `docs/product/design-system.md`.
 
 ### Group things
@@ -96,21 +114,23 @@ A focus ring keeps its full color: at half strength it misses 3:1.
 
 `pnpm check` runs [Outtrue](https://interfaces.dev/lint-rules). Its message names the class or the prop.
 
-| It says                                                   | Do this                                                                                 |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `no-raw-values`: a hard-coded length or color             | use the step it names; make a value that returns a token                                |
-| `known-tokens`: the theme has no such color               | fix the name, or add the token                                                          |
-| `semantic-tokens-only`: a palette color such as `red-500` | use the token for that meaning                                                          |
-| `layout-only-classname`: a class restyles a component     | add a variant in `packages/ui`; from the app, pass only size, margin and position       |
-| `markup/components-only`: a raw HTML tag in an app        | use the component it names, or add it to `packages/ui`                                  |
-| `markup/layout-only`: a look on a plain element or a link | use a component or a variant of `packages/ui`; an app's own class only places and sizes |
-| `wrapped-libraries` or `@base-ui/`: a direct import       | use or add the component in `packages/ui`                                               |
-| `icon-button-label`: a button without a name              | add an `aria-label` from the messages                                                   |
-| `text-contrast`: text too close to its background         | use the matching `-foreground` token, or change the token                               |
+| It says                                                         | Do this                                                                                 |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `no-raw-values`: a hard-coded length or color                   | use the step it names; make a value that returns a token                                |
+| `tailwind/no-unknown-classes`: no such class                    | fix the name, or add the token                                                          |
+| `tailwind/no-conflicting-classes`: two classes set one property | keep one                                                                                |
+| `known-tokens`: the theme has no such color                     | fix the name, or add the token                                                          |
+| `semantic-tokens-only`: a palette color such as `red-500`       | use the token for that meaning                                                          |
+| `layout-only-classname`: a class restyles a component           | add a variant in `packages/ui`; from the app, pass only size, margin and position       |
+| `markup/components-only`: a raw HTML tag in an app              | use the component it names, or add it to `packages/ui`                                  |
+| `markup/layout-only`: a look on a plain element or a link       | use a component or a variant of `packages/ui`; an app's own class only places and sizes |
+| `wrapped-libraries` or `@base-ui/`: a direct import             | use or add the component in `packages/ui`                                               |
+| `icon-button-label`: a button without a name                    | add an `aria-label` from the messages                                                   |
+| `text-contrast`: text too close to its background               | use the matching `-foreground` token, or change the token                               |
 
 Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- <reason>`. Between JSX elements, write it as `{/* … */}`.
 
-The components in `packages/ui` keep shadcn's own classes, so many of the class rules are off there. The list and the folders are in `vite.config.ts`.
+The components in `packages/ui` keep shadcn's own classes, so some of the class rules are off there. `no-raw-values` is on. The list and the folders are in `vite.config.ts`.
 
 ## Before you finish
 
@@ -120,7 +140,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 - [ ] Every state from your list, not only the normal one.
 - [ ] From 320 to 1440 px: nothing overflows or shifts. The text of every language and a very long name still fit.
-- [ ] Light and dark: measure the contrast of each text. Lint compares a text color only with a background on the same element.
+- [ ] Measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.
 - [ ] Controls that need JavaScript are disabled [until the page is ready](forms.md#build-a-form).

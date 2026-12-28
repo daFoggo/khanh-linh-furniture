@@ -34,7 +34,6 @@ When the same mistake happens twice, stop it with the first of these that can: a
 
 - **Environment variables are read when the server starts**, not in each request. A missing one then fails every request at once, with its name in the log. This works on Node.js and Vercel. An edge runtime such as Cloudflare Workers has no variables at that moment, so change `env.server.ts` before you deploy there.
 - **We do not use `useServerFn`.** Calls go through TanStack Query, which follows redirects. [Details](data.md#call-server-functions-through-queries).
-- **The theme is in a cookie, not in `localStorage` with `ScriptOnce`.** We tried both. With `localStorage` the control shows System first and then jumps, and System is wrong without JavaScript.
 
 ## Decided against
 

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
 import {
   HeadContent,
@@ -7,7 +6,6 @@ import {
   useRouter,
 } from "@tanstack/react-router"
 
-import { themeQuery } from "@workspace/core/theme/queries"
 import { NonceProvider } from "@workspace/ui/components/csp"
 import { env } from "@/env"
 import { getLocale } from "@/paraglide/runtime"
@@ -16,8 +14,6 @@ import appCss from "@/styles.css?url"
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
 }>()({
-  loader: ({ context }) =>
-    context.queryClient.query({ ...themeQuery, staleTime: "static" }),
   head: () => ({
     meta: [
       {
@@ -43,11 +39,10 @@ export const Route = createRootRouteWithContext<{
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { data: theme } = useQuery(themeQuery)
   const nonce = useRouter().options.ssr?.nonce
 
   return (
-    <html lang={getLocale()} className={theme === "system" ? undefined : theme}>
+    <html lang={getLocale()}>
       <head>
         <HeadContent />
       </head>
