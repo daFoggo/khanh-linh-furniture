@@ -83,7 +83,6 @@ function FaqForm({
       isDirty={isDirty}
       onClose={onClose}
     >
-      {newer}
       <form.AppForm>
         <form.Form
           onSubmitCapture={() => {
@@ -92,6 +91,7 @@ function FaqForm({
           }}
         >
           <FieldGroup>
+            {newer}
             <form.AppField name="question">
               {(field) => (
                 <field.TextField label={m.faqs_question()} autoComplete="off" />

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { answerFaq, hideFaq, newFaq } from "./helpers/faqs"
 import { newPerson } from "./helpers/people"
@@ -270,6 +270,50 @@ test("a failure shows where the person looks", async ({ page }) => {
   await versions(page).last().getByRole("button", { name: "View" }).click()
   await page.getByRole("button", { name: "Restore" }).click()
   await expect(versions(page).last().getByRole("alert")).toBeInViewport()
+  await versions(page).first().getByRole("button", { name: "View" }).click()
+  await expect(versions(page).first()).toContainText("Four days.")
+  await expect(page.getByRole("alert")).toHaveCount(0)
+})
+
+const isUncovered = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const { left, top, bottom } = element.getBoundingClientRect()
+    return [top + 2, bottom - 2].every((y) =>
+      element.contains(document.elementFromPoint(left + 20, y))
+    )
+  })
+
+test("on a phone no failure hides behind the buttons of a long dialog", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 700 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  const question = await newFaq(long("Three days."))
+  await openAs(page, "lan", path)
+  const dialog = await act(page, question, "Edit")
+  const save = dialog.getByRole("button", { name: "Save" })
+  await dialog.getByLabel("Question").fill(`${question} Now?`)
+  await answerFaq(question, long("Four days."))
+  await save.click()
+  const alert = dialog.getByRole("alert")
+  await expect(alert).toContainText("Someone else has just changed this.")
+  await expect.poll(() => isUncovered(alert)).toBe(true)
+
+  await dialog.getByRole("button", { name: "Show the new version" }).click()
+  await expect(
+    dialog.getByRole("region", { name: "The new version" })
+  ).toBeFocused()
+  await expect(save).toBeInViewport()
+
+  await failWrites(page)
+  await save.click()
+  await expect(alert).toContainText("may already be saved")
+  await expect.poll(() => isUncovered(alert)).toBe(true)
+  await context.close()
 })
 
 test("the buttons of a long dialog stay in sight, and a long word stays inside", async ({
