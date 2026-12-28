@@ -2,7 +2,8 @@ import type { Settings } from "./settings.ts"
 
 type Policy = Settings["policy"]
 
-const money = (value: number) => `${value.toLocaleString("vi-VN")}\u00A0₫`
+export const money = (value: number) =>
+  `${value.toLocaleString("vi-VN")}\u00A0₫`
 const days = ([from, to]: [number, number]) =>
   from === to ? String(from) : `${from} đến ${to}`
 
