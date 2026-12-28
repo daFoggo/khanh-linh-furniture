@@ -49,6 +49,7 @@ apps/web/src/
   start.ts         middleware for every request
   server.ts        server entry
   client.tsx       browser entry
+  styles.css       the shared theme and the folders whose classes this app needs
   error-handler.ts failures that never reach the server entry
   env.ts           validated public variables (VITE_*)
   env.server.ts    what this app needs on the server

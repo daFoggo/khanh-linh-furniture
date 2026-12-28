@@ -32,3 +32,7 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 More servers only fail. Ports 4174 and 4184 run a second build of each app, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Their logs are `.output/broken/error.log` in each app. The apps themselves have no such switch. Port 4175 runs web without `DATABASE_URL`, and 4176 and 4186 run both apps with a database that does not answer.
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
+
+## The weight of a page
+
+`apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. The home page may have 200 KB. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.

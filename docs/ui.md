@@ -14,6 +14,10 @@ How to build and change what users see. The skill `ui-flow` holds the stages fro
 | Text                                         | [messages](language-and-search.md#write-text)                                                                                                |
 | Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values                                                                   |
 
+## The styles of one app
+
+Each app loads one file, `src/styles.css`. It imports the shared theme and names the folders in which Tailwind looks for classes. `apps/web/src/styles.css` leaves out the components that only the dashboard uses, with one `@source not` for each, so that visitors do not download their styles. When web starts to use such a component, `tooling/__tests__/css-sources.test.ts` fails: delete its line. No other CSS file may exist.
+
 ## Fonts
 
 The fonts are Geist, from Vercel's `geist` package. `globals.css` imports its plain CSS files. Its `geist/font/*` entries are for Next.js only.
