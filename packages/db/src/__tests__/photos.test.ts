@@ -121,6 +121,17 @@ test("the same file twice is one photo", async () => {
   expect(rows.filter(({ id }) => id === first.id)).toHaveLength(1)
 })
 
+test("photos sent twice at the same moment are all stored", async () => {
+  const sizes = Array.from({ length: 12 }, (_, index) => 460 + index)
+  const files = await Promise.all(
+    sizes.map((size) => blank(size, size).png().toBuffer())
+  )
+  const stored = await Promise.all(
+    files.flatMap((bytes) => [store(bytes), store(bytes)])
+  )
+  expect(new Set(stored.map(({ id }) => id)).size).toBe(sizes.length)
+})
+
 function claimSize(png: Buffer, width: number, height: number) {
   const bytes = Buffer.from(png)
   bytes.writeUInt32BE(width, 16)
