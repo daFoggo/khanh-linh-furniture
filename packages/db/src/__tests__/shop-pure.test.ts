@@ -107,6 +107,16 @@ test("a choice comes with its colour, its sizes and its photos", () => {
   ])
 })
 
+const shownPhotos = (photos: ShopPhoto[]) =>
+  pickVariant({ ...sofa, photos }, { colour: 11 }).photos.map(({ id }) => id)
+
+test("a colour without a main photo borrows the shared one, then another colour's", () => {
+  const extra = photo("room", null, "extra")
+  const black = photo("black", 10, "main")
+  expect(shownPhotos([extra, black])).toEqual(["black", "room"])
+  expect(shownPhotos([black, photo("any", null, "main")])).toEqual(["any"])
+})
+
 test("a product without colours has its photos, and all sold out still shows", () => {
   const picked = pickVariant(
     {

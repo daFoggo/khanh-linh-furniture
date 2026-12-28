@@ -36,7 +36,10 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
     - `parseSearch` trả thêm `synonym`: câu có từ đồng nghĩa thì tìm cả hai cách gọi. Chỉ thay từ thì món shop đặt tên "Đèn ngủ Mây" không tìm được bằng "đèn ngủ".
     - `price` của `parseSearch` lấy `to` là mức khách gõ cộng 1 đồng, vì `PriceRange` không tính `to` mà câu tìm tính cả hai đầu.
     - `ShopPhoto` có `colourId`, nên thẻ biết đang hiện màu nào; `zaloText` nhận `id` thay cho mã, vì `ShopCard` không có mã.
-    - `readRoom` trả `products` (trong ảnh), `more` (gợi ý), `total` và `isFrom` của các món trong ảnh.
+    - `readRoom` trả `products` (trong ảnh), `more` (gợi ý), `total` và `isFrom` của các món trong ảnh còn bán; `total` là `null` khi tạm hết cả.
+    - `mainPhoto(photos, colourId)` trong `shop.ts` chọn ảnh chính cho cả thẻ lẫn `pickVariant`: ảnh của màu, rồi ảnh không gắn màu, rồi ảnh chính đầu tiên. Ảnh của màu không có phiên bản nào thì không được đọc ra.
+    - Khoảng giá: bỏ chữ nối ngay trước số ("giá", "tầm giá", "khoảng giá", "có giá"), giữ "giá" trong "giá sách". Đầu thấp không đơn vị, từ 100 trở lên, đầu cao là triệu thì là nghìn ("từ 500 đến 2 triệu"), trừ khi đọc là triệu vẫn đúng thứ tự ("từ 100 đến 200 triệu"). Đầu thấp lớn hơn đầu cao, dưới 1.000 đồng hay quá cỡ số nguyên 32 bit thì không lọc giá.
+    - `page` lạ là trang 1, `id` lạ thì bỏ qua, địa chỉ có ký tự rỗng thì không tìm thấy; không hàm nào ném lỗi.
     - `pickVariant` trả `variant`, `colour`, `size`, `sizes` (mỗi cỡ có `isSold` ở màu đang chọn) và `photos` của màu đó. Màu, cỡ không có phiên bản nào đã bị bỏ ngay khi đọc.
     - `prices` không có khoảng lạ đang bật trên địa chỉ: route thêm lựa chọn đó, số món của nó là `total`.
     - `listSitemap` không có `now`, nên không biết có món đang giảm hay không: phần C hỏi `listProducts` với `onSale`.

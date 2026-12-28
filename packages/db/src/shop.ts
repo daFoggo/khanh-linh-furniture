@@ -111,6 +111,18 @@ export function priceRanges(prices: number[]): PriceRange[] {
 const narrow = (list: ShopVariant[], fits: (variant: ShopVariant) => boolean) =>
   list.some(fits) ? list.filter(fits) : list
 
+export function mainPhoto<Photo extends Pick<ShopPhoto, "role" | "colourId">>(
+  photos: Photo[],
+  colourId: number | null
+) {
+  const mains = photos.filter(({ role }) => role === "main")
+  return (
+    mains.find((photo) => photo.colourId === colourId) ??
+    mains.find((photo) => photo.colourId === null) ??
+    mains[0]
+  )
+}
+
 export function pickVariant(
   product: Pick<ShopProduct, "colours" | "sizes" | "variants" | "photos">,
   choice: { colour?: number; size?: number }
@@ -126,13 +138,7 @@ export function pickVariant(
   if (!variant || !size) throw new Error("a product without a variant")
 
   const { colourId } = variant
-  const main =
-    product.photos.find(
-      (photo) => photo.role === "main" && photo.colourId === colourId
-    ) ??
-    product.photos.find(
-      (photo) => photo.role === "main" && photo.colourId === null
-    )
+  const main = mainPhoto(product.photos, colourId)
   const extras = product.photos.filter(
     (photo) =>
       photo.role === "extra" &&

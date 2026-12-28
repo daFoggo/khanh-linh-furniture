@@ -192,6 +192,19 @@ test("answers take their numbers from the settings", async () => {
   expect(settingSchemas.seller.parse(values["seller"]).zalo).toBe("0900000000")
 })
 
+test("no text of the sample speaks of an order on the site", async () => {
+  const rows = await Promise.all(
+    Object.values(tables).map((table) => db.select().from(table))
+  )
+  const lines = JSON.stringify(rows).normalize("NFC").split('","')
+  expect(lines.length).toBeGreaterThan(1000)
+  expect(
+    lines.filter((line) =>
+      /đặt hàng|giỏ hàng|đơn của bạn|thanh toán/i.test(line)
+    )
+  ).toEqual([])
+})
+
 test("a second run is refused and changes nothing", async () => {
   const files = await readdir(dataDir, { recursive: true })
   const rows = await db.select().from(tables.product)

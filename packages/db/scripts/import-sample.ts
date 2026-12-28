@@ -314,7 +314,9 @@ export async function importSample(db: Db, dataDir: string) {
         tx,
         faqSchema.parse({
           question,
-          answer: answer.replace(" Lúc đặt có ô ghi chú cho đội giao.", ""),
+          answer: answer
+            .replace(" Lúc đặt có ô ghi chú cho đội giao.", "")
+            .replace("số điện thoại đặt hàng", "số điện thoại lúc đặt"),
         }),
         null
       )

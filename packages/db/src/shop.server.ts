@@ -30,6 +30,7 @@ import { parseSearch, type Search, withoutAccents } from "./search.ts"
 import {
   type Hue,
   inRange,
+  mainPhoto,
   maxCardIds,
   pageSize,
   type PriceRange,
@@ -41,6 +42,8 @@ import {
 } from "./shop.ts"
 
 const isShown = and(isNotNull(product.publishedAt), isNull(product.hiddenAt))
+const isSold = sql`exists (select from ${variant} where ${variant.colourId} = ${colour.id})`
+const hasSoldColour = sql`(${productPhoto.colourId} is null or exists (select from ${variant} where ${variant.colourId} = ${productPhoto.colourId}))`
 const isSoldOut = sql<boolean>`${variant.stock} = 'sold-out'`
 
 const offers = (db: Db, now: Date, where?: SQL) => {
@@ -71,6 +74,9 @@ const offers = (db: Db, now: Date, where?: SQL) => {
     .where(and(isShown, where))
     .as("offer")
 }
+
+const hasSlug = (column: SQLWrapper, slug: string) =>
+  slug.includes("\0") ? sql`false` : sql`${column} = ${slug}`
 
 const fits = (price: SQLWrapper, range: PriceRange | undefined) =>
   range &&
@@ -134,7 +140,7 @@ const matches = (search: Search) => {
           regexp_replace(normalize(concat_ws(chr(1), ${product.name}, ${category.name}, ${product.material} || coalesce(' màu ' || colours.names, '')), NFC), '[[:punct:]]+', ' ', 'g') as typed
         from ${product} inner join ${category} on ${category.id} = ${product.categoryId}
         left join (
-          select ${colour.productId} as product_id, string_agg(${colour.name}, ' ') as names from ${colour} group by ${colour.productId}
+          select ${colour.productId} as product_id, string_agg(${colour.name}, ' ') as names from ${colour} where ${isSold} group by ${colour.productId}
         ) as colours on colours.product_id = ${product.id}
         where ${isShown}
         offset 0
@@ -170,6 +176,7 @@ async function findProducts(db: Db, filter: ShopFilter, now: Date) {
         ? matches(search)
         : sql`select id as found_id, 0 as rank from product`
     )
+  const pageNumber = Math.max(1, Math.floor(filter.page) || 1)
   const offer = offers(db, now)
   const base = db.$with("base").as(
     db
@@ -198,7 +205,7 @@ async function findProducts(db: Db, filter: ShopFilter, now: Date) {
           offer.counts,
           filter.category === undefined
             ? undefined
-            : eq(category.slug, filter.category),
+            : hasSlug(category.slug, filter.category),
           filter.bestSeller && eq(product.bestSeller, true),
           filter.onSale || search?.onSale
             ? sql`${offer.price} < ${offer.listPrice}`
@@ -248,7 +255,7 @@ async function findProducts(db: Db, filter: ShopFilter, now: Date) {
       )
       .orderBy(sql`place`)
       .limit(pageSize)
-      .offset(Math.min((filter.page - 1) * pageSize, 2 ** 31))
+      .offset(Math.min((pageNumber - 1) * pageSize, 2 ** 31))
   )
   const [row] = await db
     .with(found, base, page)
@@ -333,7 +340,7 @@ const readPhotos = (db: Db, ids: number[]) =>
     })
     .from(productPhoto)
     .innerJoin(photo, eq(photo.id, productPhoto.photoId))
-    .where(inArray(productPhoto.productId, ids))
+    .where(and(inArray(productPhoto.productId, ids), hasSoldColour))
     .orderBy(productPhoto.position)
 
 const readColours = (db: Db, ids: number[]) =>
@@ -345,17 +352,7 @@ const readColours = (db: Db, ids: number[]) =>
       hex: colour.hex,
     })
     .from(colour)
-    .where(
-      and(
-        inArray(colour.productId, ids),
-        exists(
-          db
-            .select({ id: variant.id })
-            .from(variant)
-            .where(eq(variant.colourId, colour.id))
-        )
-      )
-    )
+    .where(and(inArray(colour.productId, ids), isSold))
     .orderBy(colour.position)
 
 async function readCards(db: Db, found: Found[]) {
@@ -383,11 +380,9 @@ async function readCards(db: Db, found: Found[]) {
   return found.flatMap((item): ShopCard[] => {
     const details = productOf.get(item.id)
     if (!details) return []
-    const mains = photos.flatMap((row) =>
-      row.productId === item.id && row.photo.role === "main" ? [row.photo] : []
+    const own = photos.flatMap((row) =>
+      row.productId === item.id ? [row.photo] : []
     )
-    const mainOf = (colourId: number | null) =>
-      mains.find((main) => main.colourId === colourId)
     const colours = allColours.filter((row) => row.productId === item.id)
     const shownColour = item.colourId ?? colours[0]?.id ?? null
     return [
@@ -396,12 +391,13 @@ async function readCards(db: Db, found: Found[]) {
         ...priceOf(item),
         isFrom: item.isFrom,
         isSoldOut: item.isSoldOut,
-        photo: mainOf(shownColour) ?? mainOf(null) ?? mains[0] ?? null,
+        photo: mainPhoto(own, shownColour) ?? null,
         colours: colours.map(({ id, name, hex }) => ({
           id,
           name,
           hex,
-          photo: mainOf(id) ?? null,
+          photo:
+            own.find((of) => of.role === "main" && of.colourId === id) ?? null,
         })),
       },
     ]
@@ -414,7 +410,9 @@ export async function listProducts(db: Db, filter: ShopFilter, now: Date) {
 }
 
 export async function listProductsById(db: Db, ids: number[], now: Date) {
-  const wanted = [...new Set(ids)].slice(0, maxCardIds)
+  const wanted = [...new Set(ids)]
+    .filter((id) => Number.isInteger(id) && id > 0 && id < 2 ** 31)
+    .slice(0, maxCardIds)
   if (wanted.length === 0) return []
   const offer = offers(db, now, inArray(variant.productId, wanted))
   const rows = await db
@@ -444,7 +442,7 @@ export async function readShopProduct(
     })
     .from(product)
     .innerJoin(category, eq(category.id, product.categoryId))
-    .where(and(isShown, eq(product.slug, slug)))
+    .where(and(isShown, hasSlug(product.slug, slug)))
   if (!row) return undefined
   const { id, description, specs, customSize } = row
   const discount = discounts(db, now)
@@ -541,7 +539,12 @@ export async function listCategories(db: Db) {
       .innerJoin(photo, eq(photo.id, productPhoto.photoId))
       .leftJoin(colour, eq(colour.id, productPhoto.colourId))
       .where(
-        and(isShown, eq(productPhoto.role, "main"), isNotNull(productPhoto.box))
+        and(
+          isShown,
+          eq(productPhoto.role, "main"),
+          isNotNull(productPhoto.box),
+          hasSoldColour
+        )
       )
       .orderBy(
         product.categoryId,
@@ -590,7 +593,7 @@ export async function readRoom(db: Db, slug: string | undefined, now: Date) {
     .where(
       and(
         isNull(room.hiddenAt),
-        slug === undefined ? undefined : eq(room.slug, slug)
+        slug === undefined ? undefined : hasSlug(room.slug, slug)
       )
     )
     .orderBy(room.position, room.id)
@@ -611,12 +614,16 @@ export async function readRoom(db: Db, slug: string | undefined, now: Date) {
     places.filter((place) => place.inPhoto).map(({ id }) => id)
   )
   const products = cards.filter(({ id }) => inPhoto.has(id))
+  const onSale = products.filter((card) => !card.isSoldOut)
   return {
     ...shown,
     products,
     more: cards.filter(({ id }) => !inPhoto.has(id)),
-    total: products.reduce((sum, { price }) => sum + price, 0),
-    isFrom: products.some(({ isFrom }) => isFrom),
+    total:
+      onSale.length > 0
+        ? onSale.reduce((sum, { price }) => sum + price, 0)
+        : null,
+    isFrom: onSale.some(({ isFrom }) => isFrom),
   }
 }
 

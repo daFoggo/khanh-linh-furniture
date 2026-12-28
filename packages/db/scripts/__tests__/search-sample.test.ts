@@ -194,6 +194,30 @@ test("a price in the text has both its ends, cheapest first", async () => {
   expect(dearest[0]?.price).toBe(prices.at(-1))
 })
 
+test.each([
+  ["ghế giá dưới 5 triệu", "ghe", 0, 5e6],
+  ["sofa giá từ 5 đến 20 triệu", "sofa", 5e6, 20e6],
+  ["sofa giá 10 - 20 triệu", "sofa", 10e6, 20e6],
+  ["sofa tầm giá 10 - 20 triệu", "sofa", 10e6, 20e6],
+  ["đèn từ 500 đến 2 triệu", "den", 5e5, 2e6],
+  ["đèn dưới 2tr5", "den", 0, 25e5],
+  ["đèn dưới 1.500k", "den", 0, 15e5],
+  ["ghế dưới 5.000.000", "ghe", 0, 5e6],
+  ["ghế dưới 5000000đ", "ghe", 0, 5e6],
+  ["sofa 20 triệu trở lên", "sofa", 20e6, Infinity],
+  ["ghế 5 triệu trở xuống", "ghe", 0, 5e6],
+])("%s finds every %s from %i to %i", async (q, slug, from, to) => {
+  const own = await listProducts(db, { category: slug, page: 1 }, now)
+  const expected = own.items.filter(({ price }) => price >= from && price <= to)
+  expect(expected.length).toBeGreaterThan(0)
+  expect((await find(q)).map(({ id }) => id)).toEqual(
+    expect.arrayContaining(expected.map(({ id }) => id))
+  )
+  expect(
+    (await find(q)).filter(({ price }) => price < from || price > to)
+  ).toEqual([])
+})
+
 test("a sale is found by what it is called", async () => {
   const names = await namesOf("sofa khuyến mãi")
   expect(new Set(names)).toEqual(
