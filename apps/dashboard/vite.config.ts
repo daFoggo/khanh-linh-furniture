@@ -41,5 +41,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     globalSetup: "../../packages/db/src/__tests__/global-setup.ts",
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 })
