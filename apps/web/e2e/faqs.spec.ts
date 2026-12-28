@@ -29,6 +29,18 @@ const openDialog = (page: Page) => page.locator("[data-slot=dialog-content]")
 
 const versions = (page: Page) => openDialog(page).getByRole("listitem")
 
+test("on a phone the status stands under the question", async ({ page }) => {
+  const question = await newFaq()
+  await hideFaq(question)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openAs(page, "lan", path)
+  const status = page
+    .getByRole("rowheader")
+    .filter({ hasText: question })
+    .getByText("Hidden", { exact: true })
+  await expect(status).toBeVisible()
+})
+
 test("a staff member adds a question, and a wrong mark is refused at the field", async ({
   page,
 }) => {

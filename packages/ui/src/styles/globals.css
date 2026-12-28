@@ -1474,6 +1474,8 @@
   /* why: lighter than the design, whose edges the owner found heavy in use; 3.29 on white, and a field needs 3 */
   --input: --alpha(var(--color-zinc-500) / 80%);
   --ring: var(--foreground);
+  /* why: the owner found a thick black edge dirty, and a dialog opens with a field in focus; the edge itself turns to ink, 1 px */
+  --field-ring: 15%;
 
   --inverse: var(--foreground);
   --inverse-foreground: var(--color-white);
@@ -1698,6 +1700,7 @@
     --inverse-muted: var(--inverse-foreground);
     --border: var(--input);
     --input: var(--foreground);
+    --field-ring: 100%;
     --outline-image: var(--foreground);
   }
 }

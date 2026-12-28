@@ -109,3 +109,15 @@ test.each(locales)("no text stands in two places in %s", (locale) => {
     expect(new Set(texts).size).toBe(texts.length)
   }
 })
+
+const oldTone = /(?<!\p{L})(?!q)\p{L}*(?:o[áàảãạéèẻẽẹ]|u[ýỳỷỹỵ])(?!\p{L})/iu
+
+test("the texts put the tone mark in one place: khóa, not khoá", () => {
+  const texts = files
+    .filter(([, locale]) => locale === "vi")
+    .flatMap(([folder = ""]) => Array.from(readTexts(folder, "vi").values()))
+  expect("đã khoá, đã xoá, thuý".match(oldTone)?.[0]).toBe("khoá")
+  expect("khóa, xóa, quý, ngoài, hoặc").not.toMatch(oldTone)
+  expect(texts.length).toBeGreaterThan(100)
+  expect(texts.filter((text) => oldTone.test(String(text)))).toEqual([])
+})

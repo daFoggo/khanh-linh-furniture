@@ -96,13 +96,13 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* The only part that scrolls. Its edge lies outside the text, so a field in focus keeps its whole ring. */
+/* The only part that scrolls, but on a screen too low for that, such as a phone with large text, the whole dialog does. Its edge lies outside the text, so a field in focus keeps its whole ring. */
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
       className={cn(
-        "-mx-6 -my-1 flex min-h-16 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-1",
+        "-mx-6 -my-1 flex min-h-16 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-1 [@media(max-height:24rem)]:shrink-0",
         className
       )}
       {...props}

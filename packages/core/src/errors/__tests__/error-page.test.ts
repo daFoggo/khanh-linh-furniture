@@ -22,7 +22,7 @@ const messages = {
     badUrlTitle: "Địa chỉ trang không hợp lệ",
     badUrlText: "Hãy kiểm tra lại địa chỉ hoặc về trang chủ.",
     notFoundTitle: "Không tìm thấy trang",
-    notFoundText: "Trang này không tồn tại hoặc đã bị xoá.",
+    notFoundText: "Trang này không tồn tại hoặc đã bị xóa.",
     reference: "Mã tham chiếu:",
     retry: "Thử lại",
     home: "Về trang chủ",

@@ -29,5 +29,5 @@ Mỗi bước: `pnpm check`, `pnpm test`, e2e trang mẫu. Bước 3 và 5 thêm
 - Chân hộp thoại là `ButtonGroup variant="dialog"`: lưới của `footer` trên điện thoại, dồn phải trên màn rộng. `footer` giữ nguyên cho thanh ở đáy hộp.
 - Hộp thoại không dùng `low:`: ở chữ 200% nó làm cả hộp cuộn. Thay vào đó thân cao ít nhất 64 px, hết chỗ thì cả hộp cuộn.
 - Phép đo góc song song mở hộp thoại nhưng chỉ đo nút trong ô nhập. Ô nhập nằm dưới tiêu đề, không ở góc hộp, nên so góc của nó với góc hộp không có nghĩa.
-- Thêm ngoài plan, đều lộ ra khi nhìn ảnh: mép của bảng trượt và một vòng quanh ô có nút ở màu bắt buộc; hỏi "Bỏ phần đang gõ?" làm tối hộp phía sau; vòng focus của ô sai màu đỏ; email dài ngắt ở dấu chấm và `@`.
+- Thêm ngoài plan, đều lộ ra khi nhìn ảnh: mép của bảng trượt và một vòng quanh ô có nút ở màu bắt buộc; hỏi "Bỏ phần đang gõ?" làm tối hộp phía sau; vòng focus của ô sai màu đỏ; email dài ngắt ở dấu chấm và `@`. Sau khi soát: ô đang gõ có viền mực 1 px và quầng nhạt thay vòng 2 px; màn thấp hơn 24rem thì cả hộp thoại cuộn.
 - Máy gần hết bộ nhớ, nên e2e web chạy ở máy với ba máy chủ, một trình duyệt, đủ cho phần đã chạm. Bộ đầy đủ, WebKit và các test cần app hỏng chạy trên CI. Buổi soát `better-interface` do người giao việc mở.

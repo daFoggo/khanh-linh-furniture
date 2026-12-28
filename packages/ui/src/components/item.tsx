@@ -44,7 +44,7 @@ const itemVariants = cva(
         outline: "border-border bg-card text-card-foreground",
         muted: "border-transparent bg-muted/50",
         /* In a group, thin lines part the rows. */
-        row: "rounded-none border-0 border-b last:border-b-0 [a]:hover:row-tint",
+        row: "rounded-none border-0 border-b last:border-b-0 [a]:not-focus-visible:hover:row-tint",
         panel: "rounded-xl bg-card text-card-foreground ring-1 ring-border",
       },
       size: {
