@@ -95,6 +95,8 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 
 ### 6. Lớp nổi và thanh lọc
 
+> Đổi ngày 29/12/2026: `dialog`, `alert-dialog`, `sheet` (gồm `DialogBody`, `SheetBody`, `closeLabel`) và test của chúng làm ở [giao diện sạch](../2026-12-29-giao-dien-sach/plan.md). Phần này còn `toast`, `native-select`, `dock`, `placement: "top"`, focus ban đầu và bộ lọc, và chạy sau thay đổi đó.
+
 - Files: sửa `dialog.tsx`, `sheet.tsx`, `toast.tsx`, `native-select.tsx`; tạo `dock.tsx`; `gallery/overlays.tsx`, `overlays.spec.ts`; đổi chỗ gọi `showCloseButton` trong `apps/dashboard/src/features/accounts/components/account-dialog.tsx`; chạy lại e2e của trang tài khoản.
 - Interfaces: consumes `surface-inverse`, `Swatch`, `Button variant="secondary"`; produces `DialogContent` (`size: "default" | "lg"`, `placement: "center" | "top"`, `closeLabel?: string`, `initialFocus` của Base UI), `DialogBody`, `SheetContent` (`side`, `closeLabel?: string`), `SheetBody`; `NativeSelect` (`variant: "default" | "pill" | "inverse"`); `Dock` (`variant: "pill" | "bar"`, `hiddenBy?: RefObject<HTMLElement | null>`). Bỏ `showCloseButton` ở cả ba nơi. Không tạo `filter-bar.tsx`: trang mẫu ghép bộ lọc từ `ButtonGroup` và `ButtonLink` như mục 10 của spec.
 - Test that proves it: `overlays.spec.ts`:
@@ -122,6 +124,8 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - Để lại từ audit của 3b: mục đang mở của `ShapeNav` có nhãn nền mực chữ trắng, vì riêng hình thì khó biết mục nào đang chọn; mục "Tất cả" khi rê và khi chọn có hình màu mực, số màu trắng.
 
 ### 7b. Ô nhập và dashboard
+
+> Đổi ngày 29/12/2026: vẻ ngoài của mọi tệp dưới đây, việc xóa `frame.tsx`, email gãy chữ ở 390px và việc viết lại `design-system.md` làm ở [giao diện sạch](../2026-12-29-giao-dien-sach/plan.md). Phần này còn vùng bấm 44px của menu và thanh bên, vùng báo của `SubmitButton`, các biến thể `search`, `thumb`, `shape`, và `gallery.test.ts`, và chạy sau thay đổi đó.
 
 - Files: sửa `field.tsx`, `input.tsx`, `textarea.tsx`, `input-group.tsx`, `empty.tsx`, `item.tsx`, `table.tsx`, `sidebar.tsx`, `dropdown-menu.tsx`, `card.tsx`, `frame.tsx`, `visually-hidden.tsx`, `SubmitButton` và chữ "Đang gửi" trong `packages/core`; `gallery/fields.tsx`, `gallery/dashboard.tsx` và spec của chúng; tạo `tooling/__tests__/gallery.test.ts`; viết lại `docs/product/design-system.md`; cập nhật `docs/ui.md`.
 - Interfaces: consumes `Shape`; produces `InputGroup` (`variant: "default" | "panel" | "search"`), `ItemMedia variant="thumb"`, `EmptyMedia` (`variant="shape"`, `size`), `VisuallyHidden` nhận `role` và props khác.
