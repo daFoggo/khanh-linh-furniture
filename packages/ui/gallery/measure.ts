@@ -1,5 +1,16 @@
 import type { Locator, Page } from "@playwright/test"
 
+export async function openPage(page: Page) {
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+}
+
+// why: resized after it opened, a page in WebKit sometimes keeps the media queries of the old size for good, so the size comes first, https://playwright.dev/docs/api/class-page#page-set-viewport-size
+export async function openAt(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await openPage(page)
+}
+
 export const style = (locator: Locator, name: string) =>
   locator.evaluate(
     (element, property) => getComputedStyle(element).getPropertyValue(property),

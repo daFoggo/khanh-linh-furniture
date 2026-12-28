@@ -1,6 +1,6 @@
 import { cn } from "@workspace/ui/lib/utils"
 
-/* A photo that fills its place. `focusX` and `focusY` are the point, in percent, that stays in view when the edges are cut off. A browser draws `after` only on a broken photo: it covers the icon. */
+/* A photo that fills its place. `focusX` and `focusY` are the point, in percent, that stays in view when the edges are cut off. A browser draws `after` only on a broken photo: it covers the icon, but not in Safari. */
 function Photo({
   className,
   focusX = 50,

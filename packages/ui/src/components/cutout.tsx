@@ -3,7 +3,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 type Size = { width: number; height: number }
 
-/* A product without its background. A browser draws `after` only on a broken photo: it covers the icon and the cut words. `frame` is where it stands in the photo, in thousandths; `width` and `height` are the real size of the photo; `scale` is its width in percent of what the parent gives. The parent is a size container and may set `--cutout-width` (one percent of the width) and `--cutout-height` (the most it may be high). */
+/* A product without its background. A browser draws `after` only on a broken photo: it covers the icon and the cut words, but not in Safari, which keeps its icon. `frame` is where it stands in the photo, in thousandths; `width` and `height` are the real size of the photo; `scale` is its width in percent of what the parent gives. The parent is a size container and may set `--cutout-width` (one percent of the width) and `--cutout-height` (the most it may be high). */
 function Cutout({
   className,
   frame,

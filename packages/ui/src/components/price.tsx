@@ -2,14 +2,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
 const priceVariants = cva(
-  "group/price flex flex-wrap items-baseline gap-x-2 leading-snug font-bold wrap-anywhere tabular-nums",
+  "group/price flex flex-wrap items-baseline gap-x-2 font-bold wrap-anywhere tabular-nums",
   {
     variants: {
       size: {
-        sm: "text-base",
-        default: "text-base md:text-lg",
+        sm: "text-base leading-snug",
+        default: "text-base leading-snug md:text-lg",
         /* why: at 200% nine digits would break in the middle of the number on a phone */
-        lg: "text-[min(var(--text-3xl),12vw)]",
+        lg: "text-[min(var(--text-3xl),12vw)] leading-snug",
       },
     },
     defaultVariants: { size: "default" },
