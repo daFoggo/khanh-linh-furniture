@@ -38,6 +38,7 @@ const units = new Map([
   ["đ", 1],
   ["d", 1],
   ["vnd", 1],
+  ["vnđ", 1],
   ["₫", 1],
 ])
 const leastMoney = 1000
@@ -76,7 +77,7 @@ const downward = phrases("trở xuống")
 const moreOrLeast = [...more, ...least]
 const lessOrMost = [...less, ...most]
 const glued =
-  /(?<!\p{L})(?:từ|tu|dưới|duoi|trên|tren|hơn|hon|đến|den|tới|toi)(?=\d)/gu
+  /(?<!\p{L})(?:từ|tu|dưới|duoi|trên|tren|hơn|hon|quá|qua|đa|da|đến|den|tới|toi)(?=\d)/gu
 
 function unitOf(name = "") {
   const plain = withoutAccents(name)
@@ -93,11 +94,12 @@ function toNumber(digits: string) {
 
 function partOfMillion(chunks: string[], at: number) {
   const [first = "", ...others] = chunks.slice(at)
-  if (["rưỡi", "ruoi"].includes(first)) return { part: 0.5, length: 1 }
+  if (withoutAccents(first) === "ruoi") return { part: 0.5, length: 1 }
   const isLast = others.length === 0
-  const isLowEnd =
-    joinWords.has(others[0] ?? "") && readNumber(others, 1).unit === million
-  if (/^\d$/.test(first) && (isLast || isLowEnd))
+  const [next = ""] = others
+  const isLowEnd = joinWords.has(next) && readNumber(others, 1).unit === million
+  const isLimit = next === "trở" || next === "tro"
+  if (/^\d$/.test(first) && (isLast || isLowEnd || isLimit))
     return { part: Number(first) / 10, length: 1 }
   const { value = 0, unit, length } = readNumber(chunks, at)
   return unit === 1000 && value < million
