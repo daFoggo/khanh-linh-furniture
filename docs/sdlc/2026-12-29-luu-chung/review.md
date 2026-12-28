@@ -1,6 +1,6 @@
 # Nền chung để làm song song ba nhóm tính năng: review
 
-Status: open, đang chờ vòng 3. Base: `40f7e0e00392212bbb67cded0046b21accc8d6bd`. Nhiều nhất ba vòng.
+Status: closed sau ba vòng. Base: `40f7e0e00392212bbb67cded0046b21accc8d6bd`. Nhiều nhất ba vòng.
 
 ## Vòng 1, trọn thay đổi
 
@@ -12,7 +12,7 @@ Snapshot: `d791e36`. Một Must, một Should, ba Minor. Cùng lúc có người
 | Should    | đọc hỏng bản cũ mà báo như lưu hỏng                                           | lời riêng và nút thử lại, ngay ở bản đó                                                         |
 | Minor     | ẩn một câu đã ẩn vẫn thêm một dòng lịch sử                                    | trả `unchanged`, không ghi                                                                      |
 | Minor     | `docs/operations.md` thiếu `DATA_DIR` ở phần hai project                      | đã thêm, và nói ảnh không chạy ở đó                                                             |
-| Minor     | `PlainText`, `AlertRegion`, `SkeletonText` không có trong gallery             | thêm sau khi nhánh `giao-dien-3b` vào `main`, vì nhánh đó đang viết lại gallery                 |
+| Minor     | `PlainText`, `AlertRegion`, `SkeletonText` không có trong gallery             | đã thêm vào mục Dashboard của gallery, sau khi `giao-dien-3b` vào `main`                        |
 | Giao diện | Escape hay bấm ra ngoài làm mất chữ đang gõ                                   | hỏi trước khi bỏ                                                                                |
 | Giao diện | lỗi hiện ngoài tầm nhìn của hộp dài                                           | tự cuộn tới                                                                                     |
 | Giao diện | nút của hộp dài trôi khỏi màn; chữ dài tràn hộp                               | chân hộp dính đáy; chữ xuống dòng                                                               |
@@ -32,6 +32,12 @@ Snapshot: `99af716`, tính từ `d791e36`. 12 trong 13 điểm đã đóng; còn
 | Must  | lời "Người khác vừa sửa" không tự cuộn tới; trên điện thoại hai nút của hộp dài che mất lời báo lỗi | việc cuộn nằm ở `Alert`, nên lời báo nào cũng có; hộp chừa 160 px ở đáy, cao hơn hai nút xếp chồng |
 | Minor | khôi phục bản 1 hỏng, mở bản 2 thì lời báo lỗi nằm ở bản 2                                          | chỉ hiện ở bản đã thử                                                                              |
 | Minor | xem bản mới dài thì nút Lưu trôi khỏi màn                                                           | bản mới nằm trong form, nên chân hộp dính theo                                                     |
+
+## Vòng 3, hẹp
+
+Snapshot: `e9301b9`, tính từ `99af716`. Cả bốn điểm đã đóng, không có lỗi mới. Counts: must=0 should=0 minor=0. Kết luận: ship.
+
+Sau đó rebase lên `main` đã có phần 3b của nền giao diện; xung đột chỉ ở `lessons.md`. Trên bản đã ghép: `pnpm check`, `pnpm knip`, `pnpm test` đều 0, e2e của `web` 230 bài qua, trang mẫu 91 bài qua.
 
 ## Proof
 
