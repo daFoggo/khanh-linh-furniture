@@ -5,6 +5,7 @@ import { setLargeText } from "../../../tooling/large-text"
 import {
   cutLabels,
   easingOf,
+  edgesOf,
   heights,
   looksOf,
   measureControls,
@@ -579,4 +580,64 @@ test("with forced colors the focus shows on what is chosen, and what is locked l
   const locked = page.getByRole("link", { name: "Đèn, không có món" })
   await expect(locked).toHaveCSS("color", await system("GrayText"))
   await expect(locked).toHaveCSS("border-top-color", await system("GrayText"))
+})
+
+const stopMotion = (page: Page) =>
+  page.addStyleTag({
+    content:
+      "*, ::before, ::after { transition: none !important; animation: none !important }",
+  })
+
+async function openLayer(page: Page, name: string) {
+  const trigger = page.getByRole("button", { name, exact: true })
+  const role = (await trigger.getAttribute("data-opens")) ?? ""
+  await trigger.click()
+  const layer = page.locator(
+    role === "toast" ? "[data-slot=toast]" : `[role=${role}]`
+  )
+  await expect(layer).toBeVisible()
+  return layer
+}
+
+const layers = [
+  "Mở hộp ngắn",
+  "Mở hộp dài",
+  "Mở hộp xác nhận",
+  "Mở bảng trượt",
+  "Mở trình đơn",
+  "Mở thông báo",
+]
+
+for (const layer of ["", ...layers]) {
+  test(`no resting edge is heavier than a field: ${layer || "the page"}`, async ({
+    page,
+  }) => {
+    await stopMotion(page)
+    const [field] = await edgesOf(page, "#o-thuong-ten")
+    if (!field) throw new Error("A field has no edge")
+    expect(field.width).toBe(1)
+    if (layer) await openLayer(page, layer)
+    await page.evaluate(() => {
+      const { activeElement } = document
+      if (activeElement instanceof HTMLElement) activeElement.blur()
+    })
+    await page.mouse.move(0, 0)
+    const edges = await edgesOf(page, layer ? "body > :not(#root)" : "main")
+    if (!layer) expect(edges.length).toBeGreaterThan(100)
+    expect(
+      edges
+        .filter(
+          ({ isExempt, width, contrast }) =>
+            !isExempt && (width > 1 || contrast > field.contrast + 0.01)
+        )
+        .map(
+          ({ name, width, contrast }) =>
+            `${name}: ${width}px, ${contrast.toFixed(2)}`
+        )
+    ).toEqual([])
+  })
+}
+
+test("every layer of the page is measured", async ({ page }) => {
+  await expect(page.locator("[data-opens]")).toHaveText(layers)
 })
