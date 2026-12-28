@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
+import { missingPairs, requireMatches } from "./helpers/elements"
+import { holdRequests } from "./helpers/hold-requests"
 import { accountMenu, signIn } from "./helpers/sign-in"
-
-const holdWrites = 1500
 
 test("every control shows its focus in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" })
@@ -37,12 +37,7 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
   await page.goto("/login?redirect=/dashboard/password")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
-  await page.route(/_serverFn/, async (route) => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, holdWrites)
-    })
-    await route.abort()
-  })
+  const release = await holdRequests(page, /_serverFn/, undefined, "abort")
   await page.getByLabel("Current password").fill("password")
   await page.getByLabel("New password").fill("long enough for it")
   const save = page.getByRole("button", { name: "Change password" })
@@ -50,6 +45,7 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
   await page.keyboard.press("Enter")
   await expect(save).toBeDisabled()
   await expect(save).toBeFocused()
+  release()
   await expect(page.getByRole("alert")).toBeVisible()
   await expect(save).toBeFocused()
 })
@@ -160,6 +156,7 @@ const nested = [
 ] as const
 
 test("a corner runs parallel to the corner around it", async ({ page }) => {
+  const matched = new Set<string>()
   const uneven = async () => {
     await expect
       .poll(() =>
@@ -170,29 +167,34 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
         )
       )
       .toBe(false)
-    return page.evaluate(
-      (pairs) =>
-        pairs.flatMap(([outside, inside]) =>
-          [...document.querySelectorAll(outside)].flatMap((outer) => {
-            const around = parseFloat(getComputedStyle(outer).borderRadius)
-            const box = outer.getBoundingClientRect()
-            return [...outer.querySelectorAll(inside)].flatMap((inner) => {
-              const radius = parseFloat(getComputedStyle(inner).borderRadius)
-              const { left, right, top, bottom } = inner.getBoundingClientRect()
-              const gap = Math.min(
-                left - box.left,
-                box.right - right,
-                top - box.top,
-                box.bottom - bottom
-              )
-              return gap < around && Math.abs(radius - (around - gap)) > 1
-                ? [`${inside}: ${radius} in ${around}, ${gap} apart`]
-                : []
-            })
-          })
-        ),
-      nested
-    )
+    const { found, problems } = await page.evaluate((pairs) => {
+      const seen: string[] = []
+      const bad: string[] = []
+      for (const [outside, inside] of pairs) {
+        for (const outer of document.querySelectorAll(outside)) {
+          const around = parseFloat(getComputedStyle(outer).borderRadius)
+          const box = outer.getBoundingClientRect()
+          for (const inner of outer.querySelectorAll(inside)) {
+            seen.push(`${outside} -> ${inside}`)
+            const radius = parseFloat(getComputedStyle(inner).borderRadius)
+            const { left, right, top, bottom } = inner.getBoundingClientRect()
+            const gap = Math.min(
+              left - box.left,
+              box.right - right,
+              top - box.top,
+              box.bottom - bottom
+            )
+            if (gap < around && Math.abs(radius - (around - gap)) > 1) {
+              bad.push(`${inside}: ${radius} in ${around}, ${gap} apart`)
+            }
+          }
+        }
+      }
+      return { found: seen, problems: bad }
+    }, nested)
+    requireMatches(found, "nested corner pairs")
+    for (const pair of found) matched.add(pair)
+    return problems
   }
   await page.goto("/login?redirect=/dashboard/accounts")
   await expect(page.getByLabel("Email")).toBeEnabled()
@@ -205,6 +207,7 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
   await page.goto("/dashboard/password")
   await expect(page.getByLabel("New password")).toBeVisible()
   expect(await uneven()).toEqual([])
+  expect(missingPairs(nested, matched)).toEqual([])
 })
 
 test("with reduced motion the menu of a phone does not move", async ({

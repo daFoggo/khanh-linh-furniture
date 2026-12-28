@@ -36,3 +36,22 @@ test("a server without DATA_DIR fails on start", async () => {
     "Invalid environment variables"
   )
 })
+
+test("refuses CLIENT_IP_HEADER=X-Forwarded-For and accepts a single-address proxy header", async () => {
+  vi.spyOn(console, "error").mockReturnValue()
+  for (const header of [
+    "X-Forwarded-For",
+    "x-forwarded-for",
+    " X-Forwarded-For ",
+  ]) {
+    vi.resetModules()
+    // oxlint-disable-next-line no-await-in-loop -- each env value reloads the module
+    await expect(load({ CLIENT_IP_HEADER: header })).rejects.toThrow(
+      "Invalid environment variables"
+    )
+  }
+  vi.resetModules()
+  await expect(
+    load({ CLIENT_IP_HEADER: "CF-Connecting-IP" })
+  ).resolves.toBeDefined()
+})

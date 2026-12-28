@@ -43,7 +43,7 @@ return (
 - Read pending and failure from the mutation. The form state does not know them. `save.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
 - `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
 - A button that sends holds `<Spinner variant="shapes" />` before its label, and has `disabled` with `focusableWhenDisabled`. It keeps its width and the focus. `SubmitButton` does this.
-- `TextField`, `TextareaField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
+- `TextField`, `TextareaField`, `PasswordField` and `ChoiceField` keep what a person or a password manager entered before the page was ready. A new kind of field goes beside `packages/core/src/form/components/fields.tsx`, uses `useFieldControl` so it keeps the same `ref`, blur and `aria-describedby` rules, and is registered in `@workspace/core/form/create-editing-form` when only editing apps use it.
 
 ## Error messages
 

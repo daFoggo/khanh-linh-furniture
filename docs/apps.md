@@ -6,7 +6,7 @@
 
 - Web forwards `/dashboard` and everything under it to `DASHBOARD_ORIGIN`. The rules are in `apps/web/vite.config.ts`: `routeRules` for a build, `devProxy` for `pnpm dev`, which also carries hot reload. Web reads the variable when it is built, so build it again after a change. Without it, web has no rule and shows no link.
 - Keep the last slash in the target of the first rule. Without it `/dashboard/` redirects to itself without end.
-- The dashboard sets `base` in its `vite.config.ts`, and Start gives it to the router. Write its routes and `<Link to>` without `/dashboard`. Where code needs the address of the app itself, use `import.meta.env.BASE_URL`. Web, `packages/core/src/request/url-patterns.ts` and `src/lib/return-address.ts` of the dashboard still write `/dashboard` out, and `Dockerfile` and `tooling/check-image.sh` ask for it: change them with `base`.
+- The dashboard sets `base` in its `vite.config.ts`, and Start gives it to the router. Write its routes and `<Link to>` without `/dashboard`. Where code needs the address of the app itself, use `import.meta.env.BASE_URL`. `apps/web/src/routes/index.tsx`, `apps/web/src/routes/login.tsx`, `packages/core/src/request/url-patterns.ts` and `src/lib/return-address.ts` of the dashboard still write `/dashboard` out, and `Dockerfile` and `tooling/check-image.sh` ask for it: change them with `base`.
 - Open it through web. Its own port is only the target of the forwarding.
 
 ## What both apps must share
@@ -55,23 +55,23 @@ In the copy, change:
 
 Outside the copy, add the new app to:
 
-| Place                                                           | When you forget it                                                                                                                                                                    |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/vite.config.ts`                                       | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                           |
-| `apps/web/.env.example` and `Dockerfile`                        | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                 |
-| `packages/core/src/request/url-patterns.ts`                     | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address                                                                                 |
-| the settings that [both apps share](#what-both-apps-must-share) | it answers 500, or 503 when it cannot reach the database                                                                                                                              |
-| a link in web or in the dashboard                               | nobody finds it                                                                                                                                                                       |
-| `apps/web/playwright.config.ts` and its ports                   | no browser test opens it                                                                                                                                                              |
-| `tooling/check-image.sh` and `.github/workflows/ci.yml`         | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own |
-| [its Vercel project](operations.md#two-projects)                | it is not deployed                                                                                                                                                                    |
+| Place                                                                                            | When you forget it                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/vite.config.ts`                                                                        | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                           |
+| `apps/web/.env.example` and `Dockerfile`                                                         | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                 |
+| `packages/core/src/request/url-patterns.ts`                                                      | `/<name>/vi` goes to the English page: put the app before the empty base, which matches every address                                                                                 |
+| the settings that [both apps share](#what-both-apps-must-share)                                  | it answers 500, or 503 when it cannot reach the database                                                                                                                              |
+| `apps/web/src/routes/index.tsx` and `apps/web/src/routes/login.tsx` (or a link in the dashboard) | nobody finds it, or sign-in returns to the wrong app                                                                                                                                  |
+| `apps/web/playwright.config.ts` and its ports                                                    | no browser test opens it                                                                                                                                                              |
+| `tooling/check-image.sh` and `.github/workflows/ci.yml`                                          | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own |
+| [its Vercel project](operations.md#two-projects)                                                 | it is not deployed                                                                                                                                                                    |
 
 `pnpm test` stops at four more places:
 
 - `packages/core/src/request/__tests__/url-patterns.test.ts` counts the apps and lists their addresses.
 - `tooling/__tests__/messages.test.ts` refuses a text that stands in two apps: move it to `packages/core/messages`. Only `error_home` and `error_bad_url_text` stay in each app, and there every app needs its own words.
 - `tooling/__tests__/css-sources.test.ts` lists the CSS files of the repository: add the `src/styles.css` of the new app.
-- `tooling/__tests__/server-functions.test.ts` lists each server function without a guard, by a name that may exist once. Rename one that you copied, such as `getSidebarOpen`, and add the new name with its reason; or move it to a shared package.
+- `tooling/__tests__/server-functions.test.ts` lists each server function or server route without a guard, keyed by its file and name or path (`<file>:<name>`). Add any new open endpoint with its file path and reason, or move shared logic to a shared package.
 
 Lint, `pnpm knip`, the tests and the review rules find a new folder in `apps/` by themselves.
 

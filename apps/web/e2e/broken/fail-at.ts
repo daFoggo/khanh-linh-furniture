@@ -7,6 +7,9 @@ const readCookies = createIsomorphicFn()
 
 export function failAt(place: string) {
   if (readCookies().split("; ").includes(`fail=${place}`)) {
-    throw new Error(`secret of ${place}`)
+    throw Object.assign(
+      new Error(`secret of ${place}`),
+      place === "database" ? { code: "ECONNREFUSED" } : undefined
+    )
   }
 }

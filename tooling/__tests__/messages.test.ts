@@ -1,4 +1,11 @@
-import { globSync, readFileSync } from "node:fs"
+import {
+  globSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
 import { basename, dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
@@ -19,6 +26,29 @@ function readTexts(folder: string, locale: string) {
   texts.delete("$schema")
   return texts
 }
+
+function baseLocaleOf(file: string) {
+  const value = readObject(file).get("baseLocale")
+  if (typeof value !== "string" || value.length === 0) {
+    throw new Error(`${file} has no baseLocale`)
+  }
+  return value
+}
+
+const baseLocales = [...new Set(settings.map(baseLocaleOf))]
+
+function localeCheck(folder: string, locale: string, baseLocale: string) {
+  const texts = readTexts(folder, locale)
+  return {
+    keys: [...texts.keys()].toSorted(),
+    baseKeys: [...readTexts(folder, baseLocale).keys()].toSorted(),
+    empty: [...texts.values()].filter((value) => value === ""),
+  }
+}
+
+test("every app uses the same baseLocale", () => {
+  expect(baseLocales).toHaveLength(1)
+})
 
 test.each(settings)("%s reads the shared texts and its own", (file) => {
   const project = readObject(file)
@@ -42,11 +72,22 @@ const files = [shared, ...folders].flatMap((folder) =>
 )
 
 test.each(files)("%s has every text in %s", (folder = "", locale = "") => {
-  const texts = readTexts(folder, locale)
-  expect([...texts.keys()].toSorted()).toEqual(
-    [...readTexts(folder, "en").keys()].toSorted()
-  )
-  expect([...texts.values()]).not.toContain("")
+  const [baseLocale = ""] = baseLocales
+  const result = localeCheck(folder, locale, baseLocale)
+  expect(result.keys).toEqual(result.baseKeys)
+  expect(result.empty).toEqual([])
+})
+
+test("comparing locales relies on baseLocale, not a hard-coded English file", () => {
+  const folder = mkdtempSync(join(tmpdir(), "messages-vi-"))
+  try {
+    writeFileSync(join(folder, "vi.json"), JSON.stringify({ hello: "Chào" }))
+    const result = localeCheck(folder, "vi", "vi")
+    expect(result.keys).toEqual(result.baseKeys)
+    expect(result.empty).toEqual([])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 })
 
 const locales = globSync("*.json", { cwd: shared }).map((name) =>

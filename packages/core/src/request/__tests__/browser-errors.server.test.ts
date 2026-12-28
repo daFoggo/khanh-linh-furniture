@@ -2,14 +2,16 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test"
 
 import { createBrowserErrorHandler } from "../browser-errors.server"
 
-const receiveBrowserError = createBrowserErrorHandler()
+let receiveBrowserError = createBrowserErrorHandler()
 
 const output = vi.spyOn(console, "error").mockReturnValue()
 beforeEach(() => {
+  receiveBrowserError = createBrowserErrorHandler()
   vi.useFakeTimers()
 })
 afterEach(() => {
   vi.advanceTimersByTime(60_000)
+  vi.useRealTimers()
   output.mockClear()
 })
 
@@ -50,12 +52,57 @@ test("hides the text that a SyntaxError quotes", async () => {
 test.each([
   [403, report, { "Sec-Fetch-Site": "cross-site" }],
   [413, report, { "Content-Length": "16001" }],
-  [413, report, { "Content-Length": "" }],
   [400, { ...report, message: "x".repeat(501) }, {}],
   [400, { ...report, path: "https://evil.test/" }, {}],
   [400, "text", {}],
 ])("answers %d and writes nothing", async (status, body, headers) => {
   expect((await send(body, headers)).status).toBe(status)
+  expect(output).not.toHaveBeenCalled()
+})
+
+test("accepts a report without Content-Length and stops reading when it exceeds 16 KB", async () => {
+  const withoutLength = new Request("https://app.test/api/browser-errors", {
+    method: "POST",
+    headers: { "Sec-Fetch-Site": "same-origin" },
+    body: JSON.stringify(report),
+  })
+  expect((await receiveBrowserError(withoutLength)).status).toBe(204)
+  expect(lines()).toMatchObject([{ kind: "browser", ...report }])
+
+  output.mockClear()
+  let pulledBytes = 0
+  let cancelled = false
+  const huge = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (pulledBytes >= 100_000) {
+        controller.close()
+        return
+      }
+      pulledBytes += 4000
+      controller.enqueue(new Uint8Array(4000))
+    },
+    cancel() {
+      cancelled = true
+    },
+  })
+  const init: RequestInit & { duplex: "half" } = {
+    method: "POST",
+    headers: { "Sec-Fetch-Site": "same-origin" },
+    body: huge,
+    duplex: "half",
+  }
+  const streamed = new Request("https://app.test/api/browser-errors", init)
+  expect((await receiveBrowserError(streamed)).status).toBe(413)
+  expect(cancelled).toBe(true)
+  expect(pulledBytes).toBeLessThanOrEqual(24_000)
+  expect(output).not.toHaveBeenCalled()
+
+  const empty = new Request("https://app.test/api/browser-errors", {
+    method: "POST",
+    headers: { "Sec-Fetch-Site": "same-origin" },
+    body: "",
+  })
+  expect((await receiveBrowserError(empty)).status).toBe(400)
   expect(output).not.toHaveBeenCalled()
 })
 

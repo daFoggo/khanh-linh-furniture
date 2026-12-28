@@ -20,9 +20,11 @@ export async function signIn(
   labels = english
 ) {
   const context = page.context()
-  const address = addresses.get(context) ?? randomUUID()
-  addresses.set(context, address)
-  await context.setExtraHTTPHeaders({ "X-Address": address })
+  if (!addresses.has(context)) {
+    const address = randomUUID()
+    addresses.set(context, address)
+    await context.setExtraHTTPHeaders({ "X-Address": address })
+  }
   await page.getByLabel(labels.email).fill(`${name}@example.test`)
   await page.getByLabel(labels.password, { exact: true }).fill(password)
   await page.getByRole("button", { name: labels.submit }).click()

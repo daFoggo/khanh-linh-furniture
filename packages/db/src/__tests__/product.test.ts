@@ -83,3 +83,23 @@ test("spaces around a name do not break what points to it", () => {
   for (const photo of spaced.photos) photo.colour &&= ` ${photo.colour}`
   expect(productSchema.parse(spaced)).toEqual(sampleProduct(1))
 })
+
+test("control characters are refused in text, while newlines stay valid in description", () => {
+  expect(errorsOf({ name: "\u0001Sofa" })).toHaveLength(1)
+  expect(errorsOf({ name: "Sofa\nAn" })).toHaveLength(1)
+  expect(errorsOf({ material: "Vải\tnhập" })).toHaveLength(1)
+  const badColours = sampleProduct(1)
+  if (badColours.colours[0]) badColours.colours[0].name = "\u0001Nâu"
+  for (const variant of badColours.variants) {
+    if (variant.colour === "Nâu") variant.colour = "\u0001Nâu"
+  }
+  for (const photo of badColours.photos) {
+    if (photo.colour === "Nâu") photo.colour = "\u0001Nâu"
+  }
+  expect(errorsOf(badColours)).toBeDefined()
+  expect(
+    errorsOf({ description: "Dòng 1\tCột 2\n\nDòng 2\r\nDòng 3" })
+  ).toBeUndefined()
+  expect(errorsOf({ name: "Sofa\tAn" })).toHaveLength(1)
+  expect(errorsOf({ description: "Dòng 1\u0001Dòng 2" })).toHaveLength(1)
+})

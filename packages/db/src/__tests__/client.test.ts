@@ -97,8 +97,9 @@ test("a failed query says why, and keeps the values out of the log", async () =>
 test("a query that Postgres never answers is given up", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {})
   let isSilent = false
+  const target = new URL(appUrl())
   const proxy = createServer((client) => {
-    const server = connect(5432, "localhost")
+    const server = connect(Number(target.port || 5432), target.hostname)
     client.on("data", (data) => isSilent || server.write(data))
     server.on("data", (data) => client.write(data))
     client.on("close", () => server.destroy())
@@ -108,7 +109,7 @@ test("a query that Postgres never answers is given up", async () => {
   await new Promise<void>((resolve) => proxy.listen(0, resolve))
   const address = proxy.address()
   if (!address || typeof address === "string") throw new Error("no port")
-  const url = new URL(appUrl())
+  const url = new URL(target.href)
   url.port = String(address.port)
   const db = createDb(url.href)
   await db.execute("select 1")

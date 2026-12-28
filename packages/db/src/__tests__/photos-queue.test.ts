@@ -34,36 +34,41 @@ const tracker = vi.hoisted<{
   failIndex: -1,
 }))
 
-const fakeSharp = vi.hoisted(() => () => ({
-  metadata: async () => {
-    const index = tracker.started
-    tracker.started += 1
-    tracker.active += 1
-    tracker.peak = Math.max(tracker.peak, tracker.active)
-    try {
-      await tracker.gates[index]?.promise
-      if (index === tracker.failIndex) throw new Error("corrupt")
-      return {
-        width: 300,
-        height: 200,
-        autoOrient: { width: 300, height: 200 },
-      }
-    } finally {
-      tracker.active -= 1
-    }
-  },
-  stats: async () => ({ isOpaque: true }),
-  autoOrient() {
-    return this
-  },
-  resize() {
-    return this
-  },
-  webp() {
-    return this
-  },
-  toBuffer: async () => Buffer.from("RIFF\0\0\0\0WEBP"),
-}))
+const fakeSharp = vi.hoisted(() =>
+  Object.assign(
+    () => ({
+      metadata: async () => {
+        const index = tracker.started
+        tracker.started += 1
+        tracker.active += 1
+        tracker.peak = Math.max(tracker.peak, tracker.active)
+        try {
+          await tracker.gates[index]?.promise
+          if (index === tracker.failIndex) throw new Error("corrupt")
+          return {
+            width: 300,
+            height: 200,
+            autoOrient: { width: 300, height: 200 },
+          }
+        } finally {
+          tracker.active -= 1
+        }
+      },
+      stats: async () => ({ isOpaque: true }),
+      autoOrient() {
+        return this
+      },
+      resize() {
+        return this
+      },
+      webp() {
+        return this
+      },
+      toBuffer: async () => Buffer.from("RIFF\0\0\0\0WEBP"),
+    }),
+    { concurrency: () => 2 }
+  )
+)
 
 vi.mock("sharp", () => ({ default: fakeSharp }))
 

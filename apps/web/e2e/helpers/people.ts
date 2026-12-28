@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 
 import { createDb } from "@workspace/db/client"
+import { endSession } from "@workspace/db/sessions"
 import type { Role } from "@workspace/db/user"
 import { createUser } from "@workspace/db/users"
 
@@ -18,3 +19,5 @@ export async function newPerson(role: Role = "staff", start = "an") {
   })
   return name
 }
+
+export const endSessionToken = (token: string) => endSession(db, token)

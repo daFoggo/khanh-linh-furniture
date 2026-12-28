@@ -13,6 +13,7 @@
     "./marks": "./src/marks.ts",
     "./migrate": "./src/migrate.server.ts",
     "./package.json": "./package.json",
+    "./password": "./src/password.server.ts",
     "./photo-sizes": "./src/photo-sizes.ts",
     "./photos": "./src/photos.server.ts",
     "./product": "./src/product.ts",

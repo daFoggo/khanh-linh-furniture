@@ -1,8 +1,10 @@
 import { z } from "zod/mini"
 
 import { describeError, writeLine } from "../request/log.server"
+import { readBody } from "../request/read-body.server"
 
 const MAX_BYTES = 16_000
+const TIMEOUT_MS = 10_000
 const MAX_PER_MINUTE = 60
 const text = (max: number) => z.string().check(z.maxLength(max))
 const errorSchema = z.object({
@@ -13,6 +15,15 @@ const errorSchema = z.object({
 })
 
 const answer = (status: number) => new Response(null, { status })
+
+function parseJson(bytes: Uint8Array): unknown {
+  if (bytes.byteLength === 0) return undefined
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    return undefined
+  }
+}
 
 export function createBrowserErrorHandler() {
   let minute = 0
@@ -32,11 +43,15 @@ export function createBrowserErrorHandler() {
     if (request.headers.get("Sec-Fetch-Site") !== "same-origin") {
       return answer(403)
     }
-    const size = Number(request.headers.get("Content-Length"))
-    if (!(size > 0 && size <= MAX_BYTES)) return answer(413)
+    if (Number(request.headers.get("Content-Length")) > MAX_BYTES) {
+      return answer(413)
+    }
     if (isFlooded()) return answer(429)
-    const body: unknown = await request.json().catch(() => undefined)
-    const { data } = errorSchema.safeParse(body)
+    const raw = await readBody(request, MAX_BYTES, TIMEOUT_MS)
+    if (raw === "too_large") return answer(413)
+    if (raw === "too_slow") return answer(408)
+    if (raw === "aborted") return answer(499)
+    const { data } = errorSchema.safeParse(parseJson(raw))
     if (!data) return answer(400)
     writeLine({ kind: "browser", path: data.path, ...describeError(data) })
     return answer(204)

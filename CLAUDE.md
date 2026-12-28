@@ -5,7 +5,7 @@ Furniture site for a Vietnamese shop: visitors look at products and ask on Zalo,
 - `prototype/` is the design reference: plain HTML and JavaScript. Read `prototype/design/DESIGN.md`, `prototype/docs/so-do-trang.md` and `prototype/docs/chuyen-sang-kit.md` before you build an interface. Add no features there and import nothing from it into the apps. Its own rules are in `prototype/AGENTS.md` and end at that folder.
 - Prices, policies, addresses and the Zalo number in `prototype/` are samples.
 
-The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `600a377`, a TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
+The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `e956b43`, a TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
 
 - Follow the `sdlc` skill; it is required for everyone. If it is missing, stop and ask the user to [install it](README.md#required-the-sdlc-plugin). `.claude/sdlc.json` holds this repo's settings; work records go to `docs/sdlc/<date>-<slug>/`.
 - Fix a fault where it comes from. When a review, a correction, `reflect` or your own work shows that the cause is in the kit or in the sdlc plugin, not in this shop, send a subagent to fix it there in the same session:

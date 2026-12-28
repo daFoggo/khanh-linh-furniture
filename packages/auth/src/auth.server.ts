@@ -1,6 +1,8 @@
+import { randomBytes } from "node:crypto"
+
 import {
   deleteCookie,
-  getCookie,
+  getCookies,
   getRequest,
   getRequestHeader,
   setCookie,
@@ -8,7 +10,7 @@ import {
 } from "@tanstack/react-start/server"
 import type { Db } from "@workspace/db/client"
 import {
-  endSession,
+  endSessions,
   findSession,
   sessionDays,
   startSession,
@@ -20,9 +22,11 @@ import { createAttempts } from "./attempts.server"
 import type { Attempts } from "./attempts.server"
 import { orUnavailable } from "./unavailable.server"
 
-export type Session = User | "unavailable" | null
+type Session = User | "unavailable" | null
 
 type Options = { db: Db; appUrl: string; clientIpHeader?: string | undefined }
+
+const maxCheckedCookies = 5
 
 async function count<T>(
   attempts: Attempts,
@@ -44,7 +48,8 @@ async function count<T>(
 
 export function createAuth({ db, appUrl, clientIpHeader }: Options) {
   const secure = appUrl.startsWith("https:")
-  const cookieName = secure ? "__Host-session" : "session"
+  const cookiePrefix = secure ? "__Host-session" : "session"
+  const cookiePattern = new RegExp(`^${cookiePrefix}(?:-[0-9a-f]{12})?$`)
   const cookieOptions = {
     httpOnly: true,
     sameSite: "lax",
@@ -53,55 +58,117 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
   } as const
   const attempts = createAttempts()
   const loaded = new WeakMap<Request, Promise<Session>>()
+  const activeCookie = new WeakMap<Request, { name: string; token: string }>()
+  const deadCookies = new WeakMap<Request, string[]>()
   const ended = new WeakSet<Request>()
 
-  async function read(token: string): Promise<Session> {
+  const sessionCookies = () =>
+    Object.entries(getCookies())
+      .filter(([name, value]) => value !== "" && cookiePattern.test(name))
+      .slice(0, maxCheckedCookies)
+
+  async function read(
+    request: Request,
+    cookies: [string, string][]
+  ): Promise<Session> {
     setResponseHeader("Cache-Control", "private, no-store")
-    try {
-      const user = await findSession(db, token)
-      if (!user) ended.add(getRequest())
-      return user ?? null
-    } catch (error) {
-      console.error("[auth] could not read the session", error)
-      return "unavailable"
+    const checked = await Promise.allSettled(
+      cookies.map(async ([name, token]) => ({
+        name,
+        token,
+        user: await findSession(db, token),
+      }))
+    )
+    let found: { name: string; token: string; user: User } | undefined
+    const dead: string[] = []
+    let failed = false
+    for (const result of checked) {
+      if (result.status === "rejected") {
+        console.error("[auth] could not read the session", result.reason)
+        failed = true
+      } else if (result.value.user) {
+        found ??= {
+          name: result.value.name,
+          token: result.value.token,
+          user: result.value.user,
+        }
+      } else {
+        dead.push(result.value.name)
+      }
     }
+    if (found) {
+      activeCookie.set(request, { name: found.name, token: found.token })
+      return found.user
+    }
+    if (failed) return "unavailable"
+    ended.add(request)
+    deadCookies.set(request, dead)
+    return null
   }
 
   return {
     async load() {
-      const token = getCookie(cookieName)
-      if (!token) return null
+      const cookies = sessionCookies()
+      if (cookies.length === 0) return null
       const request = getRequest()
-      const session = loaded.get(request) ?? read(token)
+      const session = loaded.get(request) ?? read(request, cookies)
       loaded.set(request, session)
       return session
     },
     hasEnded: () => ended.has(getRequest()),
+    clearEnded() {
+      const request = getRequest()
+      const names = deadCookies.get(request)
+      if (!names) return
+      deadCookies.delete(request)
+      for (const name of names) deleteCookie(name, cookieOptions)
+    },
 
     signIn(email: string, password: string) {
       const address = clientIpHeader && getRequestHeader(clientIpHeader)
+      const previous = sessionCookies()
       return orUnavailable(() =>
         count(attempts, `${email} ${address ?? ""}`, async () => {
           const user = await checkSignIn(db, email, password)
           const token = user && (await startSession(db, user))
           if (!token) return undefined
-          setCookie(cookieName, token, {
-            ...cookieOptions,
-            maxAge: sessionDays * 24 * 60 * 60,
-          })
+          if (previous.length > 0) {
+            await endSessions(
+              db,
+              previous.map(([, oldToken]) => oldToken)
+            )
+            for (const [name] of previous) deleteCookie(name, cookieOptions)
+          }
+          setCookie(
+            `${cookiePrefix}-${randomBytes(6).toString("hex")}`,
+            token,
+            {
+              ...cookieOptions,
+              maxAge: sessionDays * 24 * 60 * 60,
+            }
+          )
           return "done" as const
         })
       )
     },
 
     async signOut() {
-      const token = getCookie(cookieName)
-      if (token) await orUnavailable(() => endSession(db, token))
-      deleteCookie(cookieName, cookieOptions)
+      const cookies = sessionCookies()
+      if (cookies.length > 0) {
+        await orUnavailable(() =>
+          endSessions(
+            db,
+            cookies.map(([, token]) => token)
+          )
+        )
+      }
+      for (const [name] of cookies) deleteCookie(name, cookieOptions)
     },
 
     changePassword(id: number, current: string, next: string) {
-      const keepToken = getCookie(cookieName) ?? ""
+      const request = getRequest()
+      const active = activeCookie.get(request)
+      const keepToken = active?.token ?? sessionCookies()[0]?.[1] ?? ""
       return orUnavailable(() =>
         count(attempts, String(id), async () => {
           const result = await changePassword(db, id, {
@@ -109,6 +176,11 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
             next,
             keepToken,
           })
+          if (result === "ended") {
+            ended.add(request)
+            const name = active?.name ?? sessionCookies()[0]?.[0]
+            if (name) deadCookies.set(request, [name])
+          }
           return result === "wrong" ? undefined : result
         })
       )

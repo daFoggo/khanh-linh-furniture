@@ -61,7 +61,7 @@ function pageProblems(pages: string[], records: string[]) {
     )
     .map(
       (file) =>
-        `${file} is a new page and needs a row in \`## Screens\` of its review.md: the file, who opens it and why, the states seen, the sizes and themes seen, what was measured.`
+        `${file} is a new page and needs a row in \`## Screens\` of its review.md: the file, who opens it and why, the states seen, the sizes seen, what was measured.`
     )
   if (
     pages.length > 0 &&

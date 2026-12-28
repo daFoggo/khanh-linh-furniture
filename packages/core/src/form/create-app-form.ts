@@ -8,16 +8,14 @@ import { z } from "zod/mini"
 
 import { ApiError } from "../errors/api-error"
 import {
-  ChoiceField,
   PasswordField,
-  TextareaField,
   TextField,
   fieldContext,
   formContext,
 } from "./components/fields"
 import { Form, SubmitButton } from "./components/form"
 
-type FormTexts = {
+export type FormTexts = {
   required: () => string
   tooShort: (limit: { min: number }) => string
   tooLong: (limit: { max: number }) => string
@@ -26,16 +24,9 @@ type FormTexts = {
   codes?: Record<string, () => string>
 }
 
-const { useAppForm } = createFormHook({
-  fieldContext,
-  formContext,
-  fieldComponents: { ChoiceField, PasswordField, TextareaField, TextField },
-  formComponents: { Form, SubmitButton },
-})
-
 export const validationLogic = revalidateLogic({ mode: "change" })
 
-export function createAppForm(texts: FormTexts) {
+export function configureForm(texts: FormTexts) {
   z.config({
     customError: (issue) => {
       const isText = "origin" in issue && issue.origin === "string"
@@ -59,26 +50,33 @@ export function createAppForm(texts: FormTexts) {
     },
   })
 
-  return {
-    useAppForm,
-    fieldErrors: <Name extends string>(
-      error: unknown,
-      messages: Record<Name, Record<string, string>>
-    ) => {
-      if (!(error instanceof ApiError)) return undefined
-      const { status, code = "", fields } = error
-      const errors: Partial<Record<Name, { message: string }>> = {}
-      for (const name in messages) {
-        if (fields.length > 0 && !fields.includes(name)) continue
-        const message =
-          messages[name][code] ??
-          messages[name][status] ??
-          (fields.includes(name) ? texts.invalid() : undefined)
-        if (message) errors[name] = { message }
-      }
-      return Object.keys(errors).length > 0 ? errors : undefined
-    },
+  return <Name extends string>(
+    error: unknown,
+    messages: Record<Name, Record<string, string>>
+  ) => {
+    if (!(error instanceof ApiError)) return undefined
+    const { status, code = "", fields } = error
+    const errors: Partial<Record<Name, { message: string }>> = {}
+    for (const name in messages) {
+      if (fields.length > 0 && !fields.includes(name)) continue
+      const message =
+        messages[name][code] ??
+        messages[name][status] ??
+        (fields.includes(name) ? texts.invalid() : undefined)
+      if (message) errors[name] = { message }
+    }
+    return Object.keys(errors).length > 0 ? errors : undefined
   }
+}
+
+export function createAppForm(texts: FormTexts) {
+  const { useAppForm } = createFormHook({
+    fieldContext,
+    formContext,
+    fieldComponents: { PasswordField, TextField },
+    formComponents: { Form, SubmitButton },
+  })
+  return { useAppForm, fieldErrors: configureForm(texts) }
 }
 
 export const useIsDirty = ({ store }: AnyFormApi) =>

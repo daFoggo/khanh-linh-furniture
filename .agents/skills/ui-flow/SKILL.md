@@ -49,7 +49,7 @@ Look chosen: <base>, <votes>, <what was taken from the others>
 
 ## Screens
 
-| Page | Who opens it and why | States seen | Sizes and themes | Measured |
+| Page | Who opens it and why | States seen | Sizes | Measured |
 | --- | --- | --- | --- | --- |
 | `apps/dashboard/src/routes/_authed/tasks.tsx` | … | … | … | … |
 ```

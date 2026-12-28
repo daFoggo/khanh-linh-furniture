@@ -4,7 +4,7 @@ import { expect, test } from "vite-plus/test"
 import { z } from "zod/mini"
 
 import { m } from "@/paraglide/messages"
-import { fieldErrors } from "../form"
+import "../form"
 import { FormError } from "../form-error"
 
 const messageFor = (schema: z.ZodMiniType, value: unknown) =>
@@ -16,10 +16,6 @@ test("each rule of a field has its own message", () => {
   expect(messageFor(text, "long")).toBe(m.form_too_long({ max: 3 }))
   expect(messageFor(z.email(), "lan")).toBe(m.form_email())
   expect(messageFor(z.url(), "lan")).toBe(m.form_invalid())
-  const refused = new ApiError(422, { fields: ["name"] })
-  expect(fieldErrors(refused, { name: {} })).toEqual({
-    name: { message: m.form_invalid() },
-  })
 })
 
 const offline = new ConnectionError(0, { wasOffline: true })

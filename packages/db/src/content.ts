@@ -1,17 +1,15 @@
 import { z } from "zod/mini"
 
 import { hasUnknownMark } from "./marks.ts"
+import { line, multiline } from "./text.ts"
 
-const text = z.string().check(z.trim(), z.minLength(1), z.maxLength(200))
+const text = line()
 const percent = z.int().check(z.gte(0), z.lte(100))
 const id = z.int32().check(z.positive())
 
 export const faqSchema = z.object({
   question: text,
-  answer: z.string().check(
-    z.trim(),
-    z.minLength(1),
-    z.maxLength(5000),
+  answer: multiline(1, 5000).check(
     z.refine((answer) => !hasUnknownMark(answer), {
       params: { code: "unknown-mark" },
     })

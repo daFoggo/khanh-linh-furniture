@@ -192,7 +192,7 @@ fi
 image=${1:?usage: tooling/check-image.sh <image> [web|dashboard] | photos <web> <dashboard> [ops]}
 app=${2:-web}
 case $app in
-  web) path=/ expected=200 ;;
+  web) path=/not-a-page expected=404 ;; # needs no database
   dashboard) path=/dashboard/not-a-page expected=404 ;; # needs no sign-in
   *) echo "unknown app: $app" >&2 && exit 2 ;;
 esac
