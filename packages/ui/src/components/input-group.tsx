@@ -19,7 +19,7 @@ function InputGroup({
       data-variant={variant}
       role="group"
       className={cn(
-        "group/input-group relative flex control w-full min-w-0 items-center rounded-xl border border-input bg-card transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control]:disabled]:bg-input/50 has-[>[data-slot=input-group-control]:disabled]:opacity-50 data-[variant=panel]:-mx-px data-[variant=panel]:-mt-px data-[variant=panel]:w-auto data-[variant=panel]:rounded-xl data-[variant=panel]:px-1.5 dark:bg-input/30 dark:has-[>[data-slot=input-group-control]:disabled]:bg-input/80 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:inset-ring has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:inset-ring-destructive has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+        "group/input-group relative flex control w-full min-w-0 items-center rounded-xl border border-input bg-background transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:flex-col has-[>[data-slot=input-group-control]:disabled]:border-border has-[>[data-slot=input-group-control]:disabled]:bg-muted data-[variant=panel]:-mx-px data-[variant=panel]:-mt-px data-[variant=panel]:w-auto data-[variant=panel]:rounded-xl data-[variant=panel]:px-1.5 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:inset-ring has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:inset-ring-destructive has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
         className
       )}
       {...props}
@@ -75,12 +75,25 @@ function InputGroupButton({
   type = "button",
   variant = "ghost",
   size = "sm",
+  className,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> & {
   size?: "sm" | "icon-sm"
   type?: "button" | "submit" | "reset"
 }) {
-  return <Button type={type} variant={variant} size={size} {...props} />
+  return (
+    <Button
+      type={type}
+      variant={variant}
+      size={size}
+      className={cn(
+        "text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent aria-expanded:bg-transparent data-disabled:bg-transparent",
+        size === "icon-sm" && "min-w-10 pointer-coarse:min-w-11",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
@@ -103,7 +116,7 @@ function InputGroupInput({
     <Input
       data-slot="input-group-control"
       className={cn(
-        "min-h-0 flex-1 self-stretch rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:inset-ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+        "min-h-0 flex-1 self-stretch rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:inset-ring-0",
         className
       )}
       {...props}
@@ -119,7 +132,7 @@ function InputGroupTextarea({
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:inset-ring-0 dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:inset-ring-0",
         className
       )}
       {...props}

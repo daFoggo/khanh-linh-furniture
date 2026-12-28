@@ -641,3 +641,47 @@ for (const layer of ["", ...layers]) {
 test("every layer of the page is measured", async ({ page }) => {
   await expect(page.locator("[data-opens]")).toHaveText(layers)
 })
+
+test("the kinds of field share their corner, their margin and their lines", async ({
+  page,
+}) => {
+  const looks = await Promise.all(
+    ["ten", "vai", "loi"].map((name) =>
+      page.locator(`#o-thuong-${name}`).evaluate((field) => {
+        const look = getComputedStyle(field)
+        return [
+          look.borderRadius,
+          look.paddingLeft,
+          look.lineHeight,
+          look.fontSize,
+          look.backgroundColor,
+          look.borderTopColor,
+        ]
+      })
+    )
+  )
+  expect(looks).toEqual([looks[0], looks[0], looks[0]])
+  await expect(
+    page.getByTestId("o-thuong").locator("[data-slot=input-group]")
+  ).toHaveCSS("border-radius", looks[0]?.[0] ?? "")
+})
+
+test("a button in a field darkens its icon and paints nothing behind it", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  const button = page
+    .getByTestId("o-thuong")
+    .getByRole("button", { name: "Xem mã khóa" })
+  const [clear, quiet] = [
+    await style(button, "background-color"),
+    await style(button, "color"),
+  ]
+  expect((await button.boundingBox())?.width).toBeGreaterThanOrEqual(40)
+  await button.hover()
+  await expect(button).toHaveCSS("background-color", clear)
+  await expect(button).not.toHaveCSS("color", quiet)
+  await page.mouse.down()
+  await expect(button).toHaveCSS("background-color", clear)
+  await page.mouse.up()
+})

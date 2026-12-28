@@ -40,6 +40,10 @@ function valuesAt(source: string, media: string) {
 const elsewhere =
   /^--(?:(?:sky|blush|butter|leaf)(?:-\d)?|duration-.+|height-.+|corner|radius-(?:control|full))$/
 
+const ownerFoundItHeavy = new Map([
+  ["--input", "--alpha(var(--color-zinc-500) / 80%)"],
+])
+
 for (const screen of screens) {
   test(`the values of the design: ${screen || "a phone"}`, () => {
     const ours = valuesAt(css, screen)
@@ -47,7 +51,12 @@ for (const screen of screens) {
       ([name]) => !elsewhere.test(name)
     )
     expect(theirs.length).toBeGreaterThan(0)
-    expect(theirs.map(([name]) => [name, ours.get(name)])).toEqual(theirs)
+    expect(theirs.map(([name]) => [name, ours.get(name)])).toEqual(
+      theirs.map(([name, value]) => [
+        name,
+        screen === "" ? (ownerFoundItHeavy.get(name) ?? value) : value,
+      ])
+    )
   })
 }
 
@@ -100,8 +109,14 @@ function contrastOf(front: number[], back: number[]) {
   )
   return (high + 0.05) / (low + 0.05)
 }
-const contrast = (front: string, back: string) =>
-  contrastOf(color(front), color(back))
+function contrast(front: string, back: string) {
+  const [, name, percent] =
+    /^--alpha\(var\((.+)\) \/ (\d+)%\)$/.exec(palette.get(front) ?? "") ?? []
+  return contrastOf(
+    name ? over(name, Number(percent), back) : color(front),
+    color(back)
+  )
+}
 
 const tones = ["sky", "red", "amber", "green"].flatMap((name) =>
   [100, 200, 300].map((step) => `--color-${name}-${step}`)

@@ -1472,7 +1472,8 @@
   --like: var(--color-red-600);
   --mark: var(--color-amber-400);
   --border: var(--color-zinc-200);
-  --input: var(--color-zinc-500);
+  /* why: lighter than the design, whose edges the owner found heavy in use; 3.29 on white, and a field needs 3 */
+  --input: --alpha(var(--color-zinc-500) / 80%);
   --ring: var(--foreground);
 
   --inverse: var(--foreground);
