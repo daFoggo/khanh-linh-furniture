@@ -54,7 +54,7 @@ export function WorkDialog({
         if (!isOpen) onClose()
       }}
     >
-      <DialogContent size={size} showCloseButton={false}>
+      <DialogContent size={size}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {text && <DialogDescription>{text}</DialogDescription>}

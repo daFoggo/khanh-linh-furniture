@@ -7,6 +7,7 @@ import { faqSchema } from "@workspace/db/content"
 import type { Faq } from "@workspace/db/content"
 import { marks } from "@workspace/db/marks"
 import type { Mark } from "@workspace/db/marks"
+import { DialogBody } from "@workspace/ui/components/dialog"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef, useState } from "react"
 import type { ReactNode } from "react"
@@ -90,26 +91,31 @@ function FaqForm({
             submitted.current = form.state.values
           }}
         >
-          <FieldGroup>
-            {newer}
-            <form.AppField name="question">
-              {(field) => (
-                <field.TextField label={m.faqs_question()} autoComplete="off" />
-              )}
-            </form.AppField>
-            <form.AppField name="answer">
-              {(field) => (
-                <field.TextareaField
-                  label={m.faqs_answer()}
-                  hint={m.faqs_answer_hint({ marks: markList() })}
-                />
-              )}
-            </form.AppField>
-            {error}
-            <WorkDialogFooter isBusy={isBusy}>
-              <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
-            </WorkDialogFooter>
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              {newer}
+              <form.AppField name="question">
+                {(field) => (
+                  <field.TextField
+                    label={m.faqs_question()}
+                    autoComplete="off"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="answer">
+                {(field) => (
+                  <field.TextareaField
+                    label={m.faqs_answer()}
+                    hint={m.faqs_answer_hint({ marks: markList() })}
+                  />
+                )}
+              </form.AppField>
+              {error}
+            </FieldGroup>
+          </DialogBody>
+          <WorkDialogFooter isBusy={isBusy}>
+            <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
+          </WorkDialogFooter>
         </form.Form>
       </form.AppForm>
     </WorkDialog>

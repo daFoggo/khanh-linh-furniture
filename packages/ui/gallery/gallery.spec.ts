@@ -685,3 +685,63 @@ test("a button in a field darkens its icon and paints nothing behind it", async 
   await expect(button).toHaveCSS("background-color", clear)
   await page.mouse.up()
 })
+
+const isInView = (box: Locator) =>
+  box.evaluate((node) => {
+    const { top, left, bottom, right } = node.getBoundingClientRect()
+    return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth
+  })
+
+const phones = [
+  { width: 390, height: 844, isLarge: false },
+  { width: 320, height: 568, isLarge: true },
+]
+const longLayers = [
+  { name: "Mở hộp dài", slot: "dialog", parts: ["header", "footer"] },
+  { name: "Mở bảng trượt", slot: "sheet", parts: ["header"] },
+]
+
+for (const { isLarge, ...size } of phones) {
+  for (const { name, slot, parts } of longLayers) {
+    test(`only the body of a long ${slot} scrolls at ${size.width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      if (isLarge) await setLargeText(page)
+      await stopMotion(page)
+      const layer = await openLayer(page, name)
+      const still = parts.map((part) =>
+        layer.locator(`[data-slot=${slot}-${part}]`)
+      )
+      const places = () => Promise.all(still.map((box) => box.boundingBox()))
+      const before = await places()
+      const body = layer.locator(`[data-slot=${slot}-body]`)
+      const hidden = await body.evaluate((box) => {
+        box.scrollTo(0, box.scrollHeight)
+        const end = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
+        return end - box.getBoundingClientRect().bottom
+      })
+      expect(hidden).toBeLessThanOrEqual(0)
+      expect(await places()).toEqual(before)
+      expect(await Promise.all([layer, ...still].map(isInView))).not.toContain(
+        false
+      )
+      expect(
+        await layer.evaluate((box) => [
+          box.scrollHeight - box.clientHeight,
+          box.scrollWidth - box.clientWidth,
+        ])
+      ).toEqual([0, 0])
+    })
+  }
+}
+
+test("a layer has a button to close it when the app names it", async ({
+  page,
+}) => {
+  const long = await openLayer(page, "Mở hộp dài")
+  await long.getByRole("button", { name: "Đóng", exact: true }).click()
+  await expect(long).toBeHidden()
+  const short = await openLayer(page, "Mở hộp ngắn")
+  await expect(short.getByRole("button")).toHaveText(["Hủy", "Lưu"])
+})
