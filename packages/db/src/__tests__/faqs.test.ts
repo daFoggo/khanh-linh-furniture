@@ -66,6 +66,16 @@ test("whoever has an old version changes nothing", async () => {
   expect(await read(id)).toEqual(before)
 })
 
+test("hiding what is hidden already writes nothing", async () => {
+  const id = await createFaq(db, first, null)
+  await setFaqHidden(db, { id, version: 1, isHidden: true }, null)
+  expect(await setFaqHidden(db, { id, version: 2, isHidden: true }, null)).toBe(
+    "unchanged"
+  )
+  expect(await read(id)).toMatchObject({ isHidden: true, version: 2 })
+  expect(await listRevisions(db, "faq", id)).toHaveLength(2)
+})
+
 test("a revision that no longer fits is not restored", async () => {
   const id = await createFaq(db, first, null)
   await saveFaq(db, { id, version: 1 }, second, null)
@@ -123,7 +133,8 @@ test.each([
   ["Cọc {coc}, giao {xa} ngày.", []],
   ["Cọc {cọc}.", [{ params: { code: "unknown-mark" } }]],
   ["Cọc {}.", [{ params: { code: "unknown-mark" } }]],
-  ["Một dấu { lẻ", []],
+  ["Trả {coc trước.", [{ params: { code: "unknown-mark" } }]],
+  ["Trả coc} trước.", [{ params: { code: "unknown-mark" } }]],
 ])("the answer %s", (answer, issues) => {
   const result = faqSchema.safeParse({ question: "?", answer })
   expect(result.error?.issues ?? []).toMatchObject(issues)

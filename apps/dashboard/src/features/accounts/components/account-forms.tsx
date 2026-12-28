@@ -1,5 +1,8 @@
 import { useMutation } from "@tanstack/react-query"
-import { validationLogic } from "@workspace/core/form/create-app-form"
+import {
+  useIsDirty,
+  validationLogic,
+} from "@workspace/core/form/create-app-form"
 import { newAccountSchema, newPasswordSchema } from "@workspace/db/user"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"
@@ -59,11 +62,13 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
       },
     },
   })
+  const isDirty = useIsDirty(form)
 
   return (
     <WorkDialog
       title={m.accounts_add()}
       isBusy={create.isPending}
+      isDirty={isDirty}
       onClose={onClose}
     >
       <form.AppForm>
@@ -143,11 +148,13 @@ export function EditAccountDialog({
       })
     },
   })
+  const isDirty = useIsDirty(form)
 
   return (
     <WorkDialog
       title={m.accounts_edit_title({ name })}
       isBusy={update.isPending}
+      isDirty={isDirty}
       onClose={onClose}
     >
       <form.AppForm>
@@ -205,12 +212,14 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
       )
     },
   })
+  const isDirty = useIsDirty(form)
 
   return (
     <WorkDialog
       title={m.accounts_reset_title({ name })}
       text={m.accounts_reset_text({ name })}
       isBusy={reset.isPending}
+      isDirty={isDirty}
       onClose={onClose}
     >
       <form.AppForm>

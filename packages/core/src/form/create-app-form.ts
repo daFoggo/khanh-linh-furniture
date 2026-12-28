@@ -1,4 +1,9 @@
-import { createFormHook, revalidateLogic } from "@tanstack/react-form"
+import {
+  createFormHook,
+  revalidateLogic,
+  useSelector,
+} from "@tanstack/react-form"
+import type { AnyFormApi } from "@tanstack/react-form"
 import { z } from "zod/mini"
 
 import { ApiError } from "../errors/api-error"
@@ -75,3 +80,9 @@ export function createAppForm(texts: FormTexts) {
     },
   }
 }
+
+export const useIsDirty = ({ store }: AnyFormApi) =>
+  useSelector(
+    store,
+    (state: { isDefaultValue: boolean }) => !state.isDefaultValue
+  )

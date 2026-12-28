@@ -2,7 +2,6 @@ import { IconDots, IconPlus } from "@tabler/icons-react"
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
 import {
@@ -27,8 +26,10 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { toast } from "@workspace/ui/components/toast"
-import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
+import {
+  SpokenStatus,
+  VisuallyHidden,
+} from "@workspace/ui/components/visually-hidden"
 import { useState } from "react"
 
 import { m } from "@/paraglide/messages"
@@ -37,6 +38,7 @@ import type { FaqMove, SavedFaq } from "../schemas"
 import { FaqError } from "./faq-error"
 import { EditFaqDialog, HideFaqDialog, NewFaqDialog } from "./faq-forms"
 import { FaqHistoryDialog } from "./faq-history"
+import { FaqStatus } from "./faq-status"
 
 type Action = "edit" | "hide" | "history"
 type Work = "new" | { action: Action; faq: SavedFaq } | null
@@ -46,6 +48,8 @@ export function FaqsPage() {
   const [work, setWork] = useState<Work>(null)
   const move = useMutation(moveFaqMutation)
   const hydrated = useHydrated()
+  const movedTo = faqs.findIndex(({ id }) => id === move.variables?.id)
+  const moved = move.isSuccess && faqs[movedTo]
 
   return (
     <Page>
@@ -60,7 +64,13 @@ export function FaqsPage() {
           {m.faqs_add()}
         </Button>
       </PageHeading>
-      {move.isError && <FaqError error={move.error} />}
+      {move.isError && (
+        <FaqError error={move.error} unanswered={m.faqs_move_unanswered()} />
+      )}
+      <SpokenStatus>
+        {moved &&
+          m.faqs_moved({ question: moved.question, place: movedTo + 1 })}
+      </SpokenStatus>
       <Frame>
         <Card>
           {faqs.length === 0 ? (
@@ -92,17 +102,7 @@ export function FaqsPage() {
                       setWork({ action, faq })
                     }}
                     onMove={(direction) => {
-                      move.mutate(
-                        { id: faq.id, direction },
-                        {
-                          onSuccess: () => {
-                            toast.add({
-                              type: "success",
-                              title: m.faqs_moved(),
-                            })
-                          },
-                        }
-                      )
+                      move.mutate({ id: faq.id, direction })
                     }}
                   />
                 ))}
@@ -142,9 +142,7 @@ function FaqRow({
         {question}
       </TableHead>
       <TableCell>
-        <Badge variant={isHidden ? "outline" : "secondary"}>
-          {isHidden ? m.faqs_hidden() : m.faqs_shown()}
-        </Badge>
+        <FaqStatus isHidden={isHidden} />
       </TableCell>
       <TableCell>
         <div className="flex justify-end">

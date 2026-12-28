@@ -9,12 +9,18 @@ function fallback(error: unknown) {
   return error.code === "unreadable" ? m.history_unreadable() : m.save_failed()
 }
 
-export function FaqError({ error }: { error: unknown }) {
+export function FaqError({
+  error,
+  unanswered = m.save_unanswered(),
+}: {
+  error: unknown
+  unanswered?: string
+}) {
   return (
     <FormError
       error={error}
       fallback={fallback(error)}
-      unanswered={m.save_unanswered()}
+      unanswered={unanswered}
     />
   )
 }

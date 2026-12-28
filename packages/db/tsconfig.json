@@ -2,9 +2,9 @@
   "extends": "@workspace/typescript-config/base.json",
   "compilerOptions": {
     "types": ["node"],
-    "lib": ["ESNext"],
+    "lib": ["ES2023", "ESNext.Array"],
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "scripts", "drizzle.config.ts"]
+  "include": ["src", "drizzle.config.ts"]
 }

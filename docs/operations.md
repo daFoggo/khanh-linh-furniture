@@ -116,7 +116,10 @@ The two apps are two Vercel projects of one repository. Without the dashboard, s
 | Root Directory                   | `apps/web`                                         | `apps/dashboard` |
 | `APP_URL`                        | the public address                                 | the same         |
 | `DATABASE_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
+| `DATA_DIR`                       | a folder, or every request fails                   | the same         |
 | `DASHBOARD_ORIGIN`               | the dashboard's production address, for production | no               |
+
+Photos do not work there: two projects share no disk, and the disk of a function is not kept. A shop with photos runs the two images with one shared folder, as above.
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

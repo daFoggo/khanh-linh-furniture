@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { answerFaq, newFaq } from "./helpers/faqs"
+import { answerFaq, hideFaq, newFaq } from "./helpers/faqs"
 import { newPerson } from "./helpers/people"
 import { openAs } from "./helpers/sign-in"
 
@@ -101,6 +101,7 @@ test("a question moves with the keyboard, which stays on it", async ({
   }
   expect(await place(above)).toBeLessThan(await place(below))
   await move("Move up", async () => (await place(below)) < (await place(above)))
+  await expect(page.getByRole("status")).toContainText(below)
   await expect(menuOf(page, below)).toBeFocused()
   await page.reload()
   expect(await place(below)).toBeLessThan(await place(above))
@@ -203,4 +204,126 @@ test("a history that does not load says so and can be tried again", async ({
   await page.unroute(/_serverFn/)
   await dialog.getByRole("button", { name: "Try again" }).click()
   await expect(versions(page)).toHaveCount(1)
+
+  await answerFaq(question, "Four days.")
+  await page.reload()
+  await act(page, question, "History")
+  await expect(versions(page)).toHaveCount(2)
+  await page.route(/_serverFn/, (route) => route.abort())
+  const old = versions(page).last()
+  await old.getByRole("button", { name: "View" }).click()
+  await expect(old.getByRole("alert")).toContainText(
+    "Could not read this version.",
+    { timeout: 20_000 }
+  )
+  await expect(page.getByRole("button", { name: "Restore" })).toHaveCount(0)
+  await page.unroute(/_serverFn/)
+  await old.getByRole("button", { name: "Try again" }).click()
+  await expect(old).toContainText("Three days.")
+})
+
+const failWrites = (page: Page) =>
+  page.route(/_serverFn/, (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue()
+  )
+
+const long = (line: string) => Array.from({ length: 40 }, () => line).join("\n")
+
+test("what was typed is not thrown away by one key or one click", async ({
+  page,
+}) => {
+  const question = await newFaq("Three days.")
+  await openAs(page, "lan", path)
+  const dialog = await act(page, question, "Edit")
+  const answer = dialog.getByLabel("Answer")
+  await answer.fill("Five days.")
+  const ask = page.getByRole("alertdialog")
+  await page.keyboard.press("Escape")
+  await expect(ask).toBeVisible()
+  await ask.getByRole("button", { name: "Keep typing" }).click()
+  await expect(ask).toBeHidden()
+  await expect(answer).toHaveValue("Five days.")
+  await page.mouse.click(5, 5)
+  await expect(ask).toBeVisible()
+  await ask.getByRole("button", { name: "Discard" }).click()
+  await expect(dialog).toBeHidden()
+  await expect(menuOf(page, question)).toBeFocused()
+
+  await act(page, question, "Edit")
+  await expect(answer).toHaveValue("Three days.")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+})
+
+test("a failure shows where the person looks", async ({ page }) => {
+  const question = await newFaq(long("Three days."))
+  await answerFaq(question, long("Four days."))
+  await page.setViewportSize({ width: 1280, height: 500 })
+  await openAs(page, "lan", path)
+  await failWrites(page)
+  await choose(page, question, "Move up")
+  const alert = page.getByRole("alert")
+  await expect(alert).toContainText("the order may already have changed")
+  await expect(alert).toBeInViewport()
+
+  await act(page, question, "History")
+  await versions(page).last().getByRole("button", { name: "View" }).click()
+  await page.getByRole("button", { name: "Restore" }).click()
+  await expect(versions(page).last().getByRole("alert")).toBeInViewport()
+})
+
+test("the buttons of a long dialog stay in sight, and a long word stays inside", async ({
+  page,
+}) => {
+  const word = `${await newFaq(long("Three days."))}${"w".repeat(100)}`
+  const question = word.slice(0, word.indexOf("?") + 1)
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await openAs(page, "lan", path)
+  const dialog = await act(page, question, "Edit")
+  await expect(dialog.getByRole("button", { name: "Save" })).toBeInViewport()
+  await dialog.getByLabel("Question").fill(word)
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(dialog).toBeHidden()
+  await act(page, word, "Hide")
+  expect(
+    await openDialog(page).evaluate((box) => box.scrollWidth - box.clientWidth)
+  ).toBe(0)
+})
+
+test("the new version says that it was hidden, and that it could not be read", async ({
+  page,
+}) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  const dialog = await act(page, question, "Edit")
+  await dialog.getByLabel("Answer").fill("Five days.")
+  await hideFaq(question)
+  await page.route(/_serverFn/, (route) =>
+    route.request().method() === "GET" ? route.abort() : route.continue()
+  )
+  await dialog.getByRole("button", { name: "Save" }).click()
+  const alert = dialog.getByRole("alert")
+  const show = dialog.getByRole("button", { name: "Show the new version" })
+  await show.click()
+  await expect(alert).toContainText("Could not read the new version.", {
+    timeout: 20_000,
+  })
+  await page.unroute(/_serverFn/)
+  await show.click()
+  await expect(
+    dialog.getByRole("region", { name: "The new version" })
+  ).toContainText("Hidden")
+})
+
+test("a restored question that is hidden says that it still is", async ({
+  page,
+}) => {
+  const question = await newFaq()
+  await hideFaq(question)
+  await openAs(page, "lan", path)
+  await act(page, question, "History")
+  await versions(page).last().getByRole("button", { name: "View" }).click()
+  await page.getByRole("button", { name: "Restore" }).click()
+  await expect(page.getByText("It is still hidden.")).toBeVisible()
+  await expect(row(page, question)).toContainText("Hidden")
 })

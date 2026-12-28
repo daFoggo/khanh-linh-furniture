@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 
 import { createDb } from "@workspace/db/client"
-import { createFaq, listFaqs, saveFaq } from "@workspace/db/faqs"
+import { createFaq, listFaqs, saveFaq, setFaqHidden } from "@workspace/db/faqs"
 
 import { appUrl } from "./database"
 
@@ -13,8 +13,16 @@ export async function newFaq(answer = "Three days.") {
   return question
 }
 
-export async function answerFaq(question: string, answer: string) {
+async function findFaq(question: string) {
   const found = (await listFaqs(db)).find((faq) => faq.question === question)
   if (!found) throw new Error(`no question "${question}"`)
-  await saveFaq(db, found, { question, answer }, null)
+  return found
+}
+
+export async function answerFaq(question: string, answer: string) {
+  await saveFaq(db, await findFaq(question), { question, answer }, null)
+}
+
+export async function hideFaq(question: string) {
+  await setFaqHidden(db, { ...(await findFaq(question)), isHidden: true }, null)
 }

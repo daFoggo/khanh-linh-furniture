@@ -23,3 +23,6 @@ __pycache__/
 
 # photos of packages/db
 .data/
+
+# worktrees of subagents, each a whole copy of this repo
+.claude/worktrees/
