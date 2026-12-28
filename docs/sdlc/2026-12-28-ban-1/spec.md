@@ -34,7 +34,7 @@ Ngoài phạm vi bản 1: giỏ hàng, đặt hàng, thanh toán, tài khoản k
 8. Form món gồm tên, loại, chất liệu, giá, rộng/sâu/cao (cm), bán chạy, ô rộng hai cột, cỡ món trong ô (có sẵn mức theo loại), các màu (tên, mã màu, nhóm lọc), ảnh, gán ảnh vào màu, thứ tự ảnh, chữ thay ảnh, điểm lấy nét. Món mới là nháp; đăng cần tên, loại, giá, kích thước và ảnh chính đã tách nền. Lưu món đang bán thì hiện ngay. Proved by: e2e tạo món với 6 ảnh và 2 màu, đăng, mở trang khách; đăng món thiếu ảnh tách nền thì bị từ chối.
 9. Món không xóa được, chỉ ẩn. Đường dẫn món cố định từ lần đăng đầu. Proved by: test của `packages/db`.
 10. Tải ảnh JPG, PNG, WebP, AVIF tới 25 MB mỗi tệp, từng ảnh một yêu cầu. Máy chủ kiểm nội dung tệp chứ không tin phần đuôi, xoay đúng chiều, bỏ dữ liệu vị trí, tạo WebP chất lượng 80, rộng 400, 800, 1200, 1600, 2400px (không phóng to, giữ nền trong suốt nếu có), giữ bản gốc ở nơi khách không tải được. HEIC bị từ chối với lời "Ảnh HEIC chưa dùng được. Hãy đổi sang JPG rồi tải lại." Proved by: test với ảnh có EXIF xoay và GPS, tệp giả đuôi `.jpg`, tệp quá cỡ, tệp HEIC.
-11. Tách nền: người sửa kéo khung quanh món, bấm "Tách nền", xem kết quả trên nền thật của web rồi chọn dùng, làm lại, hoặc tải PNG đã tách sẵn. Máy không tự dùng kết quả khi chưa ai xem. Khung món đồ tính tự động từ vùng không trong suốt, để mọi món đứng cùng đường nền. Ảnh thêm (trong phòng, cận cảnh) không cần tách. Màn tải ảnh nhắc: "Chụp riêng một món, nền trống, thấy đủ chân." Proved by: test khung tính từ ảnh trong suốt; thử với ít nhất 20 ảnh thật của shop, ghi số ảnh dùng được ngay.
+11. Tách nền: người sửa kéo khung quanh món, bấm "Tách nền", xem kết quả trên nền thật của web rồi chọn dùng, làm lại, hoặc tải PNG đã tách sẵn. Máy không tự dùng kết quả khi chưa ai xem. Khung món đồ tính tự động từ vùng không trong suốt, để mọi món đứng cùng đường nền. Ảnh thêm (trong phòng, cận cảnh) không cần tách. Màn tải ảnh nhắc: "Chụp riêng một món, nền trống, thấy đủ chân." Proved by: test khung tính từ ảnh trong suốt; thử với ảnh mẫu trong `prototype/` (chủ dự án chọn ngày 28/12/2026, thay cho 20 ảnh thật của shop), ghi số ảnh dùng được ngay.
 12. Đợt giảm giá: chọn nhiều món, phần trăm 1–90, ngày bắt đầu, ngày kết thúc (hết 23:59:59 giờ Việt Nam). Giá gốc không bị sửa. Giá bán làm tròn xuống 1.000đ. Món nằm trong hai đợt cùng lúc thì lấy giá thấp hơn. Hết hạn thì giá tự về như cũ, không cần tác vụ chạy nền. Proved by: test giá ở giây trước, đúng lúc và sau hạn; e2e giảm 12 món.
 13. Mỗi lần lưu món, đợt giảm giá, phòng, bài viết, câu hỏi, showroom hoặc cài đặt đều ghi lịch sử: ai, lúc nào, bản đầy đủ. Khôi phục là một lần lưu mới nên cũng hoàn tác được. Proved by: test sửa, khôi phục, khôi phục lần khôi phục, gồm màu, ảnh, chữ thay ảnh và điểm lấy nét.
 14. Người lưu dựa trên bản cũ bị từ chối với lời "Người khác vừa sửa mục này.", chữ đã gõ vẫn còn, có nút xem bản mới. Áp dụng cho mọi thứ ở mục 13. Proved by: e2e hai trình duyệt với món; test từng loại còn lại.
@@ -90,7 +90,7 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 
 **Ảnh.** Thư mục `DATA_DIR` chứa ảnh gốc và các cỡ; database chỉ giữ mã ảnh, không giữ đường dẫn. Đường dẫn ảnh ghép từ biến `PHOTO_BASE_URL`, mặc định là `/anh` do `web` phục vụ với cache vĩnh viễn. Spec vận hành có thể trỏ sang kho ảnh ngoài mà không sửa dữ liệu; CSP cho phép đúng địa chỉ đó. Hai container dùng chung một volume: `dashboard` ghi, `web` chỉ đọc. Bản 1 không tự xóa tệp ảnh, vì lịch sử có thể còn dùng. Thư viện thêm mới: `sharp`.
 
-**Tách nền.** Một hàm nhận ảnh và khung, trả ảnh trong suốt. Cách làm chọn ở chặng 5 trên ảnh thật của shop, theo thứ tự: BiRefNet qua Cloudflare Images, rồi mô hình chạy trên PC. Tải PNG tách sẵn luôn dùng được, nên không cách nào đạt thì shop vẫn đăng được món.
+**Tách nền.** Một hàm nhận ảnh và khung, trả ảnh trong suốt. Cách làm chọn ở chặng 5 trên ảnh mẫu của prototype, theo thứ tự: BiRefNet qua Cloudflare Images, rồi mô hình chạy trên PC. Tải PNG tách sẵn luôn dùng được, nên không cách nào đạt thì shop vẫn đăng được món.
 
 **Bài viết.** Trình soạn dùng Tiptap, chỉ tải ở dashboard. Trang khách tự dựng HTML từ JSON theo danh sách khối cho phép, không chèn HTML thô. Trang bài viết chưa có trong prototype nên cần thiết kế ở chặng 7.
 
@@ -103,6 +103,7 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 **Các chặng.** Mỗi chặng chạy được và có plan, review riêng:
 
 1. Đưa nguyên kit vào, `packages/db`, xử lý ảnh bằng `sharp`, nhập dữ liệu mẫu.
+   - Nền giao diện, làm song song và xong trước chặng 3: dựng design system của `prototype/` thành `packages/ui`. Chủ dự án thêm ngày 28/12/2026: giao diện của prototype là đích, nhưng phải nghiên cứu cách dựng để mở rộng được và nhẹ nhất. Spec riêng ở `docs/sdlc/2026-12-28-nen-giao-dien/`.
 2. Đăng nhập, vai trò, tài khoản. Gỡ Keycloak, FastAPI, backend giả và các trang ví dụ ở chặng này, vì chúng chỉ bỏ được khi đã có đăng nhập thay thế.
 3. Trang cho khách, trừ bài viết. Bỏ tiếng Anh ở chặng này.
 4. Bảng món, form món, tải ảnh, lịch sử.
