@@ -1,7 +1,6 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
-import type { QueryClient } from "@tanstack/react-query"
-import { isRedirect } from "@tanstack/react-router"
 
+import { readAgain } from "@/lib/read-again"
 import {
   createAccount,
   getAccounts,
@@ -20,9 +19,6 @@ export const accountsQuery = queryOptions({
   queryKey: ["accounts"],
   queryFn: () => getAccounts(),
 })
-
-const readAgain = (client: QueryClient, error: unknown) =>
-  isRedirect(error) ? undefined : client.invalidateQueries()
 
 export const createAccountMutation = mutationOptions({
   mutationFn: (data: NewAccount) => createAccount({ data }),

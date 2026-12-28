@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
 import { createProduct } from "../products.server.ts"
-import { addCategory, sampleProduct } from "./sample.ts"
+import { prepareSample, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
 let db: Db
@@ -10,7 +10,7 @@ let db: Db
 beforeAll(async () => {
   const databases = await createTestDb()
   db = databases.db
-  const first = sampleProduct(await addCategory(databases.admin))
+  const first = sampleProduct(await prepareSample(databases.admin))
   await createProduct(db, first, { userId: null, publish: true })
   await createProduct(
     db,

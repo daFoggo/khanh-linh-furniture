@@ -1,8 +1,16 @@
+import { mkdir, rm } from "node:fs/promises"
+
 import { createDb } from "@workspace/db/client"
 import { createAppRole, migrateDb } from "@workspace/db/migrate"
 import { createUser } from "@workspace/db/users"
 
-import { adminUrl, appUrl, databaseName, serverUrl } from "./helpers/database"
+import {
+  adminUrl,
+  appUrl,
+  databaseName,
+  photoDir,
+  serverUrl,
+} from "./helpers/database"
 
 const people = [
   { name: "lan", role: "staff" },
@@ -11,6 +19,8 @@ const people = [
 ] as const
 
 export default async function resetDatabase() {
+  await rm(photoDir, { recursive: true, force: true })
+  await mkdir(photoDir, { recursive: true })
   const server = createDb(serverUrl)
   await server.execute(`drop database if exists ${databaseName} with (force)`)
   await server.execute(`create database ${databaseName}`)

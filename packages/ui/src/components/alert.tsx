@@ -33,6 +33,27 @@ function Alert({
   )
 }
 
+/* The same frame for something that stays and takes the focus, instead of a message that is read aloud. */
+function AlertRegion({
+  className,
+  label,
+  ...props
+}: Omit<React.ComponentProps<"section">, "aria-label"> & { label: string }) {
+  return (
+    <section
+      data-slot="alert"
+      aria-label={label}
+      tabIndex={-1}
+      className={cn(
+        alertVariants(),
+        "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -72,4 +93,4 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction }
+export { Alert, AlertRegion, AlertTitle, AlertDescription, AlertAction }

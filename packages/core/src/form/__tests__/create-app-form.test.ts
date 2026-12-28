@@ -10,6 +10,7 @@ const { fieldErrors } = createAppForm({
   tooLong: ({ max }) => `at most ${max}`,
   email: () => "email",
   invalid: () => "invalid",
+  codes: { "no-dash": () => "no dashes" },
 })
 
 const messageFor = (schema: z.ZodMiniType, value: unknown) =>
@@ -33,6 +34,16 @@ test("limits of other values do not", () => {
   expect(messageFor(schema, 4)).toBe("invalid")
   const list = z.array(z.string()).check(z.minLength(1))
   expect(messageFor(list, [])).toBe("invalid")
+})
+
+const rule = (code: string) =>
+  z
+    .string()
+    .check(z.refine((value) => !value.includes("-"), { params: { code } }))
+
+test("a rule of our own is named by its code", () => {
+  expect(messageFor(rule("no-dash"), "a-b")).toBe("no dashes")
+  expect(messageFor(rule("other"), "a-b")).toBe("invalid")
 })
 
 const texts = { name: { name_taken: "In use", 409: "Exists" }, owner: {} }

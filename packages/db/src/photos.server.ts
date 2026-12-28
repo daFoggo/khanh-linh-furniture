@@ -6,11 +6,26 @@ import { eq } from "drizzle-orm"
 import sharp from "sharp"
 
 import type { Db } from "./client.server.ts"
-import { photoFile, photoWidths } from "./photo-sizes.ts"
+import { maxPhotoBytes, photoFile, photoWidths } from "./photo-sizes.ts"
 import { photo } from "./schema.server.ts"
 
-const maxBytes = 25 * 1024 * 1024
 const maxPixels = 100_000_000
+const maxRunning = 2
+
+let running = 0
+const waiting: (() => void)[] = []
+
+async function inTurn<T>(run: () => Promise<T>) {
+  if (running < maxRunning) running += 1
+  else await new Promise<void>((resolve) => waiting.push(resolve))
+  try {
+    return await run()
+  } finally {
+    const next = waiting.shift()
+    if (next) next()
+    else running -= 1
+  }
+}
 
 function typeOf(bytes: Uint8Array) {
   const head = Buffer.from(bytes.subarray(0, 64)).toString("latin1")
@@ -39,7 +54,7 @@ async function resize(bytes: Uint8Array) {
     const { autoOrient, width, height } = await sharp(bytes, {
       limitInputPixels: false,
     }).metadata()
-    if (width * height > maxPixels) return "too-many-pixels"
+    if (width * height > maxPixels) return "too-many-pixels" as const
     const { isOpaque } = await open().stats()
     const files = await Array.fromAsync(
       photoWidths(autoOrient.width),
@@ -55,12 +70,12 @@ async function resize(bytes: Uint8Array) {
     return { ...autoOrient, transparent: !isOpaque, files }
   } catch (error) {
     console.error("[db] unreadable photo", error)
-    return "broken"
+    return "broken" as const
   }
 }
 
 export async function storePhoto(db: Db, dataDir: string, bytes: Uint8Array) {
-  if (bytes.length > maxBytes) return { error: "too-large" as const }
+  if (bytes.length > maxPhotoBytes) return { error: "too-large" as const }
   const type = typeOf(bytes)
   if (!type) return { error: "unsupported" as const }
   if (type === "heic") return { error: "heic" as const }
@@ -69,20 +84,24 @@ export async function storePhoto(db: Db, dataDir: string, bytes: Uint8Array) {
   const [known] = await db.select().from(photo).where(eq(photo.id, id))
   if (known) return known
 
-  const resized = await resize(bytes)
-  if (typeof resized === "string") return { error: resized }
-  const { files, ...values } = resized
-  const original = join(dataDir, "originals", id)
-  const served = files.map((file) => ({
-    path: join(dataDir, "photos", photoFile(id, file.width)),
-    bytes: file.bytes,
-  }))
-  await Promise.all(
-    [{ path: original, bytes }, ...served].map(async (file) => {
-      await mkdir(dirname(file.path), { recursive: true })
-      await writeWhole(file.path, file.bytes)
-    })
-  )
+  const values = await inTurn(async () => {
+    const resized = await resize(bytes)
+    if (typeof resized === "string") return resized
+    const { files, ...meta } = resized
+    const original = join(dataDir, "originals", id)
+    const served = files.map((file) => ({
+      path: join(dataDir, "photos", photoFile(id, file.width)),
+      bytes: file.bytes,
+    }))
+    await Promise.all(
+      [{ path: original, bytes }, ...served].map(async (file) => {
+        await mkdir(dirname(file.path), { recursive: true })
+        await writeWhole(file.path, file.bytes)
+      })
+    )
+    return meta
+  })
+  if (typeof values === "string") return { error: values }
   await db
     .insert(photo)
     .values({ id, ...values })

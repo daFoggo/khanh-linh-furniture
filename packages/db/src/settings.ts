@@ -1,6 +1,7 @@
 import { z } from "zod/mini"
 
 const text = z.string().check(z.trim(), z.minLength(1), z.maxLength(200))
+const long = z.string().check(z.trim(), z.minLength(1), z.maxLength(20_000))
 const later = z.string().check(z.trim(), z.maxLength(200))
 const money = z.int().check(z.gte(0), z.maximum(2_000_000_000))
 const count = z.int().check(z.gte(0), z.maximum(365))
@@ -34,4 +35,8 @@ export const settingSchemas = {
     email: z.email(),
     zalo: z.string().check(z.regex(/^\d{9,15}$/)),
   }),
+  legal: z.object({ privacy: long, complaints: long }),
 }
+export const settingsSchema = z.object(settingSchemas)
+export const settingKeys = Object.keys(settingSchemas)
+export type Settings = z.infer<typeof settingsSchema>

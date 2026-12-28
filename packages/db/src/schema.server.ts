@@ -17,6 +17,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core"
 
+import { actions, entities } from "./history.ts"
 import { type Box, hues, type Product } from "./product.ts"
 import { roles } from "./user.ts"
 
@@ -318,6 +319,7 @@ export const showroom = pgTable("showroom", {
 
 export const setting = pgTable("setting", {
   key: text().primaryKey(),
+  id: integer().generatedAlwaysAsIdentity().notNull().unique(),
   value: jsonb().notNull(),
   version: version(),
 })
@@ -326,9 +328,10 @@ export const revision = pgTable(
   "revision",
   {
     id: id(),
-    entity: text({ enum: ["product"] }).notNull(),
+    entity: text({ enum: entities }).notNull(),
     entityId: integer().notNull(),
     version: integer().notNull(),
+    action: text({ enum: actions }).notNull(),
     data: jsonb().notNull(),
     userId: integer().references(() => user.id),
     createdAt: time().notNull().defaultNow(),
@@ -336,5 +339,13 @@ export const revision = pgTable(
   (t) => [
     uniqueIndex().on(t.entity, t.entityId, t.version),
     index().on(t.userId),
+    check(
+      "revision_entity_known",
+      sql`${t.entity} in ('product', 'room', 'promotion', 'faq', 'showroom', 'setting')`
+    ),
+    check(
+      "revision_action_known",
+      sql`${t.action} in ('created', 'saved', 'hidden', 'shown', 'published', 'restored')`
+    ),
   ]
 )

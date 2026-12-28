@@ -92,7 +92,9 @@ Each app compresses its own scripts and styles, but web unpacks the files that i
 
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
-The image runs as user 1000, writes nothing to disk, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web` and `bash tooling/check-image.sh dashboard dashboard` prove all of this, and CI runs both on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+Both apps require `DATA_DIR`. Mount one shared folder (owned by UID 1000) writable on the dashboard (`-v <volume>:/data -e DATA_DIR=/data`) and read-only on web (`-v <volume>:/data:ro -e DATA_DIR=/data`), so only the dashboard writes uploaded and resized photos while web serves `DATA_DIR/photos`.
+
+The image runs as user 1000, writes nothing to disk outside `DATA_DIR`, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web`, `bash tooling/check-image.sh dashboard dashboard`, and `bash tooling/check-image.sh photos web dashboard ops` prove all of this (including sending a real photo through the dashboard image and reading it back through the web image read-only), and CI runs all three on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
 ## Vercel
 

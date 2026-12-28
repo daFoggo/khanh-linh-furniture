@@ -10,7 +10,7 @@ import {
   saveProduct,
 } from "../products.server.ts"
 import { revision, variant } from "../schema.server.ts"
-import { addCategory, sampleProduct } from "./sample.ts"
+import { prepareSample, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
 let db: Db
@@ -22,7 +22,7 @@ beforeAll(async () => {
   const databases = await createTestDb()
   db = databases.db
   admin = databases.admin
-  sample = sampleProduct(await addCategory(admin))
+  sample = sampleProduct(await prepareSample(admin))
 })
 
 async function create(publish = false) {
@@ -133,6 +133,7 @@ test("a save can remove a colour, and a restore brings it back", async () => {
   expect(await restoreProduct(db, id, 3, 2, null)).toBe(4)
   expect((await read(id)).product).toEqual(less)
   expect(await restoreProduct(db, id, 3, 1, null)).toBe("stale")
+  expect(await restoreProduct(db, id, 4, 9, null)).toBe("unreadable")
 })
 
 test("a colour taken from another product becomes a new one", async () => {

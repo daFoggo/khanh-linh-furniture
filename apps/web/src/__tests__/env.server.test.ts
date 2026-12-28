@@ -29,3 +29,10 @@ test("a server without a database address fails here, where each request is logg
     "Invalid environment variables"
   )
 })
+
+test("a server without DATA_DIR fails on start", async () => {
+  vi.spyOn(console, "error").mockReturnValue()
+  await expect(load({ DATA_DIR: "" })).rejects.toThrow(
+    "Invalid environment variables"
+  )
+})

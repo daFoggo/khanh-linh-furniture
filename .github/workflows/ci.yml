@@ -42,6 +42,7 @@ jobs:
       - run: docker build -t web . && bash tooling/check-image.sh web
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
       - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
+      - run: bash tooling/check-image.sh photos web dashboard ops
       - run: pnpm --filter web exec playwright install --with-deps chromium webkit # webkit is for the gallery
       - run: pnpm test:e2e # builds the apps first
       - if: failure()

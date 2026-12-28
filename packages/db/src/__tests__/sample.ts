@@ -1,14 +1,16 @@
+import { eq } from "drizzle-orm"
+
 import type { Db } from "../client.server.ts"
 import type { Product } from "../product.ts"
 import { category, photo } from "../schema.server.ts"
 
 const photoId = "a".repeat(32)
 
-export async function addCategory(admin: Db) {
+export async function prepareSample(admin: Db) {
   const [row] = await admin
-    .insert(category)
-    .values({ slug: "sofa", name: "Sofa", position: 1 })
-    .returning()
+    .select({ id: category.id })
+    .from(category)
+    .where(eq(category.slug, "sofa"))
   if (!row) throw new Error("no category")
   await admin
     .insert(photo)

@@ -1,4 +1,9 @@
-import { IconKey, IconLayoutDashboard, IconUsers } from "@tabler/icons-react"
+import {
+  IconKey,
+  IconLayoutDashboard,
+  IconMessageQuestion,
+  IconUsers,
+} from "@tabler/icons-react"
 import type { Icon } from "@tabler/icons-react"
 import { Link, linkOptions, useHydrated } from "@tanstack/react-router"
 import type { Role } from "@workspace/db/user"
@@ -80,6 +85,11 @@ export function AppSidebar({
                 link={<Link {...home} />}
                 title={m.home_title()}
                 Icon={IconLayoutDashboard}
+              />
+              <Entry
+                link={<Link to="/faqs" />}
+                title={m.faqs_title()}
+                Icon={IconMessageQuestion}
               />
               {role === "owner" && (
                 <Entry

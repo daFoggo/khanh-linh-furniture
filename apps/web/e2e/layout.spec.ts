@@ -50,7 +50,7 @@ for (const { prefix, labels } of languages) {
         expect
           .soft(await page.evaluate(findCutContent, VISUALLY_HIDDEN), path)
           .toEqual([])
-        if (viewport.width !== 1280 || path.endsWith("/accounts")) return
+        if (viewport.width !== 1280 || /\/(accounts|faqs)$/.test(path)) return
         const extra = await page.evaluate(
           () =>
             document.documentElement.scrollHeight -
@@ -63,7 +63,7 @@ for (const { prefix, labels } of languages) {
       await visit(`${prefix}/login`)
       await signIn(page, "chu", "password", labels)
       await expect(page).toHaveURL(new RegExp(`${home}/?$`))
-      for (const path of ["/", "/accounts", "/password", "/nope"]) {
+      for (const path of ["/", "/faqs", "/accounts", "/password", "/nope"]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await visit(home + path)
       }

@@ -10,12 +10,17 @@ import {
 import { DatabaseError } from "pg"
 
 import type { Db, Tx } from "./client.server.ts"
+import {
+  createWithHistory,
+  readRevision,
+  type Save,
+  saveWithHistory,
+} from "./history.server.ts"
 import { type Product, productSchema } from "./product.ts"
 import {
   colour,
   product,
   productPhoto,
-  revision,
   size,
   variant,
 } from "./schema.server.ts"
@@ -259,16 +264,10 @@ async function saveParts(
     .where(and(eq(size.productId, productId), isTemporary(size.name)))
 }
 
-async function addRevision(tx: Tx, id: number, userId: number | null) {
+async function readSaved(tx: Tx, id: number) {
   const saved = await readProduct(tx, id)
   if (!saved) throw new Error(`product ${id} is missing after a save`)
-  await tx.insert(revision).values({
-    entity: "product",
-    entityId: id,
-    version: saved.version,
-    data: saved.product,
-    userId,
-  })
+  return { id, data: saved.product }
 }
 
 const columnsOf = ({
@@ -287,8 +286,8 @@ export const createProduct = (
   values: Product,
   { userId, publish }: { userId: number | null; publish: boolean }
 ) =>
-  db.transaction(async (tx) => {
-    if (publish && !hasMainPhoto(values)) return "no-main-photo"
+  createWithHistory(db, "product", userId, async (tx) => {
+    if (publish && !hasMainPhoto(values)) return { refused: "no-main-photo" }
     const [row] = await tx
       .insert(product)
       .values({
@@ -298,10 +297,9 @@ export const createProduct = (
       })
       .onConflictDoNothing({ target: product.slug })
       .returning({ id: product.id })
-    if (!row) return "slug-taken"
+    if (!row) return { refused: "slug-taken" }
     await saveParts(tx, row.id, values)
-    await addRevision(tx, row.id, userId)
-    return row.id
+    return readSaved(tx, row.id)
   })
 
 const isSlugTaken = (error: unknown) =>
@@ -309,39 +307,43 @@ const isSlugTaken = (error: unknown) =>
   error.cause instanceof DatabaseError &&
   error.cause.constraint === "product_slug_unique"
 
-export async function saveProduct(
-  db: Db | Tx,
-  id: number,
-  version: number,
-  values: Product,
-  userId: number | null
-) {
+async function writeProduct(db: Db | Tx, save: Save, values: Product) {
+  const { id } = save
   try {
-    return await db.transaction(async (tx) => {
-      const [saved] = await tx
-        .select({ slug: product.slug, publishedAt: product.publishedAt })
-        .from(product)
-        .where(and(eq(product.id, id), eq(product.version, version)))
-        .for("update")
-      if (!saved) return "stale"
-      if (saved.publishedAt && !hasMainPhoto(values)) return "no-main-photo"
-      await tx
-        .update(product)
-        .set({
-          ...columnsOf(values),
-          slug: saved.publishedAt ? saved.slug : values.slug,
-          version: version + 1,
-        })
-        .where(eq(product.id, id))
-      await saveParts(tx, id, values)
-      await addRevision(tx, id, userId)
-      return version + 1
-    })
+    return await saveWithHistory(
+      db,
+      { entity: "product", ...save },
+      async (tx) => {
+        const [saved] = await tx
+          .select({ slug: product.slug, publishedAt: product.publishedAt })
+          .from(product)
+          .where(eq(product.id, id))
+        if (saved?.publishedAt && !hasMainPhoto(values))
+          return { refused: "no-main-photo" }
+        await tx
+          .update(product)
+          .set({
+            ...columnsOf(values),
+            slug: saved?.publishedAt ? saved.slug : values.slug,
+          })
+          .where(eq(product.id, id))
+        await saveParts(tx, id, values)
+        return readSaved(tx, id)
+      }
+    )
   } catch (error) {
     if (isSlugTaken(error)) return "slug-taken"
     throw error
   }
 }
+
+export const saveProduct = (
+  db: Db | Tx,
+  id: number,
+  version: number,
+  values: Product,
+  userId: number | null
+) => writeProduct(db, { id, version, userId, action: "saved" }, values)
 
 export async function restoreProduct(
   db: Db | Tx,
@@ -350,18 +352,17 @@ export async function restoreProduct(
   from: number,
   userId: number | null
 ) {
-  const [row] = await db
-    .select({ data: revision.data, slug: product.slug })
-    .from(revision)
-    .innerJoin(product, eq(product.id, revision.entityId))
-    .where(
-      and(
-        eq(revision.entity, "product"),
-        eq(revision.entityId, id),
-        eq(revision.version, from)
-      )
-    )
-  if (!row) throw new Error(`product ${id} has no version ${from}`)
-  const values = { ...productSchema.parse(row.data), slug: row.slug }
-  return saveProduct(db, id, version, values, userId)
+  const old = productSchema.safeParse(
+    await readRevision(db, "product", id, from)
+  )
+  const [current] = await db
+    .select({ slug: product.slug })
+    .from(product)
+    .where(eq(product.id, id))
+  if (!old.success || !current) return "unreadable"
+  return writeProduct(
+    db,
+    { id, version, userId, action: "restored" },
+    { ...old.data, slug: current.slug }
+  )
 }

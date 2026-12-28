@@ -26,7 +26,7 @@ Ngoài phạm vi: đăng món đang là nháp (chặng 4, vì điều kiện "�
 6. Trang Câu hỏi ở `/dashboard/faqs`, cho nhân viên và chủ shop: danh sách theo thứ tự khách thấy, thêm, sửa, ẩn, hiện lại, đổi thứ tự bằng Lên và Xuống. Proved by: e2e từng việc; bài kiểm lớp kiểm của mọi server function có sẵn.
 7. Người lưu trên bản cũ thấy "Người khác vừa sửa mục này.", chữ đã gõ còn nguyên, có nút "Xem bản mới". Bấm thì bản mới hiện ngay trong hộp, trên các ô đang gõ; lưu lại thì ghi đè có chủ ý, bản kia vẫn nằm trong lịch sử. Proved by: e2e hai trình duyệt.
 8. Mỗi câu có Lịch sử: ai, lúc nào, việc gì, nội dung bản đó, và nút Khôi phục ở mọi bản trừ bản hiện tại. Người làm đã bị khóa vẫn hiện tên; dữ liệu nhập bằng lệnh ghi "Hệ thống". Proved by: e2e sửa, khôi phục, khôi phục lần khôi phục.
-9. Câu trả lời dùng được các dấu `{coc}`, `{ngay}`, `{xa}`, `{phi}`, `{free}`, `{tra}` để lấy số từ cài đặt, nên đổi cài đặt thì câu trả lời đổi theo. Số viết như ở prototype: `30%`, `2 đến 4` không kèm chữ "ngày", `300.000đ`. Một hàm chung thay dấu; màn sửa để nguyên dấu và ghi chúng ở dưới ô, nên không cần có cài đặt. Dấu lạ bị từ chối ngay ở ô, có nói dấu nào dùng được. Proved by: test hàm; e2e gõ dấu lạ.
+9. Câu trả lời dùng được các dấu `{coc}`, `{ngay}`, `{xa}`, `{phi}`, `{free}`, `{tra}` để lấy số từ cài đặt, nên đổi cài đặt thì câu trả lời đổi theo. Số viết như ở prototype: `30%`, `2 đến 4` không kèm chữ "ngày", `300.000 ₫`. Một hàm chung thay dấu; màn sửa để nguyên dấu và ghi chúng ở dưới ô, nên không cần có cài đặt. Dấu lạ bị từ chối ngay ở ô, có nói dấu nào dùng được. Proved by: test hàm; e2e gõ dấu lạ.
 10. Cài đặt có thêm khóa `legal`, gồm `privacy` và `complaints`: chữ thường, đoạn cách nhau bằng dòng trống, 1 đến 20.000 ký tự (mục 6 của bản 1 cần, khuôn hiện chưa có). Đọc cài đặt trả đủ cả ba khóa, hoặc `undefined` khi còn thiếu một khóa. Trang khách khi đó báo 503 "chưa mở", dashboard vẫn chạy để chủ shop điền; phần giao diện này thuộc chặng 3. Proved by: test hàm đọc; lệnh nhập mẫu ghi `legal` với dòng đầu "Bản mẫu, phải thay trước khi mở web."
 11. Tải ảnh qua `POST /dashboard/api/photos`, mỗi yêu cầu một ảnh, thân yêu cầu là nội dung tệp. Xong thì trả 201 và `{ id, width, height, transparent }`; lỗi thì `{ code }`:
 
@@ -69,7 +69,7 @@ Chưa có máy chạy thật, nên chỉ database phát triển đã nhập mẫ
 
 **Không thêm cột** cho thứ suy ra được hoặc chưa ai sửa: món nổi bật ở trang chủ, ảnh đại diện của loại, hình cắt của phòng, loại ảnh phụ. Trang khách chọn chúng theo quy tắc, ghi ở spec của chặng 3.
 
-**Thứ tự** không nằm trong số bản: đưa một câu lên đầu không nên làm người đang sửa câu khác bị báo cũ, và không ghi lịch sử. Câu mới đứng cuối. Lên, Xuống khóa cả bảng câu hỏi, sắp theo `position` rồi `id`, đổi chỗ hai câu và đánh số lại; nhờ vậy hai câu trùng số cũng đổi chỗ được. Câu ẩn vẫn giữ chỗ và vẫn nằm trong danh sách, có nhãn "Đang ẩn". Không kéo thả: danh sách ngắn, và menu dùng được bằng bàn phím.
+**Thứ tự** không nằm trong số bản: đưa một câu lên đầu không nên làm người đang sửa câu khác bị báo cũ, và không ghi lịch sử. Câu mới đứng cuối. Các lượt Lên, Xuống chờ nhau bằng một khóa riêng của Postgres (advisory lock), không chặn người đang sửa; mỗi lượt sắp theo `position` rồi `id`, đổi chỗ hai câu và đánh số lại; nhờ vậy hai câu trùng số cũng đổi chỗ được. Câu ẩn vẫn giữ chỗ và vẫn nằm trong danh sách, có nhãn "Đang ẩn". Không kéo thả: danh sách ngắn, và menu dùng được bằng bàn phím.
 
 **Khuôn trang sửa.** `features/faqs` theo các lớp của `docs/add-a-feature.md`; bảng, hộp thoại và menu dòng theo trang Tài khoản. Phần dùng lại nằm ở `apps/dashboard/src/components/`, vì feature không được import nhau:
 
@@ -78,7 +78,7 @@ Chưa có máy chạy thật, nên chỉ database phát triển đã nhập mẫ
 
 Hai mảnh chỉ nhận dữ liệu và hàm, không biết đang nói về loại gì, không tự gọi máy chủ.
 
-**Ảnh.** `staffRoute` ở `packages/auth/src/session.ts` cạnh `requireStaff`, trả 401 hoặc 503 dạng JSON. Chỉ nhân viên và chủ shop được tải ảnh, nên chưa cần `ownerRoute`. Hàng chờ xử lý ảnh theo cách hàng chờ băm mật khẩu của chặng 2. `DATA_DIR` thành biến bắt buộc của cả hai app. Địa chỉ ảnh ghép ở một hàm, `photoUrl(id, width)`, cho cả hai app. **Bỏ biến `PHOTO_BASE_URL` của bản 1**: `/anh` cố định, và khi có Cloudflare hay R2 thì chuyển hướng chính đường dẫn đó ở phía trước, không cần app biết hay CSP nới ra. Bớt được một giá trị phải khớp giữa lúc dựng và lúc chạy.
+**Ảnh.** `staffRoute` ở `packages/auth/src/session.ts` cạnh `requireStaff`, trả 401 hoặc 503 dạng JSON. Chỉ nhân viên và chủ shop được tải ảnh, nên chưa cần `ownerRoute`. Hàng chờ xử lý ảnh theo cách hàng chờ băm mật khẩu của chặng 2. `DATA_DIR` thành biến bắt buộc của cả hai app, đọc bằng `readDataDir()` ở `env.server.ts` của từng app; image `ops` và lệnh tạo chủ shop không cần nó. Địa chỉ ảnh ghép ở một hàm, `photoUrl(id, width)`, cho cả hai app. **Bỏ biến `PHOTO_BASE_URL` của bản 1**: `/anh` cố định, và khi có Cloudflare hay R2 thì chuyển hướng chính đường dẫn đó ở phía trước, không cần app biết hay CSP nới ra. Bớt được một giá trị phải khớp giữa lúc dựng và lúc chạy.
 
 **Tài liệu.** `docs/database.md`: cách lưu một loại mới, và quy tắc "đổi khuôn thì bản cũ trong lịch sử phải còn đọc được hoặc bị từ chối êm". `docs/add-a-feature.md` trỏ tới `features/faqs` làm mẫu. `docs/operations.md`: `DATA_DIR`.
 
@@ -88,15 +88,15 @@ Hai mảnh chỉ nhận dữ liệu và hàm, không biết đang nói về lo�
 - **Một bảng lịch sử (chọn)** so với mỗi loại một bảng: chung một cách đọc, một màn; đổi lại không có khóa ngoại tới từng loại. Chấp nhận, vì không loại nào bị xóa.
 - **Trigger của Postgres ghi lịch sử**: không quên được, nhưng không biết ai đang lưu, và bản đầy đủ của món nằm ở năm bảng.
 - **Ghi sẵn cài đặt mặc định** thay vì báo "chưa mở": trang sẽ hứa với khách những con số chưa ai quyết. Loại.
-- **Nhận ảnh trước rồi mới xếp hàng**: mỗi ảnh thừa vẫn bị đọc trọn. Xếp hàng xử lý trước rồi mới nhận thì một đường truyền chậm giữ chỗ của người khác. Chọn đếm từ lúc bắt đầu nhận, có hạn 2 phút: nhiều nhất 150 MB trong bộ nhớ.
+- **Nhận ảnh trước rồi mới xếp hàng**: mỗi ảnh thừa vẫn bị đọc trọn. Xếp hàng xử lý trước rồi mới nhận thì một đường truyền chậm giữ chỗ của người khác. Chọn đếm từ lúc bắt đầu nhận, có hạn 2 phút: nhiều nhất 150 MB cho phần nhận. Đo với sáu ảnh PNG 24 MB cùng lúc, cả app lên khoảng 620 MB, vì hai ảnh đang giải nén chiếm phần lớn; máy chạy thật phải chừa chỗ đó.
 - **Tải ảnh qua server function**: gói cả tệp vào bộ nhớ trước khi kiểm quyền và cỡ. Loại.
 
 ## Safe because
 
 - Nâng cấu trúc giữ nguyên dữ liệu, và tài khoản của app gọi được `unaccent` dù không có quyền tạo: đã chạy thử từng lệnh trên Postgres 18.7 ngày 29/12/2026; `unaccent('Ghế Đôn đỏ Sồi')` ra `Ghe Don do Soi`.
 - Hai người lưu cùng lúc chỉ một người thắng: đã chạy với món ở chặng 1; hàm chung kiểm lại bằng mục 1.
-- `sharp` chạy trong image Alpine của app: `unproven`, kiểm bằng mục 13. Cách cấu hình đã có trong `docs/database.md`, nhưng chưa app nào dùng.
-- Máy chủ dừng đọc được giữa chừng khi tệp quá lớn: `unproven`, kiểm bằng mục 11 với 60 MB, và xem bộ nhớ.
+- `sharp` chạy trong image Alpine của app: đã chạy ngày 29/12/2026, `bash tooling/check-image.sh photos web dashboard ops` gửi ảnh thật vào image `dashboard`, nhận 201, rồi `web` trả bản 400 px kiểu `image/webp`, còn tệp gốc 404.
+- Máy chủ dừng đọc được giữa chừng khi tệp quá lớn: đã chạy ngày 29/12/2026. 60 MB có `Content-Length` thì không đọc byte nào; gửi từng khúc không báo cỡ thì dừng ở khoảng 25 MB, bộ nhớ cao nhất 147,9 MB so với 84 MB lúc nghỉ.
 - Ai có thể lạm dụng:
   - Khách gửi tệp lớn để làm nghẽn máy: quyền được kiểm trước khi đọc thân yêu cầu.
   - Trang khác gửi ảnh bằng cookie của nhân viên: kiểm CSRF của chặng 2 áp dụng cho mọi yêu cầu ghi.
@@ -106,6 +106,7 @@ Hai mảnh chỉ nhận dữ liệu và hàm, không biết đang nói về lo�
 ## Areas of concern
 
 - Lịch sử không bao giờ bị xóa. Một món 60 ảnh khoảng 20 KB mỗi bản; 1.000 món lưu 100 lần là 2 GB. Chưa cần dọn; spec vận hành phải tính vào sao lưu.
+- Trả lời sớm (401, 413) cho thân yêu cầu từ khoảng 2 MB trở lên: qua `web` bằng HTTP/1.1, Chromium báo `Failed to fetch` sau 6 đến 12 giây chứ không thấy mã; `fetch` của Node thì thấy. Vì vậy màn tải ảnh của chặng 4 phải tự kiểm 25 MB (`maxPhotoBytes`) trước khi gửi, và khi mất kết nối thì hỏi lại phiên đăng nhập trước khi báo lỗi mạng. Chưa thử qua HTTP/2.
 - Ảnh tải lên mà không ai dùng thì nằm lại trên đĩa. Bản 1 đã chấp nhận không tự xóa.
 - Trang dùng component hiện có của `packages/ui`; nhánh nền giao diện đang đổi vẻ ngoài của chính các component đó. Trang không tự đặt màu hay cỡ, nên nhận vẻ mới khi hai nhánh gặp nhau.
 - Chữ trên trang có cả tiếng Anh và tiếng Việt cho tới khi chặng 3 bỏ tiếng Anh.

@@ -3,7 +3,12 @@ import { ApiError } from "@workspace/core/errors/api-error"
 import { currentRequest } from "@workspace/core/request/log"
 import type { Role, User } from "@workspace/db/user"
 
-import { optionalUser, requireOwner, requireStaff } from "../session"
+import {
+  optionalUser,
+  requireOwner,
+  requireStaff,
+  staffRoute,
+} from "../session"
 
 const hasEnded = vi.hoisted(() => vi.fn<() => boolean>(() => false))
 vi.mock("../instance.server", () => ({ auth: { hasEnded } }))
@@ -97,4 +102,68 @@ test.each(["2", ""])("refuses a page that shows user '%s'", async (shown) => {
     new ApiError(409, { code: "other_user" })
   )
   expect(setResponseHeader).toHaveBeenCalledWith("X-Other-User", "1")
+})
+
+test.each(["staff", "owner"] as const)(
+  "staffRoute lets %s pass with their user",
+  async (role) => {
+    const user: User = { id: 1, name: "Lan", email: "lan@test.vn", role }
+    const next = vi.fn<(options?: { context?: { user: User } }) => unknown>(
+      (options) => options?.context
+    )
+    const result: unknown = await staffRoute.options.server?.({
+      // @ts-expect-error -- Start's own result type is internal
+      next,
+      context: { session: user },
+    })
+    expect(result).toEqual({ user })
+  }
+)
+
+test("staffRoute answers 401 JSON for a guest without calling next or reading the body", async () => {
+  let bodyRead = false
+  const body = new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        bodyRead = true
+        controller.enqueue(new Uint8Array([1]))
+        controller.close()
+      },
+    },
+    { highWaterMark: 0 }
+  )
+  const next = vi.fn<() => unknown>()
+  const init: RequestInit & { duplex: "half" } = {
+    method: "POST",
+    body,
+    duplex: "half",
+  }
+  const request = new Request("https://app.test/dashboard/api/photos", init)
+  const response: unknown = await staffRoute.options.server?.({
+    // @ts-expect-error -- Start's own result type is internal
+    next,
+    request,
+    context: { session: null },
+  })
+  expect(next).not.toHaveBeenCalled()
+  expect(request.bodyUsed).toBe(false)
+  expect(bodyRead).toBe(false)
+  if (!(response instanceof Response)) throw new Error("expected a Response")
+  expect(response.status).toBe(401)
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store")
+  expect(await response.json()).toEqual({ code: "signed_out" })
+})
+
+test("staffRoute answers 503 JSON when sessions cannot be read", async () => {
+  const next = vi.fn<() => unknown>()
+  const response: unknown = await staffRoute.options.server?.({
+    // @ts-expect-error -- Start's own result type is internal
+    next,
+    context: { session: "unavailable" },
+  })
+  expect(next).not.toHaveBeenCalled()
+  if (!(response instanceof Response)) throw new Error("expected a Response")
+  expect(response.status).toBe(503)
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store")
+  expect(await response.json()).toEqual({ code: "unavailable" })
 })

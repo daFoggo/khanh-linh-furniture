@@ -27,14 +27,38 @@ In production the same command is an image: `docker build --target ops -t ops .`
 
 ## Save
 
-- `saveProduct` gets the version that the person had open. It answers `"stale"` when somebody saved since, `"slug-taken"` when another product has the address, and `"no-main-photo"` when a published product would lose its last main photo. In each case it changes nothing.
-- Every save writes the whole product to `revision`. A restore is a new save of an old one, and the product keeps the address it has now.
+- Everything that people edit is saved through `createWithHistory` and `saveWithHistory` in `packages/db/src/history.server.ts`. They lock the row, compare the version that the person had open, and write the whole content to `revision` in the same transaction. Nothing else writes there.
+- A save answers `"stale"` when somebody saved since. A write that returns `{ refused: "slug-taken" }` undoes the whole transaction, and the save answers `"slug-taken"`.
+- A restore is a new save of an old revision. It changes the content only: the address, the place in the list and whether it is hidden stay.
 - Colours, sizes and variants keep their id when they are renamed, so that something else may point to them.
 - A price for a visitor comes from `salePrice` with `discounts`, never from `variant.price` alone.
 
+### Save a new kind of content
+
+`packages/db/src/faqs.server.ts` is the example.
+
+1. Give the table `id` and `version`, and add its name to `entities` in `packages/db/src/history.ts`. `generate` then changes the check on `revision.entity`.
+2. Put the shape of its content in `packages/db/src/content.ts`. The form, the server function and the restore all read that one shape.
+3. Write `create`, `save` and `restore` with the two functions above. A restore parses the old revision with the shape, and answers `"unreadable"` when it no longer fits.
+
+When you change a shape, old revisions stay as they were. Give a new field a default, so that they can still be read, or accept that they are refused.
+
+### Recreate the development database
+
+Do this when the database was filled before a migration that added history or settings: the rows from before have no first revision. It deletes everything in the development database.
+
+```bash
+docker compose down --volumes
+docker compose up -d --wait
+```
+
+Then repeat [Start](#start) from `migrate`.
+
 ## Photos
 
-`storePhoto` checks what is in the file, not its name, and writes smaller copies. `photoWidths` says which ones exist. `DATA_DIR/photos` may be served; `DATA_DIR/originals` may not, since an original can hold the place it was taken.
+`storePhoto` checks what is in the file, not its name, resizes at most two photos at once, and writes smaller copies. `photoWidths` says which ones exist, `photoUrl` builds `/anh/<id>-<width>.webp` for both apps without reading the environment, and `isPhotoFile` accepts only those resized names. `DATA_DIR/photos` is served at `/anh/$file` by `apps/web/src/routes/anh.$file.ts` with immutable caching; `DATA_DIR/originals` is never served, since an original can hold the place it was taken.
+
+`apps/dashboard/src/routes/api/photos.ts` receives uploads at `POST /dashboard/api/photos` behind `staffRoute`: one file per request, streamed up to 25 MB within 2 minutes, at most six in flight at once. Only `apps/dashboard` imports `@workspace/db/photos`; `apps/web` must not bundle or trace `sharp`.
 
 An app that imports `@workspace/db/photos` must keep `sharp` out of its bundle, or its image starts without it. In its Vite config:
 

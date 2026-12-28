@@ -5,6 +5,7 @@ import { ApiError } from "../errors/api-error"
 import {
   ChoiceField,
   PasswordField,
+  TextareaField,
   TextField,
   fieldContext,
   formContext,
@@ -17,12 +18,13 @@ type FormTexts = {
   tooLong: (limit: { max: number }) => string
   email: () => string
   invalid: () => string
+  codes?: Record<string, () => string>
 }
 
 const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: { ChoiceField, PasswordField, TextField },
+  fieldComponents: { ChoiceField, PasswordField, TextareaField, TextField },
   formComponents: { Form, SubmitButton },
 })
 
@@ -43,6 +45,10 @@ export function createAppForm(texts: FormTexts) {
       }
       if (issue.code === "invalid_format" && issue.format === "email") {
         return texts.email()
+      }
+      if (issue.code === "custom") {
+        const text = texts.codes?.[String(issue.params?.code)]
+        if (text) return text()
       }
       return texts.invalid()
     },

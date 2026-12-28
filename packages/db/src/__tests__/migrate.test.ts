@@ -2,8 +2,11 @@ import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
+import { drizzle } from "drizzle-orm/node-postgres"
+import { migrate } from "drizzle-orm/node-postgres/migrator"
 import { Client } from "pg"
 import { expect, test } from "vite-plus/test"
+import { z } from "zod/mini"
 
 import { migrateDb, migrationsFolder } from "../migrate.server.ts"
 import { asAdmin, createEmptyDatabase, createTestDb } from "./test-db.ts"
@@ -26,6 +29,60 @@ test("a second run changes nothing", async () => {
   await migrateDb(adminUrl(name), appUrl(name))
   expect(first).toContain("product")
   expect(await tables(name)).toEqual(first)
+})
+
+test("an upgrade keeps the products and the history that are there", async () => {
+  const name = await createEmptyDatabase()
+  const folder = await mkdtemp(join(tmpdir(), "migrations-"))
+  await cp(migrationsFolder, folder, { recursive: true })
+  const journalFile = join(folder, "meta/_journal.json")
+  const { entries, ...journal } = z
+    .looseObject({ entries: z.array(z.looseObject({ tag: z.string() })) })
+    .parse(JSON.parse(await readFile(journalFile, "utf8")))
+  await writeFile(
+    journalFile,
+    JSON.stringify({ ...journal, entries: entries.slice(0, 2) })
+  )
+  const client = new Client({ connectionString: adminUrl(name) })
+  await client.connect()
+  await migrate(drizzle({ client }), { migrationsFolder: folder })
+  await client.query(`
+    insert into category (slug, name, position) values ('sofa', 'Ghế dài', 3);
+    insert into product (slug, name, category_id, material, tile_scale, position)
+      values ('sofa-an', 'Sofa An', 1, 'Vải', 80, 1);
+    insert into revision (entity, entity_id, version, data)
+      values ('product', 1, 1, '{"a": 1}'), ('product', 1, 2, '{"a": 2}');
+    insert into setting (key, value, version) values ('policy', '{"b": 1}', 4);
+  `)
+
+  await migrateDb(adminUrl(name), appUrl(name))
+  const all = async (statement: string) => (await client.query(statement)).rows
+  expect(await all("select slug, category_id from product")).toEqual([
+    { slug: "sofa-an", category_id: 1 },
+  ])
+  expect(
+    await all("select version, action, data from revision order by version")
+  ).toEqual([
+    { version: 1, action: "created", data: { a: 1 } },
+    { version: 2, action: "saved", data: { a: 2 } },
+  ])
+  expect(await all("select id, value, version from setting")).toEqual([
+    { id: 1, value: { b: 1 }, version: 4 },
+  ])
+  expect(
+    await all("select name, position from category where slug = 'sofa'")
+  ).toEqual([{ name: "Ghế dài", position: 3 }])
+  expect(await all("select slug from category")).toHaveLength(7)
+  await client.end()
+  await rm(folder, { recursive: true })
+})
+
+test("the apps can search without accents", async () => {
+  const { db } = await createTestDb()
+  const { rows } = await db.$client.query(
+    "select unaccent('Ghế Đôn đỏ') as text"
+  )
+  expect(rows).toEqual([{ text: "Ghe Don do" }])
 })
 
 test("the apps can read in a schema that is closed by default", async () => {
@@ -71,6 +128,10 @@ test.each([
   "delete from product",
   "delete from photo",
   "delete from revision",
+  "delete from faq",
+  "delete from room",
+  "delete from setting",
+  "update revision set action = 'saved'",
   "update revision set version = 9",
   "truncate product",
 ])("the account of the apps may not %s", async (statement) => {

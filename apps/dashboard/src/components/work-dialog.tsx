@@ -1,4 +1,3 @@
-import { ApiError } from "@workspace/core/errors/api-error"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -11,18 +10,19 @@ import {
 } from "@workspace/ui/components/dialog"
 import type { ReactNode } from "react"
 
-import { FormError } from "@/components/form-error"
 import { m } from "@/paraglide/messages"
 
-export function AccountDialog({
+export function WorkDialog({
   title,
   text,
+  size,
   isBusy,
   onClose,
   children,
 }: {
   title: string
   text?: string
+  size?: "default" | "lg"
   isBusy: boolean
   onClose: () => void
   children: ReactNode
@@ -37,7 +37,7 @@ export function AccountDialog({
         if (!isOpen) onClose()
       }}
     >
-      <DialogContent showCloseButton={false}>
+      <DialogContent size={size} showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {text && <DialogDescription>{text}</DialogDescription>}
@@ -48,30 +48,21 @@ export function AccountDialog({
   )
 }
 
-export function AccountDialogFooter({
+export function WorkDialogFooter({
   isBusy,
+  closeLabel = m.dialog_cancel(),
   children,
 }: {
   isBusy: boolean
-  children: ReactNode
+  closeLabel?: string
+  children?: ReactNode
 }) {
   return (
     <DialogFooter>
       <DialogClose disabled={isBusy} render={<Button variant="outline" />}>
-        {m.accounts_cancel()}
+        {closeLabel}
       </DialogClose>
       {children}
     </DialogFooter>
-  )
-}
-
-export function AccountError({ error }: { error: unknown }) {
-  const isLastOwner = error instanceof ApiError && error.code === "last_owner"
-  return (
-    <FormError
-      error={error}
-      fallback={isLastOwner ? m.accounts_last_owner() : m.accounts_failed()}
-      unanswered={m.accounts_unanswered()}
-    />
   )
 }

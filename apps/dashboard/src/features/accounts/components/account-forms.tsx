@@ -2,11 +2,13 @@ import { useMutation } from "@tanstack/react-query"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { newAccountSchema, newPasswordSchema } from "@workspace/db/user"
 import { FieldGroup } from "@workspace/ui/components/field"
-import { toast } from "@workspace/ui/components/toast"
 import { useRef } from "react"
 import { z } from "zod/mini"
 
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { fieldErrors, useAppForm } from "@/components/form"
+import { WorkDialog, WorkDialogFooter } from "@/components/work-dialog"
+import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
 import {
   createAccountMutation,
@@ -16,11 +18,7 @@ import {
 } from "../queries"
 import { accountChangeSchema } from "../schemas"
 import type { Account, AccountChange, NewAccount } from "../schemas"
-import {
-  AccountDialog,
-  AccountDialogFooter,
-  AccountError,
-} from "./account-dialog"
+import { AccountError } from "./account-error"
 
 type Props = { account: Account; onClose: () => void }
 
@@ -33,11 +31,6 @@ const refusedEmail = (error: unknown) =>
   fieldErrors<"email">(error, {
     email: { email_taken: m.accounts_email_taken() },
   })
-
-function finish(title: string, onClose: () => void) {
-  toast.add({ type: "success", title })
-  onClose()
-}
 
 const noAccount: NewAccount = {
   name: "",
@@ -68,7 +61,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
   })
 
   return (
-    <AccountDialog
+    <WorkDialog
       title={m.accounts_add()}
       isBusy={create.isPending}
       onClose={onClose}
@@ -117,15 +110,15 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
             {create.isError && !refusedEmail(create.error) && (
               <AccountError error={create.error} />
             )}
-            <AccountDialogFooter isBusy={create.isPending}>
+            <WorkDialogFooter isBusy={create.isPending}>
               <form.SubmitButton pending={create.isPending}>
                 {m.accounts_add()}
               </form.SubmitButton>
-            </AccountDialogFooter>
+            </WorkDialogFooter>
           </FieldGroup>
         </form.Form>
       </form.AppForm>
-    </AccountDialog>
+    </WorkDialog>
   )
 }
 
@@ -145,14 +138,14 @@ export function EditAccountDialog({
     onSubmit: () => {
       update.mutate(submitted.current, {
         onSuccess: () => {
-          finish(m.accounts_changed(), onClose)
+          finish(m.save_done(), onClose)
         },
       })
     },
   })
 
   return (
-    <AccountDialog
+    <WorkDialog
       title={m.accounts_edit_title({ name })}
       isBusy={update.isPending}
       onClose={onClose}
@@ -181,15 +174,15 @@ export function EditAccountDialog({
               </form.AppField>
             )}
             {update.isError && <AccountError error={update.error} />}
-            <AccountDialogFooter isBusy={update.isPending}>
+            <WorkDialogFooter isBusy={update.isPending}>
               <form.SubmitButton pending={update.isPending}>
-                {m.accounts_save()}
+                {m.save()}
               </form.SubmitButton>
-            </AccountDialogFooter>
+            </WorkDialogFooter>
           </FieldGroup>
         </form.Form>
       </form.AppForm>
-    </AccountDialog>
+    </WorkDialog>
   )
 }
 
@@ -214,7 +207,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
   })
 
   return (
-    <AccountDialog
+    <WorkDialog
       title={m.accounts_reset_title({ name })}
       text={m.accounts_reset_text({ name })}
       isBusy={reset.isPending}
@@ -240,15 +233,15 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
               )}
             </form.AppField>
             {reset.isError && <AccountError error={reset.error} />}
-            <AccountDialogFooter isBusy={reset.isPending}>
+            <WorkDialogFooter isBusy={reset.isPending}>
               <form.SubmitButton pending={reset.isPending}>
                 {m.accounts_reset()}
               </form.SubmitButton>
-            </AccountDialogFooter>
+            </WorkDialogFooter>
           </FieldGroup>
         </form.Form>
       </form.AppForm>
-    </AccountDialog>
+    </WorkDialog>
   )
 }
 
@@ -271,38 +264,25 @@ export function LockAccountDialog({ account, onClose }: Props) {
   const lock = useMutation(lockAccountMutation)
   const { id, name, isLocked } = account
   const texts = lockTexts[isLocked ? "unlock" : "lock"]
-  const form = useAppForm({
-    onSubmit: () => {
-      lock.mutate(
-        { id, isLocked: !isLocked },
-        {
-          onSuccess: () => {
-            finish(texts.done(), onClose)
-          },
-        }
-      )
-    },
-  })
 
   return (
-    <AccountDialog
+    <ConfirmDialog
       title={texts.title({ name })}
       text={texts.text({ name })}
+      action={texts.action()}
       isBusy={lock.isPending}
+      error={lock.isError && <AccountError error={lock.error} />}
+      onConfirm={() => {
+        lock.mutate(
+          { id, isLocked: !isLocked },
+          {
+            onSuccess: () => {
+              finish(texts.done(), onClose)
+            },
+          }
+        )
+      }}
       onClose={onClose}
-    >
-      <form.AppForm>
-        <form.Form onSubmitCapture={lock.reset}>
-          <FieldGroup>
-            {lock.isError && <AccountError error={lock.error} />}
-            <AccountDialogFooter isBusy={lock.isPending}>
-              <form.SubmitButton pending={lock.isPending}>
-                {texts.action()}
-              </form.SubmitButton>
-            </AccountDialogFooter>
-          </FieldGroup>
-        </form.Form>
-      </form.AppForm>
-    </AccountDialog>
+    />
   )
 }

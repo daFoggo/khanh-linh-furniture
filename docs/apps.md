@@ -16,6 +16,7 @@
 | `VITE_APP_TITLE`                                          | the name on the landing page and in the sidebar               |
 | `APP_URL`                                                 | the public address, which also decides the name of the cookie |
 | `DATABASE_URL`                                            | both open the same session                                    |
+| `DATA_DIR`                                                | dashboard writes resized photos, web serves them read-only    |
 | `urlPatterns` from `@workspace/core/request/url-patterns` | each app builds links to the other in the visitor's language  |
 
 ## Run both

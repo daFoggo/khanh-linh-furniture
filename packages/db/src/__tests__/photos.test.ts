@@ -7,7 +7,12 @@ import sharp from "sharp"
 import { afterAll, beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
-import { photoFile, photoWidths } from "../photo-sizes.ts"
+import {
+  isPhotoFile,
+  photoFile,
+  photoUrl,
+  photoWidths,
+} from "../photo-sizes.ts"
 import { storePhoto } from "../photos.server.ts"
 import { photo } from "../schema.server.ts"
 import { createTestDb } from "./test-db.ts"
@@ -47,6 +52,28 @@ test("widths stop at the original, which is kept up to 2400", () => {
   expect(photoWidths(1600)).toEqual([400, 800, 1200, 1600])
   expect(photoWidths(2400)).toEqual([400, 800, 1200, 1600, 2400])
   expect(photoWidths(6000)).toEqual([400, 800, 1200, 1600, 2400])
+})
+
+test("photoUrl builds the fixed /anh path and isPhotoFile accepts only resized webp names", () => {
+  const id = "0123456789abcdef0123456789abcdef"
+  expect(photoUrl(id, 400)).toBe(`/anh/${id}-400.webp`)
+  expect(photoUrl(id, 2400)).toBe(`/anh/${id}-2400.webp`)
+  expect(isPhotoFile(`${id}-400.webp`)).toBe(true)
+  expect(isPhotoFile(`${id}-1.webp`)).toBe(true)
+  expect(isPhotoFile(`${id}-2400.webp`)).toBe(true)
+  expect(
+    [
+      id,
+      `../originals/${id}`,
+      `..%2foriginals%2f${id}`,
+      `${id}-0.webp`,
+      `${id}-0400.webp`,
+      `${id}-2401.webp`,
+      `${id}-400.jpg`,
+      `${id.toUpperCase()}-400.webp`,
+      `${id.slice(0, 31)}-400.webp`,
+    ].map(isPhotoFile)
+  ).toEqual(Array.from({ length: 9 }, () => false))
 })
 
 test("a phone photo stands upright and tells visitors nothing else", async () => {

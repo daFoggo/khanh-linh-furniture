@@ -10,7 +10,7 @@ const password = "Ghế gỗ sồi 1987"
 
 test("only the right password matches, however its accents are typed", async () => {
   const stored = await hashPassword(password.normalize("NFC"))
-  expect(stored).not.toContain("1987")
+  expect(stored).not.toContain(password.normalize("NFC"))
   expect(await checkPassword(password.normalize("NFD"), stored)).toBe(true)
   expect(await checkPassword("Ghế gỗ sồi 1988", stored)).toBe(false)
   expect(await checkPassword(password)).toBe(false)

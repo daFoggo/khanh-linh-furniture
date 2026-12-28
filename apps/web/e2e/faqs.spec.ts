@@ -1,0 +1,206 @@
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { answerFaq, newFaq } from "./helpers/faqs"
+import { newPerson } from "./helpers/people"
+import { openAs } from "./helpers/sign-in"
+
+const path = "/dashboard/faqs"
+
+const row = (page: Page, question: string) =>
+  page.getByRole("row").filter({ hasText: question })
+
+const menuOf = (page: Page, question: string) =>
+  page.getByRole("button", { name: `Actions for “${question}”` })
+
+const choose = async (page: Page, question: string, item: string) => {
+  await menuOf(page, question).click()
+  await page.getByRole("menuitem", { name: item, exact: true }).click()
+}
+
+async function act(page: Page, question: string, item: string) {
+  await choose(page, question, item)
+  const dialog = page.getByRole("dialog").filter({ hasText: item })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+const openDialog = (page: Page) => page.locator("[data-slot=dialog-content]")
+
+const versions = (page: Page) => openDialog(page).getByRole("listitem")
+
+test("a staff member adds a question, and a wrong mark is refused at the field", async ({
+  page,
+}) => {
+  const old = await newFaq()
+  await openAs(page, "lan", "/dashboard/")
+  await page.getByRole("link", { name: "Questions" }).first().click()
+  await expect(page).toHaveURL(path)
+  const question = `${old} New`
+  const add = page.getByRole("button", { name: "Add question" })
+  await add.click()
+  const dialog = page.getByRole("dialog", { name: "Add question" })
+  await dialog.getByLabel("Question").fill(question)
+  const answer = dialog.getByLabel("Answer")
+  await answer.fill("Pay {cọc} first.\n\nThe rest later.")
+  const save = dialog.getByRole("button", { name: "Add question" })
+  await save.click()
+  await expect(answer).toBeFocused()
+  await expect(answer).toHaveAccessibleDescription(/\{coc\}.*\{tra\}/)
+  await expect(answer).toHaveAttribute("aria-invalid", "true")
+  await answer.fill("Pay {coc} first.\n\nThe rest later.")
+  await save.click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText("Question added")).toBeVisible()
+  await expect(add).toBeFocused()
+  await expect(row(page, question)).toContainText("Shown")
+
+  const edit = await act(page, question, "Edit")
+  await expect(edit.getByLabel("Answer")).toHaveValue(
+    "Pay {coc} first.\n\nThe rest later."
+  )
+  await edit.getByLabel("Question").fill(`${question} Again`)
+  await edit.getByRole("button", { name: "Save" }).click()
+  await expect(row(page, `${question} Again`)).toBeVisible()
+})
+
+test("a question is hidden and comes back", async ({ page }) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  const hide = await act(page, question, "Hide")
+  await hide.getByRole("button", { name: "Hide" }).click()
+  await expect(row(page, question)).toContainText("Hidden")
+  await page.reload()
+  await expect(row(page, question)).toContainText("Hidden")
+  const show = await act(page, question, "Show again")
+  await show.getByRole("button", { name: "Show again" }).click()
+  await expect(row(page, question)).toContainText("Shown")
+})
+
+test("a question moves with the keyboard, which stays on it", async ({
+  page,
+}) => {
+  const above = await newFaq()
+  const below = await newFaq()
+  await openAs(page, "lan", path)
+  const place = async (question: string) =>
+    (await page.getByRole("rowheader").allInnerTexts()).findIndex((text) =>
+      text.includes(question)
+    )
+  const move = async (item: string, isDone: () => Promise<boolean>) => {
+    await expect(async () => {
+      if (await isDone()) return
+      await menuOf(page, below).focus()
+      await page.keyboard.press("Enter")
+      await page.getByRole("menuitem", { name: item, exact: true }).focus()
+      await page.keyboard.press("Enter")
+      await expect(page.getByRole("menu")).toBeHidden()
+      await expect(menuOf(page, below)).toBeFocused()
+      expect(await isDone()).toBe(true)
+    }).toPass({ timeout: 15_000 })
+  }
+  expect(await place(above)).toBeLessThan(await place(below))
+  await move("Move up", async () => (await place(below)) < (await place(above)))
+  await expect(menuOf(page, below)).toBeFocused()
+  await page.reload()
+  expect(await place(below)).toBeLessThan(await place(above))
+  await expect(menuOf(page, below)).toBeEnabled()
+  await move(
+    "Move down",
+    async () => (await place(below)) > (await place(above))
+  )
+})
+
+test("a save on an old version keeps the text and shows the new one", async ({
+  page,
+}) => {
+  const question = await newFaq("Three days.")
+  await openAs(page, "lan", path)
+  const dialog = await act(page, question, "Edit")
+  await dialog.getByLabel("Answer").fill("Five days.")
+  await answerFaq(question, "Four days.")
+  const save = dialog.getByRole("button", { name: "Save" })
+  await save.click()
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Someone else has just changed this."
+  )
+  await expect(dialog.getByLabel("Answer")).toHaveValue("Five days.")
+  await save.click()
+  await expect(dialog.getByRole("alert")).toBeVisible()
+
+  await dialog.getByRole("button", { name: "Show the new version" }).click()
+  const newer = dialog.getByRole("region", { name: "The new version" })
+  await expect(newer).toBeFocused()
+  await expect(newer).toContainText("Four days.")
+  await expect(dialog.getByLabel("Answer")).toHaveValue("Five days.")
+  await expect(dialog.getByRole("alert")).toBeHidden()
+  await save.click()
+  await expect(dialog).toBeHidden()
+
+  await act(page, question, "History")
+  await expect(versions(page)).toHaveCount(3)
+  await versions(page).nth(1).getByRole("button", { name: "View" }).click()
+  await expect(versions(page).nth(1)).toContainText("Four days.")
+})
+
+test("the history says who did what, and a restore can be undone", async ({
+  page,
+  browser,
+}) => {
+  const question = await newFaq("Three days.")
+  const name = await newPerson()
+  await openAs(page, name, path)
+  const edit = await act(page, question, "Edit")
+  await edit.getByLabel("Answer").fill("Five days.")
+  await edit.getByRole("button", { name: "Save" }).click()
+  await expect(edit).toBeHidden()
+
+  const owner = await (await browser.newContext()).newPage()
+  await openAs(owner, "chu", "/dashboard/accounts")
+  await owner.getByRole("button", { name: `Actions for ${name}` }).click()
+  await owner.getByRole("menuitem", { name: "Lock", exact: true }).click()
+  await openDialog(owner).getByRole("button", { name: "Lock" }).click()
+  await expect(openDialog(owner)).toBeHidden()
+
+  await owner.goto(path)
+  await expect(menuOf(owner, question)).toBeEnabled()
+  await act(owner, question, "History")
+  await expect(versions(owner)).toHaveCount(2)
+  await expect(versions(owner).first()).toContainText("Edited")
+  await expect(versions(owner).first()).toContainText(name)
+  await expect(versions(owner).first()).toContainText("Current")
+  await expect(versions(owner).last()).toContainText("Created")
+  await expect(versions(owner).last()).toContainText("System")
+  await versions(owner).first().getByRole("button", { name: "View" }).click()
+  await expect(versions(owner).first()).toContainText("Five days.")
+  await expect(owner.getByRole("button", { name: "Restore" })).toHaveCount(0)
+
+  const restore = async (at: number, answer: string) => {
+    await versions(owner).nth(at).getByRole("button", { name: "View" }).click()
+    await expect(versions(owner).nth(at)).toContainText(answer)
+    await owner.getByRole("button", { name: "Restore" }).click()
+    await expect(openDialog(owner)).toBeHidden()
+    const dialog = await act(owner, question, "Edit")
+    await expect(dialog.getByLabel("Answer")).toHaveValue(answer)
+    await owner.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    await act(owner, question, "History")
+    await expect(versions(owner).first()).toContainText("Restored")
+  }
+  await restore(1, "Three days.")
+  await restore(1, "Five days.")
+  await expect(versions(owner)).toHaveCount(4)
+})
+
+test("a history that does not load says so and can be tried again", async ({
+  page,
+}) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  await page.route(/_serverFn/, (route) => route.abort())
+  const dialog = await act(page, question, "History")
+  await expect(dialog.getByRole("alert")).toBeVisible({ timeout: 20_000 })
+  await page.unroute(/_serverFn/)
+  await dialog.getByRole("button", { name: "Try again" }).click()
+  await expect(versions(page)).toHaveCount(1)
+})
