@@ -596,6 +596,9 @@ async function openLayer(page: Page, name: string) {
     role === "toast" ? "[data-slot=toast]" : `[role=${role}]`
   )
   await expect(layer).toBeVisible()
+  if (role !== "toast") {
+    await expect(page.locator("body > :not(#root) :focus")).toHaveCount(1)
+  }
   return layer
 }
 
