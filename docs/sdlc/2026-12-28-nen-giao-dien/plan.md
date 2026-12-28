@@ -27,6 +27,7 @@ Vẻ ngoài không đổi.
 - Interfaces: produces `pageWeight(url: string): Promise<{ js: number; css: number; files: string[] }>`; `apps/<app>/src/styles.css` là tệp CSS duy nhất của app.
 - Test that proves it: `css-sources.test.ts` đỏ khi thêm `@source not` cho `button.tsx`; `weight.spec.ts` chặn trang chủ ở 200 KB, thấy đỏ trước với CSS cũ (206.883 byte), và thấy `content-encoding: br`.
 - Standards: `.claude/rules/features.md`; `docs/project-structure.md`; `docs/testing.md`.
+- Khi dựng: xóa thêm `packages/ui/src/hooks/use-highlighted-code.ts` (chỉ `code-block` dùng); thêm `tooling/__tests__/page-weight.test.ts`. Nitro không nén tệp dưới 1.024 byte, nên test nén bỏ qua các tệp đó.
 
 ### 2. Token, phông, chỉ giao diện sáng, lint class
 
