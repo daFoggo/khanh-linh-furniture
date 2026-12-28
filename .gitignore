@@ -1,5 +1,23 @@
-node_modules/
-__pycache__/
+node_modules
+dist
+dist_keycloak
+.output
+.vercel
+.nitro
+.tanstack
+test-results
+.wrangler
+**/src/paraglide/
+**/project.inlang/cache/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# env files
 .env*
+!.env.example
+.agents/plugins/
+graphify-out/
+__pycache__/
 .claude/settings.local.json
 .github/modernize/

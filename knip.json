@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignoreBinaries": ["uvx"],
+  "ignore": [".agents/**", "prototype/**"],
+  "ignoreIssues": {
+    "apps/keycloak-theme/src/kc.gen.tsx": ["exports", "types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [".claude/hooks/*.mjs"],
+      "ignoreDependencies": ["@commitlint/cli"]
+    },
+    "apps/*": {
+      "entry": ["project.inlang/paraglide.config.js", "src/error-handler.ts"],
+      "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]
+    }
+  }
+}

@@ -1,0 +1,117 @@
+import { defineConfig, devices } from "@playwright/test"
+
+import { originOf, ports } from "./e2e/helpers/ports"
+
+const isCI = !!process.env.CI
+const baseURL = originOf("web")
+const backendURL = `${originOf("backend")}/api/v1`
+const dashboardOrigin = originOf("dashboard")
+const brokenOrigin = originOf("brokenWeb")
+const brokenDashboardOrigin = originOf("brokenDashboard")
+
+const isRedis = !!process.env.E2E_REDIS
+const realm = isRedis ? "tanstart-once" : "tanstart"
+const keycloak: Record<string, string> =
+  process.env.E2E_KEYCLOAK || isRedis
+    ? {
+        KEYCLOAK_ISSUER: `http://localhost:8080/realms/${realm}`,
+        KEYCLOAK_CLIENT_ID: "web",
+        KEYCLOAK_CLIENT_SECRET: "development-only",
+      }
+    : {}
+
+const app = {
+  APP_URL: baseURL,
+  SESSION_SECRET: "end-to-end-tests-only-end-to-end-tests-only",
+  API_BASE_URL: backendURL,
+  FASTAPI_AUTH_URL: `${backendURL}/auth`,
+  ...keycloak,
+  REDIS_URL: isRedis ? "redis://localhost:6379" : "",
+}
+const secondServer = {
+  command: "node .output/server/index.mjs",
+  env: { PORT: String(ports.secondWeb), ...app },
+  url: originOf("secondWeb"),
+  reuseExistingServer: false,
+}
+const appWithSwitches = {
+  command:
+    "vp build --config e2e/broken/vite.config.ts && node .output/broken/server/index.mjs 2> .output/broken/error.log",
+  env: {
+    ...app,
+    PORT: String(ports.brokenWeb),
+    APP_URL: brokenOrigin,
+    DASHBOARD_ORIGIN: brokenDashboardOrigin,
+  },
+  url: brokenOrigin,
+  reuseExistingServer: false,
+}
+const dashboardWithSwitches = {
+  command:
+    "vp build --config ../web/e2e/broken/dashboard/vite.config.ts && node .output/broken/server/index.mjs 2> .output/broken/error.log",
+  cwd: "../dashboard",
+  env: {
+    ...app,
+    PORT: String(ports.brokenDashboard),
+    APP_URL: brokenOrigin,
+    WEB_ORIGIN: brokenOrigin,
+  },
+  url: `${brokenDashboardOrigin}/dashboard`,
+  reuseExistingServer: false,
+}
+const appWithoutSecret = {
+  command: "node .output/server/index.mjs",
+  env: {
+    ...app,
+    PORT: String(ports.webWithoutSecret),
+    SESSION_SECRET: "short",
+  },
+  port: ports.webWithoutSecret,
+  reuseExistingServer: false,
+}
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: isRedis ? "redis.spec.ts" : "*.spec.ts",
+  testIgnore: isRedis
+    ? []
+    : [
+        "redis.spec.ts",
+        ...(process.env.E2E_KEYCLOAK ? [] : ["keycloak*.spec.ts"]),
+      ],
+  fullyParallel: true,
+  forbidOnly: isCI,
+  failOnFlakyTests: isCI,
+  retries: isCI ? 2 : 0,
+  reporter: "list",
+  use: { baseURL, trace: "on-first-retry" },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: "node scripts/fake-backend.ts",
+      env: { FAKE_BACKEND_PORT: String(ports.backend), ...keycloak },
+      port: ports.backend,
+      reuseExistingServer: false,
+    },
+    {
+      command: "vp build && node .output/server/index.mjs",
+      env: {
+        PORT: String(ports.web),
+        DASHBOARD_ORIGIN: dashboardOrigin,
+        ...app,
+      },
+      url: baseURL,
+      reuseExistingServer: false,
+    },
+    {
+      command: "vp build && node .output/server/index.mjs 2> .output/error.log",
+      cwd: "../dashboard",
+      env: { PORT: String(ports.dashboard), WEB_ORIGIN: baseURL, ...app },
+      url: `${dashboardOrigin}/dashboard`,
+      reuseExistingServer: false,
+    },
+    ...(isRedis
+      ? [secondServer]
+      : [appWithSwitches, dashboardWithSwitches, appWithoutSecret]),
+  ],
+})

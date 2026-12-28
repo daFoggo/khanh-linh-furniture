@@ -1,0 +1,35 @@
+{
+  "name": "@workspace/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./env": "./src/env.server.ts",
+    "./functions": "./src/functions.ts",
+    "./instance": "./src/instance.server.ts",
+    "./personal-cookies": "./src/personal-cookies.ts",
+    "./return-to": "./src/return-to.ts",
+    "./server": "./src/auth.server.ts",
+    "./session": "./src/session.ts",
+    "./start": "./src/start.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "@workspace/core": "workspace:*",
+    "iron-session": "^9.1.1",
+    "openid-client": "^6.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@workspace/typescript-config": "workspace:*",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
