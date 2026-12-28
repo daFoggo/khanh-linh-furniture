@@ -20,7 +20,7 @@ function NativeSelect({
       <select
         data-slot="native-select"
         data-size={size}
-        className="control w-full min-w-0 appearance-none rounded-xl border border-input bg-background py-1 pr-9 pl-3.5 text-base transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:inset-ring aria-invalid:inset-ring-destructive data-[size=sm]:control-sm data-[size=sm]:py-0.5"
+        className="control w-full min-w-0 appearance-none rounded-xl border border-input bg-background py-1 pr-9 pl-3.5 text-base transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:inset-ring aria-invalid:inset-ring-destructive aria-invalid:focus-visible:ring-destructive data-[size=sm]:control-sm data-[size=sm]:py-0.5"
         {...props}
       />
       <IconSelector

@@ -1423,7 +1423,6 @@
   --color-overlay: var(--overlay);
   --color-outline-image: var(--outline-image);
   --color-photo: var(--photo);
-  --color-frame: var(--frame);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -1490,12 +1489,11 @@
   --tone-2: var(--accent);
   --tone-3: var(--color-zinc-300);
 
-  --frame: var(--muted);
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--inverse);
   --sidebar-primary-foreground: var(--inverse-foreground);
-  --sidebar-accent: var(--accent);
+  --sidebar-accent: var(--muted);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -1622,6 +1620,15 @@
   color: var(--inverse-foreground);
 }
 
+/* A row that answers the mouse, tinted a little past its text, which keeps the edge of the page. */
+@utility row-tint {
+  --row-tint: --alpha(var(--muted) / 60%);
+  background-color: var(--row-tint);
+  box-shadow:
+    --spacing(-3) 0 0 var(--row-tint),
+    --spacing(3) 0 0 var(--row-tint);
+}
+
 /* A line from corner to corner for what cannot be chosen, with a light edge so that it shows on a dark color too. */
 @utility slashed {
   background-image: linear-gradient(
@@ -1658,7 +1665,6 @@
 /* why: forced colors drop shadows, and these edges are drawn as one, https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
 @media (forced-colors: active) {
   :is(
-    [data-slot="frame"],
     [data-slot="card"],
     [data-slot="item"][data-variant="panel"],
     [data-slot$="dialog-content"],

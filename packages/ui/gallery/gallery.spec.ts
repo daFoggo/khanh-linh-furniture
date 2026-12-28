@@ -701,13 +701,13 @@ const longLayers = [
   { name: "Mở bảng trượt", slot: "sheet", parts: ["header"] },
 ]
 
-for (const { isLarge, ...size } of phones) {
+for (const { isLarge, width, height } of phones) {
   for (const { name, slot, parts } of longLayers) {
-    test(`only the body of a long ${slot} scrolls at ${size.width} px`, async ({
+    test(`only the body of a long ${slot} scrolls at ${width} px`, async ({
       page,
     }) => {
-      await page.setViewportSize(size)
       if (isLarge) await setLargeText(page)
+      await openAt(page, width, height)
       await stopMotion(page)
       const layer = await openLayer(page, name)
       const still = parts.map((part) =>

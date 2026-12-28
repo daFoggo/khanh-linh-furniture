@@ -7,7 +7,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
       data-slot="table-container"
       role={props["aria-label"] === undefined ? undefined : "group"}
       aria-label={props["aria-label"]}
-      className="relative w-full scroll-fade-x overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset in-data-[slot=card]:first:rounded-t-xl in-data-[slot=card]:last:rounded-b-xl"
+      className="relative -mx-3 scroll-fade-x overflow-x-auto px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
     >
       <table
         data-slot="table"
@@ -25,7 +25,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("[&_th]:text-muted-foreground [&_tr]:border-b", className)}
       {...props}
     />
   )
@@ -45,10 +45,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
-        className
-      )}
+      className={cn("border-t font-medium [&>tr]:last:border-b-0", className)}
       {...props}
     />
   )
@@ -59,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-colors in-data-[slot=table-body]:hover:row-tint has-aria-expanded:row-tint data-[state=selected]:bg-muted",
         className
       )}
       {...props}
@@ -77,7 +74,7 @@ function TableHead({
       data-slot="table-head"
       data-wrap={wrap || undefined}
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) data-wrap:min-w-24 data-wrap:py-2 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground first:pl-0 last:pr-0 data-wrap:min-w-24 data-wrap:py-3 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -95,7 +92,7 @@ function TableCell({
       data-slot="table-cell"
       data-wrap={wrap || undefined}
       className={cn(
-        "p-2 align-middle whitespace-nowrap in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) data-wrap:min-w-24 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
+        "p-3 align-middle whitespace-nowrap first:pl-0 last:pr-0 data-wrap:min-w-24 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

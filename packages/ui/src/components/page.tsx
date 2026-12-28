@@ -13,7 +13,7 @@ function Page({
       data-slot="page"
       data-size={size}
       className={cn(
-        "mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 outline-none data-[size=md]:my-auto data-[size=md]:max-w-lg data-[size=md]:gap-2 data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:p-6",
+        "group/page mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 outline-none data-[size=md]:my-auto data-[size=md]:max-w-md data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:gap-8 md:p-10",
         className
       )}
       {...props}
@@ -39,7 +39,7 @@ function PageIntro({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="page-intro"
       className={cn(
-        "flex min-w-0 flex-col gap-1 group-data-[size=lg]/frame:gap-2",
+        "flex min-w-0 flex-col gap-1 group-data-[size=md]/page:gap-2",
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ function PageTitle({
       data-slot="page-title"
       tabIndex={-1}
       className={cn(
-        "min-w-0 font-heading text-xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none sm:group-data-[size=lg]/frame:text-3xl",
+        "min-w-0 font-heading text-2xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none sm:group-data-[size=md]/page:text-3xl",
         className
       )}
       {...props}
@@ -72,7 +72,7 @@ function PageDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="page-description"
       className={cn(
-        "max-w-prose text-sm text-pretty wrap-anywhere text-muted-foreground group-data-[size=lg]/frame:text-base",
+        "max-w-prose text-sm text-pretty wrap-anywhere text-muted-foreground group-data-[size=md]/page:text-base",
         className
       )}
       {...props}

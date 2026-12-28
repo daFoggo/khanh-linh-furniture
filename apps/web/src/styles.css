@@ -17,6 +17,7 @@
 @source not "../../../packages/ui/src/components/sheet.tsx";
 @source not "../../../packages/ui/src/components/sidebar.tsx";
 @source not "../../../packages/ui/src/components/skeleton.tsx";
+@source not "../../../packages/ui/src/components/status.tsx";
 @source not "../../../packages/ui/src/components/switch.tsx";
 @source not "../../../packages/ui/src/components/table.tsx";
 @source not "../../../packages/ui/src/components/toast.tsx";
