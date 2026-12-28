@@ -53,6 +53,8 @@ function must<T>(value: T | undefined, what: string) {
   return value
 }
 
+const wholePhoto = { x: 0, y: 0, width: 1000, height: 1000 }
+
 const photosOf = (item: Item, { ANH }: Prototype, colour: string) => {
   const { anh = [], mau = [] } = ANH[item.k] ?? {}
   const [x, y, width, height] = item.b ?? []
@@ -79,7 +81,7 @@ const photosOf = (item: Item, { ANH }: Prototype, colour: string) => {
     alt: `${item.n}, màu ${n.toLowerCase()}`,
     focusX: 50,
     focusY: 50,
-    box: { x: 0, y: 0, width: 1000, height: 1000 },
+    box: wholePhoto,
   }))
   const extras = anh
     .filter(({ f }) => f !== "ghe-khung-go-p0")
@@ -90,7 +92,7 @@ const photosOf = (item: Item, { ANH }: Prototype, colour: string) => {
       alt: `${item.n}, ${n.toLowerCase()}`,
       focusX: 50,
       focusY: 50,
-      box: null,
+      box: t === "g" ? wholePhoto : null,
     }))
   const scene = item.scene
     ? [
@@ -308,7 +310,14 @@ export async function importSample(db: Db, dataDir: string) {
     await addPromotions(tx, prototype, ids)
     await addRooms(tx, prototype, ids, photoIds)
     await Array.fromAsync(prototype.faqs, ([question, answer]) =>
-      createFaq(tx, faqSchema.parse({ question, answer }), null)
+      createFaq(
+        tx,
+        faqSchema.parse({
+          question,
+          answer: answer.replace(" Lúc đặt có ô ghi chú cho đội giao.", ""),
+        }),
+        null
+      )
     )
     await Array.fromAsync(
       prototype.showrooms.entries(),

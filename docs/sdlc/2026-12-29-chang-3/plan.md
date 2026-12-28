@@ -1,0 +1,92 @@
+# Plan: Chặng 3, trang cho khách
+
+Spec: [spec.md](spec.md). Record: none
+
+## Global constraints
+
+- Trang khách chỉ đọc hàng qua `packages/db/src/shop.server.ts`. Không route nào của `apps/web` nhập `products`, `faqs` hay `schema` của `@workspace/db`.
+- Không thêm cột, bảng hay thư viện. Cần thì dừng và sửa plan trước.
+- `apps/web` chỉ ghép component của `packages/ui`. Thiếu dáng nào thì thêm `variant` ở đó, trong một commit riêng.
+- Chữ ở `messages/vi.json`; server function trả mã lỗi. Không có chữ "đặt hàng", "giỏ", "đơn của bạn".
+- Giờ là tham số `now: Date` của mọi hàm có tính ngày, không hàm nào tự đọc đồng hồ.
+- Trước mỗi commit: `pnpm check && pnpm knip && pnpm test`; đổi route hay server function thì thêm `pnpm test:e2e`.
+
+## Tasks
+
+B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. C sau A. D, E, F song song sau C, mỗi phần một nhánh, một PR, một vòng review.
+
+### A. Chỉ còn tiếng Việt
+
+- Files: xóa `messages/en.json` ở hai app và `packages/core`, `LanguageSwitch` ở cả ba nơi, tiền tố ngôn ngữ trong `packages/core/src/request`, hai `vite.config.ts` và `project.inlang`; sửa mọi e2e sang chữ tiếng Việt; `docs/language-and-search.md`, `docs/product/design-system.md`.
+- Interfaces: produces địa chỉ không tiền tố; `m.key()` giữ nguyên. `/vi/...` cũ chuyển vĩnh viễn về địa chỉ mới, vì link đăng nhập đã được dùng.
+- Test: `tooling/__tests__/messages.test.ts` còn đúng khi chỉ có một ngôn ngữ; e2e: `/vi/login` về `/login`, không trang nào còn chữ "EN".
+- Yêu cầu 3. Standards: `docs/language-and-search.md`; skill `tanstart-base`.
+
+### B. Đọc dữ liệu cho khách
+
+- Files: tạo trong `packages/db/src/`: `shop.server.ts`, `shop.ts` (khuôn và hàm thuần dùng ở trình duyệt), `search.ts` (đọc câu tìm), `opening.ts` (ngày nhận hàng, giờ mở cửa); sửa `package.json` (exports `./shop`, `./shop-reader`, `./search`, `./opening`), `scripts/import-sample.ts` (`box` trọn ảnh cho 46 ảnh phụ nền trong, bỏ câu "Lúc đặt có ô ghi chú cho đội giao"), `docs/database.md`. Tên tệp đổi được nếu luật đặt tên của repo đòi.
+- Interfaces: produces
+  - `type Stock = "in-stock" | "made-to-order" | "sold-out"`; `type ShopFilter = { category?: string; bestSeller?: true; onSale?: true; hue?: Hue; price?: PriceRange; q?: string; sort?: "gia-tang" | "gia-giam"; page: number }`; `type PriceRange = { from: number; to?: number }`, đơn vị đồng, tính `from`, không tính `to`
+  - `listProducts(db, filter, now): Promise<{ items: ShopCard[]; total: number; unfiltered: number; hues: { hue: Hue; count: number }[]; prices: { range: PriceRange; count: number }[] }>`. `count` là số món còn lại nếu bấm lựa chọn đó cùng bộ lọc còn lại. `page` quá cuối thì `items` rỗng và `total` đúng; việc chuyển trang là của route. 24 món một trang
+  - `ShopCard`: `id`, `slug`, `name`, `material`, `category` (`slug`, `tint`), `wide`, `hanging`, `tileScale`, `photo` (ảnh chính của màu đang lọc hoặc màu đầu), `colours` (`id`, `name`, `hex`, `photo`), `price`, `oldPrice?`, `percent?`, `isFrom`, `isSoldOut`
+  - `readShopProduct(db, slug, now): Promise<ShopProduct | undefined>`: thêm `code`, `description`, `specs`, `customSize`, `sizes`, `photos`, `variants` (`id`, `colourId`, `sizeId`, `price`, `oldPrice?`, `percent?`, `stock`, `leadDays?`), `related: ShopCard[]` (cùng loại, tối đa 4, không có chính nó)
+  - `listProductsById(db, ids, now): Promise<ShopCard[]>` theo thứ tự của `ids`, tối đa 200; `listCategories(db)` kèm số món đang hiện và ảnh đại diện; `listRooms(db)`; `readRoom(db, slug | undefined, now)`: `undefined` là phòng đầu tiên; `listShopFaqs(db)`; `listShowrooms(db)`; `listSitemap(db)`
+  - Thuần: `pickVariant(product, { colour?, size? })`; `priceRanges(prices: number[]): PriceRange[]`; `parseSearch(q): { words: string[]; synonym?: string[]; price?: PriceRange; onSale?: true }`; `arrival(now, policy): { from: Date; to: Date }`; `openState(now, policy): "open" | "closed" | "holiday"`; `zaloText(item, url): string`
+  - Khác bản đầu của kế hoạch, sửa khi làm:
+    - `parseSearch` trả thêm `synonym`: câu có từ đồng nghĩa thì tìm cả hai cách gọi. Chỉ thay từ thì món shop đặt tên "Đèn ngủ Mây" không tìm được bằng "đèn ngủ".
+    - `price` của `parseSearch` lấy `to` là mức khách gõ cộng 1 đồng, vì `PriceRange` không tính `to` mà câu tìm tính cả hai đầu.
+    - `ShopPhoto` có `colourId`, nên thẻ biết đang hiện màu nào; `zaloText` nhận `id` thay cho mã, vì `ShopCard` không có mã.
+    - `readRoom` trả `products` (trong ảnh), `more` (gợi ý), `total` và `isFrom` của các món trong ảnh.
+    - `pickVariant` trả `variant`, `colour`, `size`, `sizes` (mỗi cỡ có `isSold` ở màu đang chọn) và `photos` của màu đó. Màu, cỡ không có phiên bản nào đã bị bỏ ngay khi đọc.
+    - `prices` không có khoảng lạ đang bật trên địa chỉ: route thêm lựa chọn đó, số món của nó là `total`.
+    - `listSitemap` không có `now`, nên không biết có món đang giảm hay không: phần C hỏi `listProducts` với `onSale`.
+- Luật khó, viết test trước:
+  - Còn bán gồm có sẵn và đặt làm. Món còn ít nhất một phiên bản còn bán thì mọi phép lọc, giá, "Từ" chỉ nhìn phiên bản còn bán; món tạm hết trọn thì nhìn mọi phiên bản.
+  - `price` là giá thấp nhất trong các phiên bản khớp, `oldPrice` và `percent` của chính phiên bản đó. `isFrom` khi có hơn một giá.
+  - Nổi bật: thứ tự loại, thứ tự món, `id`; đang lọc màu thì món có màu đầu tiên đúng nhóm đứng trước; tạm hết đứng cuối ở mọi cách sắp.
+  - Tìm: cấu hình `simple` với `unaccent`; chữ có dấu trong câu phải khớp đúng dấu, trừ khi không món nào khớp; từ cuối khớp phần đầu của từ ở tên và loại, còn ở chất liệu và màu thì chỉ khi không có gì khác khớp ("ghe" không ra đồ gỗ ghép); khớp trọn từ đứng trước; tên nặng hơn loại, loại nặng hơn chất liệu và màu; mã món; bảng từ đồng nghĩa của prototype. Có khoảng giá trong câu thì xếp giá thấp trước, tính cả hai đầu ("dưới 5 triệu" lấy món đúng 5 triệu). Câu dài hơn 100 ký tự thì cắt; chỉ có dấu câu thì không ra gì.
+- Test that proves it: `shop.test.ts` (mỗi hàm một ca món nháp, món ẩn, phòng ẩn, câu ẩn, showroom ẩn; đen tạm hết 4 triệu và trắng còn 6 triệu; món không màu; đợt giảm giá bắt đầu và hết hạn theo giờ Việt Nam; trang quá cuối; `version` không có trong kết quả), `search.test.ts` (đọc câu), `scripts/__tests__/search-sample.test.ts` (bảng câu tìm trên dữ liệu mẫu), `shop-pure.test.ts` (khoảng giá, `pickVariant`, `zaloText`), `opening.test.ts` (trước và sau giờ chốt, qua Chủ nhật, Tết, ngày nghỉ hằng năm), `shop-speed.test.ts` (1.000 món tạo sẵn, danh sách có lọc và tìm đều dưới 100 ms, lấy số giữa của 7 lần; in kế hoạch truy vấn khi hỏng; chạy sau các bài khác của gói và thử lại khi máy bận, vì nếu không nó đo máy chứ không đo câu truy vấn), `import-sample.test.ts`.
+- Yêu cầu 5, 9 đến 12, 16, phần hàm của 7, 15, 17, 20, 21.
+- Standards: `docs/database.md`; skill `supabase-postgres-best-practices`, `tanstart-base`.
+
+### C. Khung, lỗi, máy tìm kiếm
+
+- Files: `apps/web/src/routes/__root.tsx`, route bố cục `_shop.tsx`, `features/shell/`, `lib/seo.ts`, `routes/sitemap[.]xml.ts`, trang 404, 503; bỏ trang chỉ có tên shop và nút đăng nhập.
+- Interfaces: consumes B; produces `ShopShell` (đầu trang, chân trang, menu), `publicPage` nhận thêm ảnh chia sẻ và dữ liệu cấu trúc, `shopErrors` (503 cho database ngừng và cho cài đặt thiếu).
+- Test: `shell.spec.ts` (tắt JavaScript; đổi cài đặt; bàn phím và Escape của menu), `down.spec.ts` (ngắt và nối database), `seo.spec.ts`, `weight.spec.ts` cho trang danh mục.
+- Cần A và phần 7a của nền giao diện. Yêu cầu 2, 4, 6, phần khung của 1 và 7.
+
+### D. Danh mục, tìm kiếm, đã lưu
+
+- Files: `features/catalogue/`, `features/search/`, `features/saved/`; route `danh-muc.index`, `danh-muc.$loai`, `tim-kiem`, `da-luu`.
+- Interfaces: consumes B, C, phần 4 và 6 của nền giao diện; produces `useSaved()` cho nút tim ở mọi nơi.
+- Test: `catalogue.spec.ts`, `search.spec.ts`, `saved.spec.ts`. Yêu cầu 8 đến 14.
+
+### E. Món, xem nhanh, Zalo
+
+- Files: `features/product/`, `features/zalo/`, route `san-pham.$mon`.
+- Interfaces: consumes B, C, phần 5 và 6 của nền giao diện; produces `AskOnZalo` cho F, `QuickView` cho D.
+- Test: `product.spec.ts`, `zalo.spec.ts`. Yêu cầu 15 đến 18.
+
+### F. Trang chủ, phòng, hỗ trợ
+
+- Files: `features/home/`, `features/rooms/`, `features/help/`; route `index`, `theo-phong.index`, `theo-phong.$phong`, `ho-tro`.
+- Interfaces: consumes B, C, phần 4 và 7a của nền giao diện.
+- Test: `home.spec.ts`, `rooms.spec.ts`, `help.spec.ts`. Yêu cầu 19 đến 21.
+
+Mỗi phần C đến F đóng `ui-flow`: so với trang tương ứng của prototype và dáng đã chốt ở [thay đổi giao diện sạch](../2026-12-29-giao-dien-sach/spec.md), soát bằng một agent mới với `better-interface`, có bảng `## Screens`.
+Standards của C đến F: `.claude/rules/features.md`, `docs/ui.md`, `docs/data.md`; skill `ui-flow`, `shadcn`, `vercel-composition-patterns`, `vercel-react-best-practices`, `better-writing`.
+
+## Risks
+
+- `useSaved`, `AskOnZalo`, `QuickView` được dùng chéo giữa D, E, F: route ghép chúng, tính năng không nhập nhau. D và E thống nhất tên ở bảng trên; phần nào xong trước thì vào `main` trước.
+- Câu SQL của danh sách làm nhiều việc một lúc. Đo bằng 1.000 món trước khi thêm chỉ mục.
+- Dáng dùng chung đang được đổi. C đến F bắt đầu sau khi thay đổi đó vào `main`.
+
+## Review focus
+
+1. Món nháp hay đã ẩn lọt qua một đường phụ: món cùng loại, ảnh đại diện của loại, tổng của phòng, đếm màu.
+2. Giá trên thẻ khác giá ở trang món khi đợt giảm giá đổi lúc nửa đêm.
+3. Địa chỉ lạ: `mau=xyz`, `gia=abc`, `gia=10-5`, `trang=0`, `trang=99999999999`.
+4. Câu tìm chỉ có ký tự đặc biệt, hay có `:*`, `&`, `'`.
+5. Món không màu, một cỡ, tên rất dài.

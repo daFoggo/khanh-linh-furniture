@@ -142,6 +142,25 @@ test("a product seen only in a room has a main photo without a box", async () =>
   ])
 })
 
+test("an extra photo on a clear ground is drawn as a cut-out, whole", async () => {
+  const extras = await db
+    .select({
+      transparent: tables.photo.transparent,
+      box: tables.productPhoto.box,
+    })
+    .from(tables.productPhoto)
+    .innerJoin(tables.photo, eq(tables.photo.id, tables.productPhoto.photoId))
+    .where(eq(tables.productPhoto.role, "extra"))
+  const cutOuts = extras.filter(({ transparent }) => transparent)
+  expect(cutOuts).toHaveLength(46)
+  expect(cutOuts.map(({ box }) => box)).toEqual(
+    cutOuts.map(() => ({ x: 0, y: 0, width: 1000, height: 1000 }))
+  )
+  expect(
+    extras.filter(({ transparent, box }) => !transparent && box !== null)
+  ).toEqual([])
+})
+
 test("a room lists what is in its photo first", async () => {
   const rows = await db
     .select({ inPhoto: tables.roomProduct.inPhoto })
@@ -160,6 +179,8 @@ test("answers take their numbers from the settings", async () => {
   const answers = faqs.map(({ answer }) => answer).join("\n")
   expect(answers).toContain("Cọc {coc} tiền hàng")
   expect(answers).not.toMatch(/[<&]/)
+  expect(answers).toContain("gửi ảnh cầu thang")
+  expect(answers).not.toContain("đội giao")
   const settings = await db.select().from(tables.setting)
   const values = Object.fromEntries(
     settings.map(({ key, value }) => [key, value])
