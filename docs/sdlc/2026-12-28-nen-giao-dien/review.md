@@ -12,6 +12,7 @@ JavaScript và CSS của lần tải đầu, gzip mức 9, đo bằng `tooling/p
 | sau phần 1        | 172.825 + 11.206 = 184.031 | 194.684 + 11.206 = 205.890 |
 | sau phần 2        | 165.724 + 11.313 = 177.037 | 187.666 + 11.313 = 198.979 |
 | sau phần 3        | 165.624 + 14.482 = 180.106 | 187.675 + 14.482 = 202.157 |
+| sau rebase        | 165.352 + 14.690 = 180.042 | 185.013 + 14.690 = 199.703 |
 
 Phần 1 không đổi vẻ ngoài: 20 ảnh trang chủ, đăng nhập và ba trang dashboard ở 1440, 820, 390, 320px trùng từng pixel với bản trước, trừ chữ tên app vì hai bản dựng khác `VITE_APP_TITLE`.
 
@@ -122,11 +123,13 @@ Sau khi sửa R1, chạy cả bộ: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0
 
 Look chosen: `prototype/design/mau.html`, giao diện chủ dự án đã duyệt; không bày phương án mới.
 
-| Page                                                                         | Who opens it and why                 | States seen                                                  | Sizes and themes                                     | Measured                                                                          |
-| ---------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `packages/ui/gallery/buttons.tsx`, cạnh `mau.html#c-nut-chu` và `#c-nut-nho` | người dựng trang, để xem và chọn nút | thường, rê chuột, focus, nhấn, chọn, khóa, đang gửi, chữ dài | 1440, 820, 390, 320px; giao diện sáng; forced colors | cao 44, 48, 56 và 32, 40, 48px; góc khi nhấn 8 và 12px; bề rộng khi gửi không đổi |
-| `apps/web/src/features/auth/components/login-page.tsx`                       | chủ và nhân viên, để đăng nhập       | trống, sai mật khẩu, đang gửi                                | 1440, 820, 390, 320px; giao diện sáng                | ô và nút 48px, chữ ô nhập 16px                                                    |
-| `apps/dashboard/src/components/app-sidebar.tsx`                              | nhân viên, để đi giữa các mục        | mở, thu gọn, đang chọn, chữ 200%                             | 1440, 820, 390, 320px; chuột và cảm ứng              | hàng thu gọn 32 và 44px, icon thẳng một cột                                       |
+| Page                                                                         | Who opens it and why                 | States seen                                                  | Sizes and themes                                     | Measured                                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `packages/ui/gallery/buttons.tsx`, cạnh `mau.html#c-nut-chu` và `#c-nut-nho` | người dựng trang, để xem và chọn nút | thường, rê chuột, focus, nhấn, chọn, khóa, đang gửi, chữ dài | 1440, 820, 390, 320px; giao diện sáng; forced colors | cao 44, 48, 56 và 32, 40, 48px; góc khi nhấn 8 và 12px; bề rộng khi gửi không đổi         |
+| `apps/web/src/features/auth/components/login-page.tsx`                       | chủ và nhân viên, để đăng nhập       | trống, sai mật khẩu, đang gửi                                | 1440, 820, 390, 320px; giao diện sáng                | ô và nút 48px, chữ ô nhập 16px                                                            |
+| `apps/dashboard/src/components/app-sidebar.tsx`                              | nhân viên, để đi giữa các mục        | mở, thu gọn, đang chọn, chữ 200%                             | 1440, 820, 390, 320px; chuột và cảm ứng              | hàng thu gọn 32 và 44px, icon thẳng một cột                                               |
+| `apps/dashboard/src/features/accounts/components/accounts-page.tsx`          | chủ, để thêm, sửa, khóa người        | danh sách, menu của hàng, hộp thêm, hộp báo lỗi              | 1440px chuột, 390px cảm ứng; máy đặt giao diện tối   | không tràn, nền trắng; nút và ô 40 và 48px; dòng menu 28px cả khi chạm tay, sửa ở phần 7b |
+| `apps/dashboard/src/features/password/components/password-page.tsx`          | mọi người dùng, để đổi mật khẩu      | trống                                                        | 1440px chuột, 390px cảm ứng; máy đặt giao diện tối   | không tràn, nền trắng; nút và ô 40 và 48px                                                |
 
 Khác prototype, có lý do:
 
@@ -134,3 +137,13 @@ Khác prototype, có lý do:
 - Nút `destructive` và cỡ `compact` không có ở prototype: chỉ dashboard dùng.
 - Dấu focus của nút `link` bo tròn, của prototype vuông: mọi nút dùng chung một góc.
 - Nút thêm vào giỏ và chip bỏ lọc chưa có: thuộc phần 4 và 6.
+
+## Rebase lên main sau chặng 2
+
+Ngày 29/12/2026, phần 1 đến 3 chuyển từ `1f28e28` sang `2c42a06`. Mã commit ở các mục trên là mã cũ: `80bd72f` nay là `e86f82c`, `75b36a7` nay là `3bba4bc`.
+
+- Bỏ theo main: giao diện Keycloak, các trang mẫu, test của chúng. Bỏ theo nhánh này: test "dashboard theo giao diện sáng tối của web".
+- Xóa vì mất nơi dùng cuối: `SearchForm`, `FrameStatus`, `TableMissing`.
+- Sửa ngoài xung đột: `apps/web/src/styles.css` đọc lại `native-select.tsx`, vì `web` tới được nó qua `ChoiceField` của core; hai test đổi tên người và chỗ đặt tệp dò. Các trang mới đã dùng `Button`, `Input`, `Frame` nên nhận cỡ và token mà không cần sửa.
+- Ruling: không mở thêm lượt review — phần sửa ngoài xung đột chỉ xóa code không ai gọi và chữa test, không có logic hay vẻ ngoài mới — giá nếu sai: một luật lint hoặc test bị mất khi gỡ xung đột ở `vite.config.ts`; các test đo từng luật vẫn đỏ khi luật mất.
+- Kiểm trên cây cuối: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0 (tooling 355 qua, 25 bỏ qua); với `E2E_PORT=4273`: web 213 qua, trang mẫu 77 qua, 1 bỏ qua.

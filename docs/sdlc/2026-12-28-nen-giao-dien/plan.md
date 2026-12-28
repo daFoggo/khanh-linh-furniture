@@ -49,7 +49,7 @@ Vẻ ngoài không đổi.
 - Standards: `docs/ui.md`; `docs/forms.md` (nút đang gửi).
 - Khi dựng: ô nhập, ô có nút và ô chọn cũng theo `control`, vì đứng cạnh nút mà thấp hơn thì lệch; phần còn lại của ô nhập vẫn ở phần 7. `Toggle` và `ToggleGroup` bỏ `size`, `spacing`, `outline`, `segmented`, còn `ButtonGroup` bỏ `orientation`: không nơi nào dùng. Biến thể `data-disabled` của shadcn nằm trong `:where()` nên thua `hover:`, vì vậy viết lại trong `globals.css`. Sau R1, menu dashboard khi thu gọn rộng theo `--control-sm`, và luật cấm import app phủ cả trang mẫu. Tám lỗi mà audit của phần 2 tìm ra được sửa ở đây, gồm vài dòng của `sidebar`, `page`, `dialog`, `sheet`, `alert-dialog` và `field`.
 
-Phần 1 đến 3 xong ở `75b36a7`. Phần 4 đến 7 viết lại ngày 29/12/2026 theo [mục 14 của spec](spec.md#14-lần-sửa-29122026).
+Phần 1 đến 3 xong ở `3bba4bc`, và đã nằm trên `main` sau chặng 2 (`2c42a06`). Khi rebase, `SearchForm`, `FrameStatus` và `TableMissing` mất nơi dùng cuối nên bị xóa; `item`, `pagination`, `Empty`, `toggle-group`, `count-badge` tạm chưa có nơi dùng nhưng phần 3b đến 7 cần. Phần 4 đến 7 viết lại ngày 29/12/2026 theo [mục 14 của spec](spec.md#14-lần-sửa-29122026).
 
 Mỗi phần bắt đầu mỗi component bằng câu hỏi "bước nào trong sáu bước", và ghi vào commit khi phải dùng bước 6. Mỗi phần đo `weight.spec.ts` ở cuối.
 
@@ -91,7 +91,7 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 
 ### 6. Lớp nổi và thanh lọc
 
-- Files: sửa `dialog.tsx`, `sheet.tsx`, `toast.tsx`, `native-select.tsx`; tạo `dock.tsx`; `gallery/overlays.tsx`, `overlays.spec.ts`; đổi chỗ gọi `showCloseButton` trong `new-project-dialog.tsx` của dashboard (chặng 2 sẽ xóa tệp này).
+- Files: sửa `dialog.tsx`, `sheet.tsx`, `toast.tsx`, `native-select.tsx`; tạo `dock.tsx`; `gallery/overlays.tsx`, `overlays.spec.ts`; đổi chỗ gọi `showCloseButton` trong `apps/dashboard/src/features/accounts/components/account-dialog.tsx`; chạy lại e2e của trang tài khoản.
 - Interfaces: consumes `surface-inverse`, `Swatch`, `Button variant="secondary"`; produces `DialogContent` (`size: "default" | "lg"`, `placement: "center" | "top"`, `closeLabel?: string`, `initialFocus` của Base UI), `DialogBody`, `SheetContent` (`side`, `closeLabel?: string`), `SheetBody`; `NativeSelect` (`variant: "default" | "pill" | "inverse"`); `Dock` (`variant: "pill" | "bar"`, `hiddenBy?: RefObject<HTMLElement | null>`). Bỏ `showCloseButton` ở cả ba nơi. Không tạo `filter-bar.tsx`: trang mẫu ghép bộ lọc từ `ButtonGroup` và `ButtonLink` như mục 10 của spec.
 - Test that proves it: `overlays.spec.ts`:
   - hộp dài ở 390 × 844: tên hộp và nút đóng luôn thấy, chỉ `DialogBody` cuộn; ở 320 × 568 với chữ 200%: mọi phần còn cuộn tới được
@@ -121,13 +121,14 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - Interfaces: consumes `Shape`; produces `InputGroup` (`variant: "default" | "panel" | "search"`), `ItemMedia variant="thumb"`, `EmptyMedia` (`variant="shape"`, `size`), `VisuallyHidden` nhận `role` và props khác.
 - Test that proves it: `dashboard.spec.ts` với `hasTouch`: dòng menu thả xuống, ô tìm và nút phụ của thanh bên từ 44px, và bằng chuột vẫn 32 hoặc 40px; `fields.spec.ts`: vùng `role="status"` của `SubmitButton` có trước khi gửi và đổi chữ khi gửi; đầu bảng cao thêm khi chữ 200%; `layout.spec.ts` và e2e của dashboard còn xanh.
 - `gallery.test.ts` đếm mỗi tệp trong `src/components` có mặt ở trang mẫu. Phần này merge cuối cùng, vì test chỉ xanh khi mọi phần đã xong.
+- Trang tài khoản ở 390px: email trong bảng gãy giữa chữ ("minh@exam / ple.test"), và dòng trong menu của hàng cao 28px khi chạm tay. Sửa cả hai ở `table` và `dropdown-menu`.
 - Đóng ui-flow: có, cạnh `mau.html#c-o-dien`. Dashboard không có bản mẫu: so trước và sau, soát theo phần M3 cho desktop của spec. Skill audit: một lượt `better-interface`.
-- Standards: `docs/ui.md`; `docs/forms.md`; `docs/tables.md`.
+- Standards: `docs/ui.md`; `docs/forms.md`.
 
 ## Thứ tự và phần chạy song song
 
 ```text
-1 → 2 → 3 (xong) → rebase lên main sau chặng 2 → 3b ─┬─ 4 ── 5 ─┐
+1 → 2 → 3 → rebase lên main sau chặng 2 (xong) → 3b ─┬─ 4 ── 5 ─┐
                                                      ├─ 6 ──────┤
                                                      ├─ 7a ─────┼─ 7b merge cuối
                                                      └─ 7b ─────┘
@@ -149,16 +150,14 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 - `review.md` và `lessons.md` là hai tệp ai cũng thêm dòng, vì hook đòi. Khi merge thì giữ dòng của cả hai bên.
 - Mỗi worktree đặt `E2E_PORT` riêng, cách nhau 100: 4273, 4373, 4473. Trang mẫu lấy cổng đó cộng 90.
 - Thứ tự merge: 4, 6, 7a, 5, rồi 7b.
-- Review là của cả thay đổi, không của từng phần. R1 đọc từ `75b36a7` sau khi 7b merge; phần 1 đến 3 đã khép.
+- Review là của cả thay đổi, không của từng phần. R1 đọc từ commit cuối của `nen-giao-dien` (phần 1 đến 3 trên nền chặng 2) sau khi 7b merge; phần 1 đến 3 đã khép.
 
 ## Risks
 
 - **Phần 2 là bước nguy hiểm nhất**: đổi màu, phông và bỏ giao diện tối ở mọi trang cùng lúc. Kiểm bằng toàn bộ e2e và ảnh trước, sau của trang đăng nhập, dashboard.
-- Chặng 1 và 2 đang sửa cùng `__root.tsx`, `vite.config.ts` và `pnpm-lock.yaml`. Rebase trước mỗi phần; xung đột ở `pnpm-lock.yaml` thì chạy lại `pnpm install`, không sửa tay.
+- Các chặng khác có thể sửa cùng `__root.tsx`, `vite.config.ts` và `pnpm-lock.yaml`. Rebase trước mỗi phần; xung đột ở `pnpm-lock.yaml` thì chạy lại `pnpm install`, không sửa tay.
 - Lint class mới có thể báo nhầm chuỗi không phải class. Đã thấy hai chỗ báo nhầm: `middleware.ts:35` và `error-page.ts:9` trong `packages/core`. Giới hạn luật vào tệp `.tsx`.
 - Nâng Tailwind hoặc `cn` có thể đổi `cn-tables.ts`. Test báo tệp cũ và ghi lệnh dựng lại.
-
-- **Rebase sau chặng 2** xóa trang mẫu của dashboard và `apps/keycloak-theme`. Làm trước 3b, để không sửa những tệp sắp mất.
 - Ba phần song song cùng đúng riêng lẻ mà chọi nhau khi ghép. Chạy cả bộ kiểm sau mỗi lần merge, không chỉ ở cuối.
 
 ## Review focus

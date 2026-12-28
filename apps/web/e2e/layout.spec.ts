@@ -106,7 +106,7 @@ for (const isTouch of [false, true]) {
       page,
     }) => {
       await page.setViewportSize({ width: 1180, height: 820 })
-      await openAs(page, "ada", "/dashboard/")
+      await openAs(page, "chu", "/dashboard/")
       await page.getByRole("button", { name: "Show or hide the menu" }).click()
       const bar = page.locator("[data-slot=sidebar-container]")
       const controls = bar.locator(
