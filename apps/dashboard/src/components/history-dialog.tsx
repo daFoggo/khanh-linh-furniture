@@ -59,7 +59,7 @@ export function HistoryDialog({
         {revisions && (
           <ItemGroup>
             {revisions.map(({ version, action, by, at }) => (
-              <ItemGroupItem key={version} variant="outline">
+              <ItemGroupItem key={version} variant="row">
                 <ItemContent>
                   <ItemTitle>
                     {actionNames[action]()}

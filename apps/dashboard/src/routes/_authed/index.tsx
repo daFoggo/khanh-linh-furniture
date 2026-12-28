@@ -1,8 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
-import { ButtonLink } from "@workspace/ui/components/button"
+import {
+  ItemContent,
+  ItemDescription,
+  ItemLink,
+  ItemLinks,
+  ItemTitle,
+} from "@workspace/ui/components/item"
 import { Page } from "@workspace/ui/components/page"
+import type { ReactElement } from "react"
 
 import { currentUserQuery } from "@/features/auth/queries"
 import { m } from "@/paraglide/messages"
@@ -18,19 +25,44 @@ function Overview() {
   return (
     <Page>
       <PageHeading title={m.home_hello({ name: user.name })} />
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink variant="outline" render={<Link to="/faqs" />}>
-          {m.faqs_title()}
-        </ButtonLink>
+      <ItemLinks>
+        <Work
+          link={<Link to="/faqs" />}
+          title={m.faqs_title()}
+          text={m.home_faqs()}
+        />
         {user.role === "owner" && (
-          <ButtonLink variant="outline" render={<Link to="/accounts" />}>
-            {m.accounts_title()}
-          </ButtonLink>
+          <Work
+            link={<Link to="/accounts" />}
+            title={m.accounts_title()}
+            text={m.home_accounts()}
+          />
         )}
-        <ButtonLink variant="outline" render={<Link to="/password" />}>
-          {m.password_title()}
-        </ButtonLink>
-      </div>
+        <Work
+          link={<Link to="/password" />}
+          title={m.password_title()}
+          text={m.home_password()}
+        />
+      </ItemLinks>
     </Page>
+  )
+}
+
+function Work({
+  link,
+  title,
+  text,
+}: {
+  link: ReactElement
+  title: string
+  text: string
+}) {
+  return (
+    <ItemLink render={link}>
+      <ItemContent>
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription>{text}</ItemDescription>
+      </ItemContent>
+    </ItemLink>
   )
 }

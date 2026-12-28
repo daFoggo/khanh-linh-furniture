@@ -86,6 +86,29 @@ test.describe("without JavaScript", () => {
   }
 })
 
+test("the page stands in the middle of a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto(`${withoutSettings}/vi/login`)
+  const boxes = await page
+    .getByRole("main")
+    .evaluate((main) =>
+      [...main.querySelectorAll("h1, a")].map((element) =>
+        element.getBoundingClientRect().toJSON()
+      )
+    )
+  expect(boxes).toHaveLength(3)
+  for (const { left, right, height } of boxes) {
+    expect(left).toBeGreaterThanOrEqual(16)
+    expect(right).toBeLessThanOrEqual(304)
+    expect(height).toBeGreaterThanOrEqual(30)
+  }
+  const [heading, retry, home] = boxes
+  expect(heading.left + heading.right).toBeCloseTo(320, 0)
+  expect(retry.height).toBeGreaterThanOrEqual(44)
+  expect(home.height).toBeGreaterThanOrEqual(44)
+  expect(retry.left + home.right).toBeCloseTo(320, 0)
+})
+
 const program = { Accept: "*/*" }
 const person = { Accept: "text/html" }
 for (const [address, headers, status, type] of [

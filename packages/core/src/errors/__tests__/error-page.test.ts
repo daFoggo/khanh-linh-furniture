@@ -109,6 +109,11 @@ test("has the colors of the app", async () => {
   for (const [name, property] of [
     ["background", "background"],
     ["foreground", "color"],
+    ["muted-foreground", "color"],
+    ["primary", "background"],
+    ["primary-foreground", "color"],
+    ["primary-hover", "background"],
+    ["border", "border-color"],
   ]) {
     const role = new RegExp(` --${name}: var\\((.+)\\);`).exec(css)?.[1]
     const value = new RegExp(` ${role}: (.+);`).exec(palette)?.[1]

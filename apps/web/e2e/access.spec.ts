@@ -119,14 +119,19 @@ for (const colorScheme of ["light", "dark"] as const) {
         icon: true,
       })
     }
+    const edgeOf = (slot: string) =>
+      expect(page.locator(`[data-slot=${slot}]`).first())
     await accountMenu(page).click()
-    for (const slot of ["frame", "card", "dropdown-menu-content"]) {
-      // oxlint-disable-next-line no-await-in-loop -- one panel after the other
-      await expect(page.locator(`[data-slot=${slot}]`).first()).toHaveCSS(
-        "outline-style",
-        "solid"
-      )
-    }
+    await edgeOf("dropdown-menu-content").toHaveCSS("outline-style", "solid")
+    await page.keyboard.press("Escape")
+    await page.goto("/dashboard/faqs")
+    await page.getByRole("button", { name: "Add question" }).click()
+    await edgeOf("dialog-content").toHaveCSS("outline-style", "solid")
+    await edgeOf("dialog-close").toHaveCSS("border-top-width", "1px")
+    await edgeOf("dialog-close").not.toHaveCSS(
+      "border-top-color",
+      "rgba(0, 0, 0, 0)"
+    )
   })
 }
 
@@ -148,8 +153,8 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
 
 const nested = [
   [
-    "[data-slot=frame]",
-    "[data-slot=card], [data-slot=item], [data-slot=input-group]",
+    "[data-slot=dialog-content]",
+    "[data-slot=input], [data-slot=input-group], [data-slot=alert]",
   ],
   ["[data-slot=dropdown-menu-content]", "[role=menuitem]"],
   ["[data-slot=input-group]", "[data-slot=input-group-addon] > *"],
@@ -203,6 +208,10 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
   await expect(accountMenu(page)).toBeEnabled()
   await accountMenu(page).click()
   await expect(page.getByRole("menu")).toBeVisible()
+  expect.soft(await uneven()).toEqual([])
+  await page.goto("/dashboard/accounts")
+  await page.getByRole("button", { name: "Add account" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
   expect.soft(await uneven()).toEqual([])
   await page.goto("/dashboard/password")
   await expect(page.getByLabel("New password")).toBeVisible()
