@@ -45,6 +45,7 @@ export default defineConfig({
       "@tanstack/eslint-plugin-query",
       "./tooling/lint-comments.ts",
       "./tooling/lint-markup.ts",
+      "./tooling/lint-prototype.ts",
       { name: "tailwind", specifier: "eslint-plugin-better-tailwindcss" },
       ...outtrue.jsPlugins,
     ],
@@ -98,6 +99,7 @@ export default defineConfig({
       ],
       "eslint/no-console": ["error", { allow: ["error"] }],
       "comments/why-only": "error",
+      "prototype/no-import": "error",
       "promise/valid-params": "off",
 
       ...Object.fromEntries(
@@ -248,6 +250,10 @@ export default defineConfig({
       {
         files: ["packages/ui/src/lib/utils.ts"],
         rules: { "no-restricted-imports": "off" },
+      },
+      {
+        files: ["packages/db/scripts/**"],
+        rules: { "prototype/no-import": "off" },
       },
       {
         files: [

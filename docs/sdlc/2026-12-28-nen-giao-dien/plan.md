@@ -8,6 +8,7 @@ Spec: [spec.md](spec.md). Record: none
 - `packages/ui` không có chữ, giá, đường dẫn. Trong app, `className` chỉ xếp chỗ.
 - Trang khách: control 44, 48, 56px. Dashboard: 32, 40, 48px; chạm tay thì từ 44px.
 - Trang khách nặng nhất: 200 KB JavaScript và CSS, gzip, ở lần tải đầu.
+- `prototype/` chỉ để nhìn: không import, không chép HTML, CSS, class, JavaScript.
 - Ảnh so sánh chụp ở 1440, 820, 390 và 320px.
 - Trước mỗi commit: `pnpm check && pnpm knip && pnpm test`. Phần nào đổi route hoặc khung trang thì thêm `pnpm test:e2e`.
 - Đọc `pnpm graph impact <tệp>` trước khi sửa `button`, `input`, `field`, `dialog`, `sheet`, `sidebar`.
@@ -48,45 +49,107 @@ Vẻ ngoài không đổi.
 - Standards: `docs/ui.md`; `docs/forms.md` (nút đang gửi).
 - Khi dựng: ô nhập, ô có nút và ô chọn cũng theo `control`, vì đứng cạnh nút mà thấp hơn thì lệch; phần còn lại của ô nhập vẫn ở phần 7. `Toggle` và `ToggleGroup` bỏ `size`, `spacing`, `outline`, `segmented`, còn `ButtonGroup` bỏ `orientation`: không nơi nào dùng. Biến thể `data-disabled` của shadcn nằm trong `:where()` nên thua `hover:`, vì vậy viết lại trong `globals.css`. Sau R1, menu dashboard khi thu gọn rộng theo `--control-sm`, và luật cấm import app phủ cả trang mẫu. Tám lỗi mà audit của phần 2 tìm ra được sửa ở đây, gồm vài dòng của `sidebar`, `page`, `dialog`, `sheet`, `alert-dialog` và `field`.
 
+Phần 1 đến 3 xong ở `75b36a7`. Phần 4 đến 7 viết lại ngày 29/12/2026 theo [mục 14 của spec](spec.md#14-lần-sửa-29122026).
+
+Mỗi phần bắt đầu mỗi component bằng câu hỏi "bước nào trong sáu bước", và ghi vào commit khi phải dùng bước 6. Mỗi phần đo `weight.spec.ts` ở cuối.
+
+### 3b. Phần chung, làm trước phần 4, 6, 7
+
+Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tranh nhau.
+
+- Files: sửa `globals.css` (`surface-inverse`, `interpolate-size`), `cn-tables.ts` (dựng lại nếu token đổi), `button.tsx` (`secondary`), `toggle.tsx` (bỏ `ToggleSwatch` và `variant="swatch"`), `docs/ui.md` (dòng `ToggleGroup`); tạo `packages/ui/src/lib/tone.ts`, `swatch.tsx`, `shape.tsx`; trang mẫu: `main.tsx` nạp sẵn sáu tệp mục còn trống `products.tsx`, `choices.tsx`, `overlays.tsx`, `site.tsx`, `fields.tsx`, `dashboard.tsx`; mỗi mục có tệp spec cùng tên; hàm đo dùng chung chuyển từ `gallery.spec.ts` sang `packages/ui/gallery/measure.ts`.
+- Interfaces: produces `surface-inverse`; `Button` và `ButtonLink` với `variant="secondary"`, `aria-current` hoặc `aria-pressed` thì nền mực; `type Tone = "sky" | "blush" | "butter" | "leaf"`, `tones: Record<Tone, string>`; `Swatch` (`color: string`); `Shape` (`shape`, `active?`, `variant: "backdrop" | "clip"`).
+- Test that proves it: vòng focus của nút trên `surface-inverse` có màu trắng, đỏ khi bỏ dòng `--ring`; `Swatch` khóa có gạch chéo, và ở forced colors còn thấy màu; `Shape` biến dạng khi rê, đổi ngay khi máy tắt chuyển động; vòng focus của cha không bị cắt.
+- Đóng ui-flow: có, cạnh `mau.html#hinh`. Skill audit: `better-ui`, `better-accessibility`.
+- Standards: `docs/ui.md`.
+
 ### 4. Thẻ món
 
-- Files: tạo `shape.tsx`, `cutout.tsx`, `packages/ui/src/lib/cutout.ts`, `photo.tsx`, `price.tsx`, `sale-badge.tsx`, `stock-label.tsx`, `colour-dots.tsx`, `product-tile.tsx`, `product-grid.tsx`; mục "Hiển thị món" ở trang mẫu, với sáu ảnh mẫu chép vào `packages/ui/gallery/img/`.
-- Interfaces: produces `cutoutBox(frame: { x: number; y: number; width: number; height: number }): CSSProperties`; `ProductTile` (`span`), `ProductTileMedia`, `ProductTileQuickView`, `ProductTileTitle` (`render`), `ProductTileMeta`; `Price`, `PriceFrom`, `PriceNow`, `PriceWas`; `StockLabel` (`state`); `Shape` (`shape`, `active`).
-- Test that proves it: `cutout.test.ts` so với hàm `cut()` của prototype trên mọi món mẫu; `gallery.spec.ts` đọc năm kiểu giá trong cây accessibility, kiểm vòng focus không bị cắt, hình đứng yên khi tắt chuyển động, đi bằng phím Tab qua lưới có ô rộng.
-- Đóng ui-flow: có, cạnh `mau.html#c-the`, `#c-gia`, `#hinh`. Skill audit: `better-layout`, `better-typography`, `better-accessibility`.
+- Files: tạo `packages/ui/src/lib/cutout.ts`, `packages/ui/src/lib/photo-ready.ts`, `cutout.tsx`, `photo.tsx`, `price.tsx`, `colour-dots.tsx`, `product-tile.tsx`, `product-grid.tsx`; sửa `badge.tsx` (`sale`, bỏ `h-5`); `gallery/products.tsx`, `products.spec.ts`; sáu ảnh mẫu trong `packages/ui/gallery/img/`, gồm ảnh ngang, ảnh dọc, món treo và món chỉ có ảnh phòng.
+- Interfaces: consumes `Shape`, `Swatch`, `tones`; produces
+  - `cutoutBox(frame: { x: number; y: number; width: number; height: number }, image: { width: number; height: number }): { frame: CSSProperties; image: CSSProperties }`, khung tính bằng phần nghìn của ảnh
+  - `photoReady(photo: { src: string; srcSet?: string; sizes?: string }): Promise<void>`, cùng cả ba giá trị thì cùng một lời hứa, không bao giờ từ chối
+  - `ProductTile` (`span`, `look`), `ProductTileMedia` (`tone?`, `align`), `ProductTileActions`, `ProductTileQuickView`, `ProductTileTitle` (`render`), `ProductTileMeta`, `ProductGrid`
+  - `Price` (`size`), `PriceFrom`, `PriceNow` (`tone`), `PriceWas` (`label: string`), `ColourDots` (`label: string`), `ColourDotsMore`
+- Test that proves it: `cutout.test.ts` viết trước, với số tính tay cho ảnh 800 × 1200 và 1600 × 900: khung 0, 0, 1000, 1000 giữ đúng tỉ lệ ảnh, khung lệch thì góc khung trùng góc hộp. Không so với `prototype/`. `products.spec.ts`: ảnh đo trên màn hình không méo; năm kiểu giá trong cây accessibility; giá chín chữ số ở 320px và chữ 200% xuống dòng; nhãn giảm lớn theo chữ; nút xem nhanh khóa thì ảnh không xám đi; thứ tự Tab trên Chromium trùng thứ tự mắt trong lưới có ô rộng.
+- Đóng ui-flow: có, cạnh `mau.html#c-the`, `#c-gia`. Skill audit: `better-layout`, `better-typography`, `better-accessibility`.
 - Standards: `docs/ui.md`; `docs/testing.md`.
+- Để lại cho chặng 3: hàm tính ô rộng và trang 24 món nằm trong `apps/web`, vì chỉ máy chủ biết danh sách và cách sắp. Trang mẫu đặt sẵn `span`. e2e của danh mục kiểm `aria-current` của liên kết lọc, và sắp xếp khi tắt JavaScript vẫn giữ bộ lọc.
 
 ### 5. Chọn màu, chọn cỡ, dải ảnh món
 
-- Files: tạo `choice.tsx`, `product-gallery.tsx`; mục "Chọn" ở trang mẫu với bốn món mẫu.
-- Interfaces: consumes `Cutout`, `Photo`, `StockLabel`; produces `ChoiceGroup` (`legend`, `name`, `value`, `onValueChange`, `layout`), `Choice` (`value`, `disabled`), `ChoiceSwatch`, `ChoicePhoto`, `ChoiceText`, `ChoiceNote`; `ProductGallery`, `ProductGalleryStage`, `ProductGallerySlide`, `ProductGalleryThumbs` (`label`).
-- Test that proves it: `gallery.spec.ts` chọn bằng phím mũi tên; cặp không bán không chọn được và có lời giải thích; món một phiên bản không có ô chọn; đổi màu thì dải ảnh về ảnh đầu.
+- Files: tạo `choice.tsx`, `product-gallery.tsx`; `gallery/choices.tsx`, `choices.spec.ts`, với bốn món mẫu.
+- Interfaces: consumes `Cutout`, `Photo`, `photoReady`, `Swatch`, `FieldSet`, `FieldLegend`; produces `ChoiceGroup` (`value: string`, `onValueChange: (value: string) => void`, `layout: "row" | "grid"`, mọi props của `fieldset`), `Choice` (`value: string`, `disabled`), `ChoiceMedia`, `ChoiceText`, `ChoiceNote`; `ProductGallery` (`photosKey: string`), `ProductGalleryStage`, `ProductGallerySlide` (`tone?`, `align`), `ProductGalleryPrevious`, `ProductGalleryNext`, `ProductGalleryThumbs`, `ProductGalleryThumb` (`index: number`); nhãn nào cũng do app đưa vào.
+- Test that proves it: `choices.spec.ts`:
+  - chọn bằng phím mũi tên; hai nhóm cùng trang không lẫn nhau
+  - cặp không bán không chọn được, lý do nhìn thấy, đủ tương phản, và có trong mô tả của nhóm ở cây accessibility
+  - món một phiên bản không có ô chọn
+  - giữ ảnh màu mới ở mạng: giá đã đổi, ảnh và khung còn của màu cũ, focus còn ở ảnh nhỏ; thả ra thì đổi và về ảnh đầu; đổi hai màu liền nhau thì ảnh về muộn không chen vào; ảnh 404 không làm kẹt
+  - nút trước và sau khóa ở hai đầu; một ảnh thì không có nút nào
 - Đóng ui-flow: có, cạnh `san-pham.html` và `mau.html#c-chon-mau`. Phần chọn cỡ chưa có trong prototype: làm ba bản theo bước Compare của `ui-flow`, chọn một. Skill audit: `better-accessibility`, `better-writing`, `better-layout`.
 - Standards: `docs/ui.md`.
 
 ### 6. Lớp nổi và thanh lọc
 
-- Files: sửa `dialog.tsx`, `sheet.tsx`, `toast.tsx`, `native-select.tsx`; tạo `filter-bar.tsx`, `dock.tsx`; mục "Lớp phủ" và "Lọc" ở trang mẫu.
-- Interfaces: produces `DialogContent` (`size`, `placement`, `closeLabel`), `DialogBody`, `SheetContent` (`side`, `closeLabel`), `SheetBody`; `FilterBar`, `FilterGroup` (`label`), `FilterActive`, `FilterToken` (`render`); `Dock`.
-- Test that proves it: `gallery.spec.ts` mở hộp dài ở 320 × 568 và chữ 200%: tên hộp và nút đóng luôn thấy, chỉ `DialogBody` cuộn, focus đứng ở tên hộp, Esc trả focus về nút mở; mã của lớp phủ không nằm trong lần tải đầu của trang mẫu.
+- Files: sửa `dialog.tsx`, `sheet.tsx`, `toast.tsx`, `native-select.tsx`; tạo `dock.tsx`; `gallery/overlays.tsx`, `overlays.spec.ts`; đổi chỗ gọi `showCloseButton` trong `new-project-dialog.tsx` của dashboard (chặng 2 sẽ xóa tệp này).
+- Interfaces: consumes `surface-inverse`, `Swatch`, `Button variant="secondary"`; produces `DialogContent` (`size: "default" | "lg"`, `placement: "center" | "top"`, `closeLabel?: string`, `initialFocus` của Base UI), `DialogBody`, `SheetContent` (`side`, `closeLabel?: string`), `SheetBody`; `NativeSelect` (`variant: "default" | "pill" | "inverse"`); `Dock` (`variant: "pill" | "bar"`, `hiddenBy?: RefObject<HTMLElement | null>`). Bỏ `showCloseButton` ở cả ba nơi. Không tạo `filter-bar.tsx`: trang mẫu ghép bộ lọc từ `ButtonGroup` và `ButtonLink` như mục 10 của spec.
+- Test that proves it: `overlays.spec.ts`:
+  - hộp dài ở 390 × 844: tên hộp và nút đóng luôn thấy, chỉ `DialogBody` cuộn; ở 320 × 568 với chữ 200%: mọi phần còn cuộn tới được
+  - tên dài không chui dưới nút đóng; không có `closeLabel` thì không có nút
+  - hộp có form thì focus ở ô đầu tiên, hộp đưa `initialFocus` thì ở tên; Esc trả focus về nút mở
+  - thông báo: chữ phụ, nút, icon đủ tương phản trên nền mực, vòng focus thấy được
+  - `Dock variant="bar"` ẩn và `inert` khi nút trong trang đang thấy, phím Tab không vào; cuộn qua thì hiện; ở màn thấp thì không che nội dung
+  - bộ lọc: đang chọn có `aria-current`, chip bỏ lọc có tên; mã của lớp phủ không nằm trong lần tải đầu của trang mẫu
 - Đóng ui-flow: có, cạnh `mau.html#lop-phu` và `danh-muc.html`. Skill audit: `better-accessibility`, `better-motion`, `better-layout`.
 - Standards: `docs/ui.md`; `.claude/rules/features.md`.
 
-### 7. Khung trang khách, ô nhập và dashboard
+### 7a. Khung trang khách
 
-- Files: tạo `site-header.tsx`, `nav-panel.tsx`, `site-footer.tsx`, `notice.tsx`, `skip-link.tsx`, `shape-nav.tsx`, `disclosure.tsx`, `section.tsx`; sửa `page.tsx`, `field.tsx`, `input.tsx`, `textarea.tsx`, `input-group.tsx`, `empty.tsx`, `item.tsx`, `table.tsx`, `sidebar.tsx`, `dropdown-menu.tsx`, `card.tsx`, `frame.tsx`; viết lại `docs/product/design-system.md`; cập nhật `docs/ui.md`.
-- Interfaces: produces tên trong bảng component của spec, mục 8.
-- Test that proves it: `gallery.spec.ts` mở bảng Sản phẩm và hỏi đáp khi tắt JavaScript; `weight.spec.ts` của trang chủ dưới 200 KB, trang đăng nhập ghi số; `layout.spec.ts` và các e2e của dashboard còn xanh; test đếm component ở trang mẫu.
-- Đóng ui-flow: có. Khung trang khách cạnh `index.html`, `mau.html#c-dau-trang`, `#c-hinh-loai`, `#c-o-dien`. Dashboard không có bản mẫu: so trước và sau, soát theo phần M3 cho desktop của spec. Skill audit: một lượt `better-interface`.
+- Files: tạo `site-header.tsx`, `nav-panel.tsx`, `site-footer.tsx`, `shape-nav.tsx`, `disclosure.tsx`, `section.tsx`; sửa `page.tsx` (`SkipLink` nhận `href` và props), `alert.tsx` (`notice`); `gallery/site.tsx`, `site.spec.ts`.
+- Interfaces: consumes `Shape`, `tones`, `surface-inverse`; produces tên và biến thể trong bảng ở mục 8 của spec. Hình trong `ShapeNavFigure` là `children`, nên phần này không chờ phần 4.
+- Test that proves it: `site.spec.ts`:
+  - tắt JavaScript vẫn mở được bảng Sản phẩm và hỏi đáp. Trang mẫu dựng bằng JavaScript, nên test lấy HTML đã vẽ, tắt JavaScript rồi nạp lại
+  - bảng đứng ngay dưới nút ở 1440 và 820px, và trong màn hình ở 390px; đóng khi bấm liên kết và khi focus rời đi
+  - `ShapeNav` cuộn ngang ở 390px: vòng focus của mục đầu và cuối còn đủ
+  - `Section` có tên từ `SectionTitle`; `SkipLink` nhận `href` khác
+- Đóng ui-flow: có, cạnh `index.html`, `mau.html#c-dau-trang`, `#c-hinh-loai`. Skill audit: một lượt `better-interface`.
+- Standards: `docs/ui.md`.
+
+### 7b. Ô nhập và dashboard
+
+- Files: sửa `field.tsx`, `input.tsx`, `textarea.tsx`, `input-group.tsx`, `empty.tsx`, `item.tsx`, `table.tsx`, `sidebar.tsx`, `dropdown-menu.tsx`, `card.tsx`, `frame.tsx`, `visually-hidden.tsx`, `SubmitButton` và chữ "Đang gửi" trong `packages/core`; `gallery/fields.tsx`, `gallery/dashboard.tsx` và spec của chúng; tạo `tooling/__tests__/gallery.test.ts`; viết lại `docs/product/design-system.md`; cập nhật `docs/ui.md`.
+- Interfaces: consumes `Shape`; produces `InputGroup` (`variant: "default" | "panel" | "search"`), `ItemMedia variant="thumb"`, `EmptyMedia` (`variant="shape"`, `size`), `VisuallyHidden` nhận `role` và props khác.
+- Test that proves it: `dashboard.spec.ts` với `hasTouch`: dòng menu thả xuống, ô tìm và nút phụ của thanh bên từ 44px, và bằng chuột vẫn 32 hoặc 40px; `fields.spec.ts`: vùng `role="status"` của `SubmitButton` có trước khi gửi và đổi chữ khi gửi; đầu bảng cao thêm khi chữ 200%; `layout.spec.ts` và e2e của dashboard còn xanh.
+- `gallery.test.ts` đếm mỗi tệp trong `src/components` có mặt ở trang mẫu. Phần này merge cuối cùng, vì test chỉ xanh khi mọi phần đã xong.
+- Đóng ui-flow: có, cạnh `mau.html#c-o-dien`. Dashboard không có bản mẫu: so trước và sau, soát theo phần M3 cho desktop của spec. Skill audit: một lượt `better-interface`.
 - Standards: `docs/ui.md`; `docs/forms.md`; `docs/tables.md`.
-
-Phần này lớn nhất. Nếu một phiên không xong thì tách ở ranh giới sẵn có: khung trang khách trước, ô nhập và dashboard sau. Mỗi nửa có commit và audit riêng.
-
-- Chuyển từ phần 3: `SubmitButton` cần một vùng `role="status"` nói đang gửi; audit thấy trình đọc màn hình không nghe gì.
 
 ## Thứ tự và phần chạy song song
 
-Phần 1, 2, 3 làm lần lượt. Sau đó 4, 6 và 7 làm song song được vì khác tệp. Phần 5 chờ phần 4. `gallery.spec.ts` tách theo mục để không tranh một tệp.
+```text
+1 → 2 → 3 (xong) → rebase lên main sau chặng 2 → 3b ─┬─ 4 ── 5 ─┐
+                                                     ├─ 6 ──────┤
+                                                     ├─ 7a ─────┼─ 7b merge cuối
+                                                     └─ 7b ─────┘
+```
+
+3b làm một mình. Sau đó 4, 6, 7a, 7b chạy song song, mỗi phần một worktree. Phần 5 chờ phần 4 vì dùng `Cutout`, `Photo` và `photoReady`. Nên chạy tối đa ba cùng lúc: cả bộ test và Playwright trên hai trình duyệt đã chiếm hết máy.
+
+| Phần | Tệp chỉ phần đó được sửa (trong `packages/ui` nếu không ghi khác)                                                                                                                                                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 3b   | `globals.css`, `cn-tables.ts`, `apps/web/src/styles.css`, `gallery/main.tsx`, `gallery/measure.ts`, `gallery/gallery.spec.ts`, `gallery/buttons.tsx`, `button`, `toggle`, `swatch`, `shape`, `lib/tone.ts`                                                                                             |
+| 4    | `lib/cutout.ts`, `lib/photo-ready.ts`, `cutout`, `photo`, `price`, `colour-dots`, `product-tile`, `product-grid`, `badge`; `gallery/products.*`, `gallery/img/`                                                                                                                                        |
+| 5    | `choice`, `product-gallery`; `gallery/choices.*`                                                                                                                                                                                                                                                       |
+| 6    | `dialog`, `sheet`, `toast`, `native-select`, `dock`; `gallery/overlays.*`                                                                                                                                                                                                                              |
+| 7a   | `site-header`, `nav-panel`, `site-footer`, `shape-nav`, `disclosure`, `section`, `page`, `alert`; `gallery/site.*`                                                                                                                                                                                     |
+| 7b   | `field`, `input`, `textarea`, `input-group`, `empty`, `item`, `table`, `sidebar`, `dropdown-menu`, `card`, `frame`, `visually-hidden`; `packages/core` (`SubmitButton`); `gallery/fields.*`, `gallery/dashboard.*`; `tooling/__tests__/gallery.test.ts`; `docs/ui.md`, `docs/product/design-system.md` |
+
+- **Tệp của 3b khóa lại sau khi 3b merge.** Phần nào cần thêm token thì báo người giữ nhánh chính. Người đó sửa trong một commit nhỏ, chạy `pnpm --filter ui tables`, rồi các phần kia rebase.
+- `apps/web/src/styles.css` không cần dòng mới: component mới đều của trang khách. Dòng của `badge`, `dialog`, `sheet`, `toast`, `native-select`, `item`, `pagination` chỉ bỏ khi `web` dùng tới, ở chặng 3; `css-sources.test.ts` nhắc.
+- `review.md` và `lessons.md` là hai tệp ai cũng thêm dòng, vì hook đòi. Khi merge thì giữ dòng của cả hai bên.
+- Mỗi worktree đặt `E2E_PORT` riêng, cách nhau 100: 4273, 4373, 4473. Trang mẫu lấy cổng đó cộng 90.
+- Thứ tự merge: 4, 6, 7a, 5, rồi 7b.
+- Review là của cả thay đổi, không của từng phần. R1 đọc từ `75b36a7` sau khi 7b merge; phần 1 đến 3 đã khép.
 
 ## Risks
 
@@ -95,10 +158,13 @@ Phần 1, 2, 3 làm lần lượt. Sau đó 4, 6 và 7 làm song song được v
 - Lint class mới có thể báo nhầm chuỗi không phải class. Đã thấy hai chỗ báo nhầm: `middleware.ts:35` và `error-page.ts:9` trong `packages/core`. Giới hạn luật vào tệp `.tsx`.
 - Nâng Tailwind hoặc `cn` có thể đổi `cn-tables.ts`. Test báo tệp cũ và ghi lệnh dựng lại.
 
+- **Rebase sau chặng 2** xóa trang mẫu của dashboard và `apps/keycloak-theme`. Làm trước 3b, để không sửa những tệp sắp mất.
+- Ba phần song song cùng đúng riêng lẻ mà chọi nhau khi ghép. Chạy cả bộ kiểm sau mỗi lần merge, không chỉ ở cuối.
+
 ## Review focus
 
 1. Vòng focus của phần tử có hình cắt bên trong, trên nền mực và nền tông màu.
 2. Chữ dài: tên món 80 ký tự, tên màu "Da nâu cánh gián", giá chín chữ số, ở 320px và chữ 200%.
 3. Màn cảm ứng rộng (iPad nằm ngang) trong dashboard: vùng bấm phải về 44px trở lên.
-4. Khách đổi màu khi ảnh mới chưa tải xong.
+4. Khách đổi màu khi ảnh mới chưa tải xong, và đổi hai lần liền.
 5. Component bị xóa mà một nhánh khác vừa bắt đầu dùng.

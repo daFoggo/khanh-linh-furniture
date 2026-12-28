@@ -85,15 +85,26 @@ test("a component that an app reaches, also through another package, is found", 
   expect(wronglyLeftOut("apps/web", leaveOut("sidebar"))).toEqual([])
 })
 
+const styles = globSync("{apps,packages}/**/*.css", {
+  exclude: (path) =>
+    /(?:^|[\\/])(?:node_modules|dist|\.output|test-results)$/.test(path),
+}).map(slashes)
+
 test("only the shared theme, each app and the gallery hold CSS", () => {
-  const files = globSync("{apps,packages}/**/*.css", {
-    exclude: (path) =>
-      /(?:^|[\\/])(?:node_modules|dist|\.output|test-results)$/.test(path),
-  }).map(slashes)
-  expect(files.toSorted()).toEqual([
+  expect(styles.toSorted()).toEqual([
     "apps/dashboard/src/styles.css",
     "apps/web/src/styles.css",
     "packages/ui/gallery/styles.css",
     "packages/ui/src/styles/globals.css",
   ])
+})
+
+const fromPrototype = (css: string) =>
+  css.match(/(?:@import|@source|url\()[^;]*prototype\/[^;]*/g) ?? []
+
+test("no CSS takes a file of the prototype", () => {
+  expect(
+    fromPrototype('@import "../../../prototype/design/css/style.css";')
+  ).toHaveLength(1)
+  expect(styles.flatMap((file) => fromPrototype(read(file)))).toEqual([])
 })
