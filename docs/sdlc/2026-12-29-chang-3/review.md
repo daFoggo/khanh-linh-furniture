@@ -18,12 +18,30 @@ Snapshot: `8bed81e3c581f8a611b23adbc2282e612c8341b1` (commit `ff3dfeb`, sau khi 
 | D1              | câu "Đổi ngày giao được không?" còn "đặt hàng"                              | lệnh nhập đổi chữ; test quét mọi bảng sau khi nhập                                                                                                                       |
 | Chủ nhánh quyết | tổng giá của phòng cộng cả món tạm hết                                      | chỉ cộng món còn bán, tạm hết cả thì `null`; ghi vào yêu cầu 20                                                                                                          |
 
-Ngoài phần B, commit riêng: hai lần tải cùng một ảnh chạy song song hỏng với `EPERM` trên Windows, lỗi có từ `de213aa`, làm `photos.test.ts` lúc đỏ lúc xanh. `writeWhole` nay bỏ qua `EPERM` khi tệp đích đã có: tên tệp lấy từ nội dung và `rename` không để lại tệp dở, nên hai tệp như nhau. Chưa có ai soát chỗ này.
+Ngoài phần B, commit riêng: hai lần tải cùng một ảnh chạy song song hỏng với `EPERM` trên Windows, lỗi có từ `de213aa`, làm `photos.test.ts` lúc đỏ lúc xanh. `writeWhole` nay bỏ qua `EPERM` khi tệp đích đã có: tên tệp lấy từ nội dung và `rename` không để lại tệp dở, nên hai tệp như nhau. Vòng 2 đã soát.
 
 Không làm, theo quyết định của agent chính:
 
 - Ruling: chặn "“kl 12” khỏi tìm ra KL-0012": không làm.
 - Ruling: tên phòng trong ô tìm: không làm.
+
+### Vòng 2, lượt sửa của vòng 1
+
+Snapshot: `9e521a04ec4f4fc6acca3ae0f7e8df073d1a80ab`. Counts: must=3 should=0 minor=0. Bảy điểm của vòng 1 và lỗi `EPERM` đã sửa đúng; ba Must mới do chính lượt sửa đó gây ra trong `packages/db/src/search.ts`.
+
+| Mức               | Phát hiện                                                                                                  | Đã sửa                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Must              | đầu thấp số lẻ bị làm tròn trước khi nhân: "1,5 - 2,5 triệu" thành từ 2 triệu                              | khoản tiền giữ giá trị chính xác, làm tròn một lần ở cuối                                        |
+| Must              | số chỗ ngồi sau giá bị đọc thành giá: "dưới 20 triệu - 3 chỗ", "10 triệu 4-6 người"; "đèn" đọc thành "đến" | số trần ở đầu cao và chữ số lẻ tách rời chỉ nhận ở cuối câu; từ nối phải đúng dấu hoặc không dấu |
+| Must              | khoảng bắt đầu từ 0 bị bỏ                                                                                  | đầu thấp được là 0                                                                               |
+| Agent chính quyết | "không hơn 5 triệu" ra từ 5 triệu, tức là ngược                                                            | "không" đảo hướng; thêm "nhiều nhất", "ít nhất"                                                  |
+
+Nguyên nhân chung: một biểu thức chính quy vừa tách số, vừa hiểu câu. Đã thay bằng hai bước, bộ tách từ và một ngữ pháp ngắn. Bản ở vòng 1, bản `9e521a0` và bản mới đã chạy cạnh nhau trên hơn 150.000 câu ghép. Khác biệt cố ý:
+
+- "5 triệu đèn 10 triệu", "5 đen 10 triệu", "5 triệu đên 10 triệu" không còn là khoảng giá; "dứơi" (sai chỗ dấu) không còn là "dưới". "triêu" vẫn là triệu, vì không có từ nào khác viết vậy.
+- "5tr đến 10 màu đen": số 10 không đứng cuối câu nên là từ thường.
+- "từ 2 triệu 5 đến 10 triệu": chữ số lẻ sau "triệu" cũng được nhận khi liền sau là từ nối và một số triệu, nên ra 2,5 đến 10 triệu. Hai câu mới trong `packages/db/src/__tests__/search.test.ts`, đỏ trước khi sửa.
+- "không quá", "không hơn" đứng trước thì số sau dấu "-" không còn là đầu cao.
 
 ## Broken once
 
@@ -52,10 +70,11 @@ Mỗi dòng: bỏ một chỗ trong mã, chạy đúng tệp test đó, thấy �
 | `packages/db/src/__tests__/shop-pure.test.ts`, "a colour without a main photo borrows"                                                                                                                           | chạy trên mã `ff3dfeb`, trước khi sửa                                                            | không có ảnh chính                                                      |
 | `packages/db/scripts/__tests__/import-sample.test.ts`, "no text of the sample speaks of an order"                                                                                                                | chạy trên mã `ff3dfeb`, trước khi sửa                                                            | câu "số điện thoại đặt hàng" ở câu hỏi và ở lịch sử của nó              |
 | `packages/db/src/__tests__/photos.test.ts`, "photos sent twice at the same moment"                                                                                                                               | chạy trước khi sửa `photos.server.ts`, trên Windows                                              | `EPERM` khi `rename`; trên Linux bài này không đỏ được                  |
+| `packages/db/src/__tests__/search.test.ts`, "a price means the same in every spelling", và các câu mới trong ba bảng                                                                                             | chạy với `search.ts` của `9e521a0`                                                               | 22 bài đỏ; bài sinh câu đọc sai 7.192 câu                               |
 
 ## Proof
 
-Vòng 1: một người chạy thử riêng gọi các hàm đọc trên commit `ff3dfeb` bằng vai trò của app, trên database tạm. Mọi yêu cầu của phần B đạt, trừ D1. Sau khi sửa: cây `packages/db` là `19f2d55d3dac` (`git rev-parse HEAD:packages/db`), Postgres 18.7 trong Docker trên máy này. Phần trang và e2e thuộc C đến F.
+Vòng 1: một người chạy thử riêng gọi các hàm đọc trên commit `ff3dfeb` bằng vai trò của app, trên database tạm. Mọi yêu cầu của phần B đạt, trừ D1. Sau khi sửa: cây `packages/db` là `d54161164296` (`git rev-parse HEAD:packages/db`), Postgres 18.7 trong Docker trên máy này. Phần trang và e2e thuộc C đến F.
 
 | Yêu cầu                             | Kết quả | Bằng chứng                                                                                                                                                                                                          |
 | ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +91,7 @@ Vòng 1: một người chạy thử riêng gọi các hàm đọc trên commit 
 | 21, phần giờ mở cửa                 | PASS    | người chạy thử trên `ff3dfeb`; `packages/db/src/__tests__/opening.test.ts`                                                                                                                                          |
 | D1, lời văn của dữ liệu mẫu, vòng 1 | FAIL    | người chạy thử trên `ff3dfeb`: câu "Đổi ngày giao được không?" còn "số điện thoại đặt hàng"                                                                                                                         |
 | D1, sau khi sửa                     | PASS    | `packages/db/scripts/__tests__/import-sample.test.ts` quét mọi bảng sau khi nhập, không còn "đặt hàng", "giỏ hàng", "đơn của bạn", "thanh toán"                                                                     |
-| Lệnh kiểm                           | PASS    | `pnpm check` và `pnpm knip` thoát 0; năm tệp test đã sửa: `pnpm exec vp test run --maxWorkers 1`, 178 bài qua                                                                                                       |
+| Lệnh kiểm                           | PASS    | `pnpm check` và `pnpm knip` thoát 0; sau vòng 2: `pnpm exec vp test run --maxWorkers 1` với `search`, `search-sample`, `shop-pure`, 184 bài qua. `pnpm knip` chạy lần cuối ở vòng 1                                 |
 | Cả bộ test                          | NOT RUN | máy sắp hết bộ nhớ nên `pnpm test` không chạy lại sau khi sửa; CI chạy khi đẩy nhánh. Trước khi sửa, trên `ff3dfeb`, thoát 0. `pnpm test:e2e` cũng không chạy: phần này không đổi route hay server function         |
 
 Giới hạn đã biết: số đo phụ thuộc máy. Bài đo chạy sau các bài khác và thử lại tối đa năm lần, mỗi lần cách 2 giây. Hạn 100 ms và số giữa của 7 lần giữ nguyên.
