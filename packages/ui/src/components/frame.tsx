@@ -64,14 +64,4 @@ function FrameFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function FrameStatus({ className, ...props }: React.ComponentProps<"output">) {
-  return (
-    <output
-      data-slot="frame-status"
-      className={cn("text-sm text-muted-foreground tabular-nums", className)}
-      {...props}
-    />
-  )
-}
-
-export { Frame, FrameFooter, FrameHeader, FrameStatus, FrameTitle }
+export { Frame, FrameFooter, FrameHeader, FrameTitle }

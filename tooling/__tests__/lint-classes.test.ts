@@ -7,7 +7,7 @@ const name = "lint-classes-probe.tsx"
 const places = {
   shared: `packages/ui/gallery/${name}`,
   web: `apps/web/src/__tests__/${name}`,
-  dashboard: `apps/dashboard/src/__tests__/${name}`,
+  dashboard: `apps/dashboard/src/components/__tests__/${name}`,
 }
 
 const code = `import { cn } from "@workspace/ui/lib/utils"

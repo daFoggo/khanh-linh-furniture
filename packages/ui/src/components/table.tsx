@@ -103,16 +103,6 @@ function TableCell({
   )
 }
 
-function TableMissing({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="table-missing"
-      className={cn("text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
 function TableNote({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -144,7 +134,6 @@ export {
   TableHead,
   TableRow,
   TableCell,
-  TableMissing,
   TableNote,
   TableCaption,
 }

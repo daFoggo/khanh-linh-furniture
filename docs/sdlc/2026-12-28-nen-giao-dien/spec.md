@@ -2,7 +2,7 @@
 
 Status: approved (28/12/2026, chủ dự án giao quyền tự duyệt spec từng chặng). Source: chặng "Nền giao diện" trong [spec bản 1](../2026-12-28-ban-1/spec.md) và lời chủ dự án ngày 28/12/2026. Record: none
 
-Sửa ngày 29/12/2026, sau khi phần 1 đến 3 xong ở `75b36a7`: mục 2, 6 đến 12, yêu cầu 11 đến 14 và mục 14 mới. Lý do là [năm quyết định của chủ dự án và một lần soát độc lập](#14-lần-sửa-29122026).
+Sửa ngày 29/12/2026, sau khi phần 1 đến 3 xong ở `3bba4bc`: mục 2, 6 đến 12, yêu cầu 11 đến 14 và mục 14 mới. Bản sửa được duyệt cùng ngày, kèm hai câu trả lời ở [cuối trang](#open-questions-carried-forward). Lý do là [năm quyết định của chủ dự án và một lần soát độc lập](#14-lần-sửa-29122026).
 
 Số đo gốc, tài liệu đã đọc và nguồn trên web nằm ở [research.md](research.md).
 
@@ -185,16 +185,16 @@ Cài lại thì mất gì:
 
 ### 6. Luật Tailwind của repo
 
-| Luật                                                                                                       | Máy nào giữ                                                                                                                                            |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Trong app, `className` chỉ xếp chỗ: `flex`, `grid`, `gap-gap`, `mt-sec`                                    | có sẵn: `outtrue/layout-only-classname`, `markup/layout-only`                                                                                          |
-| Vẻ khác là một biến thể trong `packages/ui`, bằng `cva`                                                    | có sẵn: `outtrue/no-boolean-variants`, `closed-variants`, `no-dead-variants`                                                                           |
-| Chỉ gọi vai trò, không gọi `blue-700`                                                                      | có sẵn: `outtrue/semantic-tokens-only`                                                                                                                 |
-| Không viết số trong ngoặc vuông                                                                            | `outtrue/no-raw-values`, ở app và từ phần 2 cả `packages/ui`, không có danh sách miễn                                                                  |
-| Class phải có thật và không chọi nhau                                                                      | **thêm**: `eslint-plugin-better-tailwindcss`, hai luật. Đã chạy thử trong linter của repo; nó tìm ra sáu class chết trong `navigation-menu` của kit    |
-| CSS viết tay chỉ ở `globals.css`, chỉ là `@theme`, `@utility`, `@custom-variant` và vài dòng `@layer base` | **thêm**: một test đếm tệp `.css` trong `apps/` và `packages/`, chỉ cho `globals.css`, `styles.css` của mỗi app và của trang mẫu (Keycloak tới khi gỡ) |
-| Không import gì từ `prototype/`, kể cả trong CSS                                                           | **thêm** 29/12: `prototype/no-import` trong `tooling/lint-prototype.ts`, và một test trong `css-sources.test.ts`                                       |
-| `cn` chỉ lấy từ `@workspace/ui/lib/utils`                                                                  | **thêm**: `no-restricted-imports` cho cả app và `packages/ui`, trừ chính tệp `utils.ts`                                                                |
+| Luật                                                                                                       | Máy nào giữ                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trong app, `className` chỉ xếp chỗ: `flex`, `grid`, `gap-gap`, `mt-sec`                                    | có sẵn: `outtrue/layout-only-classname`, `markup/layout-only`                                                                                       |
+| Vẻ khác là một biến thể trong `packages/ui`, bằng `cva`                                                    | có sẵn: `outtrue/no-boolean-variants`, `closed-variants`, `no-dead-variants`                                                                        |
+| Chỉ gọi vai trò, không gọi `blue-700`                                                                      | có sẵn: `outtrue/semantic-tokens-only`                                                                                                              |
+| Không viết số trong ngoặc vuông                                                                            | `outtrue/no-raw-values`, ở app và từ phần 2 cả `packages/ui`, không có danh sách miễn                                                               |
+| Class phải có thật và không chọi nhau                                                                      | **thêm**: `eslint-plugin-better-tailwindcss`, hai luật. Đã chạy thử trong linter của repo; nó tìm ra sáu class chết trong `navigation-menu` của kit |
+| CSS viết tay chỉ ở `globals.css`, chỉ là `@theme`, `@utility`, `@custom-variant` và vài dòng `@layer base` | **thêm**: một test đếm tệp `.css` trong `apps/` và `packages/`, chỉ cho `globals.css`, `styles.css` của mỗi app và của trang mẫu                    |
+| Không import gì từ `prototype/`, kể cả trong CSS                                                           | **thêm** 29/12: `prototype/no-import` trong `tooling/lint-prototype.ts`, và một test trong `css-sources.test.ts`                                    |
+| `cn` chỉ lấy từ `@workspace/ui/lib/utils`                                                                  | **thêm**: `no-restricted-imports` cho cả app và `packages/ui`, trừ chính tệp `utils.ts`                                                             |
 
 **`cn` và token riêng.** Hàm `cn` mặc định coi `text-title` là màu, nên `cn("text-title text-primary")` lặng lẽ bỏ mất cỡ chữ. Lệnh `cn build --full` đọc `globals.css` và sinh `packages/ui/src/lib/cn-tables.ts`. Tệp này được commit. Nó chỉ đổi khi token đổi. Nặng thêm 0,1 KB. Bản tự rút gọn theo class đang dùng nhẹ hơn 1,6 KB nhưng phải chạy trước mỗi lần dựng và đổi liên tục, nên không chọn.
 
@@ -545,7 +545,7 @@ Một lần soát độc lập đưa 15 điểm cho phần 4 đến 7. Từng đ
 | 12. `Price` thiếu cỡ, tông và chữ cho giá cũ                         | dùng, nhưng `tone` nằm ở `PriceNow`: chỉ số đang bán đổi màu                                                                                                            |
 | 13. Biến thể còn thiếu của khung trang                               | dùng                                                                                                                                                                    |
 | 14. `Dock`                                                           | dùng                                                                                                                                                                    |
-| 15. Vùng bấm và vài component nhỏ                                    | dùng, trừ dòng con của thanh bên: `75b36a7` đã sửa                                                                                                                      |
+| 15. Vùng bấm và vài component nhỏ                                    | dùng, trừ dòng con của thanh bên: `3bba4bc` đã sửa                                                                                                                      |
 
 ## Approaches considered
 
@@ -589,7 +589,7 @@ Chỗ chưa chắc:
 
 - Trang báo lỗi tĩnh (`packages/core/src/errors/error-page.ts`) chép tay màu của token vì không nạp được CSS. Phần 2 của plan đổi theo; test sẵn có báo khi quên.
 - HTML của trang danh mục thử nặng 105 KB, sau nén còn 6,9 KB, nhưng Nitro chỉ nén tệp tĩnh. Nén HTML thuộc về spec vận hành (proxy hoặc Cloudflare). Mức 200 KB không tính HTML.
-- Chặng 2 gỡ Keycloak, chặng này đổi `button` và `input` mà giao diện Keycloak đang dùng. Tới lúc gỡ, nó chỉ cần dựng được và e2e của nó còn xanh, không cần đẹp.
+- Chặng 2 đã gỡ Keycloak, Redis và các trang mẫu của dashboard. Phần 1 đến 3 nằm trên nền đó từ ngày 29/12/2026. Chỗ nào ở trên còn nhắc `apps/keycloak-theme` là chuyện trước khi gỡ.
 - Tiếng Anh gỡ ở chặng 3. Trong lúc còn, trang nặng thêm khoảng 8 KB.
 - Dưới `md` prototype cho ô rộng chiếm cả hàng; ta thì không. Danh sách trên điện thoại đều hơn và dài hơn một chút.
 - Hàng cuối của lưới có thể thiếu ô, vì số món một trang không đổi còn số ô rộng thì đổi. Chấp nhận: lỗ ở cuối danh sách không gây hiểu nhầm.
@@ -621,7 +621,7 @@ Added, không ai yêu cầu: phần 3b cho các tệp dùng chung; tách phần 
 
 ## Open questions carried forward
 
-- Có nên từ chối lưu một màu chưa có phiên bản nào? Đề nghị: cho lưu ở món nháp, từ chối khi đăng. Việc của chặng 4.
+- Có nên từ chối lưu một màu chưa có phiên bản nào? Đã chốt ngày 29/12/2026: cho lưu ở món nháp, từ chối khi đăng. Việc của chặng 4.
 - Khi khách lọc theo màu, giá trên thẻ là giá thấp nhất của cả món hay của màu đang lọc? Đã chốt: của màu đang lọc, ghi ở mục 3 của spec bản 1.
-- Khách đang lọc màu đen mà bấm vào món thì mở món với màu đen. Đề nghị: có, qua đường dẫn. Việc của chặng 3.
+- Khách đang lọc màu đen mà bấm vào món thì món mở với màu nào? Đã chốt ngày 29/12/2026: màu đen, qua đường dẫn. Việc của chặng 3.
 - Phím tắt và chuột phải trong dashboard: chờ nhân viên dùng thật rồi quyết.
