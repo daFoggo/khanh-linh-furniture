@@ -6,11 +6,18 @@ import { sql } from "drizzle-orm"
 import { z } from "zod/mini"
 
 import { createDb, type Db, type Tx } from "../src/client.server.ts"
+import {
+  faqSchema,
+  promotionSchema,
+  roomSchema,
+  showroomSchema,
+} from "../src/content.ts"
+import { createFaq } from "../src/faqs.server.ts"
+import { createWithHistory } from "../src/history.server.ts"
 import { storePhoto } from "../src/photos.server.ts"
 import { createProduct } from "../src/products.server.ts"
 import {
   category,
-  faq,
   product,
   promotion,
   promotionProduct,
@@ -135,24 +142,10 @@ function toProduct(item: Item, prototype: Prototype, categoryId: number) {
   }
 }
 
-async function addCategories(tx: Tx, { CATS }: Prototype) {
-  const shown = CATS.filter(([key]) => key !== "best" && key !== "sale")
+async function readCategories(tx: Tx) {
   const rows = await tx
-    .insert(category)
-    .values([
-      ...shown.map(
-        ([slug, name, , , , tint, shape, shapeActive], position) => ({
-          slug,
-          name,
-          position,
-          tint,
-          shape,
-          shapeActive,
-        })
-      ),
-      { slug: "khac", name: "Khác", position: shown.length },
-    ])
-    .returning()
+    .select({ slug: category.slug, id: category.id })
+    .from(category)
   return new Map(rows.map(({ slug, id }) => [slug, id]))
 }
 
@@ -166,24 +159,24 @@ async function addPromotions(
     (item) => Math.round((1 - item.p / (item.o ?? item.p)) * 100)
   )
   const today = sql`(now() at time zone 'Asia/Ho_Chi_Minh')::date`
-  const rows = await tx
-    .insert(promotion)
-    .values(
-      [...byPercent.keys()].map((percent) => ({
-        name: `Giảm ${percent}%`,
-        percent,
-        startsOn: today,
-        endsOn: sql`${today} + 30`,
-      }))
-    )
-    .returning()
-  await tx.insert(promotionProduct).values(
-    rows.flatMap(({ id, percent }) =>
-      must(byPercent.get(percent), `${percent}%`).map(({ k }) => ({
-        promotionId: id,
-        productId: must(ids.get(k), k),
-      }))
-    )
+  await Array.fromAsync(byPercent, ([percent, items]) =>
+    createWithHistory(tx, "promotion", null, async (step) => {
+      const productIds = items.map(({ k }) => must(ids.get(k), k))
+      const [row] = await step
+        .insert(promotion)
+        .values({
+          name: `Giảm ${percent}%`,
+          percent,
+          startsOn: today,
+          endsOn: sql`${today} + 30`,
+        })
+        .returning()
+      const { id, ...columns } = must(row, "promotion")
+      await step
+        .insert(promotionProduct)
+        .values(productIds.map((productId) => ({ promotionId: id, productId })))
+      return { id, data: promotionSchema.parse({ ...columns, productIds }) }
+    })
   )
 }
 
@@ -193,29 +186,36 @@ async function addRooms(
   ids: Map<string, number>,
   photoIds: Map<string, string>
 ) {
-  const rows = await tx
-    .insert(room)
-    .values(
-      ROOMS.map(([name, file, alt, at], position) => ({
-        slug: toSlug(name),
-        name,
-        alt,
-        photoId: must(photoIds.get(`${file}.webp`), file),
-        ...toFocus(at),
-        position,
-      }))
-    )
-    .returning()
-  await tx.insert(roomProduct).values(
-    rows.flatMap(({ id, position: at }) => {
-      const inPhoto = must(ROOMS[at], "room")[4]
-      return [...inPhoto, ...must(MORE[at], "room")].map((key, position) => ({
-        roomId: id,
-        productId: must(ids.get(key), key),
-        inPhoto: position < inPhoto.length,
-        position,
-      }))
-    })
+  await Array.fromAsync(
+    ROOMS.entries(),
+    ([position, [name, file, alt, at, inPhoto]]) =>
+      createWithHistory(tx, "room", null, async (step) => {
+        const keys = [...inPhoto, ...must(MORE[position], "room")]
+        const { products, ...columns } = roomSchema.parse({
+          slug: toSlug(name),
+          name,
+          alt,
+          photoId: photoIds.get(`${file}.webp`),
+          ...toFocus(at),
+          products: keys.map((key, index) => ({
+            productId: must(ids.get(key), key),
+            inPhoto: index < inPhoto.length,
+          })),
+        })
+        const [row] = await step
+          .insert(room)
+          .values({ ...columns, position })
+          .returning({ id: room.id })
+        const { id } = must(row, "room")
+        await step.insert(roomProduct).values(
+          products.map((item, index) => ({
+            ...item,
+            roomId: id,
+            position: index,
+          }))
+        )
+        return { id, data: { ...columns, products } }
+      })
   )
 }
 
@@ -241,6 +241,12 @@ const settingsOf = ({ RULE }: Prototype) => ({
     phone: "0900000000",
     email: "chao@khanhlinh.example",
     zalo: "0900000000",
+  }),
+  legal: settingSchemas.legal.parse({
+    privacy:
+      "Bản mẫu, phải thay trước khi mở web.\n\nShop chỉ dùng số điện thoại và địa chỉ của bạn để tư vấn và giao hàng, không đưa cho bên khác.",
+    complaints:
+      "Bản mẫu, phải thay trước khi mở web.\n\nGọi hoặc nhắn Zalo cho shop. Shop trả lời trong ba ngày làm việc.",
   }),
 })
 
@@ -270,7 +276,7 @@ export async function importSample(db: Db, dataDir: string) {
   const photoIds = await storePhotos(db, dataDir, files)
 
   await db.transaction(async (tx) => {
-    const categories = await addCategories(tx, prototype)
+    const categories = await readCategories(tx)
     const created = await Array.fromAsync(prototype.P, async (item) => {
       const { photos, ...columns } = toProduct(
         item,
@@ -301,25 +307,31 @@ export async function importSample(db: Db, dataDir: string) {
     const ids = new Map(created)
     await addPromotions(tx, prototype, ids)
     await addRooms(tx, prototype, ids, photoIds)
-    await tx.insert(faq).values(
-      prototype.faqs.map(([question, answer], position) => ({
-        question,
-        answer,
-        position,
-      }))
+    await Array.fromAsync(prototype.faqs, ([question, answer]) =>
+      createFaq(tx, faqSchema.parse({ question, answer }), null)
     )
-    await tx.insert(showroom).values(
-      prototype.showrooms.map(([name, address], position) => ({
-        name,
-        address,
-        position,
-      }))
+    await Array.fromAsync(
+      prototype.showrooms.entries(),
+      ([position, [name, address]]) =>
+        createWithHistory(tx, "showroom", null, async (step) => {
+          const data = showroomSchema.parse({ name, address })
+          const [row] = await step
+            .insert(showroom)
+            .values({ ...data, position })
+            .returning({ id: showroom.id })
+          return { id: must(row, "showroom").id, data }
+        })
     )
-    await tx.insert(setting).values(
-      Object.entries(settingsOf(prototype)).map(([key, value]) => ({
-        key,
-        value,
-      }))
+    await Array.fromAsync(
+      Object.entries(settingsOf(prototype)),
+      ([key, value]) =>
+        createWithHistory(tx, "setting", null, async (step) => {
+          const [row] = await step
+            .insert(setting)
+            .values({ key, value })
+            .returning({ id: setting.id })
+          return { id: must(row, "setting").id, data: value }
+        })
     )
   })
 }

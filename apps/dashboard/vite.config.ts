@@ -10,6 +10,7 @@ import { defineConfig, lazyPlugins } from "vite-plus"
 export default defineConfig({
   base: "/dashboard",
   resolve: { tsconfigPaths: true },
+  environments: { ssr: { resolve: { external: ["sharp"] } } },
   plugins: lazyPlugins(() => [
     paraglideVitePlugin({
       project: "./project.inlang",
@@ -29,6 +30,7 @@ export default defineConfig({
     nitro({
       errorHandler: "./src/error-handler.ts",
       compressPublicAssets: { gzip: true, brotli: true },
+      traceDeps: ["sharp*"],
       routeRules: {
         "/**": {
           headers: securityHeaders,

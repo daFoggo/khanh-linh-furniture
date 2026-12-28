@@ -5,7 +5,12 @@
   "type": "module",
   "exports": {
     "./client": "./src/client.server.ts",
+    "./content": "./src/content.ts",
+    "./env": "./src/env.server.ts",
+    "./faqs": "./src/faqs.server.ts",
+    "./history": "./src/history.ts",
     "./instance": "./src/instance.server.ts",
+    "./marks": "./src/marks.ts",
     "./migrate": "./src/migrate.server.ts",
     "./package.json": "./package.json",
     "./photo-sizes": "./src/photo-sizes.ts",
@@ -15,7 +20,9 @@
     "./sale-price": "./src/sale-price.server.ts",
     "./schema": "./src/schema.server.ts",
     "./sessions": "./src/sessions.server.ts",
+    "./revisions": "./src/history.server.ts",
     "./settings": "./src/settings.ts",
+    "./settings-reader": "./src/settings.server.ts",
     "./testing": "./src/__tests__/test-db.ts",
     "./user": "./src/user.ts",
     "./users": "./src/users.server.ts"

@@ -11,6 +11,7 @@ const openFunctions: Record<string, string> = {
 }
 
 const openRoutes: Record<string, string> = {
+  "/anh/$file": "visitors view resized product photos",
   "/api/browser-errors": "guests report errors too, and it limits itself",
   "/api/health": "the container asks it",
   "/robots.txt": "search engines read it",

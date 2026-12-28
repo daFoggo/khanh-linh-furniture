@@ -43,11 +43,11 @@ return (
 - Read pending and failure from the mutation. The form state does not know them. `save.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
 - `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
 - A button that sends holds `<Spinner variant="shapes" />` before its label, and has `disabled` with `focusableWhenDisabled`. It keeps its width and the focus. `SubmitButton` does this.
-- `TextField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
+- `TextField`, `TextareaField` and `PasswordField` keep what a person or a password manager entered before the page was ready. A new kind of field goes into `packages/core/src/form/components/fields.tsx` and needs the same: see the `ref` there.
 
 ## Error messages
 
-Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one.
+Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one. A rule of our own, `z.refine(…, { params: { code: "unknown-mark" } })`, gets its text by that code from `codes` in `src/components/form.ts`.
 
 ## Show what the server rejects
 
@@ -100,7 +100,11 @@ Where nothing can be saved twice, such as sign-in, pass the form's own text as `
 
 ### In a dialog
 
-The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `account-dialog.tsx` is the frame for this, and its parent renders it only while it is open, so that nothing typed stays for the next time.
+The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `WorkDialog` in `src/components/work-dialog.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. The parent renders them only while they are open, so that nothing typed stays for the next time.
+
+### When somebody else saved first
+
+The server function throws `ApiError(409, { code: "stale" })`. Keep what the person typed: show `StaleNotice` in place of the error, and after its button `NewerVersion` above the fields. From then on send the version they have now seen. `EditFaqDialog` in `features/faqs` is the example.
 
 ## Confirm with a toast
 

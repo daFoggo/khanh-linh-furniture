@@ -19,6 +19,9 @@ function Overview() {
     <Page>
       <PageHeading title={m.home_hello({ name: user.name })} />
       <div className="flex flex-wrap gap-2">
+        <ButtonLink variant="outline" render={<Link to="/faqs" />}>
+          {m.faqs_title()}
+        </ButtonLink>
         {user.role === "owner" && (
           <ButtonLink variant="outline" render={<Link to="/accounts" />}>
             {m.accounts_title()}

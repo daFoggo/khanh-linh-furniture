@@ -14,9 +14,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedSplatRouteImport } from './routes/_authed/$'
 import { Route as AuthedAccountsRouteImport } from './routes/_authed/accounts'
+import { Route as AuthedFaqsRouteImport } from './routes/_authed/faqs'
 import { Route as AuthedPasswordRouteImport } from './routes/_authed/password'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiPhotosRouteImport } from './routes/api/photos'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -42,6 +44,11 @@ const AuthedAccountsRoute = AuthedAccountsRouteImport.update({
   path: '/accounts',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedFaqsRoute = AuthedFaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedPasswordRoute = AuthedPasswordRouteImport.update({
   id: '/password',
   path: '/password',
@@ -57,23 +64,32 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhotosRoute = ApiPhotosRouteImport.update({
+  id: '/api/photos',
+  path: '/api/photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
   '/accounts': typeof AuthedAccountsRoute
+  '/faqs': typeof AuthedFaqsRoute
   '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photos': typeof ApiPhotosRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
   '/accounts': typeof AuthedAccountsRoute
+  '/faqs': typeof AuthedFaqsRoute
   '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photos': typeof ApiPhotosRoute
   '/': typeof AuthedIndexRoute
 }
 export interface FileRoutesById {
@@ -82,9 +98,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authed/$': typeof AuthedSplatRoute
   '/_authed/accounts': typeof AuthedAccountsRoute
+  '/_authed/faqs': typeof AuthedFaqsRoute
   '/_authed/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photos': typeof ApiPhotosRoute
   '/_authed/': typeof AuthedIndexRoute
 }
 export interface FileRouteTypes {
@@ -94,17 +112,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/$'
     | '/accounts'
+    | '/faqs'
     | '/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/$'
     | '/accounts'
+    | '/faqs'
     | '/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photos'
     | '/'
   id:
     | '__root__'
@@ -112,9 +134,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authed/$'
     | '/_authed/accounts'
+    | '/_authed/faqs'
     | '/_authed/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photos'
     | '/_authed/'
   fileRoutesById: FileRoutesById
 }
@@ -123,6 +147,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiBrowserErrorsRoute: typeof ApiBrowserErrorsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiPhotosRoute: typeof ApiPhotosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -162,6 +187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAccountsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/faqs': {
+      id: '/_authed/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof AuthedFaqsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/password': {
       id: '/_authed/password'
       path: '/password'
@@ -183,12 +215,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/photos': {
+      id: '/api/photos'
+      path: '/api/photos'
+      fullPath: '/api/photos'
+      preLoaderRoute: typeof ApiPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthedRouteChildren {
   AuthedSplatRoute: typeof AuthedSplatRoute
   AuthedAccountsRoute: typeof AuthedAccountsRoute
+  AuthedFaqsRoute: typeof AuthedFaqsRoute
   AuthedPasswordRoute: typeof AuthedPasswordRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
@@ -196,6 +236,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSplatRoute: AuthedSplatRoute,
   AuthedAccountsRoute: AuthedAccountsRoute,
+  AuthedFaqsRoute: AuthedFaqsRoute,
   AuthedPasswordRoute: AuthedPasswordRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
@@ -208,6 +249,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiBrowserErrorsRoute: ApiBrowserErrorsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiPhotosRoute: ApiPhotosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import { eq } from "drizzle-orm"
+import { count, eq } from "drizzle-orm"
 import { afterAll, beforeAll, expect, test } from "vite-plus/test"
 
 import { createTestDb } from "../../src/__tests__/test-db.ts"
@@ -10,6 +10,7 @@ import type { Db } from "../../src/client.server.ts"
 import { readProduct } from "../../src/products.server.ts"
 import { discounts, salePrice } from "../../src/sale-price.server.ts"
 import * as tables from "../../src/schema.server.ts"
+import { readSettings } from "../../src/settings.server.ts"
 import { settingSchemas } from "../../src/settings.ts"
 import { importSample } from "../import-sample.ts"
 import { readPrototype } from "../prototype.ts"
@@ -46,14 +47,58 @@ test("everything in the prototype is there", async () => {
   expect(await db.$count(tables.size)).toBe(prototype.P.length)
   expect(await db.$count(tables.colour)).toBe(colours)
   expect(await db.$count(tables.variant)).toBe(colours)
-  expect(await db.$count(tables.revision)).toBe(prototype.P.length)
-  expect(await db.$count(tables.category)).toBe(7)
   expect(await db.$count(tables.room)).toBe(4)
   expect(await db.$count(tables.faq)).toBe(7)
   expect(await db.$count(tables.showroom)).toBe(2)
   expect(
     await db.$count(tables.productPhoto, eq(tables.productPhoto.role, "main"))
   ).toBe(colours)
+})
+
+test("everything that can be edited has its first revision", async () => {
+  const rows = await db
+    .select({ entity: tables.revision.entity, count: count() })
+    .from(tables.revision)
+    .where(eq(tables.revision.action, "created"))
+    .groupBy(tables.revision.entity)
+  expect(
+    Object.fromEntries(rows.map((row) => [row.entity, row.count]))
+  ).toEqual({
+    product: prototype.P.length,
+    room: 4,
+    promotion: await db.$count(tables.promotion),
+    faq: 7,
+    showroom: 2,
+    setting: 3,
+  })
+  expect(await readSettings(db)).toBeDefined()
+})
+
+test("the categories that every database starts with are those of the prototype", async () => {
+  const rows = await db
+    .select()
+    .from(tables.category)
+    .orderBy(tables.category.position)
+  expect(
+    rows.map(({ slug, name, tint, shape, shapeActive }) => [
+      slug,
+      name,
+      tint,
+      shape,
+      shapeActive,
+    ])
+  ).toEqual([
+    ...prototype.CATS.filter(([key]) => key !== "best" && key !== "sale").map(
+      ([slug, name, , , , tint, shape, active]) => [
+        slug,
+        name,
+        tint,
+        shape,
+        active,
+      ]
+    ),
+    ["khac", "Khác", null, null, null],
+  ])
 })
 
 test("a product has its colours, photos and first price", async () => {

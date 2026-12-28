@@ -85,7 +85,7 @@ export function AccountsPage({ ownId }: { ownId: number }) {
           </Table>
         </Card>
       </Frame>
-      <WorkDialog
+      <AccountWork
         work={work}
         ownId={ownId}
         onClose={() => {
@@ -172,7 +172,7 @@ function AccountRow({
   )
 }
 
-function WorkDialog({
+function AccountWork({
   work,
   ownId,
   onClose,

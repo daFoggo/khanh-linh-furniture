@@ -40,6 +40,7 @@ Update a row when a change adds or alters a feature.
 | Protected page | `/dashboard/password` | a guest goes to `/login` and comes back after the sign-in |
 | Overview | `/dashboard`, `/dashboard/vi`, needs `DASHBOARD_ORIGIN` | a greeting by name; an owner has a way to Accounts, staff have none |
 | Accounts | `/dashboard/accounts` as an owner | add, edit, lock, unlock, reset; a taken email shows an error at the field; your own row only offers Edit; the last owner cannot be demoted |
+| Questions | `/dashboard/faqs` as staff | add, edit, hide, show again, move up and down; an unknown mark such as `{cọc}` is refused at the field; two windows on one question: the second save keeps the text and offers the new version; History restores an old version, and restores back |
 | Accounts as staff | `/dashboard/accounts` | not in the sidebar, status 403, a way home |
 | Password | `/dashboard/password` | a wrong current password shows an error at its field; after a change this browser stays signed in, another one does not |
 | Locked while working | lock a person who has a page open | the next click goes to `/login`, which says that the session has ended |

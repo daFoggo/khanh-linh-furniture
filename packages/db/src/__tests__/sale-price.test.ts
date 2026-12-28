@@ -5,7 +5,7 @@ import type { Db } from "../client.server.ts"
 import { createProduct } from "../products.server.ts"
 import { discounts, salePrice } from "../sale-price.server.ts"
 import { promotion, promotionProduct, variant } from "../schema.server.ts"
-import { addCategory, sampleProduct } from "./sample.ts"
+import { prepareSample, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
 let db: Db
@@ -15,7 +15,7 @@ let count = 0
 beforeAll(async () => {
   const databases = await createTestDb()
   db = databases.db
-  categoryId = await addCategory(databases.admin)
+  categoryId = await prepareSample(databases.admin)
 })
 
 async function create(price: number, ...percents: [number, boolean?][]) {

@@ -18,7 +18,7 @@ This is the only protection. Anyone can call a server function without opening t
 
 ## Protect a server route
 
-The same test refuses a server route without a middleware named staffRoute or ownerRoute on all its handlers. Neither exists yet: the first route that needs one writes it, in `packages/auth/src/session.ts`. It must answer 401 or 403 itself. The guards above send a guest to the sign-in, and a `fetch` that follows them gets that page with status 200 and takes it for success.
+The same test refuses a server route without a middleware named `staffRoute` or ownerRoute on all its handlers. `staffRoute` lives in `packages/auth/src/session.ts` and answers 401 (`signed_out`) or 503 (`unavailable`) as JSON without redirecting. ownerRoute does not exist yet: the first route that needs it writes it beside `staffRoute` and answers 403 itself. The guards above send a guest to the sign-in, and a `fetch` that follows them gets that page with status 200 and takes it for success.
 
 ## Protect a page
 

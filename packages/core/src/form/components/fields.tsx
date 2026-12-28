@@ -18,6 +18,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@workspace/ui/components/native-select"
+import { Textarea } from "@workspace/ui/components/textarea"
 import { useId, useState } from "react"
 import type { ChangeEvent, ComponentProps, ReactNode } from "react"
 
@@ -26,6 +27,7 @@ const { fieldContext, formContext, useFieldContext, useFormContext } =
 
 export { fieldContext, formContext, useFormContext }
 
+type TextInput = HTMLInputElement | HTMLTextAreaElement
 type TextProps = { label: string; hint?: string } & Pick<
   ComponentProps<"input">,
   "autoComplete" | "maxLength" | "placeholder"
@@ -47,7 +49,7 @@ function useTextField(hint: string | undefined) {
     input: {
       id,
       name: field.name,
-      ref: (input: HTMLInputElement | null) => {
+      ref: (input: TextInput | null) => {
         if (input && input.value !== field.state.value) {
           field.handleChange(input.value)
         }
@@ -59,7 +61,7 @@ function useTextField(hint: string | undefined) {
         field.handleBlur()
         setLeftFilled(field.state.value !== "")
       },
-      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      onChange: (event: ChangeEvent<TextInput>) => {
         field.handleChange(event.target.value)
       },
     },
@@ -103,6 +105,20 @@ export function TextField({
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
       <Input {...props} {...input} type={type} />
+    </LabelledField>
+  )
+}
+
+export function TextareaField({
+  label,
+  hint,
+  ...props
+}: Pick<TextProps, "label" | "hint" | "maxLength">) {
+  const { errors, input } = useTextField(hint)
+
+  return (
+    <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
+      <Textarea {...props} {...input} />
     </LabelledField>
   )
 }

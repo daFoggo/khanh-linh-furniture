@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { appUrl } from "./e2e/helpers/database"
+import { appUrl, photoDir } from "./e2e/helpers/database"
 import { originOf, ports } from "./e2e/helpers/ports"
 
 const isCI = !!process.env.CI
@@ -12,6 +12,7 @@ const brokenDashboardOrigin = originOf("brokenDashboard")
 const app = {
   APP_URL: baseURL,
   DATABASE_URL: appUrl,
+  DATA_DIR: photoDir,
   CLIENT_IP_HEADER: "X-Address",
 }
 const appWithSwitches = {

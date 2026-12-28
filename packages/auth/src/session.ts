@@ -24,6 +24,26 @@ export const requireStaff = createMiddleware({ type: "function" })
     return next({ context: { user: session } })
   })
 
+const noStore = { "Cache-Control": "private, no-store" }
+
+export const staffRoute = createMiddleware()
+  .middleware([sessionMiddleware])
+  .server(({ next, context: { session } }) => {
+    if (session === "unavailable") {
+      return Response.json(
+        { code: "unavailable" },
+        { status: 503, headers: noStore }
+      )
+    }
+    if (!session) {
+      return Response.json(
+        { code: "signed_out" },
+        { status: 401, headers: noStore }
+      )
+    }
+    return next({ context: { user: session } })
+  })
+
 export const requireOwner = createMiddleware({ type: "function" })
   .middleware([requireStaff])
   .server(async ({ next, context: { user } }) => {
