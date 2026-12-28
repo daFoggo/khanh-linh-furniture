@@ -19,3 +19,9 @@ Lý do lặp lại: B lặp nút xanh dưới từng món và có khay quanh hà
 
 Ruling: nút giữ hình tròn dù phiếu nghiêng về góc nhỏ của A — chủ dự án đã chốt vẻ của `prototype/design/DESIGN.md`, và hai trang họ dẫn (M3, locodeck) đều dùng nút tròn — sai thì đổi một token, `--radius-control`.
 Ruling: chip giữ mảng nhạt, đang chọn màu mực — cùng lý do, và người chấm thấy nó rõ hơn viền mảnh của A — sai thì đổi một biến thể.
+
+## Broken once
+
+| Test                                                                                                             | Thấy đỏ trên                     | Đỏ vì                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/gallery/gallery.spec.ts`, "no resting edge is heavier than a field", trang và ba lớp nổi có nút phụ | mã trước thay đổi này, `358c265` | chỉ nút `outline`: `button Xem chi tiết: 2px, 17.72`, `dialog-close Hủy: 2px, 16.12`, `alert-dialog-cancel Gõ tiếp: 2px, 16.84` |
