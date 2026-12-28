@@ -207,6 +207,9 @@ importers:
       '@commitlint/config-conventional':
         specifier: ^21.3.0
         version: 21.3.0
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tanstack/eslint-plugin-query':
         specifier: ^5.109.0
         version: 5.109.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
@@ -222,6 +225,9 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
+      eslint-plugin-better-tailwindcss:
+        specifier: 4.12.0
+        version: 4.12.0(eslint@10.17.0(jiti@2.7.0))(oxlint@1.99.0(vite-plus@1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)))(tailwindcss@4.3.5)(typescript@7.1.2)
       knip:
         specifier: ^6.59.0
         version: 6.59.0
@@ -550,9 +556,6 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
-      geist:
-        specifier: ^1.10.0
-        version: 1.10.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -566,6 +569,12 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
       '@types/node':
         specifier: ^26
         version: 26.6.12
@@ -575,12 +584,18 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: ^6.4.0
+        version: 6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.21)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)
       '@workspace/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)
@@ -1020,6 +1035,10 @@ packages:
 
   '@eslint/core@1.2.1':
     resolution: {integrity: sha512-MwcE1P+AZ4C6DWlpin/OmOA54mmIZ/+xZuJiQd4SyB29oAJjN30UW9wkKNptW2ctp4cEsvhlLY/CsQ1uoHDloQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@eslint/css-tree@4.1.5':
+    resolution: {integrity: sha512-9ME5iv3FufIP9pb8x1XykowZG7WjjcIQfbZo1pciGEtnSQ2NURlSZnB/SrD7ajKKRcHiQo4VvPJxDKRrIxHUpw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   '@eslint/object-schema@3.0.5':
@@ -1940,6 +1959,10 @@ packages:
     resolution: {integrity: sha512-CjStYF1dca8eRftFH/oCDUCYSBOngmO191mve1OuDX4uPQKiHOHaG9zIeip1DTedkzXDyPfrQT5YuqLU0aalZw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
+  '@pkgr/core@0.3.6':
+    resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
+    engines: {node: ^14.18.0 || >=16.0.0}
+
   '@playwright/test@1.66.1':
     resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
@@ -2696,6 +2719,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@valibot/to-json-schema@1.8.1':
+    resolution: {integrity: sha512-7/3ZZ22mE29z7Y+TPg0xW5/KhvZtTEhgRDBwA4PfxUKRaJBXH+01UO5yJci7YdSlN4Pkej4sehQPaZgEnoDq+A==}
+    peerDependencies:
+      valibot: ^1.5.0
+
   '@vitejs/plugin-react@6.4.0':
     resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -3341,6 +3369,19 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
+  eslint-plugin-better-tailwindcss@4.12.0:
+    resolution: {integrity: sha512-Fk0wEjBJa5/JX4GvjSAoW3XAwzoTMDxcrh30m/Gzqg3M7EYQfGuXlKhW2PM6tvp60vU/LH/bQ4VeiHibDwVZuQ==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=23.0.0}
+    peerDependencies:
+      eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
+      oxlint: ^1.35.0
+      tailwindcss: ^3.3.0 || ^4.1.17
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+      oxlint:
+        optional: true
+
   eslint-scope@9.1.3:
     resolution: {integrity: sha512-2xcpwhZm063GTeitwFjQM9AXfCFCNVJVMbvCmNbFs1H+Q8RTx/VkH3HvfvDmDAvg3xiThSTqZ7XcTMsLsHfitQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -3484,14 +3525,6 @@ packages:
 
   fuzzysort@3.1.0:
     resolution: {integrity: sha512-sR9BNCjBg6LNgwvxlBd0sBABvQitkLzoVY9MYYROQVX/FvfJ4Mai9LsGhDgd8qYdds0bY77VzYd5iuB+v5rwQQ==}
-
-  geist@1.10.0:
-    resolution: {integrity: sha512-se//HRh8eqvCv5jtWppNgmtAegg9tDHEfLJJcd7uJTDD0PLNwD3HcLQISGXzksmKGEEqSOK2mAxU3foHLI1fjQ==}
-    peerDependencies:
-      next: '>=13.2.0'
-    peerDependenciesMeta:
-      next:
-        optional: true
 
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
@@ -3854,6 +3887,9 @@ packages:
 
   magic-string@1.5.3:
     resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+
+  mdn-data@2.38.1:
+    resolution: {integrity: sha512-Szm3orFLXzfE0+i+lTqxl37von6JY7Du5PRj7Lw6ScS4NiLVK5565eWJ9JkpImJ26OWkXXgX6r4Q51SZYcLHCw==}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -4394,11 +4430,24 @@ packages:
     resolution: {integrity: sha512-1tB5mhVo7U+ETBKNf92xT4hrQa3pm0MZ0PQvuDnWgAAGHDsfp4lPSpiS6psrSiet87wyGPh9ft6wmhOMQ0hDiw==}
     engines: {node: '>=14.16'}
 
+  synckit@0.12.6:
+    resolution: {integrity: sha512-Z1YecCftKMEqT0teqsrVHY7NmPbpzf9kS5Jtxg+iVsCvf7QEXAZV26kEeiH5XWx4bmUwnHyN3mBEy8IDTq7h8g==}
+    engines: {node: ^14.18.0 || >=16.0.0}
+
   systeminformation@5.33.39:
     resolution: {integrity: sha512-et2xIDgGfgkTCwZZdeBHOPb2B/Aqbv+6B6gLkngafJQ/VqiuNjlIX6HlcHhDWRN1Vt0iLnij/+TS3AHmsjQ19Q==}
     engines: {node: '>=10.0.0'}
     os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
     hasBin: true
+
+  tailwind-csstree@0.3.3:
+    resolution: {integrity: sha512-je9J5UYRsTJqAjYrIBMMlge8T/rreRd44pJxgG5Zx/zeo4kAC/liUKqzztRZrGlYRJLvIf2Cb1DVJMTXSzEShA==}
+    engines: {node: '>=18.18'}
+    peerDependencies:
+      '@eslint/css': '>=1.0.0'
+    peerDependenciesMeta:
+      '@eslint/css':
+        optional: true
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -5311,6 +5360,11 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
+  '@eslint/css-tree@4.1.5':
+    dependencies:
+      mdn-data: 2.38.1
+      source-map-js: 1.3.0
+
   '@eslint/object-schema@3.0.5': {}
 
   '@eslint/plugin-kit@0.7.3':
@@ -5892,6 +5946,8 @@ snapshots:
 
   '@oxlint/plugins@1.99.0': {}
 
+  '@pkgr/core@0.3.6': {}
+
   '@playwright/test@1.66.1':
     dependencies:
       playwright: 1.66.1
@@ -5946,6 +6002,17 @@ snapshots:
     optional: true
 
   '@rolldown/binding-win32-x64-msvc@1.5.1':
+    optional: true
+
+  '@rolldown/plugin-babel@0.3.2(@babel/core@7.29.21)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1)':
+    dependencies:
+      '@babel/core': 7.29.21
+      artichokie: 0.4.6
+      picomatch: 4.0.7
+      rolldown: 1.5.1
+    optionalDependencies:
+      '@babel/runtime': 8.1.8
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
     optional: true
 
   '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1)':
@@ -6578,6 +6645,18 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
+  '@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@7.1.2))':
+    dependencies:
+      valibot: 1.6.0(typescript@7.1.2)
+
+  '@vitejs/plugin-react@6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.21)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
+    optionalDependencies:
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.21)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1)
+      babel-plugin-react-compiler: 1.0.0
+
   '@vitejs/plugin-react@6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(rolldown@1.5.1))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
@@ -7007,6 +7086,23 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
+  eslint-plugin-better-tailwindcss@4.12.0(eslint@10.17.0(jiti@2.7.0))(oxlint@1.99.0(vite-plus@1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)))(tailwindcss@4.3.5)(typescript@7.1.2):
+    dependencies:
+      '@eslint/css-tree': 4.1.5
+      '@valibot/to-json-schema': 1.8.1(valibot@1.6.0(typescript@7.1.2))
+      enhanced-resolve: 5.27.3
+      jiti: 2.7.0
+      synckit: 0.12.6
+      tailwind-csstree: 0.3.3
+      tailwindcss: 4.3.5
+      valibot: 1.6.0(typescript@7.1.2)
+    optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)
+      oxlint: 1.99.0(vite-plus@1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@eslint/css'
+      - typescript
+
   eslint-scope@9.1.3:
     dependencies:
       '@types/estree': 1.0.11
@@ -7185,8 +7281,6 @@ snapshots:
     optional: true
 
   fuzzysort@3.1.0: {}
-
-  geist@1.10.0: {}
 
   gensync@1.0.0-beta.2: {}
 
@@ -7453,6 +7547,8 @@ snapshots:
   magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  mdn-data@2.38.1: {}
 
   merge-stream@2.0.0: {}
 
@@ -8053,7 +8149,13 @@ snapshots:
 
   strip-json-comments@5.0.3: {}
 
+  synckit@0.12.6:
+    dependencies:
+      '@pkgr/core': 0.3.6
+
   systeminformation@5.33.39: {}
+
+  tailwind-csstree@0.3.3: {}
 
   tailwindcss@4.3.5: {}
 

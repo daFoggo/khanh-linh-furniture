@@ -6,8 +6,6 @@ const openFunctions: Record<string, string> = {
   getCurrentUser: "tells a guest that nobody is signed in",
   getSidebarOpen: "reads a setting of this browser",
   getSignedInUser: "sends a guest to the sign-in by itself",
-  getTheme: "reads a setting of this browser",
-  saveTheme: "writes a setting of this browser",
   signIn: "the sign-in itself",
   signOut: "must work after the session has ended",
 }

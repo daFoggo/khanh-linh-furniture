@@ -4,14 +4,14 @@
 apps/web/          the site, with the sign-in pages
 apps/dashboard/    a second app under /dashboard, see apps.md
 packages/          code shared between apps
-  ui/              components, theme and fonts
+  ui/              components, tokens and the font, see ui.md
+    gallery/       a page with every token and component, and its tests
   auth/            the session of each request and the guards of server functions
   db/              the tables, accounts, saving, prices and photos, see database.md
   core/            what every app needs, one folder for each subject
     errors/        the error the apps share, its pages, its report
     form/          the form hook, its fields and the texts of failures
     request/       the way in and out: middleware and log
-    theme/         the theme, laid out like a feature
     components/    parts that need the router, with their texts as props
     messages/      the texts that both apps show, beside src/
   typescript-config/  the base tsconfig
@@ -72,7 +72,7 @@ routes  ->  features  ->  components, lib  ->  packages/*
 
 Packages go one way too: `packages/auth` may import `packages/core` and `packages/db`, never the other way round. `packages/ui` never imports `packages/core`: it holds the look and no text.
 
-The import path of a package is its folder path without `.server`: `@workspace/core/theme/queries` is `packages/core/src/theme/queries.ts`.
+The import path of a package is its folder path without `.server`: `@workspace/core/errors/api-error` is `packages/core/src/errors/api-error.ts`.
 
 `lib/` holds shared code; name its server-only files `<name>.server.ts`. A feature never imports another feature. When a page needs two, combine them in the route. Use relative imports inside a feature and `@/` outside it.
 

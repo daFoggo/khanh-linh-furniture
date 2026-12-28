@@ -81,21 +81,19 @@ const leaveOut = (name: string) =>
 
 test("a component that an app reaches, also through another package, is found", () => {
   expect(wronglyLeftOut("apps/web", leaveOut("button"))).toHaveLength(1)
-  expect(wronglyLeftOut("apps/web", leaveOut("toggle"))).toHaveLength(1)
+  expect(wronglyLeftOut("apps/web", leaveOut("spinner"))).toHaveLength(1)
   expect(wronglyLeftOut("apps/web", leaveOut("sidebar"))).toEqual([])
 })
 
-test("only the shared theme and the entry of each app hold CSS", () => {
+test("only the shared theme, each app and the gallery hold CSS", () => {
   const files = globSync("{apps,packages}/**/*.css", {
     exclude: (path) =>
-      /(?:^|[\\/])(?:node_modules|dist|dist_keycloak|\.output|test-results)$/.test(
-        path
-      ),
+      /(?:^|[\\/])(?:node_modules|dist|\.output|test-results)$/.test(path),
   }).map(slashes)
   expect(files.toSorted()).toEqual([
     "apps/dashboard/src/styles.css",
-    "apps/keycloak-theme/src/index.css",
     "apps/web/src/styles.css",
+    "packages/ui/gallery/styles.css",
     "packages/ui/src/styles/globals.css",
   ])
 })

@@ -1,14 +1,12 @@
 const style = `
-:root { color-scheme: light dark }
-.light { color-scheme: light }
-.dark { color-scheme: dark }
+:root { color-scheme: light }
 body {
   margin: 0 auto;
   max-width: 96rem;
   padding: 4rem 1rem 1rem;
-  background: light-dark(oklch(0.991 0 0), oklch(0.173 0 0));
-  color: light-dark(oklch(0.205 0 0), oklch(0.965 0 0));
-  font: 1rem/1.5 sans-serif;
+  background: #fff;
+  color: oklch(21% 0.006 285.885);
+  font: 1rem/1.5 system-ui, sans-serif;
 }
 h1, p { margin: 0; font: inherit }
 a { margin-inline-end: 1rem; color: inherit }
@@ -31,21 +29,17 @@ export const wantsPage = ({ headers }: Request) =>
 
 export function errorPage({
   status,
-  request,
   requestId,
   locale,
   homeHref,
   texts,
 }: {
   status: number
-  request: Request
   requestId?: string
   locale: string
   homeHref: string
   texts: ErrorPageTexts
 }) {
-  const cookies = request.headers.get("Cookie") ?? ""
-  const theme = /(?:^|; *)theme=(light|dark)(?:;|$)/.exec(cookies)?.[1]
   const nonce = btoa(crypto.randomUUID())
   let title = texts.title
   let text = texts.text
@@ -63,7 +57,7 @@ export function errorPage({
 
   return new Response(
     `<!doctype html>
-<html lang="${locale}"${theme ? ` class="${theme}"` : ""}>
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

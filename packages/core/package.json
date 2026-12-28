@@ -20,12 +20,7 @@
     "./request/server-entry": "./src/request/server-entry.server.ts",
     "./request/server-fn-fetch": "./src/request/server-fn-fetch.ts",
     "./request/start-handler": "./src/request/start-handler.server.ts",
-    "./request/url-patterns": "./src/request/url-patterns.ts",
-    "./theme/components/*": "./src/theme/components/*.tsx",
-    "./theme/functions": "./src/theme/functions.ts",
-    "./theme/queries": "./src/theme/queries.ts",
-    "./theme/schemas": "./src/theme/schemas.ts",
-    "./theme/server": "./src/theme/theme.server.ts"
+    "./request/url-patterns": "./src/request/url-patterns.ts"
   },
   "scripts": {
     "test": "vp test run"

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { findTooWide, setLargeText } from "./helpers/large-text"
+import { findTooWide, setLargeText } from "../../../tooling/large-text"
 import { accountMenu, openAs, signIn, vietnamese } from "./helpers/sign-in"
 
 const languages = [
@@ -91,13 +91,11 @@ for (const width of [768, 1024, 1280, 1440]) {
 const menuTexts = {
   "": {
     toggle: "Show or hide the menu",
-    dark: "Dark",
     account: /^Account menu/,
     signOut: "Sign out",
   },
   "/vi": {
     toggle: "Ẩn hoặc hiện menu",
-    dark: "Tối",
     account: /^Menu tài khoản/,
     signOut: "Đăng xuất",
   },
@@ -136,21 +134,12 @@ for (const prefix of ["", "/vi"] as const) {
       const open = page.getByRole("button", { name: texts.toggle })
       await open.click()
       await expect(menu).toBeInViewport({ ratio: 1 })
-      for (const theme of await menu
-        .getByRole("group")
-        .getByRole("button")
-        .all()) {
-        // oxlint-disable-next-line no-await-in-loop -- one after the other
-        await expect(theme).toBeInViewport({ ratio: 1 })
-      }
       const close = menu.getByRole("button", { name: texts.toggle })
       await expect(close).toBeInViewport({ ratio: 1 })
       await close.click()
       await expect(menu).toBeHidden()
 
       await open.click()
-      await menu.getByRole("button", { name: texts.dark }).click()
-      await expect(page.locator("html")).toHaveClass(/dark/)
       await menu.getByRole("button", { name: texts.account }).click()
       await expect(page.getByRole("menu")).toBeInViewport({ ratio: 1 })
       await expectFits("the account menu")

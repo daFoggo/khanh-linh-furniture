@@ -1,4 +1,4 @@
-# Languages, theme and search engines
+# Languages and search engines
 
 ## Write text
 
@@ -47,12 +47,6 @@ export const Route = createFileRoute("/pricing")({
 `publicPage` adds the canonical link, one `hreflang` link for each language and the Open Graph tags. Add the same path to `paths` in `routes/sitemap[.]xml.ts`. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
 
 `robots.txt` blocks nothing: a crawler has to open a page to read its `noindex`.
-
-## Theme
-
-The `theme` cookie holds the choice. The server renders `class="light"` or `class="dark"` on `<html>`, so the first paint is right without a script. System sets no class, and CSS follows the OS.
-
-Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cover System. After `shadcn apply`, move the `.dark` block that it adds to `globals.css` into `@variant dark`. Otherwise System keeps the old dark colors, and `e2e/theme.spec.ts` fails.
 
 ## Add a language
 

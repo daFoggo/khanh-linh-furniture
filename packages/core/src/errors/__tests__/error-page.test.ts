@@ -34,13 +34,11 @@ const open = (path: string, headers: Record<string, string> = {}) =>
 const read = (
   path: string,
   status = 500,
-  headers: Record<string, string> = {},
   locale: "en" | "vi" = path.startsWith("/vi/") ? "vi" : "en",
   homeHref = locale === "vi" ? "/vi/" : "/"
 ) =>
   errorPage({
     status,
-    request: open(path, headers),
     locale,
     homeHref,
     texts: messages[locale],
@@ -55,7 +53,6 @@ test("only a request that accepts HTML gets a page", () => {
 test("has its own policy, is not kept and names the request", () => {
   const { status, headers } = errorPage({
     status: 500,
-    request: open("/"),
     requestId: "one",
     locale: "en",
     homeHref: "/",
@@ -94,7 +91,6 @@ test("shows a reference only when there is one", async () => {
   expect(await read("/a")).not.toContain("Reference")
   const page = errorPage({
     status: 500,
-    request: open("/"),
     requestId: "one",
     locale: "en",
     homeHref: "/",
@@ -103,31 +99,20 @@ test("shows a reference only when there is one", async () => {
   expect(await page.text()).toContain("Reference: <code>one</code>")
 })
 
-test("no part of the address gets into the page", async () => {
-  const html = await read(`//evil.test/"><script>alert(1)</script>?q=evil`)
-  expect(html).not.toMatch(/evil|<script/)
-})
-
-test.each([
-  ["theme=dark", ' class="dark"'],
-  ["a=b; theme=light", ' class="light"'],
-  ["theme=system", ""],
-  ["other-theme=dark", ""],
-  ['theme="><b>', ""],
-])("the cookie %s decides the theme", async (Cookie, attribute) => {
-  expect(await read("/", 500, { Cookie })).toContain(
-    `<html lang="en"${attribute}>`
-  )
-})
-
 test("has the colors of the app", async () => {
   const html = await read("/")
   const css = await readFile("../ui/src/styles/globals.css", "utf8")
-  for (const name of ["background", "foreground"]) {
-    const values = [...css.matchAll(new RegExp(` --${name}: (.+);`, "g"))].map(
-      ([, value]) => value
-    )
-    expect(values).toHaveLength(2)
-    expect(html).toContain(`light-dark(${values.join(", ")})`)
+  const palette = await readFile(
+    "../ui/node_modules/tailwindcss/theme.css",
+    "utf8"
+  )
+  for (const [name, property] of [
+    ["background", "background"],
+    ["foreground", "color"],
+  ]) {
+    const role = new RegExp(` --${name}: var\\((.+)\\);`).exec(css)?.[1]
+    const value = new RegExp(` ${role}: (.+);`).exec(palette)?.[1]
+    expect(value).toBeTruthy()
+    expect(html).toContain(`  ${property}: ${value};`)
   }
 })

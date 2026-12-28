@@ -33,7 +33,6 @@ Update a row when a change adds or alters a feature.
 | Feature | Where | What to check |
 | --- | --- | --- |
 | Landing | `/` | a guest gets "Sign in"; signed in, "Open dashboard" and "Sign out" |
-| Theme | landing, sign-in, sidebar | the choice survives a reload and holds in both apps; System follows the OS; no flash |
 | Language | landing, sign-in, sidebar | the same page at `/vi/…` or `/dashboard/vi/…`, all text and `<html lang>` change; sign-in returns in that language |
 | Search engines | `/`, `/vi/`, `/sitemap.xml`, `/robots.txt` | canonical and `hreflang` use `APP_URL`; `/login` is `noindex` |
 | Not found | any unknown URL | status 404, heading "Page not found", link home |
@@ -52,7 +51,7 @@ Update a row when a change adds or alters a feature.
 | No connection | go offline, open a page you have not opened yet from the sidebar | "Could not reach the service" has the focus and is the title of the tab; "Try again" recovers |
 | Failed write | offline, change your password | the message stands at the form, the text stays, no toast says that it worked |
 | Health | `/api/health` | 200, `{"ok":true}` |
-| Malformed URL | `/%` and `/vi/%`, a production build only | status 400, a page in the language of the URL and the theme of the cookie |
+| Malformed URL | `/%` and `/vi/%`, a production build only | status 400, a page in the language of the URL |
 
 ## Report
 

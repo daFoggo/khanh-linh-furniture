@@ -36,6 +36,7 @@ Vẻ ngoài không đổi.
 - Test that proves it: `utils.test.ts` với `cn("text-title text-primary")` đỏ trước khi có `cn-tables.ts`; `lint-classes.test.ts` với `bg-nope` đỏ trước khi thêm luật; `tokens.test.ts` cho từng cặp màu, gồm rê và nhấn; e2e mở trang với máy đang bật giao diện tối và với cookie `theme=dark` cũ; `lint-boundaries.test.ts` đỏ khi `packages/ui` import `@workspace/core`; CI có một lượt `gallery.spec.ts` trên WebKit.
 - Measure: chữ đầu tiên hiện sau bao lâu khi có và không tải trước phông, mạng 4G giả lập, năm lần mỗi cách. Ghi số vào `review.md`, giữ cách nhanh hơn, sửa câu tương ứng trong `docs/ui.md`.
 - Đóng ui-flow: có, trang đăng nhập và khung dashboard. Skill audit: `better-colors`, `better-typography`.
+- Khi dựng: 17 tệp vi phạm `no-raw-values` nay còn 0, nên luật bật cho cả `packages/ui`, không cần danh sách miễn. Luật class chỉ chạy trên `.tsx`, và bỏ qua `apps/keycloak-theme` vì nó sắp bị xóa. `control-*` là tên có sẵn cho `min-height`, còn góc là `rounded-control`. Hàm phóng chữ của e2e chuyển sang `tooling/large-text.ts` để hai app thử dùng chung. Test màu trên trang thật so từng phần tử, không so ảnh: hai ảnh giống nhau vẫn khác vài điểm ảnh. Hai dòng của `docs/product/design-system.md` (màu, ngôn ngữ) sửa sớm vì đã sai.
 - Standards: `docs/ui.md`; `docs/language-and-search.md`; `docs/standards.md`.
 
 ### 3. Nút và mật độ

@@ -5,7 +5,6 @@ import { Page } from "@workspace/ui/components/page"
 import type { ReactNode } from "react"
 
 import { LanguageSwitch } from "./language-switch"
-import { ThemeSwitch } from "./theme-switch"
 
 export function EntryPage({
   back,
@@ -30,7 +29,6 @@ export function EntryPage({
         </Card>
         <FrameFooter>
           <LanguageSwitch />
-          <ThemeSwitch />
         </FrameFooter>
       </Frame>
     </Page>

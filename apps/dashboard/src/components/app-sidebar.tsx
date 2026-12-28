@@ -20,7 +20,6 @@ import {
 import type { ReactElement, ReactNode } from "react"
 
 import { LanguageSwitch } from "@/components/language-switch"
-import { ThemeSwitch } from "@/components/theme-switch"
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
 
@@ -101,7 +100,6 @@ export function AppSidebar({
       <SidebarFooter>
         <div className="flex flex-wrap-reverse justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
           <LanguageSwitch />
-          <ThemeSwitch />
         </div>
         {children}
       </SidebarFooter>
