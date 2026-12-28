@@ -5,7 +5,7 @@ import { IconLock } from "@tabler/icons-react"
 
 /* The text names the state and the mark repeats it, so nobody needs the color. */
 const statusVariants = cva(
-  "inline-flex items-center gap-2 font-normal text-muted-foreground before:size-2 before:shrink-0 before:rounded-full",
+  "flex w-fit items-center gap-2 font-normal text-muted-foreground before:size-2 before:shrink-0 before:rounded-full",
   {
     variants: {
       variant: {

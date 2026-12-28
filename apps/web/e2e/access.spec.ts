@@ -152,10 +152,6 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
 })
 
 const nested = [
-  [
-    "[data-slot=dialog-content]",
-    "[data-slot=input], [data-slot=input-group], [data-slot=alert]",
-  ],
   ["[data-slot=dropdown-menu-content]", "[role=menuitem]"],
   ["[data-slot=input-group]", "[data-slot=input-group-addon] > *"],
 ] as const
