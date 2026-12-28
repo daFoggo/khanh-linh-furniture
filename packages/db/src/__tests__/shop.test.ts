@@ -14,6 +14,7 @@ import {
   room,
   roomProduct,
   showroom,
+  variant,
 } from "../schema.server.ts"
 import {
   listCategories,
@@ -26,7 +27,7 @@ import {
   readRoom,
   readShopProduct,
 } from "../shop.server.ts"
-import type { ShopFilter } from "../shop.ts"
+import { pickVariant, type ShopFilter } from "../shop.ts"
 import { sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -370,21 +371,48 @@ test("a product without colours has a price, a photo and no colour filter", asyn
   expect(hues).toEqual([])
 })
 
-test("a colour or a size without a variant is not shown", async () => {
-  const { id } = await addCategory()
+test("a colour or a size without a variant is not shown, found, counted or pictured", async () => {
+  const { id, slug } = await addCategory()
+  const lilac = { name: "Tửlam", hex: "#8080c0", hue: "xanh" } as const
   await add(id, {
     ...twoColours([2 * million, inStock], [2 * million, inStock]),
+    name: "Xôpha",
     slug: "thieu-phien-ban",
-    sizes: [...oneSize, { name: "2m", width: 200, depth: 80, height: 75 }],
+    colours: [lilac, black],
+    sizes: [{ name: "2m", width: 200, depth: 80, height: 75 }, ...oneSize],
     variants: [
       { colour: "Đen", size: "1m6", price: 2 * million, stock: inStock },
     ],
+    photos: [mainPhoto("Tửlam", "a"), mainPhoto("Đen", "b")],
   })
-  expect(await readShopProduct(db, "thieu-phien-ban", now)).toMatchObject({
+  const page = await readShopProduct(db, "thieu-phien-ban", now)
+  expect(page).toMatchObject({
     colours: [{ name: "Đen" }],
     sizes: [{ name: "1m6" }],
     photo: { id: photoId("b") },
   })
+  expect(page?.photos.map((item) => item.id)).toEqual([photoId("b")])
+  expect(await names({ q: "xôpha tửlam" })).toEqual([])
+  expect(await names({ q: "tulam" })).toEqual([])
+  expect(await names({ q: "xôpha đen" })).toEqual(["Xôpha"])
+  expect((await list({ category: slug })).hues).toEqual([
+    { hue: "den", count: 1 },
+  ])
+  const shown = (await listCategories(db)).find((item) => item.slug === slug)
+  expect(shown?.photo?.id).toBe(photoId("b"))
+})
+
+test("a first colour without a photo shows the same photo on the card and the page", async () => {
+  const { id, slug } = await addCategory()
+  await add(id, {
+    ...twoColours([2 * million, inStock], [2 * million, inStock]),
+    slug: "mau-dau-khong-anh",
+    photos: [mainPhoto("Đen", "b")],
+  })
+  const [card] = (await list({ category: slug })).items
+  const page = await readShopProduct(db, "mau-dau-khong-anh", now)
+  expect(card?.photo?.id).toBe(photoId("b"))
+  expect(page && pickVariant(page, {}).photos).toEqual([card?.photo])
 })
 
 test("a promotion runs by the days of Vietnam, on the card and on the page alike", async () => {
@@ -503,6 +531,34 @@ test("a page has 24 products, and one past the end is empty with the right total
   )
 })
 
+test("an odd page is the first page, or an empty one", async () => {
+  const { id, slug } = await addCategory()
+  await add(id, bare("Một", million))
+  const totals = async (page: number) => {
+    const { items, total } = await list({ category: slug, page })
+    return [items.length, total]
+  }
+  expect(await Promise.all([0, -1, -1e300, 0.5, 1.5, NaN].map(totals))).toEqual(
+    Array.from({ length: 6 }, () => [1, 1])
+  )
+  expect(await Promise.all([2.5, 2 ** 53, Infinity].map(totals))).toEqual(
+    Array.from({ length: 3 }, () => [0, 1])
+  )
+})
+
+test("an address or a number that cannot exist finds nothing", async () => {
+  const { id, slug } = await addCategory()
+  const real = await add(id, bare("Có thật", million))
+  const odd = [0, -1, 1.5, NaN, Infinity, 2 ** 31, 1e300]
+  const cards = await listProductsById(db, [...odd, real], now)
+  expect(cards.map((card) => card.id)).toEqual([real])
+  const strange = "a\0b"
+  expect(await readShopProduct(db, strange, now)).toBeUndefined()
+  expect(await readRoom(db, strange, now)).toBeUndefined()
+  expect((await list({ category: strange })).total).toBe(0)
+  expect((await list({ category: slug, price: { from: NaN } })).total).toBe(0)
+})
+
 test("odd numbers in a filter are an empty answer, not a failure", async () => {
   const { slug } = await addCategory()
   await Promise.all(
@@ -615,6 +671,21 @@ test("a room has what is in its photo, a sum, and more; no name means the first"
   })
   expect(found?.products.map((card) => card.id)).toEqual([lamp, table])
   expect(found?.more.map((card) => card.id)).toEqual([extra])
+  await db
+    .update(variant)
+    .set({ stock: "sold-out" })
+    .where(eq(variant.productId, lamp))
+  const withoutLamp = await readRoom(db, slug, now)
+  expect(withoutLamp).toMatchObject({ total: 3 * million, isFrom: false })
+  expect(withoutLamp?.products.map((card) => card.id)).toEqual([lamp, table])
+  await db
+    .update(variant)
+    .set({ stock: "sold-out" })
+    .where(eq(variant.productId, table))
+  expect(await readRoom(db, slug, now)).toMatchObject({
+    total: null,
+    isFrom: false,
+  })
   expect((await listRooms(db))[0]).toMatchObject({ slug, name: "Phòng khách" })
   expect(await readRoom(db, "khong-co", now)).toBeUndefined()
 })

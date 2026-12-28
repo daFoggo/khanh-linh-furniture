@@ -28,7 +28,7 @@ Ngoài phạm vi: bài viết (chặng 7), màn sửa ở dashboard (chặng 4, 
 9. Lọc một màu, một khoảng giá; sắp theo nổi bật, giá thấp trước, giá cao trước; tất cả nằm trên địa chỉ, tải lại và Back ra đúng chỗ. Món chỉ hiện khi một phiên bản còn bán khớp cùng lúc mọi bộ lọc, và giá trên thẻ chỉ tính các phiên bản đó; phiên bản tạm hết chỉ được tính khi cả món tạm hết. Nổi bật là thứ tự loại hàng rồi thứ tự món; đang lọc màu thì món có ảnh chính đúng màu đứng trước; món tạm hết đứng cuối ở mọi cách sắp. Lựa chọn dẫn tới danh sách trống thì khóa, trừ lựa chọn đang bật. Giá trị lạ trên địa chỉ thì bỏ qua, không báo lỗi. Đổi bộ lọc thì về trang 1. Proved by: test hàm đọc với món có phiên bản đen 6 triệu và trắng 4 triệu, và với đen tạm hết, trắng còn; e2e.
 10. Khoảng giá chia theo hàng đang có, 2 đến 4 khoảng tròn số, khoảng nào cũng có món; giá không chia được thành 2 khoảng thì không có bộ lọc giá. Khoảng tính cả đầu dưới, không tính đầu trên. Địa chỉ mang một khoảng đúng dạng nhưng nay không còn trong danh sách khoảng thì vẫn được lọc, và hiện thành một lựa chọn đang bật để bỏ được. Danh sách trước khi lọc có dưới 5 món thì không hiện bộ lọc. Proved by: test hàm.
 11. Thẻ ghi "Từ" khi giá các phiên bản chưa hết hàng khác nhau; giá cũ và giá mới thuộc cùng một phiên bản. Món hết mọi phiên bản ghi "Tạm hết" và vẫn mở được. Proved by: test hàm đọc.
-12. Tìm theo tên, loại, chất liệu, màu, mã món; gõ không dấu vẫn ra; gõ có dấu thì đúng dấu ("đèn" không ra đồ màu đen); gõ dở từ cuối vẫn ra; khớp ở tên đứng trước. Hiểu khoảng giá trong câu, tính cả hai đầu ("ghế dưới 5 triệu", "từ 5 đến 10tr"), và các từ khách hay gọi khác ("sa lông" là sofa). Không ra gì thì có gợi ý và món bán chạy. Proved by: test với bảng câu tìm; e2e.
+12. Tìm theo tên, loại, chất liệu, màu, mã món; gõ không dấu vẫn ra; gõ có dấu thì đúng dấu ("đèn" không ra đồ màu đen); gõ dở từ cuối vẫn ra; khớp ở tên đứng trước. Hiểu khoảng giá trong câu, tính cả hai đầu ("ghế dưới 5 triệu", "từ 5 đến 10tr", "giá từ 500 đến 2 triệu", "dưới 2tr5", "5.000.000 trở lên"); khoảng giá vô lý thì coi như không có, và các từ khách hay gọi khác ("sa lông" là sofa). Không ra gì thì có gợi ý và món bán chạy. Proved by: test với bảng câu tìm; e2e.
 13. Hộp tìm kiếm hiện sáu món đầu khi gõ; Enter sang trang kết quả đủ, có lọc và sắp xếp. Kết quả về muộn của câu cũ không đè kết quả mới. Proved by: e2e giữ câu trả lời đầu lại.
 14. Lưu món nằm trên trình duyệt của khách, nhớ cả màu đang xem; các tab cập nhật theo nhau. Trang Đã lưu hiện giá mới nhất, thêm dòng kích thước, bỏ lưu có Hoàn tác. Món đã ẩn thì không hiện, và hiện lại khi shop cho hiện lại. Số trên đầu trang là số món đang hiện ở lần mở trang Đã lưu gần nhất cộng món lưu thêm từ đó, nên các trang khác không phải hỏi máy chủ. Trình duyệt chặn lưu trữ thì nút vẫn chạy trong lần mở đó. Proved by: e2e hai tab, tải lại, ẩn món.
 
@@ -42,7 +42,7 @@ Ngoài phạm vi: bài viết (chặng 7), màn sửa ở dashboard (chặng 4, 
 ### Trang chủ, phòng, hỗ trợ
 
 19. Trang chủ theo prototype: mở đầu, hàng loại, bán chạy, giảm giá, theo phòng, trước khi đặt. Khối nào không có dữ liệu thì biến mất cùng tiêu đề của nó. Proved by: e2e với database không có đợt giảm giá, không có phòng.
-20. Theo phòng: ảnh phòng, các món trong ảnh, tổng giá ("Từ" khi có món nhiều giá), món gợi ý thêm. `/theo-phong` hiện phòng đầu tiên. Phòng đã ẩn trả 404. Proved by: e2e.
+20. Theo phòng: ảnh phòng, các món trong ảnh, tổng giá của những món còn bán ("Từ" khi trong đó có món nhiều giá; món tạm hết vẫn hiện nhưng không cộng; tạm hết cả thì không có tổng), món gợi ý thêm. `/theo-phong` hiện phòng đầu tiên. Phòng đã ẩn trả 404. Proved by: e2e.
 21. Hỗ trợ: giao hàng, bảo hành, đổi trả, hỏi đáp, showroom, người bán, chính sách riêng tư, khiếu nại. Mọi con số lấy từ cài đặt, các dấu `{coc}`… trong câu trả lời được thay. Câu hỏi đã ẩn và showroom đã ẩn không ra trang khách. Showroom ghi đang mở, đang đóng, hoặc "Hôm nay lễ, nhắn shop trước khi ghé" khi là ngày nghỉ trong cài đặt; Chủ nhật vẫn mở. Proved by: e2e đổi số ngày đổi trả rồi thấy đổi ở trang món và hỗ trợ; test hàm giờ mở cửa.
 
 ## Design
@@ -67,7 +67,7 @@ Ngoài phạm vi: bài viết (chặng 7), màn sửa ở dashboard (chặng 4, 
 
 **Trang món cho máy đọc.** Tiêu đề, mô tả, ảnh chia sẻ và dữ liệu cấu trúc đi qua `publicPage` đang có trong `apps/web/src/lib/seo.ts`.
 
-**Lời văn.** Web không nhận đặt hàng, nên không có chữ "đặt hàng", "giỏ", "đơn của bạn": tiền cọc ghi "Khi chốt đơn qua Zalo, cọc 30%". Khối giảm giá không ghi "cuối năm". Luật này cho chữ của mã và của dữ liệu mẫu: lệnh nhập bỏ câu "Lúc đặt có ô ghi chú cho đội giao". Chữ shop tự viết thì shop chịu.
+**Lời văn.** Web không nhận đặt hàng, nên không có chữ "đặt hàng", "giỏ", "đơn của bạn": tiền cọc ghi "Khi chốt đơn qua Zalo, cọc 30%". Khối giảm giá không ghi "cuối năm". Luật này cho chữ của mã và của dữ liệu mẫu: lệnh nhập bỏ câu "Lúc đặt có ô ghi chú cho đội giao" và đổi "số điện thoại đặt hàng" thành "số điện thoại lúc đặt". Chữ shop tự viết thì shop chịu.
 
 **Lối vào của nhân viên.** Trang khách không có nút đăng nhập và không đọc phiên. Nhân viên vào `/dashboard`, chưa đăng nhập thì được đưa tới `/login`, đăng nhập xong về `/dashboard`.
 

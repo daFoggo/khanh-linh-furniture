@@ -59,9 +59,9 @@ Then repeat [Start](#start) from `migrate`.
 `packages/db/src/shop.server.ts` (`@workspace/db/shop-reader`) is the only way a page for visitors reads goods. `readProduct` and `listFaqs` are for the dashboard: they also give drafts and hidden rows.
 
 - Every read of products uses the one condition `isShown`: published and not hidden. A new read starts from it, and gets a case in the test "a draft or a hidden product shows nowhere" in `packages/db/src/__tests__/shop.test.ts`.
-- `offers` holds the variants that count, with their price after the discount. While one variant is for sale, sold-out ones count for no price and no filter. A card, a filter and a product page take their price from the same `salePrice`.
+- `offers` holds the variants that count, with their price after the discount. While one variant is for sale, sold-out ones count for no price and no filter. A card, a filter and a product page take their price from the same `salePrice`, and their main photo from the same `mainPhoto`. A colour without a variant is left out everywhere, in the search and with its photos too.
 - `now` is a parameter of everything that depends on the day.
-- A product stays in a search only when it has every word. `parseSearch` takes the price and the sale out of the sentence. A typed accent has to fit, unless nothing fits; the last word may be the start of a word. The rank is: whole words, then the name, the category, the material and the colours.
+- A product stays in a search only when it has every word. `parseSearch` takes the price and the sale out of the sentence; each spelling of a price is a line in `packages/db/src/__tests__/search.test.ts`, and a range that makes no sense is dropped, not turned around. A typed accent has to fit, unless nothing fits; the last word may be the start of a word. The rank is: whole words, then the name, the category, the material and the colours.
 - What the browser needs too is in `@workspace/db/shop`, `@workspace/db/search` and `@workspace/db/opening`, without the database.
 
 `packages/db/src/__tests__/shop-speed.test.ts` measures the reads with 1,000 products, after all other tests of the package. It tries again when the machine is busy, and shows the query plan when a read stays above 100 ms. The text for the search is made in each query; store it in a column when that test gets near its limit.
