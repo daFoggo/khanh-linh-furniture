@@ -1,4 +1,3 @@
-import { FieldGroup } from "@workspace/ui/components/field"
 import type { ReactNode } from "react"
 
 import { useAppForm } from "@/components/form"
@@ -27,12 +26,10 @@ export function ConfirmDialog({
     <WorkDialog title={title} text={text} isBusy={isBusy} onClose={onClose}>
       <form.AppForm>
         <form.Form>
-          <FieldGroup>
-            {error}
-            <WorkDialogFooter isBusy={isBusy}>
-              <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
-            </WorkDialogFooter>
-          </FieldGroup>
+          {error}
+          <WorkDialogFooter isBusy={isBusy}>
+            <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
+          </WorkDialogFooter>
         </form.Form>
       </form.AppForm>
     </WorkDialog>

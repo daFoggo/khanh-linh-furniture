@@ -12,6 +12,7 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -33,6 +34,7 @@ import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -61,24 +63,30 @@ function LayerDialog({
       <DialogTrigger render={<Button variant="outline" data-opens="dialog" />}>
         {name}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent closeLabel={isLong ? "Đóng" : undefined}>
         <DialogHeader>
           <DialogTitle>
             {isLong
               ? "Lịch sử của “Cầu thang hẹp, không có thang máy thì sao?”"
               : "Sửa món"}
           </DialogTitle>
-          <DialogDescription>Khách thấy chữ này trên web.</DialogDescription>
+          {!isLong && (
+            <DialogDescription>Khách thấy chữ này trên web.</DialogDescription>
+          )}
         </DialogHeader>
-        <Field>
-          <FieldLabel htmlFor={id}>Tên món</FieldLabel>
-          <Input id={id} defaultValue="Ghế bành Đêm" />
-        </Field>
-        {isLong && lines.map((line) => <p key={line}>{line}</p>)}
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Hủy</DialogClose>
-          <Button>Lưu</Button>
-        </DialogFooter>
+        <form>
+          <DialogBody>
+            <Field>
+              <FieldLabel htmlFor={id}>Tên món</FieldLabel>
+              <Input id={id} defaultValue="Ghế bành Đêm" />
+            </Field>
+            {isLong && lines.map((line) => <p key={line}>{line}</p>)}
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Hủy</DialogClose>
+            <Button type="submit">Lưu</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )
@@ -114,11 +122,16 @@ function LayerSheet() {
       <SheetTrigger render={<Button variant="outline" data-opens="dialog" />}>
         Mở bảng trượt
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent closeLabel="Đóng">
         <SheetHeader>
           <SheetTitle>Lọc món</SheetTitle>
           <SheetDescription>Chọn xong thì danh sách đổi.</SheetDescription>
         </SheetHeader>
+        <SheetBody>
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </SheetBody>
       </SheetContent>
     </Sheet>
   )

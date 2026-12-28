@@ -11,6 +11,8 @@ const buttonGroupVariants = cva(
         spaced: "flex flex-wrap items-center gap-2",
         /* One part for the way back, two for the main action. */
         footer: "grid grid-cols-[1fr_2fr] gap-3 *:px-3 *:only:col-span-full",
+        dialog:
+          "grid shrink-0 grid-cols-[1fr_2fr] gap-3 *:only:col-span-full max-sm:*:px-3 sm:flex sm:justify-end",
       },
     },
     defaultVariants: {

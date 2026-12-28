@@ -4,6 +4,7 @@ import {
   validationLogic,
 } from "@workspace/core/form/create-app-form"
 import { newAccountSchema, newPasswordSchema } from "@workspace/db/user"
+import { DialogBody } from "@workspace/ui/components/dialog"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"
 import { z } from "zod/mini"
@@ -81,49 +82,54 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
             submitted.current = form.state.values
           }}
         >
-          <FieldGroup>
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField label={m.accounts_name()} autoComplete="off" />
+          <DialogBody>
+            <FieldGroup>
+              <form.AppField name="name">
+                {(field) => (
+                  <field.TextField
+                    label={m.accounts_name()}
+                    autoComplete="off"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="email">
+                {(field) => (
+                  <field.TextField
+                    label={m.accounts_email()}
+                    type="email"
+                    autoComplete="off"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="role">
+                {(field) => (
+                  <field.ChoiceField
+                    label={m.accounts_role()}
+                    choices={roleChoices()}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="password">
+                {(field) => (
+                  <field.PasswordField
+                    label={m.accounts_password()}
+                    hint={m.accounts_password_hint()}
+                    showLabel={m.form_show_password()}
+                    hideLabel={m.form_hide_password()}
+                    autoComplete="new-password"
+                  />
+                )}
+              </form.AppField>
+              {create.isError && !refusedEmail(create.error) && (
+                <AccountError error={create.error} />
               )}
-            </form.AppField>
-            <form.AppField name="email">
-              {(field) => (
-                <field.TextField
-                  label={m.accounts_email()}
-                  type="email"
-                  autoComplete="off"
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="role">
-              {(field) => (
-                <field.ChoiceField
-                  label={m.accounts_role()}
-                  choices={roleChoices()}
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="password">
-              {(field) => (
-                <field.PasswordField
-                  label={m.accounts_password()}
-                  hint={m.accounts_password_hint()}
-                  showLabel={m.form_show_password()}
-                  hideLabel={m.form_hide_password()}
-                  autoComplete="new-password"
-                />
-              )}
-            </form.AppField>
-            {create.isError && !refusedEmail(create.error) && (
-              <AccountError error={create.error} />
-            )}
-            <WorkDialogFooter isBusy={create.isPending}>
-              <form.SubmitButton pending={create.isPending}>
-                {m.accounts_add()}
-              </form.SubmitButton>
-            </WorkDialogFooter>
-          </FieldGroup>
+            </FieldGroup>
+          </DialogBody>
+          <WorkDialogFooter isBusy={create.isPending}>
+            <form.SubmitButton pending={create.isPending}>
+              {m.accounts_add()}
+            </form.SubmitButton>
+          </WorkDialogFooter>
         </form.Form>
       </form.AppForm>
     </WorkDialog>
@@ -167,29 +173,34 @@ export function EditAccountDialog({
             submitted.current = form.state.values
           }}
         >
-          <FieldGroup>
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField label={m.accounts_name()} autoComplete="off" />
-              )}
-            </form.AppField>
-            {!isOwn && (
-              <form.AppField name="role">
+          <DialogBody>
+            <FieldGroup>
+              <form.AppField name="name">
                 {(field) => (
-                  <field.ChoiceField
-                    label={m.accounts_role()}
-                    choices={roleChoices()}
+                  <field.TextField
+                    label={m.accounts_name()}
+                    autoComplete="off"
                   />
                 )}
               </form.AppField>
-            )}
-            {update.isError && <AccountError error={update.error} />}
-            <WorkDialogFooter isBusy={update.isPending}>
-              <form.SubmitButton pending={update.isPending}>
-                {m.save()}
-              </form.SubmitButton>
-            </WorkDialogFooter>
-          </FieldGroup>
+              {!isOwn && (
+                <form.AppField name="role">
+                  {(field) => (
+                    <field.ChoiceField
+                      label={m.accounts_role()}
+                      choices={roleChoices()}
+                    />
+                  )}
+                </form.AppField>
+              )}
+              {update.isError && <AccountError error={update.error} />}
+            </FieldGroup>
+          </DialogBody>
+          <WorkDialogFooter isBusy={update.isPending}>
+            <form.SubmitButton pending={update.isPending}>
+              {m.save()}
+            </form.SubmitButton>
+          </WorkDialogFooter>
         </form.Form>
       </form.AppForm>
     </WorkDialog>
@@ -232,25 +243,27 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
             submitted.current = form.state.values
           }}
         >
-          <FieldGroup>
-            <form.AppField name="password">
-              {(field) => (
-                <field.PasswordField
-                  label={m.password_new()}
-                  hint={m.password_new_hint()}
-                  showLabel={m.form_show_password()}
-                  hideLabel={m.form_hide_password()}
-                  autoComplete="new-password"
-                />
-              )}
-            </form.AppField>
-            {reset.isError && <AccountError error={reset.error} />}
-            <WorkDialogFooter isBusy={reset.isPending}>
-              <form.SubmitButton pending={reset.isPending}>
-                {m.accounts_reset()}
-              </form.SubmitButton>
-            </WorkDialogFooter>
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              <form.AppField name="password">
+                {(field) => (
+                  <field.PasswordField
+                    label={m.password_new()}
+                    hint={m.password_new_hint()}
+                    showLabel={m.form_show_password()}
+                    hideLabel={m.form_hide_password()}
+                    autoComplete="new-password"
+                  />
+                )}
+              </form.AppField>
+              {reset.isError && <AccountError error={reset.error} />}
+            </FieldGroup>
+          </DialogBody>
+          <WorkDialogFooter isBusy={reset.isPending}>
+            <form.SubmitButton pending={reset.isPending}>
+              {m.accounts_reset()}
+            </form.SubmitButton>
+          </WorkDialogFooter>
         </form.Form>
       </form.AppForm>
     </WorkDialog>
