@@ -1,0 +1,49 @@
+import type { Locator, Page } from "@playwright/test"
+
+export const style = (locator: Locator, name: string) =>
+  locator.evaluate(
+    (element, property) => getComputedStyle(element).getPropertyValue(property),
+    name
+  )
+
+export const looksOf = (control: Locator) =>
+  control.evaluate((node) => {
+    const { backgroundColor, color, borderRadius } = getComputedStyle(node)
+    return { backgroundColor, color, borderRadius }
+  })
+
+export const heights = {
+  comfortable: { sm: 44, default: 48, lg: 56 },
+  compact: { sm: 32, default: 40, lg: 48 },
+}
+
+export const measureControls = (page: Page, density: string, size: string) =>
+  page
+    .locator(`[data-density=${density}] [data-size=${size}]`)
+    .evaluateAll((controls) =>
+      controls.map((control) => ({
+        name: control.getAttribute("aria-label") ?? control.textContent,
+        isInput: control.tagName === "INPUT",
+        height: control.getBoundingClientRect().height,
+        radius: getComputedStyle(control).borderTopLeftRadius,
+      }))
+    )
+
+export const cutLabels = (page: Page, section: string) =>
+  page.evaluate(
+    (id) => [
+      ...(document.documentElement.scrollWidth > window.innerWidth
+        ? [`the page: ${document.documentElement.scrollWidth}`]
+        : []),
+      ...Array.from(document.querySelectorAll(`${id} button, ${id} a`))
+        .filter(
+          (button) =>
+            button.scrollWidth > button.clientWidth ||
+            button.scrollHeight > button.clientHeight
+        )
+        .filter((button) => !button.querySelector("[data-slot=count-badge]"))
+        .map((button) => button.textContent)
+        .filter(Boolean),
+    ],
+    section
+  )

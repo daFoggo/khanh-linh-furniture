@@ -13,6 +13,26 @@
 @custom-variant dark (&:is(.dark, .dark *));
 /* why: shadcn writes this one inside :where(), so any hover or active class beat it and a disabled button lit up under the mouse. It counts aria-disabled too, which the router sets on a link */
 @custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"]));
+/* why: a filter is a link and a room is a button, so what is chosen comes in three ways */
+@custom-variant chosen (&:is([aria-current="page"], [aria-current="true"], [aria-pressed="true"]));
+/* The link or button around it is under the mouse, pressed, chosen or has the focus. */
+@custom-variant engaged {
+  :is(a, button):is(
+      :active,
+      :focus-visible,
+      [aria-current="page"],
+      [aria-current="true"],
+      [aria-pressed="true"]
+    )
+    & {
+    @slot;
+  }
+  @media (hover: hover) {
+    :is(a, button):hover & {
+      @slot;
+    }
+  }
+}
 @custom-variant short (@media (height <= 45rem));
 @custom-variant low (@media (height <= 32rem));
 
@@ -1463,6 +1483,10 @@
   --overlay: --alpha(var(--color-zinc-900) / 40%);
   --outline-image: --alpha(var(--color-black) / 10%);
   --photo: var(--color-stone-400);
+  /* why: a kind of furniture may have no tone, and its shape must not vanish */
+  --tone: var(--muted);
+  --tone-2: var(--accent);
+  --tone-3: var(--color-zinc-300);
 
   --frame: var(--muted);
   --sidebar: var(--background);
@@ -1576,6 +1600,29 @@
   clip-path: --value(--shape-*);
 }
 
+@utility shape-inherit {
+  clip-path: inherit;
+}
+
+/* The ring on ink is white: `--ring` is the color of ink. */
+@utility surface-inverse {
+  --ring: var(--inverse-foreground);
+  background-color: var(--inverse);
+  color: var(--inverse-foreground);
+}
+
+/* A line from corner to corner for what cannot be chosen, with a light edge so that it shows on a dark color too. */
+@utility slashed {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 2px),
+    var(--background) calc(50% - 2px) calc(50% - 1px),
+    var(--foreground) calc(50% - 1px) calc(50% + 1px),
+    var(--background) calc(50% + 1px) calc(50% + 2px),
+    transparent calc(50% + 2px)
+  );
+}
+
 @utility tone-sky {
   --tone: var(--color-sky-100);
   --tone-2: var(--color-sky-200);
@@ -1643,6 +1690,8 @@
   html {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+    /* why: lets an answer open to its own height; a browser without it opens it at once */
+    interpolate-size: allow-keywords;
   }
   body {
     @apply bg-background text-base wrap-break-word text-foreground antialiased;

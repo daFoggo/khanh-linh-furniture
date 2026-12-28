@@ -1,3 +1,7 @@
+import { Shape } from "@workspace/ui/components/shape"
+import type { ShapeName } from "@workspace/ui/components/shape"
+import { tones as toneClasses } from "@workspace/ui/lib/tone"
+import type { Tone } from "@workspace/ui/lib/tone"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { Block } from "./block"
@@ -80,6 +84,37 @@ const shapes = [
   ["pentagon", "shape-pentagon"],
   ["gem", "shape-gem"],
 ] as const
+
+type Kind = {
+  name: string
+  shape: ShapeName
+  active: ShapeName
+  tone?: Tone
+  current?: "page"
+}
+const kinds: Kind[] = [
+  { name: "Hình sofa", tone: "sky", shape: "cookie4", active: "cookie6" },
+  { name: "Hình ghế", tone: "blush", shape: "clover", active: "flower" },
+  { name: "Hình bàn", tone: "leaf", shape: "circle", active: "cookie9" },
+  { name: "Hình bán chạy", tone: "butter", shape: "sunny", active: "flower" },
+  {
+    name: "Hình tủ",
+    tone: "blush",
+    shape: "gem",
+    active: "cookie12",
+    current: "page",
+  },
+  { name: "Hình tất cả", shape: "circle", active: "cookie12" },
+]
+const rooms: Kind[] = [
+  { name: "Hình phòng khách", shape: "circle", active: "cookie4" },
+  {
+    name: "Hình phòng ngủ",
+    shape: "circle",
+    active: "sunny",
+    current: "page",
+  },
+]
 
 const grid = "grid grid-cols-2 gap-gap md:grid-cols-3 lg:grid-cols-5"
 
@@ -175,9 +210,48 @@ export function Foundations() {
         <div className={grid}>
           {shapes.map(([name, shape]) => (
             <div key={name} className="flex flex-col items-center gap-3">
-              <div data-shape className={cn(shape, "size-24 bg-foreground")} />
+              <div
+                data-shape={name}
+                className={cn(shape, "size-24 bg-foreground")}
+              />
               <p>{name}</p>
             </div>
+          ))}
+        </div>
+        <div className={grid}>
+          {kinds.map(({ name, tone, current, ...kind }) => (
+            <a
+              key={name}
+              href="#hinh"
+              aria-current={current}
+              className={cn(
+                tone && toneClasses[tone],
+                "flex flex-col items-center gap-3 rounded-tile p-4 font-semibold"
+              )}
+            >
+              <span className="relative isolate grid size-24 place-items-center text-2xl">
+                <Shape {...kind} />
+                12
+              </span>
+              {name}
+            </a>
+          ))}
+          {rooms.map(({ name, current, ...room }) => (
+            <a
+              key={name}
+              href="#hinh"
+              aria-current={current}
+              className="flex flex-col items-center gap-3 rounded-tile p-4 font-semibold"
+            >
+              <Shape variant="clip" className="size-24" {...room}>
+                <span className="grid size-full grid-rows-3 tone-butter">
+                  <span className="bg-tone" />
+                  <span className="bg-tone-3" />
+                  <span className="bg-photo" />
+                </span>
+              </Shape>
+              {name}
+            </a>
           ))}
         </div>
       </Block>
