@@ -6,7 +6,7 @@
 
 - **Something from another host** (a script, an image, a font, an API that the browser calls): add the host to the matching directive in `securityMiddleware`. Without it the browser blocks the request and says so in its console.
 - **A `<style>` or `<script>` element in a component:** give it the nonce from `useNonce()` in `packages/ui`. The Base UI components take theirs from `NonceProvider` in the root route. A `style` attribute needs nothing: shared components rely on it, for example to hide the real checkbox behind the drawn one.
-- **A form that ends on another host:** `form-action 'self'` blocks it. Use a link, as the Keycloak sign-in does.
+- **A form that ends on another host:** `form-action 'self'` blocks it. Use a link.
 
 HTML must not be cached and served again, because its nonce is valid once. In `pnpm dev`, inline styles are allowed, so that Vite can style its error overlay. Test a new style against the production build.
 
@@ -22,38 +22,30 @@ Each error is one JSON line on stderr:
   "requestId": "…",
   "kind": "function",
   "method": "GET",
-  "path": "/dashboard/account",
-  "status": 502,
+  "path": "/dashboard/accounts",
+  "status": 503,
   "name": "ApiError",
   "message": "…",
   "stack": "…",
-  "cause": "…",
-  "backend": { "method": "GET", "path": "/users/me", "answer": 200 }
+  "cause": "…"
 }
 ```
 
-`backend` is there when a call to the backend failed: the call, without its query, and the status that came back, or `"no answer"`. A 200 there means that the body was not what the app expects. The browser never gets this field.
+`cause` says why the database did not answer. A session that could not be read writes a line with the `note` `[auth] could not read the session`.
 
-A failed token refresh is remembered for 10 seconds and written once by the server that asked the sign-in service. A dashboard that refreshes through web writes a line for each request. For a 503 without a `cause`, look for the line whose `note` is `[auth] refresh failed` in the 10 seconds before it.
-
-A line whose `note` is `[auth] could not use a session` names a sign-in provider that this app does not have, while another app started a session with it. The app that lacks the provider asks the visitor to sign in again. When it is web, and the dashboard refreshes its sessions through web, the dashboard answers 503 once the token has run out. Set the same [sign-in variables](apps.md#what-both-apps-must-share) in every app. After you remove a provider on purpose, each request with such a session writes this line until the person signs in again.
-
-A 404 from the backend on a read writes a shorter line, with `kind` `backend` and the backend's path: many of them can mean a wrong `API_BASE_URL`.
-
-Redirects, other not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, not the backend's text, which can contain personal data. Keep personal data out of your own error messages for the same reason.
+Redirects, not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, and no sentence. Keep personal data out of your own error messages.
 
 Watch this log, not only HTTP status codes: when the browser calls a server function that fails, Start still answers 200 and puts the error in the body. A page that crashes while the server renders it does answer 500.
 
-| `kind`                        | Where the error happened                                                                                                                                                                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                                                                                                            |
-| `backend`                     | the backend answered 404 to a read                                                                                                                                                                                                                        |
-| `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when a token refresh, a sign-out at the provider or Redis fails, or when the app lacks the provider of a session. `note` holds the text printed with it. Only in production |
-| `browser`                     | in the browser                                                                                                                                                                                                                                            |
+| `kind`                        | Where the error happened                                                                                                                                               |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                         |
+| `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when it cannot read a session. `note` holds the text printed with it. Only in production |
+| `browser`                     | in the browser                                                                                                                                                         |
 
 ### Follow one request
 
-The server gives each request an id and ignores one that the visitor sends. The id is in the `requestId` of every line, in the `X-Request-Id` header of our response, and in the same header of each call to the backend. Let the backend write it to its log too. Envoy in front of the backend replaces it unless `preserve_external_request_id` is on.
+The server gives each request an id and ignores one that the visitor sends. The id is in the `requestId` of every line and in the `X-Request-Id` header of our response.
 
 A `browser` line has the id of the request that delivered it, not of the page. Match it by `path` and `time`.
 
@@ -63,7 +55,7 @@ A page that says "Something went wrong" shows this id as its reference when a li
 
 `src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, or a connection that failed. Nothing is sent when the browser was offline.
 
-Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute: for all instances together with `REDIS_URL`, otherwise for each server process.
+Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute for each server process.
 
 ## The static error page
 
@@ -80,7 +72,7 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 ## Health check
 
-`GET /api/health` answers `{"ok":true}` when the server runs. It does not call the backend, so an outage there does not restart this app.
+`GET /api/health` answers `{"ok":true}` when the server runs. It does not ask the database, so an outage there does not restart this app.
 
 ## Docker image
 
@@ -89,7 +81,7 @@ docker build -t web --build-arg VITE_APP_TITLE="My app" .
 docker run --read-only --cap-drop ALL -p 3000:3000 --env-file <file> web
 ```
 
-With the dashboard, build both images. Web reads `DASHBOARD_ORIGIN` when it is built, and the dashboard [needs `WEB_ORIGIN` or `REDIS_URL`](apps.md#who-refreshes-a-session) when it runs. Do not publish the port of the dashboard.
+With the dashboard, build both images. Web reads `DASHBOARD_ORIGIN` when it is built, and both need [the same settings](apps.md#what-both-apps-must-share) when they run. Do not publish the port of the dashboard.
 
 ```bash
 docker build -t web --build-arg VITE_APP_TITLE="My app" --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 .
@@ -115,14 +107,12 @@ For build failures, logs, environment variables and domains, load the `vercel-cl
 
 The two apps are two Vercel projects of one repository. Without the dashboard, skip this part and leave `DASHBOARD_ORIGIN` unset.
 
-| Setting                                         | Web                                                | Dashboard        |
-| ----------------------------------------------- | -------------------------------------------------- | ---------------- |
-| Root Directory                                  | `apps/web`                                         | `apps/dashboard` |
-| `APP_URL`                                       | the public address                                 | the same         |
-| `SESSION_SECRET`, `REDIS_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
-| `FASTAPI_AUTH_URL` or `KEYCLOAK_*`              | yes                                                | the same         |
-| `API_BASE_URL`                                  | no, it never calls the backend                     | yes              |
-| `DASHBOARD_ORIGIN`                              | the dashboard's production address, for production | no               |
+| Setting                          | Web                                                | Dashboard        |
+| -------------------------------- | -------------------------------------------------- | ---------------- |
+| Root Directory                   | `apps/web`                                         | `apps/dashboard` |
+| `APP_URL`                        | the public address                                 | the same         |
+| `DATABASE_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
+| `DASHBOARD_ORIGIN`               | the dashboard's production address, for production | no               |
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

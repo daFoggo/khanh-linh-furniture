@@ -25,8 +25,6 @@ loader: async ({ context }) => {
 
 The component shows its own state for `isPending` and `isError`. The page appears without waiting, the result streams into the same response, and a failure stays in that part of the page. With `useSuspenseQuery` here, one failure replaces the whole page with the error screen.
 
-One exception: when the backend of the secondary data is the first to hear that a session is over, await the query and rethrow only a redirect, as the overview does. A stream that has started can no longer send the visitor to the sign-in or remove the cookie. The page then waits for that data.
-
 ## Keep filters in the URL
 
 ```tsx
@@ -42,11 +40,9 @@ export const Route = createFileRoute("/items")({
 ```
 
 - In the schema, wrap each field as `z._default(z.catch(schema, value), value)`, so a hand-edited URL falls back instead of failing.
-- Take the defaults from the schema with `parse({})`, as `features/users/schemas.ts` in the dashboard does. Do not list them a second time.
-- `stripSearchParams` keeps defaults out of the URL. Without it, every visit to `/items` redirects to `/items?q=&page=1`.
+- Take the defaults from the schema with `parse({})`. Do not list them a second time.
+- stripSearchParams keeps defaults out of the URL. Without it, every visit to `/items` redirects to `/items?q=&page=1`.
 - `loaderDeps` picks the fields the query uses. The same values go into the query key.
-
-For a list with sorting and pages, see [Tables](tables.md).
 
 ## Write
 
@@ -56,22 +52,20 @@ For the form around it, see [Forms and toasts](forms.md).
 
 ## Errors
 
-| Case                                   | Do this                                                        | The user gets                                               |
-| -------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
-| The thing does not exist               | nothing: `api()` throws when a read gets a 404                 | the 404 page, with status 404                               |
-| The visitor must go elsewhere          | `throw redirect()` in the server function                      | the other page                                              |
-| The backend fails while the page loads | nothing: `api()` throws                                        | the error page with **Try again**, and the backend's status |
-| The user may not do this               | nothing: `api()` and `requireRole` throw                       | the page without access, with 403                           |
-| The connection fails                   | nothing: `fetchServerFn` throws a `ConnectionError`            | the page that says to check the connection                  |
-| A component crashes                    | nothing                                                        | the error page, and status 500 when the server renders it   |
-| The backend rejects a field            | show it [at the field](forms.md#show-what-the-backend-rejects) | the form, with the field to correct                         |
-| A write fails otherwise                | show [`FormError`](forms.md#show-a-failed-write)               | the form, with what they typed                              |
+| Case                          | Do this                                                                                                  | The user gets                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| The thing does not exist      | `throw notFound()` in a read; `throw new ApiError(404)` in a write                                       | the 404 page, with status 404; the form                   |
+| The visitor must go elsewhere | `throw redirect()` in the server function                                                                | the other page                                            |
+| The database does not answer  | [`orUnavailable`](add-a-feature.md) around the call                                                      | the error page with **Try again**, with 503               |
+| The user may not do this      | nothing: `requireOwner` throws                                                                           | the page without access, with 403                         |
+| The connection fails          | nothing: `fetchServerFn` throws a `ConnectionError`                                                      | the page that says to check the connection                |
+| A component crashes           | nothing                                                                                                  | the error page, and status 500 when the server renders it |
+| A value is refused            | `throw new ApiError(409, { code, fields })`, shown [at the field](forms.md#show-what-the-server-rejects) | the form, with the field to correct                       |
+| A write fails otherwise       | show [`FormError`](forms.md#show-a-failed-write)                                                         | the form, with what they typed                            |
 
 Queries do not retry by themselves (`router.tsx`). The user gets the error at once, and stale data loads again when the window regains focus. Queries and mutations also run without a connection (`networkMode: "always"`): they fail at once instead of waiting unseen, and nothing is sent later without the user.
 
-Data that does not come from `api()` needs its own `throw notFound()` in the server function.
-
-An `ApiError` from `@workspace/core/errors/api-error` is the same on the server and in the browser: `status`, and `code` and `fields` when the backend names them. It never holds the backend's sentences, which can contain personal data and are in one language. Turn `status` and `code` into a message in the component. Any other error that the server throws arrives as an `ApiError` with status 500 and the `requestId` of its line in the log: `errorAdapter` in `packages/core/src/request/middleware.ts` leaves its text on the server. Rejected input is the exception, so that a form can show it. The adapter only sees an `Error`, so never throw a plain string or object in a loader; lint refuses it.
+An `ApiError` from `@workspace/core/errors/api-error` is the same on the server and in the browser: `status`, and `code` and `fields` when the server names them. It never holds a sentence: that could contain personal data, and would be in one language. Turn `status` and `code` into a message in the component. Any other error that the server throws arrives as an `ApiError` with status 500 and the `requestId` of its line in the log: `errorAdapter` in `packages/core/src/request/middleware.ts` leaves its text on the server. Rejected input is the exception, so that a form can show it. The adapter only sees an `Error`, so never throw a plain string or object in a loader; lint refuses it.
 
 A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src/request/server-fn-fetch.ts`. Its status is 0 when the connection failed. An answer without our `X-Answered-By` header came from a proxy or a wifi sign-in page: it keeps its own status from 400 up and otherwise gets 502, and its text goes nowhere.
 
@@ -83,7 +77,7 @@ A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src
 | Root, layout, page                                                                         | `DefaultError` and `DefaultNotFound`, set once in `router.tsx`             |
 | A secondary part of a page                                                                 | `useQuery` with `isError`, see [Load secondary data](#load-secondary-data) |
 | A form                                                                                     | [`FormError`](forms.md#show-a-failed-write) next to it                     |
-| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-backend-rejects)                    |
+| A field                                                                                    | [`fieldErrors`](forms.md#show-what-the-server-rejects)                     |
 
 Do not give a route its own `errorComponent`: the default already protects every route by itself and keeps the healthy layouts around it.
 

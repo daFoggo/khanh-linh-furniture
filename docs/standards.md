@@ -14,7 +14,6 @@ CI runs `pnpm check` on the whole repo. The commit hook runs the same checks on 
 | No deprecated API from any library                                                                                                                                           | `typescript/no-deprecated`                                                            |
 | No comments, except a fault outside this repo with its source on the same line (`// why: <reason>, https://…`) and a known limit (`// shortcut: <limit>, <when to upgrade>`) | `comments/why-only` in `tooling/lint-comments.ts`                                     |
 | No React effects in the app; a lint waiver needs a reason and must still be needed                                                                                           | `no-restricted-imports`, `comments/why-only`, unused-directive reporting              |
-| No `lazy` or `Suspense` in the Keycloak theme, which has no loader                                                                                                           | `no-restricted-imports`; [why](auth.md#keep-keycloaks-pages-fast)                     |
 | No timers in the app: wait for the event, promise or query state                                                                                                             | `no-restricted-globals`, `no-restricted-imports`                                      |
 | No `any`, `as` (except `as const`) or `!`: validate with a schema or narrow the type                                                                                         | `typescript` rules                                                                    |
 | Text comes from messages, not from the JSX                                                                                                                                   | `react/jsx-no-literals`                                                               |
@@ -41,9 +40,7 @@ When the same mistake happens twice, stop it with the first of these that can: a
 
 - **TanStack Redact** (2026-12-24, version 0.5.0): six of eight open bugs we tried still happened. Before you look again, check that issues 81, 115, 119, 150 and 153 in `TanStack/redact` are closed.
 - **`sonner` for toasts** (2026-12-25): its code adds a `<style>` without a nonce, which our Content Security Policy blocks. The toast in `packages/ui` runs on Base UI, which we already have.
-- **A shared `DataTable`** (2026-12-25): the two lists share `TablePages` and `lastPage` in the dashboard. Their columns, sorting and search differ, and a component for both would take more props than it saves lines.
-
-- **graphify's own setup for agents** (2026-12-26, version 0.9.133): `graphify install` adds hooks that slow every read and search by 0.7 s and tells agents to trust answers that are wrong here: `callers requireSession` finds none, and `importers` mixes up files of the same name (Graphify-Labs/graphify#5824). [`pnpm graph`](project-structure.md#see-what-a-change-reaches) uses the part that we measured. After a new `VERSION` in `tooling/graph.ts`, compare the direct files of `impact` with `git grep` on a few shared files.
+- **graphify's own setup for agents** (2026-12-26, version 0.9.133): `graphify install` adds hooks that slow every read and search by 0.7 s and tells agents to trust answers that are wrong here: `callers` finds none for a guard, and `importers` mixes up files of the same name (Graphify-Labs/graphify#5824). [`pnpm graph`](project-structure.md#see-what-a-change-reaches) uses the part that we measured. After a new `VERSION` in `tooling/graph.ts`, compare the direct files of `impact` with `git grep` on a few shared files.
 
 ## How to write here
 

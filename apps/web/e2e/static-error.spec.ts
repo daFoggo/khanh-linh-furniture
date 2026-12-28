@@ -4,7 +4,7 @@ import { broken, expectLogged, failAt } from "./helpers/broken"
 import { originOf } from "./helpers/ports"
 
 const web = originOf("web")
-const withoutSecret = originOf("webWithoutSecret")
+const withoutSettings = originOf("webWithoutSettings")
 const languages = [
   {
     path: "",
@@ -76,7 +76,7 @@ test.describe("without JavaScript", () => {
     }
 
     test(`${language}: a broken configuration is a page`, async ({ page }) => {
-      const response = await page.goto(`${withoutSecret}${text.path}/login`)
+      const response = await page.goto(`${withoutSettings}${text.path}/login`)
       expect(response?.status()).toBe(500)
       const heading = page.getByRole("heading", { level: 1 })
       await expect(heading).toHaveText(text.failed)
@@ -117,7 +117,7 @@ for (const [address, headers, status, type] of [
   [`${web}/%`, program, 400, "application/json"],
   [`${web}/assets/old.js`, program, 404, "application/json"],
   [`${web}/assets/old.js`, person, 404, "text/html"],
-  [`${withoutSecret}/api/health`, program, 500, "application/json"],
+  [`${withoutSettings}/api/health`, program, 500, "application/json"],
   [`${broken}/`, { ...program, Cookie: "fail=root" }, 500, "application/json"],
   [`${broken}/`, { ...person, Cookie: "fail=root" }, 500, "text/html"],
   [

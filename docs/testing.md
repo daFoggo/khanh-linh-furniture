@@ -2,61 +2,33 @@
 
 Write the failing test first for new logic and for every bug. Copy, configuration and styling need none.
 
-`pnpm test` needs the database: `docker compose up -d --wait postgres`. [Why and how](database.md).
+`pnpm test` and `pnpm test:e2e` need the database: `docker compose up -d --wait`. [Why and how](database.md).
 
 ## What to test where
 
 | What                                         | Where                                | Run             |
 | -------------------------------------------- | ------------------------------------ | --------------- |
 | Schemas, parsing, calculations               | `__tests__/<file>.test.ts` beside it | `pnpm test`     |
-| Session and provider logic                   | `__tests__/` in `packages/auth/src/` | `pnpm test`     |
-| Tables, saving, prices, photos               | `__tests__/` in `packages/db/`       | `pnpm test`     |
+| Sessions, guards, limits                     | `__tests__/` in `packages/auth/src/` | `pnpm test`     |
+| Tables, saving, prices, photos, accounts     | `__tests__/` in `packages/db/`       | `pnpm test`     |
 | Pages, redirects, cookies, two users at once | `apps/web/e2e/`                      | `pnpm test:e2e` |
 | The dashboard, through web's address         | `apps/web/e2e/dashboard.spec.ts`     | `pnpm test:e2e` |
 | Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
 
-E2E tests run against the production server on port 4173 and start their own fake backend on 4174 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`.
+E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`.
+
+Each run makes the database `e2e_<port>` again, with three people: `chu` is an owner, `lan` and `minh` are staff, all with the password `password` and an address at `example.test`. A test that changes an account makes its own person with `newPerson()` from `e2e/helpers/people.ts`, because all tests run at once on one database.
 
 Open a page of the dashboard with `openAs(page, name, path)`: it waits until the page answers clicks. A test that needs a retry fails CI.
+
+A server function that fails still answers 200, with the error in the body. Check the text of the answer or the page, not the status.
+
+A toast has the role `dialog` too: ask for a dialog by its name.
 
 `setLargeText(page)` sets the text size of the browser to 32 px, as a person does in its settings. A size in CSS does not do the same: it leaves the widths of `md:` and the like as they are.
 
 Wait for something visible, never for a fixed time. A page is ready for input when its submit button is enabled.
 
-Three more servers only fail. Port 4176 runs a second build, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Its log is `apps/web/.output/broken/error.log`. The app itself has no such switch. Port 4177 runs the normal build without a valid `SESSION_SECRET`, and 4186 a dashboard like the first.
+More servers only fail. Ports 4174 and 4184 run a second build of each app, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Their logs are `.output/broken/error.log` in each app. The apps themselves have no such switch. Port 4175 runs web without `DATABASE_URL`, and 4176 and 4186 run both apps with a database that does not answer.
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
-
-## The fake backend
-
-`pnpm --filter web dev:api` starts a fake backend. Any email signs in with the password `password`, and these behave differently:
-
-| Email                      | Behavior                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `short@example.test`       | the access token is about to expire, so each request refreshes it             |
-| `revoked@example.test`     | the same, and the backend refuses the refresh                                 |
-| `growing@example.test`     | the same as `short@`, and each refresh returns a token 3000 characters longer |
-| `blocked@example.test`     | the backend refuses the access token                                          |
-| `forbidden@example.test`   | the backend answers 403                                                       |
-| `down@example.test`        | the backend answers 500                                                       |
-| `gone@example.test`        | the backend answers 404                                                       |
-| `no-list@example.test`     | the project list answers 503, everything else works                           |
-| `no-projects@example.test` | has no project                                                                |
-| `refused@example.test`     | the project list answers 403, everything else works                           |
-| `no-refresh@example.test`  | the access token has expired and the refresh answers 503                      |
-| `busy…@example.test`       | the backend answers 503 once for each account, then works                     |
-| `admin@example.test`       | has the role `admin`                                                          |
-
-It also serves 24 users for `/dashboard/users`, to `admin@` only, and 35 projects for `/dashboard/projects`. A new one is kept for the account that made it. A name that exists gets 409 with a `code`, and a name with a `/` gets a 422. The names `signed out`, `forbidden`, `broken` and `unavailable` get 401, 403, 500 and 503.
-
-A new feature adds its endpoints to `apps/web/scripts/fake-backend.ts`.
-
-## Keycloak
-
-The test realm accepts redirects to ports 3000 and 4173 only, so leave `E2E_PORT` unset for these tests.
-
-`docker compose up -d --wait` starts a local one with [our theme](auth.md#its-pages) and a mailbox: user `lan`, password `password`. The first start builds the theme. `E2E_KEYCLOAK=1 pnpm test:e2e` includes its tests, and CI always does.
-
-## Two servers with Redis
-
-`docker compose up -d --wait` also starts a Redis. Leave `E2E_PORT` unset here too. `E2E_REDIS=1 pnpm test:e2e` runs only `e2e/redis.spec.ts`, against two servers on ports 4173 and 4175 and a Keycloak realm that takes each refresh token once. It is a run of its own, because it uses up the shared limit of browser errors.

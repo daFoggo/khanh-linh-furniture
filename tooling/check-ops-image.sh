@@ -10,10 +10,14 @@ cd "$(dirname "$0")/.."
 postgres -c "create database $name"
 trap 'postgres -c "drop database $name with (force)" -c "drop role $name"' EXIT
 
-for _ in 1 2; do
+ops() {
   docker run --rm --read-only --cap-drop ALL --network "container:$(docker compose ps -q postgres)" \
     -e DATABASE_ADMIN_URL="postgres://postgres:${POSTGRES_PASSWORD:-development-only}@127.0.0.1/$name" \
     -e DATABASE_URL="postgres://$name:check-only@127.0.0.1/$name" \
-    "$image"
-done
+    "$image" "$@"
+}
+ops
+ops
 [ "$(postgres -d "$name" -c "select count(*) from product")" = 0 ] || exit 1
+ops node scripts/create-owner.ts owner@example.test | grep '^Mật khẩu: .' >/dev/null || exit 1
+[ "$(postgres -d "$name" -c "select email, role from \"user\"")" = "owner@example.test|owner" ] || exit 1

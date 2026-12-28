@@ -2,7 +2,7 @@
 
 ## Build a form
 
-`useAppForm` in `src/components/form.ts` is the one way to build a form. It is `createAppForm` from `@workspace/core/form/create-app-form` with the messages of the app. In the dashboard, `features/preferences/components/display-name-form.tsx` is the smallest example. The sign-in form of web has two fields.
+`useAppForm` in `src/components/form.ts` is the one way to build a form. It is `createAppForm` from `@workspace/core/form/create-app-form` with the messages of the app. `features/password/components/password-page.tsx` in the dashboard is an example.
 
 ```tsx
 const save = useMutation(saveItemMutation)
@@ -48,9 +48,9 @@ return (
 
 Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one.
 
-## Show what the backend rejects
+## Show what the server rejects
 
-The form cannot know that a name is taken. `features/projects/components/new-project-dialog.tsx` in the dashboard is the example: send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect:
+The form cannot know that a name is taken. `NewAccountDialog` in `features/accounts/components/account-forms.tsx` of the dashboard is the example: send from `onSubmitAsync`, and give the error to `fieldErrors` with a message for each `code` or status you expect:
 
 ```tsx
 validators: {
@@ -64,14 +64,17 @@ validators: {
       })
       return fields && { fields }
     }
+    toast.add({ type: "success", title: m.item_saved() })
     return undefined
   },
 },
 ```
 
-Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the backend never rejects `{}`.
+Say what went well right there, after `mutateAsync`, and not in `onSubmit`: that one runs after a failure too, and `create.isError` still has the value of the last render in it.
 
-The field gets the message and the focus, and the user can correct it and send again. A field that the backend names without a known `code` shows "This value is not accepted. Try another one". When the backend names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
+Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the server never rejects `{}`.
+
+The field gets the message and the focus, and the user can correct it and send again. A field that the server names without a known `code` shows "This value is not accepted. Try another one". When the server names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
 
 ## Show a failed write
 
@@ -96,14 +99,14 @@ Where nothing can be saved twice, such as sign-in or the theme, pass the form's 
 
 ### In a dialog
 
-The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer, closing opens the list and keeps the text as it last stood in the field: the person looks there and can come back to it. After a write that was not sent because the browser was offline, closing keeps the text too, but stays on the page. After a refused write, the dialog opens empty. `isUnanswered` from `@workspace/core/form/failure-text` and `wasOffline` of a `ConnectionError` tell these cases apart, and `new-project-dialog.tsx` is the example.
+The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `account-dialog.tsx` is the frame for this, and its parent renders it only while it is open, so that nothing typed stays for the next time.
 
 ## Confirm with a toast
 
 ```tsx
-save.mutate(submitted.current.name, {
+save.mutate(submitted.current, {
   onSuccess: () => {
-    toast.add({ type: "success", title: m.preferences_saved() })
+    toast.add({ type: "success", title: m.item_saved() })
   },
 })
 ```

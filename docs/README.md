@@ -6,7 +6,7 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 
 | To do this                                                                  | Read                                                                | Check with                   |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
-| Start a project from the kit                                                | [Start a project](start-a-project.md)                               | `pnpm check`, `pnpm test`    |
+| Bring a fix of the kit in                                                   | [The kit](kit.md)                                                   | the steps there              |
 | Change a table, a price or a photo                                          | [Database and photos](database.md)                                  | `pnpm test`                  |
 | Find where code belongs                                                     | [Project structure](project-structure.md)                           | `pnpm check`                 |
 | See what a change reaches                                                   | [Project structure](project-structure.md#see-what-a-change-reaches) | `pnpm graph impact <file>`   |
@@ -14,10 +14,8 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 | Build, change or review what users see                                      | [User interface](ui.md)                                             | the steps for your task      |
 | Read, write, filter or stream data                                          | [Data](data.md)                                                     | `pnpm test`, then the page   |
 | Build a form, confirm with a toast                                          | [Forms and toasts](forms.md)                                        | `pnpm test:e2e`              |
-| Show a list that the backend sorts and pages                                | [Tables](tables.md)                                                 | `pnpm test:e2e`              |
-| Protect data, call the backend, add a sign-in provider                      | [Sign-in](auth.md)                                                  | `pnpm test:e2e`              |
+| Protect data, add an owner, know how a session ends                         | [Sign-in](auth.md)                                                  | `pnpm test:e2e`              |
 | Run or extend the second app, link between the apps                         | [Two apps, one sign-in](apps.md)                                    | `pnpm test:e2e`              |
-| Keep something in Redis, set one up for production                          | [Redis](redis.md)                                                   | `E2E_REDIS=1 pnpm test:e2e`  |
 | Read the log, load a script or style, run the Docker image, update packages | [Operations](operations.md)                                         | `pnpm test:e2e`              |
 | Write text, link pages, get a page into search results, change the theme    | [Languages, theme and search engines](language-and-search.md)       | `pnpm test`, `pnpm test:e2e` |
 | Decide what to test, and run it                                             | [Testing](testing.md)                                               | `pnpm test`, `pnpm test:e2e` |

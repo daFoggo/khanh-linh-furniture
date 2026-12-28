@@ -2,23 +2,21 @@
 
 Website nội thất. Khách xem hàng và hỏi qua Zalo; chủ shop và nhân viên tự sửa nội dung. Phạm vi bản 1: [spec](docs/sdlc/2026-12-28-ban-1/spec.md). Bản thiết kế mẫu: [prototype](prototype/README.md).
 
-The rest of this page comes from the kit the site is built on, [tanstart-kit](https://github.com/daFoggo/tanstart-kit).
+It is built on [tanstart-kit](https://github.com/daFoggo/tanstart-kit): [how to bring a fix in](docs/kit.md).
 
-## The kit
+TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/db` (Postgres: products, accounts, photos), `packages/auth` (the session and the guards) and `packages/core` (shared errors, requests, forms and theme).
 
-TanStack Start monorepo: `apps/web` (site and sign-in), `apps/dashboard` (second app under `/dashboard`), `packages/ui` (shared shadcn/ui components), `packages/auth` (sessions and sign-in) and `packages/core` (shared errors, requests, forms, theme and the Redis client).
-
-To build a product on it, [start a project from the kit](docs/start-a-project.md).
-
-Requires Node.js 26 and pnpm. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
+Requires Node.js 26, pnpm and Docker for the database. `.nvmrc` names the major that CI and production run; an older one is refused. npm and yarn are not supported.
 
 ```bash
 pnpm install
 cp apps/web/.env.example apps/web/.env.local
 cp apps/web/.env.local apps/dashboard/.env.local
-echo "WEB_ORIGIN=http://localhost:3000" >> apps/dashboard/.env.local
-pnpm --filter web dev:api # fake backend; any email, password "password"
-pnpm dev      # http://localhost:3000 and /dashboard, in a second terminal
+cp packages/db/.env.example packages/db/.env
+docker compose up -d --wait              # Postgres
+pnpm --filter @workspace/db migrate
+pnpm --filter @workspace/db create-owner <email> # prints the password once
+pnpm dev      # http://localhost:3000 and /dashboard
 pnpm check    # format, lint, types (`pnpm fix` repairs what it can)
 pnpm test     # unit tests, cached
 pnpm test:e2e # Playwright against a production build
@@ -33,7 +31,7 @@ The first e2e run needs a browser: `pnpm --filter web exec playwright install ch
 
 ## Structure
 
-Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it. `/dashboard/preferences` (a form) and `/dashboard/projects` (a table and a form, needs the fake backend) are [examples you can delete](docs/add-a-feature.md#remove-the-examples).
+Code is split by feature, and lint enforces the boundaries. The [guides](docs/README.md) say how to add a feature, load data, protect it and test it.
 
 ## Agent skills
 
@@ -51,7 +49,7 @@ ln -s ../../.agents/skills/<name> .claude/skills/<name> # Git Bash on Windows: M
 On Windows, turn on Developer Mode and clone with symlinks, or Claude Code finds no skills:
 
 ```bash
-git clone -c core.symlinks=true https://github.com/daFoggo/tanstart-kit.git
+git clone -c core.symlinks=true https://github.com/daFoggo/khanh-linh-furniture.git
 ```
 
 ## Required: the sdlc plugin
@@ -85,15 +83,11 @@ English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each
 
 ## Sign-in
 
-Everything under `/dashboard` needs a signed-in user. Set the variables of a FastAPI backend, Keycloak, or both. `docker compose up -d --wait` starts a local Keycloak with [our theme](docs/auth.md#its-pages) (user `lan`, password `password`) and a mailbox for its emails at `http://localhost:8025`; `E2E_KEYCLOAK=1 pnpm test:e2e` tests against it. [How it works](docs/auth.md).
+Everything under `/dashboard` needs an account. Owners add people there; `create-owner` makes the first one. [How it works](docs/auth.md).
 
 ## Deploy
 
-[Nitro](https://nitro.build/) builds the server. Vercel deploys `main` to <https://tanstart-kit.vercel.app> on every push once CI passes, and gives each pull request a preview.
-
-To set up another Vercel project, import the repository and set **Root Directory** to `apps/web` and **Node.js Version** to the one in `.nvmrc`. Add the variables from `apps/web/.env.example` in the project settings, with a new `SESSION_SECRET` and the public `APP_URL`, and leave `DASHBOARD_ORIGIN` unset unless you also deploy `apps/dashboard`: [two projects](docs/operations.md#two-projects). Sign-in through Keycloak returns to `APP_URL`, so it does not work on a preview unless that preview has its own `APP_URL` and Keycloak allows its `/auth/callback`.
-
-Anywhere else, run the Node.js server after `pnpm build`:
+[Nitro](https://nitro.build/) builds the server. Run it after `pnpm build`:
 
 ```bash
 node apps/web/.output/server/index.mjs

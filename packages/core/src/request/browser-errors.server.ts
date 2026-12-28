@@ -1,7 +1,6 @@
 import { z } from "zod/mini"
 
 import { describeError, writeLine } from "../request/log.server"
-import { redis } from "../redis.server"
 
 const MAX_BYTES = 16_000
 const MAX_PER_MINUTE = 60
@@ -15,24 +14,18 @@ const errorSchema = z.object({
 
 const answer = (status: number) => new Response(null, { status })
 
-export function createBrowserErrorHandler(counter: string) {
+export function createBrowserErrorHandler() {
   let minute = 0
   let count = 0
 
-  async function isFlooded() {
+  function isFlooded() {
     const now = Math.floor(Date.now() / 60_000)
     if (now !== minute) {
       minute = now
       count = 0
     }
     count += 1
-    if (count > MAX_PER_MINUTE || !redis) return count > MAX_PER_MINUTE
-    try {
-      return (await redis.countInMinute(counter, now)) > MAX_PER_MINUTE
-    } catch (error) {
-      console.error("[errors] counted in this process only", error)
-      return false
-    }
+    return count > MAX_PER_MINUTE
   }
 
   return async function receiveBrowserError(request: Request) {
@@ -41,7 +34,7 @@ export function createBrowserErrorHandler(counter: string) {
     }
     const size = Number(request.headers.get("Content-Length"))
     if (!(size > 0 && size <= MAX_BYTES)) return answer(413)
-    if (await isFlooded()) return answer(429)
+    if (isFlooded()) return answer(429)
     const body: unknown = await request.json().catch(() => undefined)
     const { data } = errorSchema.safeParse(body)
     if (!data) return answer(400)

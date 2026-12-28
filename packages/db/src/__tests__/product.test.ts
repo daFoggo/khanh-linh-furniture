@@ -61,6 +61,13 @@ test("made to order needs its days in order", () => {
   ])
 })
 
+test("an id that no row can have is refused before the database", () => {
+  const id = 2 ** 31
+  const saved = colours.map((colour) => ({ ...colour, id }))
+  expect(errorsOf({ categoryId: id })).toHaveLength(1)
+  expect(errorsOf({ colours: saved })).toHaveLength(colours.length)
+})
+
 test("the code comes from the number", () => {
   expect(productCode(7)).toBe("KL-0007")
   expect(productCode(12345)).toBe("KL-12345")

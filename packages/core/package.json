@@ -12,8 +12,6 @@
     "./errors/report-error": "./src/errors/report-error.ts",
     "./form/create-app-form": "./src/form/create-app-form.ts",
     "./form/failure-text": "./src/form/failure-text.ts",
-    "./redis": "./src/redis.server.ts",
-    "./request/api": "./src/request/api.server.ts",
     "./request/browser-errors": "./src/request/browser-errors.server.ts",
     "./request/error-handler": "./src/request/error-handler.server.ts",
     "./request/log": "./src/request/log.server.ts",
@@ -33,7 +31,6 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@redis/client": "6.4.0",
     "@t3-oss/env-core": "^0.13.11",
     "@tabler/icons-react": "^3.62.0",
     "@tanstack/react-form": "^1.33.6",

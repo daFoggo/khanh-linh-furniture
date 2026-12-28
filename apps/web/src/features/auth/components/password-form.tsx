@@ -3,7 +3,6 @@ import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import { validationLogic } from "@workspace/core/form/create-app-form"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"
-import { z } from "zod/mini"
 
 import { useAppForm } from "@/components/form"
 import { FormError } from "@/components/form-error"
@@ -11,23 +10,15 @@ import { m } from "@/paraglide/messages"
 import { signInMutation } from "../queries"
 import { signInSchema } from "../schemas"
 
-export function PasswordForm({
-  provider,
-  submitLabel,
-  returnTo,
-}: {
-  provider: string
-  submitLabel: string
-  returnTo: string
-}) {
+export function PasswordForm({ returnTo }: { returnTo: string }) {
   const signIn = useMutation(signInMutation(returnTo))
   const submitted = useRef({ email: "", password: "" })
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
     validationLogic,
-    validators: { onDynamic: z.omit(signInSchema, { provider: true }) },
+    validators: { onDynamic: signInSchema },
     onSubmit: () => {
-      signIn.mutate({ provider, ...submitted.current })
+      signIn.mutate(submitted.current)
     },
   })
 
@@ -59,8 +50,11 @@ export function PasswordForm({
               />
             )}
           </form.AppField>
-          {signIn.data === false && (
+          {signIn.data === "rejected" && (
             <FailureAlert>{m.login_rejected()}</FailureAlert>
+          )}
+          {signIn.data === "blocked" && (
+            <FailureAlert>{m.login_blocked()}</FailureAlert>
           )}
           {signIn.isError && (
             <FormError
@@ -69,8 +63,10 @@ export function PasswordForm({
               unanswered={m.login_failed()}
             />
           )}
-          <form.SubmitButton pending={signIn.isPending || signIn.data === true}>
-            {submitLabel}
+          <form.SubmitButton
+            pending={signIn.isPending || signIn.data === "done"}
+          >
+            {m.login_title()}
           </form.SubmitButton>
         </FieldGroup>
       </form.Form>

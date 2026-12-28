@@ -45,7 +45,7 @@ describe("the rule", () => {
   test.each([
     code,
     "apps/web/vite.config.ts",
-    "apps/web/scripts/fake-backend.ts",
+    "packages/db/scripts/migrate.ts",
     "vite.config.ts",
     "tooling/lint-comments.ts",
     "patches/router.patch",

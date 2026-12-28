@@ -67,12 +67,17 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+  className,
+  wrap = false,
+  ...props
+}: React.ComponentProps<"th"> & { wrap?: boolean }) {
   return (
     <th
       data-slot="table-head"
+      data-wrap={wrap || undefined}
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) in-data-[slot=table-body]:font-normal in-data-[slot=table-body]:text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground in-data-[slot=card]:first:pl-(--card-spacing) in-data-[slot=card]:last:pr-(--card-spacing) data-wrap:min-w-24 data-wrap:py-2 data-wrap:wrap-anywhere data-wrap:whitespace-normal [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -108,6 +113,16 @@ function TableMissing({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+function TableNote({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="table-note"
+      className={cn("font-normal text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
 function TableCaption({
   className,
   ...props
@@ -130,5 +145,6 @@ export {
   TableRow,
   TableCell,
   TableMissing,
+  TableNote,
   TableCaption,
 }

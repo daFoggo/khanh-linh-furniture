@@ -1,8 +1,8 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { getSignedInUser, signOut } from "@workspace/auth/functions"
-import type { User } from "@workspace/auth/types"
+import type { User } from "@workspace/db/user"
 
-import { getLocale, localizeHref } from "@/paraglide/runtime"
+import { localizeHref } from "@/paraglide/runtime"
 
 export const currentUserQuery = queryOptions({
   queryKey: ["auth", "user"],
@@ -19,11 +19,8 @@ export const currentUserQuery = queryOptions({
 })
 
 export const signOutMutation = mutationOptions({
-  mutationFn: () =>
-    signOut({
-      data: { returnTo: localizeHref("/login"), locale: getLocale() },
-    }),
-  onSuccess: (providerPage) => {
-    window.location.assign(providerPage ?? localizeHref("/login"))
+  mutationFn: () => signOut(),
+  onSuccess: () => {
+    window.location.assign(localizeHref("/login"))
   },
 })

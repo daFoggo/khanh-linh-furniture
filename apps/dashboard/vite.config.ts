@@ -37,5 +37,8 @@ export default defineConfig({
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
   ]),
-  test: { include: ["src/**/*.test.{ts,tsx}"] },
+  test: {
+    include: ["src/**/*.test.{ts,tsx}"],
+    globalSetup: "../../packages/db/src/__tests__/global-setup.ts",
+  },
 })

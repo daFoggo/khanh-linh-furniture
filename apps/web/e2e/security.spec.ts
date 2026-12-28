@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { newPerson } from "./helpers/people"
 import { signIn } from "./helpers/sign-in"
 
 async function recordViolations(page: Page) {
@@ -39,14 +40,16 @@ test("every page has a policy with a new nonce", async ({ request }) => {
 test("no page breaks the policy", async ({ page }) => {
   const violations = await recordViolations(page)
   await page.goto("/", { waitUntil: "networkidle" })
-  await page.goto("/login?redirect=/dashboard/preferences")
-  await signIn(page, "lan")
-  await page.getByLabel("Display name").fill("Lan")
-  await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Name saved")).toBeVisible()
+  await page.goto("/login?redirect=/dashboard/password")
+  await signIn(page, await newPerson("owner"))
+  await page.getByLabel("Current password").fill("password")
+  await page.getByLabel("New password").fill("long enough for it")
+  await page.getByRole("button", { name: "Change password" }).click()
+  await expect(page.getByText("Password changed")).toBeVisible()
   await page.goto("/missing", { waitUntil: "networkidle" })
-  await page.goto("/dashboard/account")
-  await expect(page.getByRole("main")).toContainText("lan@")
+  await page.goto("/dashboard/accounts")
+  await page.getByRole("button", { name: "Add account" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
   await page.reload({ waitUntil: "networkidle" })
   expect(violations).toEqual([])
 })
@@ -71,7 +74,7 @@ test("every response has the fixed headers", async ({ request }) => {
   const script = /\/assets\/[^"']+\.js/.exec(html)?.[0] ?? ""
   expect(script).not.toBe("")
   const responses = await Promise.all(
-    ["/", script, "/api/health", "/auth/callback"].map((path) =>
+    ["/", script, "/api/health", "/dashboard/login"].map((path) =>
       request.get(path, { maxRedirects: 0 })
     )
   )

@@ -1,32 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { originOf } from "./helpers/ports"
-import { accountMenu, signIn, signOut } from "./helpers/sign-in"
-
-const backend = `${originOf("backend")}/api/v1`
-
-test("the backend gets the id that the browser sees", async ({
-  page,
-  request,
-}) => {
-  const seen = async (id: string | undefined) => {
-    expect(id).toBeTruthy()
-    return (await request.get(`${backend}/requests/${id}`)).status()
-  }
-  await page.goto("/login?redirect=/dashboard/account")
-  const signedIn = page.waitForResponse(
-    (response) => response.request().method() === "POST"
-  )
-  await signIn(page, "an")
-  expect(await seen((await signedIn).headers()["x-request-id"])).toBe(200)
-  await expect(page).toHaveURL("/dashboard/account")
-
-  await page.setExtraHTTPHeaders({ "X-Request-Id": "forged" })
-  const response = await page.goto("/dashboard/account")
-  expect(await seen(response?.headers()["x-request-id"])).toBe(200)
-  expect(await seen("forged")).toBe(404)
-})
+import { broken, failAt } from "./helpers/broken"
+import { accountMenu, signIn } from "./helpers/sign-in"
 
 async function nextReport(page: Page, act: () => Promise<unknown>) {
   const answer = page.waitForResponse("**/api/browser-errors")
@@ -66,44 +42,39 @@ test("reports an error that the error page caught, not one of the backend", asyn
       reports.push(request.postDataJSON())
     }
   })
-  await page.goto("/login?redirect=/dashboard/account")
-  await signIn(page, "down")
+  await page.goto(`${broken}/login?redirect=/dashboard/password`)
+  await signIn(page, "chu")
+  await expect(accountMenu(page)).toBeEnabled()
+  await failAt(page, "function")
+  const accounts = page.getByRole("link", { name: "Accounts" })
+  await accounts.click()
   const again = page.getByRole("button", { name: "Try again" })
-  await expect(again).toBeEnabled()
-  const answer = page.waitForResponse("**/_serverFn/**")
-  await again.click()
-  await answer
   await expect(again).toBeEnabled()
   expect(reports).toEqual([])
 
-  await signOut(page)
-  await expect(page.getByLabel("Email")).toBeVisible()
-  await page.goto("/login?redirect=/dashboard/projects")
-  await signIn(page, "an")
-  const sort = page.getByRole("columnheader").locator("a, button").first()
+  await page.context().clearCookies({ name: "fail" })
+  await page.goto(`${broken}/dashboard/password`)
   await expect(accountMenu(page)).toBeEnabled()
   await page.route("**/_serverFn/**", (route) => route.abort())
-  await nextReport(page, () => sort.click())
+  await nextReport(page, () => accounts.click())
   expect(reports).toMatchObject([
-    { name: "ConnectionError", path: "/dashboard/projects" },
+    { name: "ConnectionError", path: "/dashboard/accounts" },
   ])
 })
 
 test("reports an error that a reload in the background causes", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/projects")
-  await signIn(page, "an")
+  await page.goto("/login?redirect=/dashboard/accounts")
+  await signIn(page, "chu")
   await expect(accountMenu(page)).toBeEnabled()
-  const loaded = page.waitForRequest("**/_serverFn/**")
-  await page.getByRole("link", { name: "Owner" }).click()
-  const { pathname } = new URL((await loaded).url())
-  await expect(page).toHaveURL(/sort=/)
+  await page.getByRole("link", { name: "Password" }).click()
+  await expect(page).toHaveURL("/dashboard/password")
 
   await page.clock.setFixedTime(Date.now() + 60_000)
-  await page.route(`**${pathname}*`, (route) => route.abort())
+  await page.route("**/_serverFn/**", (route) => route.abort())
   expect(await nextReport(page, () => page.goBack())).toMatchObject({
     name: "ConnectionError",
-    path: "/dashboard/projects",
+    path: "/dashboard/accounts",
   })
 })

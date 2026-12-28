@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto"
+
 import { expect } from "@playwright/test"
-import type { Page } from "@playwright/test"
+import type { BrowserContext, Page } from "@playwright/test"
+
+const addresses = new WeakMap<BrowserContext, string>()
 
 const english = { email: "Email", password: "Password", submit: "Sign in" }
 
@@ -15,6 +19,10 @@ export async function signIn(
   password = "password",
   labels = english
 ) {
+  const context = page.context()
+  const address = addresses.get(context) ?? randomUUID()
+  addresses.set(context, address)
+  await context.setExtraHTTPHeaders({ "X-Address": address })
   await page.getByLabel(labels.email).fill(`${name}@example.test`)
   await page.getByLabel(labels.password, { exact: true }).fill(password)
   await page.getByRole("button", { name: labels.submit }).click()

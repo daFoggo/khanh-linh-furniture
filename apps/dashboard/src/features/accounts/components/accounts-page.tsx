@@ -1,0 +1,200 @@
+import { IconDots, IconPlus } from "@tabler/icons-react"
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { useHydrated } from "@tanstack/react-router"
+import { PageHeading } from "@workspace/core/components/page-heading"
+import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
+import { Card } from "@workspace/ui/components/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
+import { Frame } from "@workspace/ui/components/frame"
+import { Page } from "@workspace/ui/components/page"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableNote,
+  TableRow,
+} from "@workspace/ui/components/table"
+import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
+import { useState } from "react"
+
+import { roleName } from "@/lib/role-name"
+import { m } from "@/paraglide/messages"
+import { accountsQuery } from "../queries"
+import type { Account } from "../schemas"
+import {
+  EditAccountDialog,
+  LockAccountDialog,
+  NewAccountDialog,
+  ResetPasswordDialog,
+} from "./account-forms"
+
+type Action = "edit" | "password" | "lock"
+type Work = "new" | { action: Action; account: Account } | null
+
+export function AccountsPage({ ownId }: { ownId: number }) {
+  const { data: accounts } = useSuspenseQuery(accountsQuery)
+  const [work, setWork] = useState<Work>(null)
+  const hydrated = useHydrated()
+
+  return (
+    <Page>
+      <PageHeading title={m.accounts_title()} lead={m.accounts_lead()}>
+        <Button
+          disabled={!hydrated}
+          onClick={() => {
+            setWork("new")
+          }}
+        >
+          <IconPlus aria-hidden="true" data-icon="inline-start" />
+          {m.accounts_add()}
+        </Button>
+      </PageHeading>
+      <Frame>
+        <Card>
+          <Table aria-label={m.accounts_title()}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{m.accounts_name()}</TableHead>
+                <TableHead>{m.accounts_role()}</TableHead>
+                <TableHead>{m.accounts_status()}</TableHead>
+                <TableHead>
+                  <VisuallyHidden>{m.accounts_edit()}</VisuallyHidden>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {accounts.map((account) => (
+                <AccountRow
+                  key={account.id}
+                  account={account}
+                  isOwn={account.id === ownId}
+                  onAction={(action) => {
+                    setWork({ action, account })
+                  }}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      </Frame>
+      <WorkDialog
+        work={work}
+        ownId={ownId}
+        onClose={() => {
+          setWork(null)
+        }}
+      />
+    </Page>
+  )
+}
+
+function AccountRow({
+  account,
+  isOwn,
+  onAction,
+}: {
+  account: Account
+  isOwn: boolean
+  onAction: (action: Action) => void
+}) {
+  const { name, email, role, isLocked } = account
+  const hydrated = useHydrated()
+
+  return (
+    <TableRow>
+      <TableHead scope="row" wrap>
+        <div className="flex flex-wrap items-center gap-2">
+          {name}
+          {isOwn && <Badge variant="outline">{m.accounts_you()}</Badge>}
+        </div>
+        <TableNote>{email}</TableNote>
+      </TableHead>
+      <TableCell>{roleName(role)}</TableCell>
+      <TableCell>
+        <Badge variant={isLocked ? "destructive" : "secondary"}>
+          {isLocked ? m.accounts_locked() : m.accounts_open()}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={m.accounts_menu({ name })}
+                  disabled={!hydrated}
+                />
+              }
+            >
+              <IconDots aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-48">
+              <DropdownMenuItem
+                onClick={() => {
+                  onAction("edit")
+                }}
+              >
+                {m.accounts_edit()}
+              </DropdownMenuItem>
+              {!isOwn && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      onAction("password")
+                    }}
+                  >
+                    {m.accounts_reset()}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      onAction("lock")
+                    }}
+                  >
+                    {isLocked ? m.accounts_unlock() : m.accounts_lock()}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+function WorkDialog({
+  work,
+  ownId,
+  onClose,
+}: {
+  work: Work
+  ownId: number
+  onClose: () => void
+}) {
+  if (!work) return null
+  if (work === "new") return <NewAccountDialog onClose={onClose} />
+  const { action, account } = work
+  if (action === "password") {
+    return <ResetPasswordDialog account={account} onClose={onClose} />
+  }
+  if (action === "lock") {
+    return <LockAccountDialog account={account} onClose={onClose} />
+  }
+  return (
+    <EditAccountDialog
+      account={account}
+      isOwn={account.id === ownId}
+      onClose={onClose}
+    />
+  )
+}

@@ -6,7 +6,7 @@ import { m } from "@/paraglide/messages"
 
 const forbiddenText = (error: unknown) =>
   error instanceof ApiError && error.code === "role_required"
-    ? m.error_role_text({ role: error.fields.join(", ") })
+    ? m.error_role_text({ role: m.role_owner() })
     : m.error_forbidden_text()
 
 export function DefaultError({ error }: ErrorComponentProps) {

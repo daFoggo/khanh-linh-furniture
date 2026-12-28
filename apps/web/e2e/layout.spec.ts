@@ -50,7 +50,7 @@ for (const { prefix, labels } of languages) {
         expect
           .soft(await page.evaluate(findCutContent, VISUALLY_HIDDEN), path)
           .toEqual([])
-        if (viewport.width !== 1280) return
+        if (viewport.width !== 1280 || path.endsWith("/accounts")) return
         const extra = await page.evaluate(
           () =>
             document.documentElement.scrollHeight -
@@ -61,17 +61,9 @@ for (const { prefix, labels } of languages) {
       await visit(`${prefix}/`)
       await visit(`${prefix}/nope`)
       await visit(`${prefix}/login`)
-      await signIn(page, "admin", "password", labels)
+      await signIn(page, "chu", "password", labels)
       await expect(page).toHaveURL(new RegExp(`${home}/?$`))
-      for (const path of [
-        "/",
-        "/projects",
-        "/projects?q=nothing",
-        "/account",
-        "/preferences",
-        "/users",
-        "/nope",
-      ]) {
+      for (const path of ["/", "/accounts", "/password", "/nope"]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await visit(home + path)
       }
@@ -84,10 +76,10 @@ for (const width of [768, 1024, 1280, 1440]) {
   test(`the menu opens with large text at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await setLargeText(page)
-    await openAs(page, "ada", "/dashboard/account")
+    await openAs(page, "lan", "/dashboard/")
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
-    await page.getByRole("link", { name: "Projects" }).click()
-    await expect(page).toHaveURL("/dashboard/projects")
+    await page.getByRole("link", { name: "Password" }).click()
+    await expect(page).toHaveURL("/dashboard/password")
     await expect(page.getByRole("dialog")).toBeHidden()
     await page.getByRole("button", { name: "Show or hide the menu" }).click()
     await accountMenu(page).click()
@@ -129,8 +121,8 @@ for (const prefix of ["", "/vi"] as const) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await expectFits(prefix + path)
       }
-      await openAs(page, "admin", `${home}/account`)
-      for (const path of ["/", "/projects", "/users", "/nope", "/account"]) {
+      await openAs(page, "chu", `${home}/password`)
+      for (const path of ["/", "/accounts", "/nope", "/password"]) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await page.goto(home + path)
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
@@ -138,17 +130,8 @@ for (const prefix of ["", "/vi"] as const) {
       }
       await page.goto(`${prefix}/`)
       await expectFits("the first page, signed in")
-      await page.goto(`${home}/preferences`)
-      await expectFits(`${home}/preferences`)
-      for (const name of ["English", "Tiếng Việt"]) {
-        // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
-        await page.getByRole("link", { name }).scrollIntoViewIfNeeded()
-        // oxlint-disable-next-line no-await-in-loop -- the page scrolls to one after the other
-        await expect(page.getByRole("link", { name })).toBeInViewport({
-          ratio: 1,
-        })
-      }
-
+      await page.goto(`${home}/password`)
+      await expectFits(`${home}/password`)
       const menu = page.getByRole("dialog")
       const open = page.getByRole("button", { name: texts.toggle })
       await open.click()

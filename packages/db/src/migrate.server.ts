@@ -8,6 +8,7 @@ const all = "select, insert, update, delete"
 const keep = "select, insert, update"
 const grants = {
   user: keep,
+  session: "select, insert, delete",
   category: "select",
   product: keep,
   colour: all,
@@ -39,6 +40,7 @@ export const createAppRole = (adminUrl: string, appUrl: string) =>
   withClient(adminUrl, async (client) => {
     const { username, password } = new URL(appUrl)
     const role = decodeURIComponent(username)
+    await client.query("select pg_advisory_lock(1)")
     const { rowCount } = await client.query(
       "select 1 from pg_roles where rolname = $1",
       [role]

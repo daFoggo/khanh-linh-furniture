@@ -1,13 +1,14 @@
 # Database and photos
 
-`packages/db` holds the tables, the way to save, the price a visitor pays and the photos. Both apps use the same Postgres.
+`packages/db` holds the tables, the accounts and sessions, the way to save, the price a visitor pays and the photos. Both apps use the same Postgres.
 
 ## Start
 
 ```bash
-docker compose up -d --wait postgres
+docker compose up -d --wait
 cp packages/db/.env.example packages/db/.env
 pnpm --filter @workspace/db migrate
+pnpm --filter @workspace/db create-owner <email> # prints the password once
 pnpm --filter @workspace/db import-sample # the products of prototype/, only into an empty database
 ```
 
@@ -22,7 +23,7 @@ pnpm --filter @workspace/db import-sample # the products of prototype/, only int
 
 The apps sign in with their own account, `DATABASE_URL`. Only `migrate` uses the owner of the tables, `DATABASE_ADMIN_URL`.
 
-In production the same command is an image: `docker build --target ops -t ops .`, run once before the new version of the apps.
+In production the same command is an image: `docker build --target ops -t ops .`, run once before the new version of the apps. It also holds [`create-owner`](auth.md#accounts).
 
 ## Save
 
@@ -47,4 +48,6 @@ traceDeps: ["sharp*"],
 
 `patches/` changes `transaction` of `drizzle-orm`. Without it, a transaction whose `begin` fails never gives its connection back: ten of those after a restart of Postgres, and the app cannot reach the database until somebody restarts it. It also hid the error that mattered behind the one of `rollback`.
 
-Drizzle 1.0 has the same fix (read in `1.0.0-rc.6`), so the patch goes away with that upgrade. Until then, an upgrade makes pnpm stop with `ERR_PNPM_UNUSED_PATCH`. Delete the patch and its line in `pnpm-workspace.yaml`, then run `packages/db/src/__tests__/client.test.ts`: when it is red, make the change again with `pnpm patch drizzle-orm`.
+It also changes the error of a failed query. Drizzle writes every value into its text, so an outage would copy emails and password hashes into the log. The patched text has the statement and the reason, never the values.
+
+Drizzle 1.0 has the fix for `transaction` (read in `1.0.0-rc.6`). Look there again for the text of the error before you drop the patch. Until then, an upgrade makes pnpm stop with `ERR_PNPM_UNUSED_PATCH`. Delete the patch and its line in `pnpm-workspace.yaml`, then run `packages/db/src/__tests__/client.test.ts`: when it is red, make the change again with `pnpm patch drizzle-orm`.

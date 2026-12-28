@@ -7,7 +7,7 @@ afterEach(() => {
 
 test.each([
   ["My app", "My app"],
-  ["", "TanStack Start Starter"],
+  ["", "Khánh Linh"],
 ])("VITE_APP_TITLE=%j gives the title %j", async (value, title) => {
   vi.stubEnv("VITE_APP_TITLE", value)
   const { env } = await import("../env")

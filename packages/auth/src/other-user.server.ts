@@ -5,13 +5,12 @@ import {
   otherUserHeader,
   shownUserHeader,
 } from "@workspace/core/request/server-fn-fetch"
-
-import type { User } from "./types"
+import type { User } from "@workspace/db/user"
 
 export function refuseOtherUser({ id }: User) {
   const { headers } = currentRequest.getStore()?.request ?? {}
   const shown = headers?.get(shownUserHeader) ?? null
-  if (shown === null || shown === encodeURIComponent(id)) return
+  if (shown === null || shown === String(id)) return
   setResponseHeader(otherUserHeader, "1")
   throw new ApiError(409, { code: "other_user" })
 }

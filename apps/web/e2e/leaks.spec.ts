@@ -1,21 +1,21 @@
 import { expect, test } from "@playwright/test"
 
 import { broken, dashboardLog, expectLogged, failAt } from "./helpers/broken"
-import { signIn } from "./helpers/sign-in"
+import { accountMenu, signIn } from "./helpers/sign-in"
 
-const preferences = "/dashboard/preferences"
+const accounts = "/dashboard/accounts"
 
 for (const { place, path } of [
-  { place: "function", path: preferences },
+  { place: "function", path: accounts },
   { place: "loader", path: "/" },
   { place: "beforeLoad", path: "/" },
 ]) {
   test(`the HTML never holds the text of an error in a ${place}`, async ({
     page,
   }) => {
-    if (path === preferences) {
+    if (path === accounts) {
       await page.goto(`${broken}/login?redirect=${path}`)
-      await signIn(page, "an")
+      await signIn(page, "chu")
       await expect(page).toHaveURL(broken + path)
     }
     await failAt(page, place)
@@ -25,27 +25,34 @@ for (const { place, path } of [
     await expectLogged(
       response?.headers()["x-request-id"] ?? "",
       `secret of ${place}`,
-      path === preferences ? dashboardLog : undefined
+      path === accounts ? dashboardLog : undefined
     )
   })
 }
 
-for (const place of ["function", "middleware"]) {
+for (const [place, method] of [
+  ["function", "GET"],
+  ["middleware", "POST"],
+] as const) {
   test(`no answer holds the text of an error in a ${place}`, async ({
     page,
   }) => {
-    await page.goto(`${broken}/login?redirect=${preferences}`)
-    await signIn(page, "an")
-    const save = page.getByRole("button", { name: "Save" })
-    await expect(save).toBeEnabled()
+    await page.goto(`${broken}/login?redirect=/dashboard/password`)
+    await signIn(page, "chu")
+    await expect(accountMenu(page)).toBeEnabled()
     await failAt(page, place)
     const answers = page.waitForResponse(
       (response) =>
         response.url().includes("/_serverFn/") &&
-        response.request().method() === (place === "function" ? "GET" : "POST")
+        response.request().method() === method
     )
-    await page.getByLabel("Display name").fill("An")
-    await save.click()
+    if (method === "GET") {
+      await page.getByRole("link", { name: "Accounts" }).click()
+    } else {
+      await page.getByLabel("Current password").fill("password")
+      await page.getByLabel("New password").fill("long enough for it")
+      await page.getByRole("button", { name: "Change password" }).click()
+    }
     const answer = await answers
     expect(await answer.text()).not.toContain("secret of")
     await expectLogged(

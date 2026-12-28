@@ -16,7 +16,7 @@ export type Box = z.infer<typeof box>
 
 export const hues = ["nau", "xam", "kem", "den", "xanh", "vang"] as const
 
-const savedId = z.optional(z.int())
+const savedId = z.optional(z.int32())
 
 const colour = z.object({
   id: savedId,
@@ -72,7 +72,7 @@ export const productSchema = z
   .object({
     slug: z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)),
     name: text,
-    categoryId: z.int(),
+    categoryId: z.int32(),
     material: text,
     description: z.string().check(z.trim(), z.maxLength(5000)),
     specs: z

@@ -17,8 +17,12 @@ const switches: Switches = {
     ["  HeadContent,\n", "  HeadContent,\n  Outlet,\n"],
     ["  const nonce = useRouter()", `  failAt("shell")\n$&`],
   ],
-  "src/features/preferences/server.ts": [
-    ["export function readDisplayName() {", `$&\n  failAt("function")`],
+  "src/features/accounts/server.ts": [
+    ["export function readAccounts() {", `$&\n  failAt("function")`],
+    [
+      "orUnavailable(() => listUsers(db))",
+      `orUnavailable(() => failAt("database") ?? listUsers(db))`,
+    ],
   ],
   "packages/auth/src/session.ts": [
     ["async ({ next }) =>\n", `$&  failAt("middleware") ??\n`],

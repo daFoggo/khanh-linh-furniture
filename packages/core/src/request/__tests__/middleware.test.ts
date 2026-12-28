@@ -72,10 +72,9 @@ test("the browser gets the same ApiError, without its cause", () => {
       code: "validation_error",
       fields: ["name"],
       cause: new Error("secret"),
-      backend: { method: "GET", path: "/secret", answer: 422 },
     })
   )
-  expect(text).not.toMatch(/secret|backend/)
+  expect(text).not.toMatch(/secret/)
   expect(received).toBeInstanceOf(ApiError)
   expect(received).toMatchObject({
     status: 422,

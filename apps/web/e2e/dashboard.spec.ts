@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { BrowserContext, Page } from "@playwright/test"
 
-import { holdRequests } from "./helpers/hold-requests"
+import { newPerson } from "./helpers/people"
 import { recordProblems } from "./helpers/problems"
 import {
   accountMenu,
@@ -35,7 +35,7 @@ test("an unknown address is not found, for a guest too", async ({ page }) => {
   const guest = await page.goto("/dashboard/nope")
   expect(guest?.status()).toBe(404)
   await expect(heading(page)).toHaveText("Page not found")
-  await openAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/password")
   const user = await page.goto("/dashboard/nope")
   expect(user?.status()).toBe(404)
 })
@@ -57,12 +57,9 @@ test("one sign-in on web opens the pages of the dashboard", async ({
   await openAs(page, "lan", "/")
   await page.getByRole("link", { name: "Open dashboard" }).click()
   await expect(heading(page)).toHaveText("Hello, lan")
-  await menu(page, "Account").click()
-  await expect(page).toHaveURL("/dashboard/account")
-  await expect(page).toHaveTitle("Account")
-  await expect(page.getByRole("row", { name: /^Email/ })).toContainText(
-    "lan@example.test"
-  )
+  await menu(page, "Password").click()
+  await expect(page).toHaveURL("/dashboard/password")
+  await expect(page).toHaveTitle("Password")
   const response = await page.reload()
   expect(response?.status()).toBe(200)
   expect(response?.headers()["cache-control"]).toBe("private, no-store")
@@ -72,25 +69,27 @@ test("one sign-in on web opens the pages of the dashboard", async ({
   expect(problems).toEqual([])
 })
 
-for (const path of ["/dashboard/account", "/dashboard/users"]) {
+for (const path of ["/dashboard/password", "/dashboard/accounts"]) {
   test(`a guest who opens ${path} signs in and comes back`, async ({
     page,
   }) => {
     await page.goto(path)
     await expect(page).toHaveURL(`/login?redirect=${encodeURIComponent(path)}`)
-    await signIn(page, "admin")
+    await signIn(page, "chu")
     await expect(page).toHaveURL(path)
   })
 }
 
 test("a refused sign-in keeps the language and the page", async ({ page }) => {
-  await page.goto("/dashboard/vi/account")
-  await expect(page).toHaveURL("/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount")
+  await page.goto("/dashboard/vi/password")
+  await expect(page).toHaveURL(
+    "/vi/login?redirect=%2Fdashboard%2Fvi%2Fpassword"
+  )
   await signIn(page, "lan", "wrong", vietnamese)
   await expect(page.getByRole("alert")).toBeVisible()
   await signIn(page, "lan", "password", vietnamese)
-  await expect(page).toHaveURL("/dashboard/vi/account")
-  await expect(heading(page)).toHaveText("Tài khoản")
+  await expect(page).toHaveURL("/dashboard/vi/password")
+  await expect(heading(page)).toHaveText("Mật khẩu")
 })
 
 for (const redirect of [
@@ -118,27 +117,27 @@ for (const redirect of [
 }
 
 test("signing out on the dashboard signs web out", async ({ page }) => {
-  await openAs(page, "lan", "/dashboard/account")
-  await page.goto("/dashboard/vi/account")
+  await openAs(page, "lan", "/dashboard/password")
+  await page.goto("/dashboard/vi/password")
   await signOut(page, /^Menu tài khoản/, "Đăng xuất")
   await expect(page).toHaveURL("/vi/login")
-  await page.goto("/dashboard/account")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
+  await page.goto("/dashboard/password")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
 })
 
 test("signing out on web signs the dashboard out", async ({ page }) => {
-  await openAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/password")
   await page.goto("/")
   await page.getByRole("button", { name: "Sign out" }).click()
   await expect(page).toHaveURL("/login")
-  await page.goto("/dashboard/account")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccount")
+  await page.goto("/dashboard/password")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
 })
 
 test("a sign-out that fails says so and can be tried again", async ({
   page,
 }) => {
-  await openAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/password")
   await page.waitForLoadState("networkidle")
   await page.route(/_serverFn/, (route) => route.abort())
   await signOut(page)
@@ -163,9 +162,9 @@ test("the menu marks the open page and moves focus to its title", async ({
 }) => {
   await openAs(page, "lan", "/dashboard/")
   await expect(menu(page, "Overview")).toHaveAttribute("aria-current", "page")
-  await menu(page, "Account").click()
+  await menu(page, "Password").click()
   await expect(heading(page)).toBeFocused()
-  await expect(menu(page, "Account")).toHaveAttribute("aria-current", "page")
+  await expect(menu(page, "Password")).toHaveAttribute("aria-current", "page")
   await expect(menu(page, "Overview")).not.toHaveAttribute("aria-current")
 })
 
@@ -177,7 +176,7 @@ test("a folded menu stays folded after a reload", async ({ page }) => {
   await expect(sidebar).toHaveAttribute("data-state", "collapsed")
   await page.reload({ waitUntil: "commit" })
   await expect(sidebar).toHaveAttribute("data-state", "collapsed")
-  await expect(menu(page, "Account")).toBeVisible()
+  await expect(menu(page, "Password")).toBeVisible()
 })
 
 test("the first Tab offers to skip the menu", async ({ page }) => {
@@ -201,8 +200,8 @@ test.describe("on a phone", () => {
     await expect(button).toHaveCount(1)
     await button.click()
     const sheet = page.getByRole("dialog")
-    await sheet.getByRole("link", { name: "Account" }).click()
-    await expect(page).toHaveURL("/dashboard/account")
+    await sheet.getByRole("link", { name: "Password" }).click()
+    await expect(page).toHaveURL("/dashboard/password")
     await expect(sheet).toBeHidden()
     await expect(heading(page)).toBeFocused()
   })
@@ -212,9 +211,9 @@ test("nothing that one person typed stays for the next", async ({
   page,
   context,
 }) => {
-  await openAs(page, "admin", "/dashboard/preferences")
+  await openAs(page, "chu", "/dashboard/password")
   await expect(accountMenu(page)).toBeEnabled()
-  await page.getByLabel("Display name").fill("Secret draft")
+  await page.getByLabel("New password").fill("Secret draft")
   const other = await context.newPage()
   await other.goto("/dashboard/")
   await signOut(other)
@@ -224,15 +223,15 @@ test("nothing that one person typed stays for the next", async ({
   await expect(heading(other)).toHaveText("Hello, lan")
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
   await expect(accountMenu(page, /^Account menu of lan/)).toBeVisible()
-  await expect(page.getByLabel("Display name")).toHaveValue("")
+  await expect(page.getByLabel("New password")).toHaveValue("")
 })
 
 test("the landing follows at once when another tab signs in as someone else", async ({
   page,
   context,
 }) => {
-  await openAs(page, "admin", "/")
-  await expect(page.getByText("You are signed in as admin")).toBeVisible()
+  await openAs(page, "chu", "/")
+  await expect(page.getByText("You are signed in as chu")).toBeVisible()
   const other = await context.newPage()
   await other.goto("/dashboard/")
   await signOut(other)
@@ -242,15 +241,6 @@ test("the landing follows at once when another tab signs in as someone else", as
   await expect(heading(other)).toHaveText("Hello, lan")
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
   await expect(page.getByText("You are signed in as lan")).toBeVisible()
-})
-
-test("the display name can be saved while the sign-in service is down", async ({
-  page,
-}) => {
-  await openAs(page, "no-refresh", "/dashboard/preferences")
-  await page.getByLabel("Display name").fill("Lan")
-  await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByText("Name saved")).toBeVisible()
 })
 
 test("the dashboard follows the theme chosen on web", async ({ page }) => {
@@ -264,129 +254,10 @@ test("the dashboard follows the theme chosen on web", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass("dark")
 })
 
-test("the overview shows the five newest projects", async ({ page }) => {
-  await openAs(page, "an", "/dashboard/")
-  const projects = page
-    .getByRole("list", { name: "Newest projects" })
-    .getByRole("listitem")
-  await expect(projects).toHaveCount(5)
-  await expect(projects.first()).toContainText("Project 01")
-  await page.getByRole("link", { name: /^All projects \(\d+\)$/ }).click()
-  await expect(page).toHaveURL("/dashboard/projects")
-})
-
-test("the overview starts a project", async ({ page }, { testId }) => {
-  await openAs(page, `starter-${testId}-${Date.now()}`, "/dashboard/")
-  await page.getByRole("button", { name: "New project" }).click()
-  await page.getByRole("textbox", { name: "Name" }).fill("From the overview")
-  await page.getByRole("button", { name: "Create project" }).click()
-  await expect(page).toHaveURL("/dashboard/projects")
-  await expect(
-    page.getByRole("cell", { name: "From the overview" })
-  ).toBeVisible()
-})
-
-test("the overview without a project offers to create one, not a list", async ({
-  page,
-}) => {
-  await openAs(page, "no-projects", "/dashboard/")
-  await expect(page.getByText("No projects yet")).toBeVisible()
-  await expect(page.getByRole("button", { name: "New project" })).toBeEnabled()
-  await expect(page.getByRole("link", { name: /All projects/ })).toHaveCount(0)
-})
-
-test("the overview offers nothing that the backend refuses", async ({
-  page,
-}) => {
-  await openAs(page, "refused", "/dashboard/")
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Your account cannot see the projects."
-  )
-  await expect(page.getByRole("button", { name: "New project" })).toHaveCount(0)
-  await expect(page.getByRole("link", { name: /All projects/ })).toHaveCount(0)
-
-  const html = await (await page.request.get("/dashboard/")).text()
-  expect(html).toContain("Your account cannot see the projects.")
-  expect(html).not.toMatch(/New project<|All projects<|Try again</)
-
-  const release = await holdRequests(page, "**/_serverFn/**")
-  const asked = page.waitForRequest(/_serverFn/)
-  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await asked
-  await page.evaluate(
-    () =>
-      new Promise((done) => {
-        requestAnimationFrame(() => requestAnimationFrame(done))
-      })
-  )
-  expect(await page.getByRole("button", { name: "New project" }).count()).toBe(
-    0
-  )
-  expect(await page.getByRole("main").getByRole("alert").textContent()).toBe(
-    "Your account cannot see the projects."
-  )
-  release()
-})
-
-test("the overview shows a long name whole", async ({ page }, { testId }) => {
-  await openAs(page, `long-${testId}-${Date.now()}`, "/dashboard/")
-  await page.getByRole("button", { name: "New project" }).click()
-  await page.getByRole("textbox", { name: "Name" }).fill("W".repeat(100))
-  await page.getByRole("button", { name: "Create project" }).click()
-  await expect(page).toHaveURL("/dashboard/projects")
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/dashboard/")
-  const name = page.getByText("W".repeat(100))
-  await expect(name).toBeInViewport({ ratio: 1 })
-  expect(
-    await name.evaluate((text) =>
-      Math.max(
-        text.scrollHeight - text.clientHeight,
-        text.scrollWidth - text.clientWidth
-      )
-    )
-  ).toBeLessThanOrEqual(1)
-})
-
-test("the overview works without the projects", async ({ page }) => {
-  await openAs(page, "no-list", "/dashboard/")
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Could not load the projects."
-  )
-  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
-  await expect(page.getByRole("link", { name: "All projects" })).toBeVisible()
-  await menu(page, "Account").click()
-  await expect(heading(page)).toHaveText("Account")
-})
-
-test("the overview greets while the sign-in service is down", async ({
-  page,
-}) => {
-  await openAs(page, "no-refresh", "/dashboard/")
-  await expect(heading(page)).toHaveText("Hello, no-refresh")
-  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled()
-  await menu(page, "Preferences").click()
-  await expect(page.getByLabel("Display name")).toBeEnabled()
-})
-
-test("a session that the backend ended leaves the overview", async ({
-  page,
-}) => {
-  await page.goto("/login?redirect=%2Fdashboard%2F")
-  await signIn(page, "blocked")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2F&error=ended")
-  await expect(page.getByLabel("Email")).toBeVisible()
-  expect(
-    (await page.context().cookies()).filter(({ name }) =>
-      /^web(\.|$)/.test(name)
-    )
-  ).toEqual([])
-})
-
 test("a folded sidebar shows a failed sign-out in the menu", async ({
   page,
 }) => {
-  await openAs(page, "lan", "/dashboard/account")
+  await openAs(page, "lan", "/dashboard/password")
   await page.getByRole("button", { name: "Show or hide the menu" }).click()
   await page.waitForLoadState("networkidle")
   await page.route(/_serverFn/, (route) => route.abort())
@@ -400,56 +271,33 @@ test("a session that ended in another tab leads to the sign-in", async ({
   context,
 }) => {
   await page.clock.install()
-  await openAs(page, "lan", "/dashboard/preferences")
+  await openAs(page, "lan", "/dashboard/password")
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpreferences")
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
 })
 
 test("a short failure keeps the shell", async ({ page }) => {
   await page.clock.install()
-  await openAs(page, "lan", "/dashboard/")
+  await openAs(page, "chu", "/dashboard/")
   await page.waitForLoadState("networkidle")
   await page.clock.fastForward(31_000)
   await page.route(/_serverFn/, (route) => route.abort())
-  await menu(page, "Account").click()
+  await menu(page, "Accounts").click()
   await expect(heading(page)).toHaveText("Could not reach the service")
-  await expect(menu(page, "Account")).toBeVisible()
+  await expect(menu(page, "Accounts")).toBeVisible()
 })
 
-for (const path of ["projects", "account"]) {
-  test(`/${path} ends a session that the backend refuses`, async ({ page }) => {
-    await page.goto(`/login?redirect=/dashboard/${path}`)
-    await signIn(page, "blocked")
-    await expect(page).toHaveURL(
-      `/login?redirect=%2Fdashboard%2F${path}&error=ended`
-    )
-  })
-}
-
-test("a click that ends the session returns to the page it asked for", async ({
-  page,
-}) => {
-  await openAs(page, "blocked", "/dashboard/preferences")
-  await expect(accountMenu(page)).toBeEnabled()
-  await menu(page, "Account").click()
-  await expect(page).toHaveURL(
-    "/login?redirect=%2Fdashboard%2Faccount&error=ended"
-  )
-})
-
-test("a click in a list keeps its search when the session is gone", async ({
+test("a click after the session is gone returns to the page it asked for", async ({
   page,
   context,
 }) => {
-  await openAs(page, "lan", "/dashboard/projects?sort=owner")
+  await openAs(page, "chu", "/dashboard/")
   await expect(accountMenu(page)).toBeEnabled()
   await context.clearCookies()
-  await page.getByRole("link", { name: "Next" }).click()
-  await expect(page).toHaveURL(
-    "/login?redirect=%2Fdashboard%2Fprojects%3Fsort%3Downer%26page%3D2"
-  )
+  await menu(page, "Accounts").click()
+  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Faccounts")
 })
 
 test("pointing at a link does not leave the page when the session is gone", async ({
@@ -457,25 +305,25 @@ test("pointing at a link does not leave the page when the session is gone", asyn
   context,
 }) => {
   await page.clock.install()
-  await openAs(page, "lan", "/dashboard/preferences")
+  await openAs(page, "chu", "/dashboard/password")
   await expect(accountMenu(page)).toBeEnabled()
-  await page.getByLabel("Display name").fill("Not saved yet")
+  await page.getByLabel("New password").fill("Not saved yet")
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   const asked: string[] = []
   page.on("request", (request) => asked.push(request.url()))
-  await menu(page, "Projects").hover()
-  await menu(page, "Account").focus()
+  await menu(page, "Accounts").hover()
+  await menu(page, "Password").focus()
   await page.clock.runFor(2000)
   expect(asked.filter((url) => url.includes("_serverFn"))).toEqual([])
-  await expect(page.getByLabel("Display name")).toHaveValue("Not saved yet")
+  await expect(page.getByLabel("New password")).toHaveValue("Not saved yet")
 })
 
 test("a tab follows at once when another tab signs in as someone else", async ({
   page,
   context,
 }) => {
-  await openAs(page, "admin", "/dashboard/account")
+  await openAs(page, "chu", "/dashboard/password")
   await expect(accountMenu(page)).toBeEnabled()
   const other = await context.newPage()
   await other.goto("/dashboard/")
@@ -486,22 +334,46 @@ test("a tab follows at once when another tab signs in as someone else", async ({
   await expect(heading(other)).toHaveText("Hello, lan")
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
   await expect(accountMenu(page, /^Account menu of lan/)).toBeVisible()
-  await expect(page.getByRole("main")).toContainText("lan@example.test")
-  await expect(page.getByRole("main")).not.toContainText("admin")
-  await expect(menu(page, "Users")).toBeHidden()
+  await expect(menu(page, "Accounts")).toBeHidden()
 })
 
-for (const name of ["blocked", "revoked"]) {
-  test(`the sign-in says that the session of ${name}@ has ended`, async ({
-    page,
-  }) => {
-    await page.goto("/login?redirect=/dashboard/account")
-    await expect(page.getByLabel("Email")).toBeVisible()
-    await expect(page.getByText("Your session has ended")).toBeHidden()
-    await signIn(page, name)
-    await expect(page.getByText("Your session has ended")).toBeVisible()
-  })
+async function replacePerson(context: BrowserContext) {
+  const other = await context.newPage()
+  await other.goto("/dashboard/")
+  await signOut(other)
+  await expect(other).toHaveURL("/login")
+  await other.goto("/login?redirect=/dashboard/")
+  await signIn(other, "lan")
+  await expect(heading(other)).toHaveText("Hello, lan")
+  return other
 }
+
+test("signing out on the page of one person does not sign out the next", async ({
+  page,
+  context,
+}) => {
+  await openAs(page, "chu", "/dashboard/password")
+  await expect(accountMenu(page)).toBeEnabled()
+  const other = await replacePerson(context)
+  await signOut(page)
+  await expect(accountMenu(page, /^Account menu of lan/)).toBeVisible()
+  await other.reload()
+  await expect(heading(other)).toHaveText("Hello, lan")
+})
+
+test("the home page of one person does not sign out the next either", async ({
+  page,
+  context,
+}) => {
+  await openAs(page, "chu", "/")
+  const button = page.getByRole("button", { name: "Sign out" })
+  await expect(button).toBeEnabled()
+  const other = await replacePerson(context)
+  await button.click()
+  await expect(page.getByText("You are signed in as lan")).toBeVisible()
+  await other.reload()
+  await expect(heading(other)).toHaveText("Hello, lan")
+})
 
 test("a mistyped address keeps the menu for a signed-in person", async ({
   page,
@@ -510,19 +382,28 @@ test("a mistyped address keeps the menu for a signed-in person", async ({
   const response = await page.goto("/dashboard/nope")
   expect(response?.status()).toBe(404)
   await expect(heading(page)).toHaveText("Page not found")
-  await expect(menu(page, "Projects")).toBeVisible()
+  await expect(menu(page, "Password")).toBeVisible()
   await expect(accountMenu(page)).toBeVisible()
   await page.getByRole("link", { name: "Go to the overview" }).click()
   await expect(heading(page)).toHaveText("Hello, lan")
 })
+
+async function fillAccount(page: Page, name: string) {
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Name").fill(name)
+  await dialog.getByLabel("Email").fill("written@example.test")
+  await dialog
+    .getByLabel("Password", { exact: true })
+    .fill("long enough for it")
+}
 
 async function switchToAn(context: BrowserContext) {
   const other = await context.newPage()
   await other.goto("/dashboard/")
   await signOut(other)
   await expect(other).toHaveURL("/login")
-  await other.goto("/login?redirect=/dashboard/projects")
-  await signIn(other, `an-${Date.now()}`)
+  await other.goto("/login?redirect=/dashboard/accounts")
+  await signIn(other, await newPerson("owner"))
   await expect(accountMenu(other, /^Account menu of an-/)).toBeVisible()
   return other
 }
@@ -531,54 +412,36 @@ test("a window of the previous person saves nothing for the next", async ({
   page,
   context,
 }) => {
-  await openAs(page, "lan", "/dashboard/projects")
-  await page.getByRole("button", { name: "New project" }).click()
-  await page.getByRole("textbox", { name: "Name" }).fill("Written by Lan")
+  await openAs(page, "chu", "/dashboard/accounts")
+  await page.getByRole("button", { name: "Add account" }).click()
+  await fillAccount(page, "Written by Chu")
   const other = await switchToAn(context)
   await page.keyboard.press("Enter")
   await expect(accountMenu(page, /^Account menu of an-/)).toBeVisible()
-  await expect(page.getByText("Project created")).toBeHidden()
+  await expect(page.getByText("Account added")).toBeHidden()
   await other.reload()
   await expect(other.getByRole("table")).toBeVisible()
-  await expect(other.getByText("Written by Lan")).toBeHidden()
+  await expect(other.getByText("Written by Chu")).toBeHidden()
 })
 
 test("a window of the previous person shows nothing of the next", async ({
   page,
   context,
 }) => {
-  await openAs(page, "lan", "/dashboard/")
+  await openAs(page, "chu", "/dashboard/")
   await switchToAn(context)
-  await menu(page, "Account").click()
+  await menu(page, "Accounts").click()
   await expect(accountMenu(page, /^Account menu of an-/)).toBeVisible()
-  await expect(accountMenu(page, /^Account menu of lan$/)).toBeHidden()
-})
-
-test("the name of the next person does not reach a window of the previous", async ({
-  page,
-  context,
-}) => {
-  await openAs(page, "lan", "/dashboard/projects")
-  const other = await switchToAn(context)
-  await other.goto("/dashboard/preferences")
-  await other.getByLabel("Display name").fill("An's own name")
-  await other.getByRole("button", { name: "Save" }).click()
-  await expect(other.getByText("Name saved")).toBeVisible()
-  const refused = page.waitForResponse(
-    (answer) => "x-other-user" in answer.headers()
-  )
-  await menu(page, "Preferences").click()
-  await refused
-  await expect(accountMenu(page, /^Account menu of an-/)).toBeVisible()
+  await expect(accountMenu(page, /^Account menu of chu$/)).toBeHidden()
 })
 
 test("a write without a session says that the session has ended", async ({
   page,
   context,
 }) => {
-  await openAs(page, "lan", "/dashboard/projects")
-  await page.getByRole("button", { name: "New project" }).click()
-  await page.getByRole("textbox", { name: "Name" }).fill("Too late")
+  await openAs(page, "chu", "/dashboard/accounts")
+  await page.getByRole("button", { name: "Add account" }).click()
+  await fillAccount(page, "Too late")
   await context.clearCookies()
   await page.keyboard.press("Enter")
   await expect(page.getByText("Your session has ended")).toBeVisible()

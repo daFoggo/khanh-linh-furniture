@@ -74,7 +74,7 @@ test.each([
 })
 
 test.each([
-  "ko cần redis bây giờ vì chạy có 1 backend thôi",
+  "ko cần cache bây giờ vì chạy có 1 backend thôi",
   "trươc đó t có giao cả task audit perfomance & pattern thì chỗ đó ra sao rồi",
   "mùi này do cache, đui quá",
   "build a requirement for the guild",
@@ -102,12 +102,13 @@ test("every file that draws a screen asks for ui-flow before the first edit", ()
     [
       "{apps,packages}/*/src/**/components/**/*.tsx",
       "apps/*/src/routes/**/*.tsx",
-      "apps/keycloak-theme/src/login/**/*.tsx",
     ],
     { exclude: ["**/paraglide/**"] }
   ).map((file) => file.replaceAll("\\", "/"))
   expect(screens.length).toBeGreaterThan(50)
   expect(screens.filter((file) => !mapped(file))).toEqual([])
   expect(mapped("apps/web/src/routes/api/health.ts")).toBe(false)
-  expect(mapped("apps/dashboard/src/features/users/functions.ts")).toBe(false)
+  expect(mapped("apps/dashboard/src/features/accounts/functions.ts")).toBe(
+    false
+  )
 })

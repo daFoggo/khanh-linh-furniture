@@ -1,3 +1,33 @@
+diff --git a/errors.cjs b/errors.cjs
+index b593f0da263a7ad7904f44e89f1c0992c39c4aad..c4912f16cf17b9b25b99c702aea4eec3b78c8ada 100644
+--- a/errors.cjs
++++ b/errors.cjs
+@@ -35,9 +35,8 @@ class DrizzleError extends Error {
+ class DrizzleQueryError extends Error {
+   constructor(query, params, cause) {
+     super(`Failed query: ${query}
+-params: ${params}`);
++reason: ${cause?.code ?? cause?.message}`);
+     this.query = query;
+-    this.params = params;
+     this.cause = cause;
+     Error.captureStackTrace(this, DrizzleQueryError);
+     if (cause) this.cause = cause;
+diff --git a/errors.js b/errors.js
+index 6db8b6365e30f239bf2738504937ed81733e82dd..e796c8efdf30360e6e49ac6edeaeaf206c541b7f 100644
+--- a/errors.js
++++ b/errors.js
+@@ -10,9 +10,8 @@ class DrizzleError extends Error {
+ class DrizzleQueryError extends Error {
+   constructor(query, params, cause) {
+     super(`Failed query: ${query}
+-params: ${params}`);
++reason: ${cause?.code ?? cause?.message}`);
+     this.query = query;
+-    this.params = params;
+     this.cause = cause;
+     Error.captureStackTrace(this, DrizzleQueryError);
+     if (cause) this.cause = cause;
 diff --git a/node-postgres/session.cjs b/node-postgres/session.cjs
 index 8ef1fbdb684c7b9a8fb0e832f9470659707905f9..17eed0708cb3fb047d624c93de8a148d5a538cdd 100644
 --- a/node-postgres/session.cjs
