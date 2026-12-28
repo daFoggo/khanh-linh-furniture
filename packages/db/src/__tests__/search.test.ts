@@ -75,6 +75,12 @@ test.each([
   ["ghế 0 - 5 triệu", between(0, 5 * million)],
   ["ghế từ 0 đến 5.000.000", between(0, 5 * million)],
   ["ghế dưới 2 triệu 5", between(0, 2_500_000)],
+  ["ghế 2 triệu 5 trở xuống", between(0, 2_500_000)],
+  ["ghế từ 2 triệu 5 trở lên", between(2_500_000)],
+  ["ghế tu 2 trieu 5 tro len", between(2_500_000)],
+  ["ghế dưới 2 triệu rưởi", between(0, 2_500_000)],
+  ["ghế dưới 5.000.000vnđ", between(0, 5 * million)],
+  ["ghế không quá5tr", between(0, 5 * million)],
   ["ghế từ 2 triệu 5 đến 10 triệu", between(2_500_000, 10_000_000)],
   ["ghế tu 2 trieu 5 den 10 trieu", between(2_500_000, 10_000_000)],
   ["ghế dưới 2 triệu 500 nghìn", between(0, 2_500_000)],
@@ -157,6 +163,7 @@ const spellings: ((value: number) => string)[] = [
   (value) => `${value / 1000}k`,
   (value) => `${(value / 1000).toLocaleString("vi-VN")} nghìn`,
   (value) => `${value} đồng`,
+  (value) => `${value} vnđ`,
   (value) => `${value.toLocaleString("vi-VN")}đ`,
 ]
 const ways: ((low: string, high: string) => string)[] = [

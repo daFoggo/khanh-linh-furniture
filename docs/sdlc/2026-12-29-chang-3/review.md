@@ -43,6 +43,21 @@ Nguyên nhân chung: một biểu thức chính quy vừa tách số, vừa hi�
 - "từ 2 triệu 5 đến 10 triệu": chữ số lẻ sau "triệu" cũng được nhận khi liền sau là từ nối và một số triệu, nên ra 2,5 đến 10 triệu. Hai câu mới trong `packages/db/src/__tests__/search.test.ts`, đỏ trước khi sửa.
 - "không quá", "không hơn" đứng trước thì số sau dấu "-" không còn là đầu cao.
 
+### Vòng 3, hẹp, lượt cuối
+
+Tính từ `438c5ea` tới `352a677`. Bốn điểm của vòng 2 đều đã sửa đúng. Counts: must=2 should=0 minor=1, đều do lượt viết lại gây ra.
+
+| Mức   | Phát hiện                                                | Sửa trong `packages/db/src/search.ts`                        |
+| ----- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| Must  | "vnđ" không còn là đơn vị: "dưới 5.000.000 vnđ" ra 0 món | thêm vào bảng đơn vị, và vào các cách viết của test sinh câu |
+| Must  | "2 triệu 5 trở xuống", "từ 2 triệu 5 trở lên" mất số lẻ  | chữ số lẻ cũng được nhận khi liền sau là "trở"               |
+| Minor | "rưởi", lỗi chính tả hay gặp, không còn được đọc         | so không dấu, như "triêu"                                    |
+| Ngoài | "không quá5tr", chữ dính số                              | tách thêm "quá", "đa"                                        |
+
+Đã đỏ trước, xanh sau: sáu câu mới và test sinh câu trong `packages/db/src/__tests__/search.test.ts`. Sau khi sửa, bản ở `438c5ea` và bản mới chạy cạnh nhau trên 206.948 câu (35 cách viết tiền, 26 cách nói hướng, 7 đuôi "trở lên", 6 từ nối, 5 đuôi câu). Chỉ còn hai kiểu khác: "5 củ" (cả hai bản đều không hiểu "củ"), và "2,5 đến 5 triệu", nơi bản cũ làm tròn thành 3 triệu.
+
+**Chờ chủ dự án:** vòng 3 là lượt cuối và có Must, nên hai Must trên đã sửa mà chưa ai soát lại. Theo quy trình, chủ dự án quyết: cho merge, hay cho thêm một lượt soát.
+
 ## Broken once
 
 Mỗi dòng: bỏ một chỗ trong mã, chạy đúng tệp test đó, thấy đỏ, rồi trả lại. Trước đó mọi tệp test đều đỏ vì chưa có mã.
