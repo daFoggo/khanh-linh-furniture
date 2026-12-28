@@ -185,3 +185,7 @@ Quyết định của người giữ nhánh chính: liên kết lọc đang ch�
 Hai test đọc trang quá sớm trên WebKit cũng được sửa: cỡ chữ theo màn hình nay chờ trang xếp lại, đường cong đọc từ kiểu đã tính thay vì từ chuyển động đang chạy.
 
 Kiểm sau khi sửa: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0 (tooling 355 qua, 25 bỏ qua); với `E2E_PORT=4273`: web 213 qua, trang mẫu 91 qua, 3 bỏ qua. Trang mẫu ít test hơn trước vì một test quét mọi control khóa thay cho mỗi tên một test.
+
+### R2 của phần 3b, hẹp
+
+Package tính từ `ee30d9f` tới `573a842`. Hai phát hiện của R1 đều đã sửa đúng, không có lỗi mới. Counts: 0 Must, 0 Should, 0 Minor. Review của phần 3b đóng.
