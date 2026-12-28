@@ -638,6 +638,45 @@ for (const layer of ["", ...layers]) {
   })
 }
 
+for (const name of layers) {
+  test(`with forced colors a layer has an edge: ${name}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Only Chromium emulates forced colors"
+    )
+    await page.emulateMedia({ forcedColors: "active" })
+    await stopMotion(page)
+    const layer = await openLayer(page, name)
+    expect(
+      await layer.evaluate((box) => {
+        const { outlineStyle, borderRightStyle, borderRightWidth } =
+          getComputedStyle(box)
+        return (
+          outlineStyle === "solid" ||
+          (borderRightStyle === "solid" && borderRightWidth !== "0px")
+        )
+      })
+    ).toBe(true)
+  })
+}
+
+test("with forced colors a field with a button is ringed as one", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium emulates forced colors")
+  await page.emulateMedia({ forcedColors: "active" })
+  const field = page.locator("#o-thuong-khoa")
+  await field.focus()
+  await expect(field).toHaveCSS("outline-style", "none")
+  await expect(
+    page.getByTestId("o-thuong").locator("[data-slot=input-group]")
+  ).toHaveCSS("outline-width", "2px")
+})
+
 test("every layer of the page is measured", async ({ page }) => {
   await expect(page.locator("[data-opens]")).toHaveText(layers)
 })

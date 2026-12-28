@@ -1668,12 +1668,23 @@
     [data-slot="card"],
     [data-slot="item"][data-variant="panel"],
     [data-slot$="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],
     [data-slot="combobox-content"],
     [data-slot="tooltip-content"]
   ) {
     outline: 1px solid;
+  }
+  [data-slot="input-group-control"] {
+    outline: none;
+  }
+  [data-slot="input-group"]:has(
+    > [data-slot="input-group-control"]:focus-visible
+  ) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
   [role="separator"] {
     background: CanvasText;
