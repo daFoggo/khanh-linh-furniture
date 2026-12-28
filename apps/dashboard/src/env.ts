@@ -3,7 +3,7 @@ import { z } from "zod/mini"
 
 export const env = createEnv({
   clientPrefix: "VITE_",
-  client: { VITE_APP_TITLE: z._default(z.string(), "TanStack Start Starter") },
+  client: { VITE_APP_TITLE: z._default(z.string(), "Khánh Linh") },
   runtimeEnv: import.meta.env,
   emptyStringAsUndefined: true,
 })

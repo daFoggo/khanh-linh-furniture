@@ -3,6 +3,7 @@ import { z } from "zod/mini"
 
 import { ApiError } from "../errors/api-error"
 import {
+  ChoiceField,
   PasswordField,
   TextField,
   fieldContext,
@@ -12,6 +13,7 @@ import { Form, SubmitButton } from "./components/form"
 
 type FormTexts = {
   required: () => string
+  tooShort: (limit: { min: number }) => string
   tooLong: (limit: { max: number }) => string
   email: () => string
   invalid: () => string
@@ -20,7 +22,7 @@ type FormTexts = {
 const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: { PasswordField, TextField },
+  fieldComponents: { ChoiceField, PasswordField, TextField },
   formComponents: { Form, SubmitButton },
 })
 
@@ -32,6 +34,9 @@ export function createAppForm(texts: FormTexts) {
       const isText = "origin" in issue && issue.origin === "string"
       if (issue.code === "too_small" && isText && issue.minimum === 1) {
         return texts.required()
+      }
+      if (issue.code === "too_small" && isText) {
+        return texts.tooShort({ min: Number(issue.minimum) })
       }
       if (issue.code === "too_big" && isText) {
         return texts.tooLong({ max: Number(issue.maximum) })

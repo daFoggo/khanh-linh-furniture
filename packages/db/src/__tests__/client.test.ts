@@ -1,9 +1,14 @@
+import { connect, createServer } from "node:net"
+import { inspect } from "node:util"
+
 import { sql } from "drizzle-orm"
 import type { PoolClient } from "pg"
 import { expect, test, vi } from "vite-plus/test"
 
-import type { Db, Tx } from "../client.server.ts"
+import { createDb, type Db, type Tx } from "../client.server.ts"
+import { createUser } from "../users.server.ts"
 import { createTestDb } from "./test-db.ts"
+import { appUrl } from "./urls.ts"
 
 type Run = (tx: Tx) => Promise<void>
 
@@ -71,3 +76,50 @@ test("transactions that cannot begin give their connection back", async () => {
   const { rows } = await db.execute("select 1 as answer")
   expect(rows).toEqual([{ answer: 1 }])
 })
+
+test("a failed query says why, and keeps the values out of the log", async () => {
+  const db = createDb("postgres://nobody@localhost:1/none")
+  const error: unknown = await createUser(db, {
+    email: "lan@test.vn",
+    name: "Lan",
+    role: "staff",
+    password: "mat khau dai",
+  }).catch((reason: unknown) => reason)
+  await db.$client.end()
+
+  expect(String(error)).toContain('insert into "user"')
+  expect(String(error)).toContain("ECONNREFUSED")
+  const everything = inspect(error, { depth: 9, showHidden: true })
+  expect(everything).not.toContain("lan@test.vn")
+  expect(everything).not.toContain("scrypt$")
+})
+
+test("a query that Postgres never answers is given up", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  let isSilent = false
+  const proxy = createServer((client) => {
+    const server = connect(5432, "localhost")
+    client.on("data", (data) => isSilent || server.write(data))
+    server.on("data", (data) => client.write(data))
+    client.on("close", () => server.destroy())
+    server.on("error", () => client.destroy())
+    client.on("error", () => {})
+  })
+  await new Promise<void>((resolve) => proxy.listen(0, resolve))
+  const address = proxy.address()
+  if (!address || typeof address === "string") throw new Error("no port")
+  const url = new URL(appUrl())
+  url.port = String(address.port)
+  const db = createDb(url.href)
+  await db.execute("select 1")
+
+  isSilent = true
+  await expect(db.execute("select 2")).rejects.toMatchObject({
+    cause: { message: "Query read timeout" },
+  })
+  isSilent = false
+  const { rows } = await db.execute("select 3 as answer")
+  expect(rows).toEqual([{ answer: 3 }])
+  await db.$client.end()
+  proxy.close()
+}, 20_000)

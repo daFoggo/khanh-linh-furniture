@@ -33,7 +33,7 @@ function Landing() {
       title={env.VITE_APP_TITLE}
       lead={user ? m.home_user({ name: user.name }) : m.home_description()}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-user={user?.id}>
         {!user && (
           <ButtonLink render={<Link to="/login" />}>
             {m.login_title()}

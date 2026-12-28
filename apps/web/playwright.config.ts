@@ -1,38 +1,18 @@
 import { defineConfig, devices } from "@playwright/test"
 
+import { appUrl } from "./e2e/helpers/database"
 import { originOf, ports } from "./e2e/helpers/ports"
 
 const isCI = !!process.env.CI
 const baseURL = originOf("web")
-const backendURL = `${originOf("backend")}/api/v1`
 const dashboardOrigin = originOf("dashboard")
 const brokenOrigin = originOf("brokenWeb")
 const brokenDashboardOrigin = originOf("brokenDashboard")
 
-const isRedis = !!process.env.E2E_REDIS
-const realm = isRedis ? "tanstart-once" : "tanstart"
-const keycloak: Record<string, string> =
-  process.env.E2E_KEYCLOAK || isRedis
-    ? {
-        KEYCLOAK_ISSUER: `http://localhost:8080/realms/${realm}`,
-        KEYCLOAK_CLIENT_ID: "web",
-        KEYCLOAK_CLIENT_SECRET: "development-only",
-      }
-    : {}
-
 const app = {
   APP_URL: baseURL,
-  SESSION_SECRET: "end-to-end-tests-only-end-to-end-tests-only",
-  API_BASE_URL: backendURL,
-  FASTAPI_AUTH_URL: `${backendURL}/auth`,
-  ...keycloak,
-  REDIS_URL: isRedis ? "redis://localhost:6379" : "",
-}
-const secondServer = {
-  command: "node .output/server/index.mjs",
-  env: { PORT: String(ports.secondWeb), ...app },
-  url: originOf("secondWeb"),
-  reuseExistingServer: false,
+  DATABASE_URL: appUrl,
+  CLIENT_IP_HEADER: "X-Address",
 }
 const appWithSwitches = {
   command:
@@ -54,31 +34,31 @@ const dashboardWithSwitches = {
     ...app,
     PORT: String(ports.brokenDashboard),
     APP_URL: brokenOrigin,
-    WEB_ORIGIN: brokenOrigin,
   },
   url: `${brokenDashboardOrigin}/dashboard`,
   reuseExistingServer: false,
 }
-const appWithoutSecret = {
+const appWithoutSettings = {
   command: "node .output/server/index.mjs",
-  env: {
-    ...app,
-    PORT: String(ports.webWithoutSecret),
-    SESSION_SECRET: "short",
-  },
-  port: ports.webWithoutSecret,
+  env: { ...app, PORT: String(ports.webWithoutSettings), DATABASE_URL: "" },
+  port: ports.webWithoutSettings,
   reuseExistingServer: false,
 }
+const withoutDatabase = (cwd: string, name: keyof typeof ports) => ({
+  command: "node .output/server/index.mjs",
+  cwd,
+  env: {
+    ...app,
+    PORT: String(ports[name]),
+    DATABASE_URL: "postgres://nobody@localhost:1/none",
+  },
+  port: ports[name],
+  reuseExistingServer: false,
+})
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: isRedis ? "redis.spec.ts" : "*.spec.ts",
-  testIgnore: isRedis
-    ? []
-    : [
-        "redis.spec.ts",
-        ...(process.env.E2E_KEYCLOAK ? [] : ["keycloak*.spec.ts"]),
-      ],
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
   failOnFlakyTests: isCI,
@@ -87,12 +67,6 @@ export default defineConfig({
   use: { baseURL, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
-    {
-      command: "node scripts/fake-backend.ts",
-      env: { FAKE_BACKEND_PORT: String(ports.backend), ...keycloak },
-      port: ports.backend,
-      reuseExistingServer: false,
-    },
     {
       command: "vp build && node .output/server/index.mjs",
       env: {
@@ -106,12 +80,14 @@ export default defineConfig({
     {
       command: "vp build && node .output/server/index.mjs 2> .output/error.log",
       cwd: "../dashboard",
-      env: { PORT: String(ports.dashboard), WEB_ORIGIN: baseURL, ...app },
+      env: { PORT: String(ports.dashboard), ...app },
       url: `${dashboardOrigin}/dashboard`,
       reuseExistingServer: false,
     },
-    ...(isRedis
-      ? [secondServer]
-      : [appWithSwitches, dashboardWithSwitches, appWithoutSecret]),
+    appWithSwitches,
+    dashboardWithSwitches,
+    appWithoutSettings,
+    withoutDatabase(".", "webWithoutDatabase"),
+    withoutDatabase("../dashboard", "dashboardWithoutDatabase"),
   ],
 })

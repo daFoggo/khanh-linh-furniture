@@ -145,10 +145,7 @@ test("the rules are on for every app and the shared code", async () => {
   )
   expect(on?.rules?.["markup/layout-only"]).toBe("error")
   const isOn = (file: string) =>
-    [on?.files, on?.excludeFiles].map((globs) =>
-      globs?.some((glob) => matchesGlob(file, glob))
-    )
+    on?.files.some((glob) => matchesGlob(file, glob))
   for (const place of ["apps/web", "apps/a-third-app", "packages/core"])
-    expect(isOn(`${place}/src/a.tsx`)).toEqual([true, false])
-  expect(isOn("apps/keycloak-theme/src/a.tsx")).toEqual([true, true])
+    expect(isOn(`${place}/src/a.tsx`)).toBe(true)
 })

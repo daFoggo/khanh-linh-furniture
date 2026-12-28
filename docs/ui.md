@@ -81,8 +81,8 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 | `StatePage`               | a page that is one message: error, not found, no access. Inside a page, use `Empty`. The landing and the sign-in use web's `EntryPage` |
 | `ButtonLink`              | a link that looks like a button. `aria-current` marks the chosen one                                                                   |
 | `ToggleGroup` `segmented` | two to five choices that apply at once                                                                                                 |
-| `Table`                   | facts, one per row, each name a row header: see Account                                                                                |
-| `Item` `variant="panel"`  | one setting: its name and hint on one side, its control on the other. See Preferences                                                  |
+| `Table`                   | facts, one per row, each name a row header: see Accounts                                                                               |
+| `Item` `variant="panel"`  | one setting: its name and hint on one side, its control on the other                                                                   |
 
 A surface that sits inside another with a small gap has the outer radius minus the gap, so a field at the edge of a `Card` uses `InputGroup` `variant="panel"`.
 

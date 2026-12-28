@@ -7,6 +7,7 @@ export function createDb(connectionString: string) {
     max: 10,
     connectionTimeoutMillis: 5000,
     statement_timeout: 10_000,
+    query_timeout: 11_000,
     idle_in_transaction_session_timeout: 10_000,
   })
   // why: the pool listens only while a connection is idle, https://node-postgres.com/apis/pool#error

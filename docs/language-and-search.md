@@ -18,11 +18,11 @@ A server function runs at a URL without a language, so it always sees English. R
 
 ## Show a date
 
-Format it with the locale and a fixed `timeZone`, as `lib/format-date.ts` in the dashboard does. The server and the browser must use the same zone, or the page changes after it loads. The kit shows Vietnamese time; change that one place for another country.
+Format it with the locale and a fixed time zone, `Asia/Ho_Chi_Minh`, in one place for each app. The server and the browser must use the same zone, or the page changes after it loads.
 
 ## Link to a page
 
-English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/account` and `/dashboard/vi/account`. The URL alone decides the language.
+English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/password` and `/dashboard/vi/password`. The URL alone decides the language.
 
 - Write routes, `<Link to>` and `redirect({ to })` without `/vi`. The router's `rewrite` adds it.
 - Use `localizeHref("/login")` where the router does not build the URL: a plain `<a>` or `window.location`.
@@ -59,4 +59,3 @@ Use the color tokens (`bg-background`) and Tailwind's `dark:` variant; both cove
 1. Add it to `locales` in `project.inlang/settings.json` of both apps.
 2. Add `messages/<locale>.json` with every key, in `packages/core` and in both apps.
 3. Give it an address in `packages/core/src/request/url-patterns.ts`, before `en`: that pattern matches every address, and the first match wins.
-4. With Keycloak: add it in `apps/keycloak-theme/src/login/i18n.ts`, to the languages of the realm, and add `<app>/<locale>/login` to the _Valid post logout redirect URIs_, or sign-out ends in an error.

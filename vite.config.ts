@@ -8,7 +8,6 @@ const anyNameButRoute = "^([^R]|R($|[^o]|o($|[^u]|u($|[^t]|t($|[^e]|e.)))))"
 const generated = [
   "**/routeTree.gen.ts",
   "**/src/paraglide/**",
-  "**/kc.gen.tsx",
   ".agents/**",
   ".claude/**",
   "prototype/**",
@@ -117,7 +116,6 @@ export default defineConfig({
     overrides: [
       {
         files: ["apps/*/src/**", "packages/core/src/**"],
-        excludeFiles: ["apps/keycloak-theme/src/**"],
         rules: {
           "markup/components-only": "error",
           "markup/layout-only": "error",
@@ -230,18 +228,6 @@ export default defineConfig({
           "jsx-a11y/no-noninteractive-element-interactions": "off",
           "jsx-a11y/no-noninteractive-tabindex": "off",
         },
-      },
-      {
-        files: ["apps/keycloak-theme/src/**"],
-        rules: importRules("theme"),
-      },
-      {
-        files: ["apps/keycloak-theme/src/login/{KcPage.tsx,KcContext.ts}"],
-        rules: { "unicorn/filename-case": "off" },
-      },
-      {
-        files: ["apps/web/scripts/**"],
-        rules: { "eslint/no-console": "off" },
       },
       {
         files: [

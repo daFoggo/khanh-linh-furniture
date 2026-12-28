@@ -4,15 +4,12 @@ type Layer =
   | "featureFolder"
   | "featureSubfolder"
   | "shared"
-  | "theme"
 type Role = "functions" | "server" | "queries"
 type Path = { name: string; importNames?: string[]; message: string }
 type Pattern = { regex: string; message: string }
 
 const direction =
   "Imports go routes -> features -> components, lib. Combine features in a route."
-const waiting =
-  "A page of Keycloak has no loader and shows nothing meanwhile, and React keeps a shown fallback for at least 300 ms. Load it in loadPage, before the render: docs/auth.md."
 const upward: Pattern = {
   regex: "^(@|\\.\\.(/\\.\\.)*)/(features|routes)(/|$)",
   message: direction,
@@ -24,7 +21,6 @@ const layers: Record<Layer, Pattern[]> = {
   featureFolder: [upward, { regex: "^\\.\\./\\.\\./", message: direction }],
   featureSubfolder: [upward, { regex: "^(\\.\\./){3}", message: direction }],
   shared: [upward],
-  theme: [upward],
 }
 
 export function importRules(layer: Layer, role?: Role) {
@@ -66,12 +62,6 @@ export function importRules(layer: Layer, role?: Role) {
     },
   ]
 
-  if (layer === "theme") {
-    paths.push(
-      { name: "react", importNames: ["lazy", "Suspense"], message: waiting },
-      { name: "keycloakify/login/DefaultPage", message: waiting }
-    )
-  }
   if (role !== "functions") {
     paths.push({
       name: "@tanstack/react-start",

@@ -15,6 +15,7 @@ const files = [
   ...globSync("docs/*.md"),
   ...globSync("docs/product/*.md"),
   "docs/sdlc/README.md",
+  "docs/sdlc/debt.md",
   ...globSync(".claude/rules/*.md"),
   ...skillFiles,
 ]
@@ -224,7 +225,7 @@ function unknownNames(file: string, text = read(file)) {
 }
 
 test("finds a name in backticks that the code does not have", () => {
-  const text = "`requireSession` `readProfileOfNobody` `useReactTable`"
+  const text = "`requireStaff` `readProfileOfNobody` `useReactTable`"
   expect(unknownNames("README.md", text)).toEqual(["readProfileOfNobody"])
 })
 

@@ -2,9 +2,6 @@
   "$schema": "./node_modules/knip/schema.json",
   "ignoreBinaries": ["uvx"],
   "ignore": [".agents/**", "prototype/**"],
-  "ignoreIssues": {
-    "apps/keycloak-theme/src/kc.gen.tsx": ["exports", "types"]
-  },
   "workspaces": {
     ".": {
       "entry": [".claude/hooks/*.mjs"],

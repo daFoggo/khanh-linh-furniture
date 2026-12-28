@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { type Box, hues, type Product } from "./product.ts"
+import { roles } from "./user.ts"
 
 const id = () => integer().primaryKey().generatedAlwaysAsIdentity()
 const version = () => integer().notNull().default(1)
@@ -30,7 +31,7 @@ export const user = pgTable(
     id: id(),
     email: text().notNull().unique(),
     name: text().notNull(),
-    role: text({ enum: ["owner", "staff"] }).notNull(),
+    role: text({ enum: roles }).notNull(),
     passwordHash: text().notNull(),
     disabledAt: time(),
   },
@@ -38,6 +39,18 @@ export const user = pgTable(
     check("user_role_known", sql`${t.role} in ('owner', 'staff')`),
     check("user_email_lowercase", sql`${t.email} = lower(${t.email})`),
   ]
+)
+
+export const session = pgTable(
+  "session",
+  {
+    tokenHash: char({ length: 64 }).primaryKey(),
+    userId: integer()
+      .notNull()
+      .references(() => user.id),
+    expiresAt: time().notNull(),
+  },
+  (t) => [index().on(t.userId)]
 )
 
 export const category = pgTable("category", {

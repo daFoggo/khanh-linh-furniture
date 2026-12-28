@@ -33,7 +33,7 @@ jobs:
       - run: pnpm audit --prod
       - run: pnpm check
       - run: pnpm knip
-      - run: docker compose up -d --wait postgres # the tests of packages/db write to a real one
+      - run: docker compose up -d --wait # the tests write to a real Postgres
       - run: pnpm test
       - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
         env: # Vercel forwards /dashboard with its own routes, which no other check sees
@@ -43,13 +43,7 @@ jobs:
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
       - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
       - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: docker compose up -d --wait
-      - run: pnpm test:e2e # builds the app first
-        env:
-          E2E_KEYCLOAK: "1"
-      - run: pnpm test:e2e # two servers that share a Redis
-        env:
-          E2E_REDIS: "1"
+      - run: pnpm test:e2e # builds the apps first
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

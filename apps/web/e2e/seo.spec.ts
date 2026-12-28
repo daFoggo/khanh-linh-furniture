@@ -51,8 +51,8 @@ const languages = {
 }
 
 for (const [path, locale, title] of [
-  ["/?utm_source=x", "en", "TanStack Start Starter"],
-  ["/vi/?utm_source=x", "vi", "TanStack Start Starter"],
+  ["/?utm_source=x", "en", "Khánh Linh"],
+  ["/vi/?utm_source=x", "vi", "Khánh Linh"],
 ] as const) {
   test(`${path} describes itself in both languages`, async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" })

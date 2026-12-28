@@ -15,9 +15,6 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as ApiSessionRouteImport } from './routes/api/session'
-import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
-import { Route as AuthStartRouteImport } from './routes/auth/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -49,21 +46,6 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSessionRoute = ApiSessionRouteImport.update({
-  id: '/api/session',
-  path: '/api/session',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthStartRoute = AuthStartRouteImport.update({
-  id: '/auth/start',
-  path: '/auth/start',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,9 +54,6 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/session': typeof ApiSessionRoute
-  '/auth/callback': typeof AuthCallbackRoute
-  '/auth/start': typeof AuthStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,9 +62,6 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/session': typeof ApiSessionRoute
-  '/auth/callback': typeof AuthCallbackRoute
-  '/auth/start': typeof AuthStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,9 +71,6 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/session': typeof ApiSessionRoute
-  '/auth/callback': typeof AuthCallbackRoute
-  '/auth/start': typeof AuthStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,9 +81,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/browser-errors'
     | '/api/health'
-    | '/api/session'
-    | '/auth/callback'
-    | '/auth/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,9 +89,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/browser-errors'
     | '/api/health'
-    | '/api/session'
-    | '/auth/callback'
-    | '/auth/start'
   id:
     | '__root__'
     | '/'
@@ -130,9 +97,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/browser-errors'
     | '/api/health'
-    | '/api/session'
-    | '/auth/callback'
-    | '/auth/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -142,9 +106,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiBrowserErrorsRoute: typeof ApiBrowserErrorsRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  ApiSessionRoute: typeof ApiSessionRoute
-  AuthCallbackRoute: typeof AuthCallbackRoute
-  AuthStartRoute: typeof AuthStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,27 +152,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/session': {
-      id: '/api/session'
-      path: '/api/session'
-      fullPath: '/api/session'
-      preLoaderRoute: typeof ApiSessionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/start': {
-      id: '/auth/start'
-      path: '/auth/start'
-      fullPath: '/auth/start'
-      preLoaderRoute: typeof AuthStartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -222,9 +162,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiBrowserErrorsRoute: ApiBrowserErrorsRoute,
   ApiHealthRoute: ApiHealthRoute,
-  ApiSessionRoute: ApiSessionRoute,
-  AuthCallbackRoute: AuthCallbackRoute,
-  AuthStartRoute: AuthStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

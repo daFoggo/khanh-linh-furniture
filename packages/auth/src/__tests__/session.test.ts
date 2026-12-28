@@ -1,8 +1,9 @@
 import { expect, test, vi } from "vite-plus/test"
 import { ApiError } from "@workspace/core/errors/api-error"
 import { currentRequest } from "@workspace/core/request/log"
+import type { Role, User } from "@workspace/db/user"
 
-import { optionalUser, requireRole, requireUser } from "../session"
+import { optionalUser, requireOwner, requireStaff } from "../session"
 
 const hasEnded = vi.hoisted(() => vi.fn<() => boolean>(() => false))
 vi.mock("../instance.server", () => ({ auth: { hasEnded } }))
@@ -15,31 +16,24 @@ vi.mock("@tanstack/react-start/server", async (load) => ({
 }))
 vi.mock("@workspace/core/env", () => ({ env: {} }))
 
-async function call(roles: string[]) {
-  const user = { id: "u1", name: "Lan", email: null, roles }
-  const result: unknown = await requireRole("admin").options.server?.({
+const answer = (role: Role) => {
+  const user: User = { id: 1, name: "Lan", email: "lan@test.vn", role }
+  return requireOwner.options.server?.({
     // @ts-expect-error -- Start's own result type is internal
     next: () => "passed",
-    context: { session: { provider: "p", user, accessToken: "t" } },
+    context: { session: user, user },
   })
-  return result
 }
 
-test("lets a user with the role through", async () => {
-  await expect(call(["editor", "admin"])).resolves.toBe("passed")
+test("only an owner passes the owner's guard", async () => {
+  await expect(answer("owner")).resolves.toBe("passed")
+  await expect(answer("staff")).rejects.toEqual(
+    new ApiError(403, { code: "role_required", fields: ["owner"] })
+  )
 })
 
-test.each([[[]], [["editor"]], [["administrator"]]])(
-  "refuses a user with the roles %j",
-  async (roles) => {
-    await expect(call(roles)).rejects.toEqual(
-      new ApiError(403, { code: "role_required", fields: ["admin"] })
-    )
-  }
-)
-
 test("answers 503, not a sign-in, while sessions cannot be read", async () => {
-  const result = requireUser.options.server?.({
+  const result = requireStaff.options.server?.({
     // @ts-expect-error -- Start's own result type is internal
     next: () => "passed",
     // @ts-expect-error -- the type after this middleware has a session
@@ -59,7 +53,7 @@ test.each([
     headers: new Headers(Object.entries(headers)),
   })
   const result = currentRequest.run({ id: "one", request }, () =>
-    requireUser.options.server?.({
+    requireStaff.options.server?.({
       // @ts-expect-error -- Start's own result type is internal
       next: () => "passed",
       // @ts-expect-error -- the type after this middleware has a session
@@ -74,18 +68,23 @@ test.each([
 function callFrom(headers: HeadersInit) {
   setResponseHeader.mockReset()
   const request = new Request("https://app.test/_serverFn/a", { headers })
-  const user = { id: "Hồng/1", name: "Hồng", email: null, roles: [] }
+  const user: User = {
+    id: 1,
+    name: "Hồng",
+    email: "hong@test.vn",
+    role: "staff",
+  }
   return currentRequest.run({ id: "one", request }, async () => {
     const result: unknown = await optionalUser.options.server?.({
       // @ts-expect-error -- Start's own result type is internal
       next: () => "passed",
-      context: { session: { provider: "p", user, accessToken: "t" } },
+      context: { session: user },
     })
     return result
   })
 }
 
-test.each([[{}], [{ "X-Shown-User": "H%E1%BB%93ng%2F1" }]])(
+test.each([[{}], [{ "X-Shown-User": "1" }]])(
   "answers a page that sent %j",
   async (headers) => {
     await expect(callFrom(headers)).resolves.toBe("passed")
@@ -93,7 +92,7 @@ test.each([[{}], [{ "X-Shown-User": "H%E1%BB%93ng%2F1" }]])(
   }
 )
 
-test.each(["u2", ""])("refuses a page that shows user '%s'", async (shown) => {
+test.each(["2", ""])("refuses a page that shows user '%s'", async (shown) => {
   await expect(callFrom({ "X-Shown-User": shown })).rejects.toEqual(
     new ApiError(409, { code: "other_user" })
   )

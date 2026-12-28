@@ -1,13 +1,7 @@
-type BackendCall = {
-  method: string
-  path: string
-  answer: number | "no answer"
-}
 type Details = {
   code?: string
   fields?: string[]
   requestId?: string
-  backend?: BackendCall
 }
 
 export class ApiError extends Error {
@@ -16,23 +10,15 @@ export class ApiError extends Error {
   readonly code: string | undefined
   readonly fields: string[]
   readonly requestId: string | undefined
-  readonly backend: BackendCall | undefined
   constructor(
     status: number,
-    {
-      code,
-      fields = [],
-      requestId,
-      backend,
-      cause,
-    }: Details & ErrorOptions = {}
+    { code, fields = [], requestId, cause }: Details & ErrorOptions = {}
   ) {
     super(`Request failed: ${status}${code ? ` ${code}` : ""}`, { cause })
     this.status = status
     this.code = code
     this.fields = fields
     this.requestId = requestId
-    this.backend = backend
   }
 }
 

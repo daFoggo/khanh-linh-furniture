@@ -24,7 +24,7 @@ Ngoài phạm vi: khách đăng ký, quên mật khẩu qua email, xác thực h
 10. Đặt lại mật khẩu hoặc khóa thì mọi phiên của người đó bị xóa. Ai cũng tự đổi được mật khẩu của mình ở trang Mật khẩu sau khi gõ mật khẩu hiện tại; đổi xong thì các phiên khác bị xóa, phiên đang dùng còn. Mật khẩu hiện tại gõ sai 5 lần trong 15 phút thì bị chặn 15 phút, đếm riêng theo tài khoản, nên người lạ dò ở trang đăng nhập không chặn được người đang làm việc. Proved by: test; e2e.
 11. Lệnh `create-owner <email>` tạo chủ shop, in một mật khẩu ngẫu nhiên ra màn hình một lần. Email đã có thì đặt lại mật khẩu, mở khóa và cho lại quyền chủ shop. Lệnh có trong image `ops`. Proved by: test chạy hai lần rồi đăng nhập; `tooling/check-ops-image.sh`.
 12. Postgres ngừng thì trang khách vẫn mở được, trang quản trị báo 503, không ai bị đăng xuất. Kể cả khi Postgres treo chứ không ngắt: một câu truy vấn bị bỏ sau 11 giây. Proved by: test với một cổng nhận kết nối rồi im lặng; test `load` khi database lỗi; e2e với app trỏ vào database không có.
-13. Không còn tệp, biến môi trường, dịch vụ, tài liệu nào của Keycloak, FastAPI, backend giả, Redis, và các trang `projects`, `preferences`, `users`, `account` cũ. Ba skill về Redis cũng bỏ. Proved by: `git grep -il "keycloak\|fastapi\|redis\|fake-backend\|API_BASE_URL"` chỉ còn `docs/sdlc`, `prototype`, tệp khóa của pnpm (thư viện khác nhắc tới) và mô tả của skill `sdlc`; `pnpm knip`.
+13. Không còn tệp, biến môi trường, dịch vụ, tài liệu nào của Keycloak, FastAPI, backend giả, Redis, và các trang `projects`, `preferences`, `users`, `account` cũ. Ba skill về Redis cũng bỏ. Proved by: `git grep -il "keycloak\|fastapi\|redis\|fake-backend\|API_BASE_URL"` chỉ còn `docs/sdlc`, `prototype`, tệp khóa của pnpm và các skill chép từ ngoài (Docker, Vercel, giấy phép) vốn lấy Redis làm ví dụ; `pnpm knip`.
 
 ## Design
 
@@ -34,7 +34,7 @@ Ngoài phạm vi: khách đăng ký, quên mật khẩu qua email, xác thực h
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `packages/db/src/password.server.ts`   | `hashPassword`, `checkPassword`, hàng chờ băm                                                                   |
 | `packages/db/src/sessions.server.ts`   | `startSession(db, { id, passwordHash })`, `findSession(db, token)`, `endSession(db, token)`                     |
-| `packages/db/src/users.server.ts`      | `listUsers`, `createUser`, `updateUser`, `setPassword`, `checkSignIn`                                           |
+| `packages/db/src/users.server.ts`      | `listUsers`, `createUser`, `changeUser`, `resetPassword`, `changePassword`, `checkSignIn`                       |
 | `packages/db/src/instance.server.ts`   | một `db` cho cả tiến trình, từ `DATABASE_URL`                                                                   |
 | `packages/db/scripts/create-owner.ts`  | mục 11                                                                                                          |
 | `packages/auth/src/auth.server.ts`     | cookie, `load`, `signIn`, `signOut`                                                                             |
@@ -51,13 +51,13 @@ Ngoài phạm vi: khách đăng ký, quên mật khẩu qua email, xác thực h
 
 **CSRF.** Kiểm của kit chỉ xét server function. Mở rộng cho mọi yêu cầu ghi, để server route không chỉ dựa vào `SameSite=Lax`.
 
-**Chủ shop cuối cùng.** `updateUser` mở transaction, khóa các dòng chủ shop đang hoạt động theo thứ tự id bằng `FOR UPDATE`, rồi mới đếm. Hai lượt cùng lúc phải lần lượt.
+**Chủ shop cuối cùng.** `changeUser` mở transaction, khóa các dòng chủ shop đang hoạt động theo thứ tự id bằng `FOR UPDATE`, rồi mới đếm. Hai lượt cùng lúc phải lần lượt.
 
 **Giới hạn số lần sai** nằm trong bộ nhớ của tiến trình. Ở `web`, khóa là email viết thường và địa chỉ mạng; ở `dashboard`, khóa là tài khoản đang đổi mật khẩu. Lượt thử được đếm trước khi băm và xóa khi đúng. Dòng hết hạn được dọn mỗi khi có lượt mới. Khởi động lại thì đếm lại từ đầu; chấp nhận được với một máy, ghi bằng `shortcut:`. Địa chỉ mạng đọc từ header có tên trong `CLIENT_IP_HEADER`; không khai thì chỉ theo email.
 
 **Hai người trên một trình duyệt.** Giữ cách của kit: `data-user` và `X-Shown-User`, sai người thì trả 409 và trang tải lại.
 
-**Trang.** Dùng khung, bảng, hộp thoại, form của kit; giao diện mới đến từ chặng nền giao diện, trang này không tự đặt màu hay cỡ. Trang Tài khoản là bảng kiểu trang `users` của kit cộng menu ba việc ở mỗi dòng; mỗi việc một hộp thoại. Trang đầu chào tên và có lối tới các mục người đó dùng được; chặng 4 thay bằng bảng món.
+**Trang.** Dùng khung, bảng, hộp thoại, form của kit; giao diện mới đến từ chặng nền giao diện, trang này không tự đặt màu hay cỡ. Trang Tài khoản là bảng kiểu trang `users` của kit, email nằm dưới tên để bảng vừa màn hình điện thoại, cộng menu ba việc ở mỗi dòng; mỗi việc một hộp thoại. Trang đầu chào tên và có lối tới các mục người đó dùng được; chặng 4 thay bằng bảng món.
 
 **Test.** e2e chạy trên một database `e2e` tạo lại mỗi lượt, có sẵn một chủ shop và một nhân viên; test nào sửa tài khoản thì tự tạo người của mình thẳng trong database.
 
@@ -72,8 +72,8 @@ Ngoài phạm vi: khách đăng ký, quên mật khẩu qua email, xác thực h
 
 - Kẻ có bản sao database không đăng nhập được: phiên và mật khẩu đều là bản băm.
 - Trang khác không gửi được yêu cầu bằng cookie của người dùng: kiểm CSRF của kit, mở rộng cho mọi yêu cầu ghi, cộng `SameSite=Lax`. Proved by: test yêu cầu `POST` tới một server route với `Origin` lạ.
-- Middleware phiên chạy đúng một lần cho mỗi yêu cầu dù vừa ở lớp chung vừa ở từng hàm: `unproven`, kiểm bằng test đếm câu truy vấn khi gọi một server function.
-- Server function của dashboard đi dưới `/dashboard`: `unproven`, kiểm bằng cách đọc yêu cầu mạng trong e2e.
+- Middleware phiên chạy đúng một lần cho mỗi yêu cầu dù vừa ở lớp chung vừa ở từng hàm: không cần giả định này nữa. `load` nhớ câu trả lời theo yêu cầu, nên gọi mấy lần cũng một câu truy vấn. Proved by: `packages/auth/src/__tests__/auth.server.test.ts`.
+- Server function của dashboard đi dưới `/dashboard`. Proved by: `apps/web/e2e/accounts.spec.ts`, bài "the functions of the page answer owners only" đọc địa chỉ của yêu cầu thật.
 - Ai có thể lạm dụng: người lạ dò mật khẩu (mục 1, 3, 4); nhân viên cũ (6, 10); nhân viên gọi thẳng hàm của chủ shop (7); người ngồi vào máy đang mở (8 và 10: không tự đặt lại mật khẩu ở trang Tài khoản, đổi thì phải gõ mật khẩu hiện tại). Người đó vẫn thêm được một chủ shop mới; chấp nhận, vì hỏi lại mật khẩu ở mỗi việc làm phiền người dùng thật mỗi ngày.
 
 ## Areas of concern

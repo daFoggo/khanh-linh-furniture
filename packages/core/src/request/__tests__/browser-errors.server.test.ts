@@ -2,17 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test"
 
 import { createBrowserErrorHandler } from "../browser-errors.server"
 
-const shared = vi.hoisted(() => ({
-  countInMinute: vi.fn<(name: string, minute: number) => Promise<number>>(),
-}))
-const setting = vi.hoisted(() => ({ isShared: false }))
-vi.mock("../../redis.server", () => ({
-  get redis() {
-    return setting.isShared ? shared : undefined
-  },
-}))
-
-const receiveBrowserError = createBrowserErrorHandler("browser-errors")
+const receiveBrowserError = createBrowserErrorHandler()
 
 const output = vi.spyOn(console, "error").mockReturnValue()
 beforeEach(() => {
@@ -21,18 +11,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.advanceTimersByTime(60_000)
   output.mockClear()
-  setting.isShared = false
-  shared.countInMinute.mockReset()
 })
 
 const report = { name: "TypeError", message: "boom", stack: "at x", path: "/a" }
-function send(
-  body: unknown,
-  headers: Record<string, string> = {},
-  handler = receiveBrowserError
-) {
+function send(body: unknown, headers: Record<string, string> = {}) {
   const text = JSON.stringify(body)
-  return handler(
+  return receiveBrowserError(
     new Request("https://app.test/api/browser-errors", {
       method: "POST",
       headers: {
@@ -81,37 +65,4 @@ test("writes at most 60 a minute", async () => {
   expect(output).toHaveBeenCalledTimes(60)
   vi.advanceTimersByTime(60_000)
   expect((await send(report)).status).toBe(204)
-})
-
-test("counts the reports of all instances", async () => {
-  setting.isShared = true
-  shared.countInMinute.mockResolvedValueOnce(60).mockResolvedValueOnce(61)
-  expect((await send(report)).status).toBe(204)
-  expect((await send(report)).status).toBe(429)
-  expect(shared.countInMinute).toHaveBeenCalledWith(
-    "browser-errors",
-    expect.any(Number)
-  )
-})
-
-test("counts under the given counter name", async () => {
-  setting.isShared = true
-  shared.countInMinute.mockResolvedValueOnce(1)
-  const dashboardHandler = createBrowserErrorHandler("dashboard-browser-errors")
-  expect((await send(report, {}, dashboardHandler)).status).toBe(204)
-  expect(shared.countInMinute).toHaveBeenCalledWith(
-    "dashboard-browser-errors",
-    expect.any(Number)
-  )
-})
-
-test("a flood reaches neither the shared count nor the log", async () => {
-  setting.isShared = true
-  shared.countInMinute.mockRejectedValue(new Error("Redis failed"))
-  const answers = await Promise.all(
-    Array.from({ length: 200 }, () => send(report))
-  )
-  expect(answers.filter(({ status }) => status === 204)).toHaveLength(60)
-  expect(shared.countInMinute).toHaveBeenCalledTimes(60)
-  expect(output.mock.calls.length).toBeLessThanOrEqual(120)
 })

@@ -12,38 +12,23 @@ export const sessionMiddleware = createMiddleware().server(async ({ next }) =>
 export const optionalUser = createMiddleware({ type: "function" })
   .middleware([sessionMiddleware])
   .server(async ({ next, context: { session } }) => {
-    if (session && session !== "unavailable") refuseOtherUser(session.user)
+    if (session && session !== "unavailable") refuseOtherUser(session)
     return next()
   })
 
-export const requireUser = createMiddleware({ type: "function" })
+export const requireStaff = createMiddleware({ type: "function" })
   .middleware([optionalUser])
   .server(async ({ next, context: { session } }) => {
     if (session === "unavailable") throw new ApiError(503)
     if (!session) throw signInAgain()
-    return next({ context: { session } })
+    return next({ context: { user: session } })
   })
 
-export const requireSession = createMiddleware({ type: "function" })
-  .middleware([requireUser])
-  .server(async ({ next, context: { session } }) => {
-    const { accessToken } = session
-    if (accessToken === null) throw new ApiError(503)
-    try {
-      return await next({ context: { session: { ...session, accessToken } } })
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error
-      await auth.clear()
-      throw signInAgain()
+export const requireOwner = createMiddleware({ type: "function" })
+  .middleware([requireStaff])
+  .server(async ({ next, context: { user } }) => {
+    if (user.role !== "owner") {
+      throw new ApiError(403, { code: "role_required", fields: ["owner"] })
     }
+    return next()
   })
-
-export const requireRole = (role: string) =>
-  createMiddleware({ type: "function" })
-    .middleware([requireSession])
-    .server(async ({ next, context: { session } }) => {
-      if (!session.user.roles.includes(role)) {
-        throw new ApiError(403, { code: "role_required", fields: [role] })
-      }
-      return next()
-    })

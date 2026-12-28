@@ -8,8 +8,8 @@ const signInVietnamese = (page: Page, name: string) =>
   signIn(page, name, "password", vietnamese)
 
 for (const [path, lang, text] of [
-  ["/", "en", "A starting point for apps built with TanStack Start."],
-  ["/vi/", "vi", "Điểm khởi đầu cho ứng dụng dùng TanStack Start."],
+  ["/", "en", "Furniture shop"],
+  ["/vi/", "vi", "Cửa hàng nội thất"],
 ] as const) {
   test(`${path} is a page in ${lang}`, async ({ page }) => {
     const problems = recordProblems(page)
@@ -17,34 +17,32 @@ for (const [path, lang, text] of [
     expect(await response?.text()).toContain(`${text}</p>`)
     await expect(page.locator("html")).toHaveAttribute("lang", lang)
     await expect(page.getByText(text)).toBeVisible()
-    await expect(page).toHaveTitle("TanStack Start Starter")
+    await expect(page).toHaveTitle("Khánh Linh")
     expect(problems).toEqual([])
   })
 }
 
 test("each page has its own title in the tab", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/account")
+  await page.goto("/login?redirect=/dashboard/password")
   await expect(page).toHaveTitle("Sign in")
   await signIn(page, "lan")
-  await expect(page).toHaveTitle("Account")
-  await page.goto("/dashboard/projects")
-  await expect(page).toHaveTitle("Projects")
-  await page.goto("/dashboard/preferences")
-  await expect(page).toHaveTitle("Preferences")
-  await page.goto("/dashboard/vi/preferences")
-  await expect(page).toHaveTitle("Tuỳ chọn")
+  await expect(page).toHaveTitle("Password")
+  await page.goto("/dashboard/")
+  await expect(page).toHaveTitle("Overview")
+  await page.goto("/dashboard/vi/password")
+  await expect(page).toHaveTitle("Mật khẩu")
 })
 
 test("the switch keeps the path and the search string", async ({ page }) => {
-  await page.goto("/login?redirect=%2Fdashboard%2Faccount&error=failed")
+  await page.goto("/login?redirect=%2Fdashboard%2Fpassword&error=ended")
   await page.getByRole("link", { name: "Tiếng Việt" }).click()
   await expect(page).toHaveURL(
-    "/vi/login?redirect=%2Fdashboard%2Faccount&error=failed"
+    "/vi/login?redirect=%2Fdashboard%2Fpassword&error=ended"
   )
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đăng nhập")
   await page.getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(
-    "/login?redirect=%2Fdashboard%2Faccount&error=failed"
+    "/login?redirect=%2Fdashboard%2Fpassword&error=ended"
   )
 })
 
@@ -57,10 +55,12 @@ test("the switch follows a navigation in the browser", async ({ page }) => {
 })
 
 test("sign-in and sign-out keep the language", async ({ page }) => {
-  await page.goto("/dashboard/vi/account")
-  await expect(page).toHaveURL("/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount")
+  await page.goto("/dashboard/vi/password")
+  await expect(page).toHaveURL(
+    "/vi/login?redirect=%2Fdashboard%2Fvi%2Fpassword"
+  )
   await signInVietnamese(page, "lan")
-  await expect(page).toHaveURL("/dashboard/vi/account")
+  await expect(page).toHaveURL("/dashboard/vi/password")
   await signOut(page, /^Menu tài khoản/, "Đăng xuất")
   await expect(page).toHaveURL("/vi/login")
 
@@ -71,11 +71,11 @@ test("sign-in and sign-out keep the language", async ({ page }) => {
 test("a switch on the sign-in page also changes the next page", async ({
   page,
 }) => {
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/password")
   await page.getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(/^[^?]*\/login\?/)
   await signIn(page, "lan")
-  await expect(page).toHaveURL("/dashboard/account")
+  await expect(page).toHaveURL("/dashboard/password")
 })
 
 test("a session that ends in the background keeps the language", async ({
@@ -83,40 +83,14 @@ test("a session that ends in the background keeps the language", async ({
   context,
 }) => {
   await page.clock.install()
-  await page.goto("/dashboard/vi/account")
+  await page.goto("/dashboard/vi/password")
   await signInVietnamese(page, "lan")
-  await expect(page.getByRole("main")).toContainText("lan@")
+  await expect(page).toHaveURL("/dashboard/vi/password")
   await context.clearCookies()
   await page.clock.fastForward(31_000)
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
   await expect(page).toHaveURL(/\/vi\/login/, { timeout: 3000 })
 })
-
-test("a session that the API refuses keeps the language", async ({ page }) => {
-  await page.goto("/dashboard/vi/account")
-  await signInVietnamese(page, "blocked")
-  await expect(page).toHaveURL(
-    "/vi/login?redirect=%2Fdashboard%2Fvi%2Faccount&error=ended"
-  )
-})
-
-for (const [name, redirect, url] of [
-  [
-    "Vietnamese",
-    "/dashboard/vi/account",
-    "/vi/login?error=failed&redirect=%2Fdashboard%2Fvi%2Faccount",
-  ],
-  ["another site", "//evil.test/vi/x", "/login?error=failed&redirect=%2F"],
-  ["a hidden other site", "/.//evil.test", "/login?error=failed&redirect=%2F"],
-] as const) {
-  test(`a sign-in that cannot start returns to ${name}`, async ({ page }) => {
-    await page.goto(
-      `/auth/start?${new URLSearchParams({ provider: "nope", redirect }).toString()}`
-    )
-    await expect(page).toHaveURL(url)
-    await expect(page.getByRole("alert")).toBeVisible()
-  })
-}
 
 for (const redirect of ["/vi//evil.test/x", "/vi/.//evil.test"]) {
   test(`a sign-in with ${redirect} stays on this site`, async ({
@@ -144,12 +118,8 @@ test("parallel requests never mix languages", async ({ request }) => {
   )
   for (const { lang, html } of pages) {
     expect(html).toContain(`<html lang="${lang}"`)
-    expect(
-      html.includes("A starting point for apps built with TanStack Start.")
-    ).toBe(lang === "en")
-    expect(
-      html.includes("Điểm khởi đầu cho ứng dụng dùng TanStack Start.")
-    ).toBe(lang === "vi")
+    expect(html.includes("Furniture shop")).toBe(lang === "en")
+    expect(html.includes("Cửa hàng nội thất")).toBe(lang === "vi")
   }
 })
 

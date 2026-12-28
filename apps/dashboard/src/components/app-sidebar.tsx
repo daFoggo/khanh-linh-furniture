@@ -1,12 +1,7 @@
-import {
-  IconAdjustments,
-  IconFolder,
-  IconLayoutDashboard,
-  IconUserCircle,
-  IconUsers,
-} from "@tabler/icons-react"
+import { IconKey, IconLayoutDashboard, IconUsers } from "@tabler/icons-react"
 import type { Icon } from "@tabler/icons-react"
 import { Link, linkOptions, useHydrated } from "@tanstack/react-router"
+import type { Role } from "@workspace/db/user"
 import {
   Sidebar,
   SidebarContent,
@@ -62,10 +57,10 @@ const home = linkOptions({
 })
 
 export function AppSidebar({
-  roles,
+  role,
   children,
 }: {
-  roles: string[]
+  role: Role
   children: ReactNode
 }) {
   const hydrated = useHydrated()
@@ -87,38 +82,18 @@ export function AppSidebar({
                 title={m.home_title()}
                 Icon={IconLayoutDashboard}
               />
-              <Entry
-                link={
-                  <Link
-                    to="/projects"
-                    activeOptions={{ includeSearch: false }}
-                  />
-                }
-                title={m.projects_title()}
-                Icon={IconFolder}
-              />
-              <Entry
-                link={<Link to="/account" />}
-                title={m.account_title()}
-                Icon={IconUserCircle}
-              />
-              <Entry
-                link={<Link to="/preferences" />}
-                title={m.preferences_title()}
-                Icon={IconAdjustments}
-              />
-              {roles.includes("admin") && (
+              {role === "owner" && (
                 <Entry
-                  link={
-                    <Link
-                      to="/users"
-                      activeOptions={{ includeSearch: false }}
-                    />
-                  }
-                  title={m.users_title()}
+                  link={<Link to="/accounts" />}
+                  title={m.accounts_title()}
                   Icon={IconUsers}
                 />
               )}
+              <Entry
+                link={<Link to="/password" />}
+                title={m.password_title()}
+                Icon={IconKey}
+              />
             </SidebarMenu>
           </SidebarGroup>
         </SidebarNav>

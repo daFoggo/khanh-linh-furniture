@@ -64,7 +64,7 @@ function Shell() {
         queryClient.setQueryData(sidebarOpenQuery.queryKey, open)
       }}
     >
-      <AppSidebar roles={user.roles}>
+      <AppSidebar role={user.role}>
         <UserMenu />
       </AppSidebar>
       <SidebarInset data-user={user.id}>

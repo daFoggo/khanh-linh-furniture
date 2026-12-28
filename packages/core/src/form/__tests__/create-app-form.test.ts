@@ -6,6 +6,7 @@ import { createAppForm } from "../create-app-form"
 
 const { fieldErrors } = createAppForm({
   required: () => "required",
+  tooShort: ({ min }) => `at least ${min}`,
   tooLong: ({ max }) => `at most ${max}`,
   email: () => "email",
   invalid: () => "invalid",
@@ -16,6 +17,7 @@ const messageFor = (schema: z.ZodMiniType, value: unknown) =>
 
 test("text limits speak about characters", () => {
   const schema = z.string().check(z.minLength(1), z.maxLength(3))
+  expect(messageFor(z.string().check(z.minLength(2)), "a")).toBe("at least 2")
   expect(messageFor(schema, "")).toBe("required")
   expect(messageFor(schema, "long")).toBe("at most 3")
 })

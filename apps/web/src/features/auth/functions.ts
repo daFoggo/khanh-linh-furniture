@@ -2,14 +2,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { auth } from "@workspace/auth/instance"
 
 import { signInSchema } from "./schemas"
-import { signInWith } from "./server"
-
-export const getSignInOptions = createServerFn({ method: "GET" }).handler(() =>
-  auth.options()
-)
 
 export const signIn = createServerFn({ method: "POST" })
   .validator(signInSchema)
-  .handler(({ data: { provider, ...credentials } }) =>
-    signInWith(provider, credentials)
-  )
+  .handler(({ data: { email, password } }) => auth.signIn(email, password))

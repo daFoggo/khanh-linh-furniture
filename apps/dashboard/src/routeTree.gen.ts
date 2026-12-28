@@ -13,10 +13,8 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedSplatRouteImport } from './routes/_authed/$'
-import { Route as AuthedAccountRouteImport } from './routes/_authed/account'
-import { Route as AuthedPreferencesRouteImport } from './routes/_authed/preferences'
-import { Route as AuthedProjectsRouteImport } from './routes/_authed/projects'
-import { Route as AuthedUsersRouteImport } from './routes/_authed/users'
+import { Route as AuthedAccountsRouteImport } from './routes/_authed/accounts'
+import { Route as AuthedPasswordRouteImport } from './routes/_authed/password'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
@@ -39,24 +37,14 @@ const AuthedSplatRoute = AuthedSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedAccountRoute = AuthedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const AuthedAccountsRoute = AuthedAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedPreferencesRoute = AuthedPreferencesRouteImport.update({
-  id: '/preferences',
-  path: '/preferences',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedUsersRoute = AuthedUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const AuthedPasswordRoute = AuthedPasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
   getParentRoute: () => AuthedRoute,
 } as any)
 const ApiBrowserErrorsRoute = ApiBrowserErrorsRouteImport.update({
@@ -74,20 +62,16 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
-  '/account': typeof AuthedAccountRoute
-  '/preferences': typeof AuthedPreferencesRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/users': typeof AuthedUsersRoute
+  '/accounts': typeof AuthedAccountsRoute
+  '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/$': typeof AuthedSplatRoute
-  '/account': typeof AuthedAccountRoute
-  '/preferences': typeof AuthedPreferencesRoute
-  '/projects': typeof AuthedProjectsRoute
-  '/users': typeof AuthedUsersRoute
+  '/accounts': typeof AuthedAccountsRoute
+  '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof AuthedIndexRoute
@@ -97,10 +81,8 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authed/$': typeof AuthedSplatRoute
-  '/_authed/account': typeof AuthedAccountRoute
-  '/_authed/preferences': typeof AuthedPreferencesRoute
-  '/_authed/projects': typeof AuthedProjectsRoute
-  '/_authed/users': typeof AuthedUsersRoute
+  '/_authed/accounts': typeof AuthedAccountsRoute
+  '/_authed/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/_authed/': typeof AuthedIndexRoute
@@ -111,20 +93,16 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/$'
-    | '/account'
-    | '/preferences'
-    | '/projects'
-    | '/users'
+    | '/accounts'
+    | '/password'
     | '/api/browser-errors'
     | '/api/health'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/$'
-    | '/account'
-    | '/preferences'
-    | '/projects'
-    | '/users'
+    | '/accounts'
+    | '/password'
     | '/api/browser-errors'
     | '/api/health'
     | '/'
@@ -133,10 +111,8 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/login'
     | '/_authed/$'
-    | '/_authed/account'
-    | '/_authed/preferences'
-    | '/_authed/projects'
-    | '/_authed/users'
+    | '/_authed/accounts'
+    | '/_authed/password'
     | '/api/browser-errors'
     | '/api/health'
     | '/_authed/'
@@ -179,32 +155,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSplatRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/account': {
-      id: '/_authed/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthedAccountRouteImport
+    '/_authed/accounts': {
+      id: '/_authed/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof AuthedAccountsRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/preferences': {
-      id: '/_authed/preferences'
-      path: '/preferences'
-      fullPath: '/preferences'
-      preLoaderRoute: typeof AuthedPreferencesRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/projects': {
-      id: '/_authed/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof AuthedProjectsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/users': {
-      id: '/_authed/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AuthedUsersRouteImport
+    '/_authed/password': {
+      id: '/_authed/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof AuthedPasswordRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/api/browser-errors': {
@@ -226,19 +188,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedSplatRoute: typeof AuthedSplatRoute
-  AuthedAccountRoute: typeof AuthedAccountRoute
-  AuthedPreferencesRoute: typeof AuthedPreferencesRoute
-  AuthedProjectsRoute: typeof AuthedProjectsRoute
-  AuthedUsersRoute: typeof AuthedUsersRoute
+  AuthedAccountsRoute: typeof AuthedAccountsRoute
+  AuthedPasswordRoute: typeof AuthedPasswordRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSplatRoute: AuthedSplatRoute,
-  AuthedAccountRoute: AuthedAccountRoute,
-  AuthedPreferencesRoute: AuthedPreferencesRoute,
-  AuthedProjectsRoute: AuthedProjectsRoute,
-  AuthedUsersRoute: AuthedUsersRoute,
+  AuthedAccountsRoute: AuthedAccountsRoute,
+  AuthedPasswordRoute: AuthedPasswordRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 

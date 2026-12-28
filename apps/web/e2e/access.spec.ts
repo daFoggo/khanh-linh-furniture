@@ -6,7 +6,7 @@ const holdWrites = 1500
 
 test("every control shows its focus in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" })
-  await page.goto("/login?redirect=/dashboard/projects")
+  await page.goto("/login?redirect=/dashboard/password")
   const outline = () =>
     page.evaluate(() => {
       const element = document.activeElement ?? document.body
@@ -18,14 +18,14 @@ test("every control shows its focus in forced colors", async ({ page }) => {
   expect(await outline()).toBe("BUTTON solid")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
-  for (const name of ["Next", "Projects", "Name"]) {
+  for (const name of ["Overview", "Password"]) {
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
     await page.getByRole("link", { name, exact: true }).focus()
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
     expect(await outline()).toBe("A solid")
   }
   await accountMenu(page).focus()
-  await expect(page.getByRole("link", { name: "Projects" })).toHaveCSS(
+  await expect(page.getByRole("link", { name: "Password" })).toHaveCSS(
     "outline-style",
     "none"
   )
@@ -34,7 +34,7 @@ test("every control shows its focus in forced colors", async ({ page }) => {
 test("a pressed button keeps the focus while it works and after a failure", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=/dashboard/preferences")
+  await page.goto("/login?redirect=/dashboard/password")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
   await page.route(/_serverFn/, async (route) => {
@@ -43,48 +43,15 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
     })
     await route.abort()
   })
-  const save = page.getByRole("button", { name: "Save" })
+  await page.getByLabel("Current password").fill("password")
+  await page.getByLabel("New password").fill("long enough for it")
+  const save = page.getByRole("button", { name: "Change password" })
   await save.focus()
   await page.keyboard.press("Enter")
   await expect(save).toBeDisabled()
   await expect(save).toBeFocused()
   await expect(page.getByRole("alert")).toBeVisible()
   await expect(save).toBeFocused()
-})
-
-test("another try on the overview keeps the focus", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/")
-  await signIn(page, "no-list")
-  const retry = page.getByRole("button", { name: "Try again" })
-  await expect(retry).toBeEnabled()
-  await retry.focus()
-  const answered = page.waitForResponse(/_serverFn/)
-  await page.keyboard.press("Enter")
-  await answered
-  await expect(retry).toBeEnabled()
-  await expect(retry).toBeFocused()
-})
-
-test("a screen reader hears how many rows a search found", async ({ page }) => {
-  await page.goto("/login?redirect=/dashboard/projects")
-  await signIn(page, "lan")
-  await expect(accountMenu(page)).toBeEnabled()
-  const status = page.getByRole("status").filter({ hasText: "projects" })
-  await expect(status).toHaveText("Page 1 of 4, 35 projects")
-  await status.evaluate((element) => {
-    element.dataset.same = "yes"
-  })
-  await page.getByRole("searchbox").fill("zzz")
-  await page.keyboard.press("Enter")
-  await expect(status).toHaveText("Page 1 of 1, 0 projects")
-  await expect(status).toHaveAttribute("data-same", "yes")
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Clear search" })
-    .filter({ hasText: "Clear search" })
-    .click()
-  await expect(status).toHaveText("Page 1 of 4, 35 projects")
-  await expect(page.getByRole("searchbox")).toBeFocused()
 })
 
 test("the menu button says whether the menu is open", async ({ page }) => {
@@ -99,13 +66,18 @@ test("the menu button says whether the menu is open", async ({ page }) => {
 
 test("the dialog fits a short window and scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 })
-  await page.goto("/login?redirect=/dashboard/projects")
-  await signIn(page, "lan")
-  await page.waitForURL("/dashboard/projects")
-  await page.getByRole("button", { name: "New project" }).click()
+  await page.goto("/login?redirect=/dashboard/accounts")
+  await signIn(page, "chu")
+  await page.waitForURL("/dashboard/accounts")
+  await page.getByRole("button", { name: "Add account" }).click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByLabel("Name").fill("unavailable")
-  await dialog.getByRole("button", { name: "Create project" }).click()
+  await dialog.getByLabel("Name").fill("Never saved")
+  await dialog.getByLabel("Email").fill("never@example.test")
+  await dialog
+    .getByLabel("Password", { exact: true })
+    .fill("long enough for it")
+  await page.route(/_serverFn/, (route) => route.abort())
+  await dialog.getByRole("button", { name: "Add account" }).click()
   await expect(dialog.getByRole("alert")).toBeVisible()
   const box = await dialog.boundingBox()
   expect(box?.y).toBeGreaterThanOrEqual(0)
@@ -119,11 +91,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active", colorScheme })
-    await page.goto("/login?redirect=/dashboard/projects")
+    await page.goto("/login?redirect=/dashboard/password")
     await signIn(page, "lan")
     await expect(accountMenu(page)).toBeEnabled()
     for (const chosen of [
-      page.getByRole("link", { name: "Projects", exact: true }),
+      page.getByRole("link", { name: "Password", exact: true }),
       page.getByRole("link", { name: "English" }),
       page.getByRole("button", { name: "System" }),
     ]) {
@@ -179,30 +151,6 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
   await expect(sheet).toBeHidden()
 })
 
-test("the projects that came after another try get the focus", async ({
-  page,
-}) => {
-  await page.goto("/login?redirect=/dashboard/preferences")
-  await signIn(page, "lan")
-  await expect(accountMenu(page)).toBeEnabled()
-  await page.route(/_serverFn/, (route) => route.abort())
-  await page
-    .getByRole("navigation", { name: "Main menu" })
-    .getByRole("link", { name: "Overview" })
-    .click()
-  const retry = page.getByRole("button", { name: "Try again" })
-  await expect(retry).toBeEnabled()
-  await page.unroute(/_serverFn/)
-  await retry.focus()
-  await page.keyboard.press("Enter")
-  await expect(
-    page.getByRole("list", { name: "Newest projects" })
-  ).toBeVisible()
-  await expect(
-    page.getByRole("heading", { name: "Newest projects" })
-  ).toBeFocused()
-})
-
 const nested = [
   [
     "[data-slot=frame]",
@@ -237,16 +185,16 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
         ),
       nested
     )
-  await page.goto("/login?redirect=/dashboard/projects?q=1")
+  await page.goto("/login?redirect=/dashboard/accounts")
   await expect(page.getByLabel("Email")).toBeEnabled()
   expect.soft(await uneven()).toEqual([])
-  await signIn(page, "lan")
+  await signIn(page, "chu")
   await expect(accountMenu(page)).toBeEnabled()
   await accountMenu(page).click()
   await expect(page.getByRole("menu")).toBeVisible()
   expect.soft(await uneven()).toEqual([])
-  await page.goto("/dashboard/")
-  await expect(page.getByRole("listitem").first()).toBeVisible()
+  await page.goto("/dashboard/password")
+  await expect(page.getByLabel("New password")).toBeVisible()
   expect(await uneven()).toEqual([])
 })
 

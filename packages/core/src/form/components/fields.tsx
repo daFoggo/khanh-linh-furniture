@@ -14,6 +14,10 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@workspace/ui/components/native-select"
 import { useId, useState } from "react"
 import type { ChangeEvent, ComponentProps, ReactNode } from "react"
 
@@ -139,6 +143,43 @@ export function PasswordField({
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
+    </LabelledField>
+  )
+}
+
+export function ChoiceField({
+  label,
+  choices,
+}: {
+  label: string
+  choices: { value: string; label: string }[]
+}) {
+  const field = useFieldContext<string>()
+  const id = useId()
+
+  return (
+    <LabelledField
+      id={id}
+      label={label}
+      hint={undefined}
+      errors={field.state.meta.errors}
+    >
+      <NativeSelect
+        id={id}
+        name={field.name}
+        value={field.state.value}
+        aria-invalid={!field.state.meta.isValid}
+        onBlur={field.handleBlur}
+        onChange={(event) => {
+          field.handleChange(event.target.value)
+        }}
+      >
+        {choices.map((choice) => (
+          <NativeSelectOption key={choice.value} value={choice.value}>
+            {choice.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
     </LabelledField>
   )
 }

@@ -3,18 +3,16 @@
 ```text
 apps/web/          the site, with the sign-in pages
 apps/dashboard/    a second app under /dashboard, see apps.md
-apps/keycloak-theme/  the look of Keycloak's sign-in pages, see auth.md
 packages/          code shared between apps
   ui/              components, theme and fonts
-  auth/            sessions, sign-in providers and the guards of server functions
-  db/              the tables, saving, prices and photos, see database.md
+  auth/            the session of each request and the guards of server functions
+  db/              the tables, accounts, saving, prices and photos, see database.md
   core/            what every app needs, one folder for each subject
     errors/        the error the apps share, its pages, its report
     form/          the form hook, its fields and the texts of failures
-    request/       the way in and out: middleware, log, backend client
+    request/       the way in and out: middleware and log
     theme/         the theme, laid out like a feature
     components/    parts that need the router, with their texts as props
-    redis.server.ts  the only client of Redis
     messages/      the texts that both apps show, beside src/
   typescript-config/  the base tsconfig
 tooling/           our lint rules, the test of the guides, the checks of commits and the Docker image, the code graph
@@ -34,7 +32,6 @@ apps/web/
   messages/        the text, one file for each language
   project.inlang/  settings of the translation tool
   public/          files served as they are
-  scripts/         the fake backend and the Keycloak realm, for development and e2e
   e2e/             browser tests, one <topic>.spec.ts for each topic
     helpers/       code that several of them share
     broken/        a second build in which chosen places throw
@@ -60,7 +57,7 @@ apps/web/src/
 
 ### Secrets
 
-A secret is validated with `createEnv` once, where it is used: for sign-in in `packages/auth/src/env.server.ts`, for what every app needs in `packages/core/src/env.server.ts`, and for one app in its own `env.server.ts`. Add it to `apps/web/.env.example` too.
+A secret is validated with `createEnv` once, where it is used: for the database in `packages/db/src/env.server.ts`, for sign-in in `packages/auth/src/env.server.ts`, for what every app needs in `packages/core/src/env.server.ts`, and for one app in its own `env.server.ts`. Add it to `apps/web/.env.example` too.
 
 TanStack Start looks for `router.tsx`, `start.ts`, `server.ts` and `client.tsx` in `src/`.
 
@@ -72,7 +69,7 @@ Imports go one way:
 routes  ->  features  ->  components, lib  ->  packages/*
 ```
 
-Packages go one way too: `packages/auth` may import `packages/core`, never the other way round. `packages/ui` never imports `packages/core`: it holds the look and no text.
+Packages go one way too: `packages/auth` may import `packages/core` and `packages/db`, never the other way round. `packages/ui` never imports `packages/core`: it holds the look and no text.
 
 The import path of a package is its folder path without `.server`: `@workspace/core/theme/queries` is `packages/core/src/theme/queries.ts`.
 
@@ -99,7 +96,7 @@ Create only the files the feature needs.
 | File           | Contains                                                              |
 | -------------- | --------------------------------------------------------------------- |
 | `schemas.ts`   | zod schemas and types, safe on both sides                             |
-| `server.ts`    | database, API and cookie access; never reaches the browser            |
+| `server.ts`    | database and cookie access; never reaches the browser                 |
 | `functions.ts` | server functions: validate input, check permissions, call `server.ts` |
 | `queries.ts`   | query and mutation options, cache invalidation                        |
 | `components/`  | UI of the feature                                                     |
@@ -110,7 +107,7 @@ Folders inside a feature go two levels deep at most, such as `components/form/`.
 ## Routes
 
 - A route with a component is a `.tsx` file. It exports only `Route`.
-- A `.ts` file in `routes/` is a server route, such as `auth/callback.ts`, and can import server code. Protect each handler itself: a page's `beforeLoad` does not cover it.
+- A `.ts` file in `routes/` is a server route, such as `api/health.ts`, and can import server code. [Protect it](auth.md#protect-a-server-route): a page's `beforeLoad` does not cover it.
 - A file that only one route uses can sit next to it with a `-` prefix.
 
 ## When to move code to a package

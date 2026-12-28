@@ -62,7 +62,7 @@ test("shortens a long error to what the server accepts", async () => {
   error.name = "n".repeat(9000)
   reportError(error)
   const body = await new Response(send.mock.calls[0]?.[1]?.body).text()
-  const receiveBrowserError = createBrowserErrorHandler("browser-errors")
+  const receiveBrowserError = createBrowserErrorHandler()
   const answer = await receiveBrowserError(
     new Request("https://app.test/api/browser-errors", {
       method: "POST",

@@ -23,7 +23,7 @@ const languages = [
     home: "Go to the overview",
     reference: "Reference",
     hello: "Hello, lan",
-    account: "Account",
+    page: "Password",
     homeUrl: /\/dashboard\/?$/,
   },
   {
@@ -35,7 +35,7 @@ const languages = [
     home: "Về trang Tổng quan",
     reference: "Mã tham chiếu",
     hello: "Chào lan",
-    account: "Tài khoản",
+    page: "Mật khẩu",
     homeUrl: /\/dashboard\/vi\/?$/,
   },
 ]
@@ -77,7 +77,7 @@ for (const text of languages) {
       await expect(page).toHaveURL(`${broken}/dashboard/`)
 
       await failAt(page, place)
-      const address = `${broken}/dashboard${text.path}/account?a=1`
+      const address = `${broken}/dashboard${text.path}/password?a=1`
       const response = await page.goto(address)
       expect(response?.status()).toBe(500)
       expect(await response?.text()).not.toContain("secret of")
@@ -95,7 +95,7 @@ for (const text of languages) {
       await page.context().clearCookies({ name: "fail" })
       await page.getByRole("link", { name: text.retry }).click()
       await expect(page).toHaveURL(address)
-      await expect(heading).toHaveText(text.account)
+      await expect(heading).toHaveText(text.page)
     })
   }
 }
@@ -103,9 +103,9 @@ for (const text of languages) {
 test("sends a browser error report to the dashboard and writes it to the log", async ({
   page,
 }) => {
-  await page.goto("/login?redirect=%2Fdashboard%2Faccount%3Fsecret%3D1")
+  await page.goto("/login?redirect=%2Fdashboard%2Fpassword%3Fsecret%3D1")
   await signIn(page, "lan")
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Account")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Password")
   await expect(
     page.getByRole("button", { name: /^Account menu/ })
   ).toBeEnabled()
@@ -123,7 +123,7 @@ test("sends a browser error report to the dashboard and writes it to the log", a
   expect(response.request().postDataJSON()).toMatchObject({
     name: "TypeError",
     message,
-    path: "/dashboard/account",
+    path: "/dashboard/password",
   })
 
   await expect
@@ -136,7 +136,7 @@ test("sends a browser error report to the dashboard and writes it to the log", a
       kind: "browser",
       name: "TypeError",
       message,
-      path: "/dashboard/account",
+      path: "/dashboard/password",
     })
 })
 

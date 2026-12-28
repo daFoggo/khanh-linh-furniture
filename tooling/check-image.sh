@@ -18,8 +18,7 @@ fail() {
 
 cd "$(dirname "$0")/.."
 id=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1::3000 \
-  --env-file apps/web/.env.example -e WEB_ORIGIN=http://localhost:3000 \
-  "$image")
+  --env-file apps/web/.env.example "$image")
 trap 'docker rm -f "$id" >/dev/null' EXIT
 
 for _ in $(seq 40); do
