@@ -34,7 +34,7 @@ This is the part that is special to the dashboard. [Add a feature](add-a-feature
 
 1. Protect its data with [a guard](auth.md#protect-data), in the feature's `functions.ts`.
 2. Put its route under `routes/_authed/`. A guest goes to `/dashboard/login`, which has no page: it redirects to web's sign-in with the way back.
-3. Build it with `Page` from `@workspace/ui/components/page` and `PageHeading` from `@workspace/core/components/page-heading`. Put groups in a `Frame` with a `Card` for each part.
+3. Build it with `Page` from `@workspace/ui/components/page` and `PageHeading` from `@workspace/core/components/page-heading`. Its content stands [on the page itself](ui.md#group-things), without a box around it.
 4. Add it to the menu in `apps/dashboard/src/components/app-sidebar.tsx`. Show a page for owners only when `role` is `owner`, as Accounts does: that hides the link, and `requireOwner` protects the data.
 
 The dashboard does not load a page before the click (`defaultPreload: false`): after a session has ended, a preload would open the sign-in while someone is still typing. It does load the code of all pages once the first one is shown, so that a lost connection leads to our own message and not to a broken page.

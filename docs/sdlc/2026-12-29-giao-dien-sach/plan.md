@@ -22,3 +22,12 @@ Mỗi bước: `pnpm check`, `pnpm test`, e2e trang mẫu. Bước 3 và 5 thêm
 3. Nút phụ trong suốt đặt trên nền xám nhạt hay nền đỏ nhạt.
 4. Hàng của bảng có tên rất dài, nhãn rất dài.
 5. Trang nặng thêm bao nhiêu CSS.
+
+## Khác với lúc duyệt
+
+- Nút phụ khi rê chuột là mực 5% thay vì `muted`: `muted` mất hút khi nút đứng trên nền xám hay đỏ nhạt.
+- Chân hộp thoại là `ButtonGroup variant="dialog"`: lưới của `footer` trên điện thoại, dồn phải trên màn rộng. `footer` giữ nguyên cho thanh ở đáy hộp.
+- Hộp thoại không dùng `low:`: ở chữ 200% nó làm cả hộp cuộn. Thay vào đó thân cao ít nhất 64 px, hết chỗ thì cả hộp cuộn.
+- Phép đo góc song song mở hộp thoại nhưng chỉ đo nút trong ô nhập. Ô nhập nằm dưới tiêu đề, không ở góc hộp, nên so góc của nó với góc hộp không có nghĩa.
+- Thêm ngoài plan, đều lộ ra khi nhìn ảnh: mép của bảng trượt và một vòng quanh ô có nút ở màu bắt buộc; hỏi "Bỏ phần đang gõ?" làm tối hộp phía sau; vòng focus của ô sai màu đỏ; email dài ngắt ở dấu chấm và `@`.
+- Máy gần hết bộ nhớ, nên e2e web chạy ở máy với ba máy chủ, một trình duyệt, đủ cho phần đã chạm. Bộ đầy đủ, WebKit và các test cần app hỏng chạy trên CI. Buổi soát `better-interface` do người giao việc mở.
