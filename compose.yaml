@@ -1,3 +1,4 @@
+# The database: docker compose up -d --wait postgres. `pnpm test` needs it.
 # Keycloak with our login theme, its mailbox (http://localhost:8025) and Redis, for development and
 # the e2e tests. After a change to apps/keycloak-theme: docker compose up -d --wait --build keycloak. Realm "tanstart", user lan / password.
 # Realm "tanstart-once" is the same, but takes each refresh token once.
@@ -37,3 +38,20 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: khanh_linh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image sets itself up, Postgres listens on its socket only.
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  postgres:

@@ -17,39 +17,58 @@ Ràng buộc chủ dự án đã chốt:
 
 Ngoài phạm vi bản 1: giỏ hàng, đặt hàng, thanh toán, tài khoản khách, bản nháp cho món hay bài đang hiện, hẹn giờ đăng, thêm loại hàng mới từ trang quản trị, dựng trang kéo thả, tiếng Anh, giao diện tối. Cách đưa web ra internet, sao lưu tự động và cập nhật bản mới trên PC nằm ở spec vận hành riêng. Nhân viên chỉ bắt đầu nhập liệu thật khi spec đó đã xong phần sao lưu.
 
+## Nghiệp vụ
+
+Chủ dự án giao việc chọn cách bán hợp lý (28/12/2026): tham khảo IKEA, Shopify, làm sao cho dễ mở rộng và chỉnh sau này. Căn cứ:
+
+- MOHO, shop nội thất Việt Nam chạy trên nền kiểu Shopify, đọc 50 món đầu ngày 28/12/2026: 42 món có một phiên bản, 8 món có nhiều. Lựa chọn chỉ gồm màu và kích thước. Giường 1m6 và 1m8 lệch nhau 1 triệu; đổi màu thì cùng giá. Mọi món có giá.
+- Shopify tách món, lựa chọn và phiên bản; giá và tình trạng hàng nằm ở phiên bản.
+- 54 trong 55 giao diện Shopify cho cửa hàng nội thất có ô chọn màu, 54 có xem nhanh.
+- Prototype: hàng có sẵn, một món nhiều màu, mỗi màu có ảnh riêng.
+
+Quyết định:
+
+- **Món, màu, cỡ, phiên bản.** Một món có các màu và ít nhất một cỡ. Phiên bản là một màu ở một cỡ, có giá và tình trạng hàng riêng. Cặp màu và cỡ không bán thì không có phiên bản. Chất liệu làm đổi giá, như vải và da, thì ghi thành một màu: "Da nâu".
+- **Món đơn giản vẫn đơn giản.** Phần lớn món có một cỡ, một giá. Người sửa chỉ thấy một ô giá; bảng giá theo cỡ và màu chỉ mở ra khi cần.
+- **Tình trạng hàng** gồm có sẵn, đặt làm (kèm số ngày từ và đến), tạm hết. Không đếm số lượng, vì chưa bán trên web thì không ai cập nhật nó.
+- **Luôn có giá.** Không có món "liên hệ". Món nhận đóng theo kích thước riêng thì bật một dòng mời hỏi Zalo, giá trên web là giá cỡ chuẩn.
+- **Thông số tự do.** Ngoài các trường cố định, mỗi món có đoạn mô tả và danh sách dòng "nhãn: giá trị", như "Tải trọng: 120 kg". Thêm loại thông tin mới không phải sửa database.
+- **Hỏi qua Zalo là điểm cuối.** Web không lưu ai đã hỏi. Shop ghi đơn như đang làm.
+- **Quy mô giả định:** tới 1.000 món, 10 người sửa. Con số để chọn cách làm và đo tốc độ, không phải giới hạn cứng.
+
 ## Requirements
 
 ### Khách xem web
 
 1. Trang chủ, danh mục, theo phòng, sản phẩm, hỗ trợ và bài viết dựng sẵn từ máy chủ, đọc dữ liệu từ database, theo `prototype/design/DESIGN.md` và `prototype/docs/so-do-trang.md`. Phần giỏ và thanh toán trong hai tài liệu đó không làm; nút thay thế ở mục 3. Công cụ tìm kiếm được phép lập chỉ mục (kit đang chặn), có sitemap. Proved by: e2e mở từng loại trang khi tắt JavaScript, thấy tên và giá món; so ảnh chụp với prototype ở 1440, 820, 390, 320px, trừ phần nút mua và trang bài viết.
-2. Lọc màu, khoảng giá, sắp xếp và tìm kiếm nằm trên đường dẫn; tải lại và Back ra đúng màn hình. Proved by: e2e.
-3. Trang sản phẩm có mã món dạng `KL-0001`, không đổi và không dùng lại. Nút chính "Hỏi qua Zalo" màu xanh `primary`, chép tên, mã, màu đang chọn và đường dẫn món vào bộ nhớ tạm, báo "Đã chép thông tin món. Dán vào khung chat Zalo nhé." rồi mở `zalo.me/<số>`. Chép thất bại thì vẫn mở Zalo và hiện mã món để khách tự gõ. Nút này thay nút mua ở trang món, hộp xem nhanh và thanh dính trên điện thoại. Ở trang phòng, "Thêm cả 3 món" thành "Hỏi cả 3 món qua Zalo". Thẻ món bỏ nút cộng, giữ nút lưu. Proved by: e2e đọc bộ nhớ tạm ở cả bốn chỗ, và một lượt chặn quyền chép.
+2. Lọc màu, khoảng giá, sắp xếp và tìm kiếm nằm trên đường dẫn; tải lại và Back ra đúng màn hình. Món chỉ hiện khi có một phiên bản khớp cùng lúc mọi bộ lọc: lọc đen và dưới 5 triệu thì chính bản màu đen phải dưới 5 triệu. Proved by: e2e.
+3. Trang sản phẩm có mã món dạng `KL-0001`, không đổi và không dùng lại. Khách chọn màu và cỡ; giá, kích thước, tình trạng hàng, ảnh và đường dẫn đổi theo. Cặp không bán thì không chọn được. Trong lưới, món có nhiều giá ghi "Từ" giá thấp nhất trong các phiên bản chưa hết hàng. Món hết mọi phiên bản vẫn hiện, ghi "Tạm hết". Nút chính "Hỏi qua Zalo" màu xanh `primary`, chép tên, mã, màu và cỡ đang chọn, giá và đường dẫn món vào bộ nhớ tạm, báo "Đã chép thông tin món. Dán vào khung chat Zalo nhé." rồi mở `zalo.me/<số>`. Chép thất bại thì vẫn mở Zalo và hiện mã món để khách tự gõ. Nút này thay nút mua ở trang món, hộp xem nhanh và thanh dính trên điện thoại. Ở trang phòng, "Thêm cả 3 món" thành "Hỏi cả 3 món qua Zalo", chép tên, mã, giá như trong lưới và đường dẫn từng món, không kèm màu; món đã ẩn thì bỏ ra và số trên nút giảm theo. Thẻ món bỏ nút cộng, giữ nút lưu. Proved by: e2e đọc bộ nhớ tạm ở cả bốn chỗ, và một lượt chặn quyền chép.
 4. Món chưa đăng hoặc đã ẩn trả 404 cho khách, và không có trong danh mục, tìm kiếm, sitemap. Proved by: e2e gọi thẳng đường dẫn và server function khi chưa đăng nhập.
 5. Khách lưu được món yêu thích trên trình duyệt của mình. Proved by: e2e tải lại trang.
 6. Chân trang và trang hỗ trợ hiện tên người bán, địa chỉ, mã số thuế, cách liên hệ, chính sách riêng tư và cách khiếu nại, lấy từ phần cài đặt. Proved by: e2e.
 
 ### Người sửa nội dung
 
-7. Bảng sản phẩm ở `/dashboard`: tìm, lọc theo loại và trạng thái, sửa giá ngay trong bảng. Giá là số nguyên đồng, từ 1.000, chia hết cho 1.000. Proved by: e2e sửa giá rồi mở trang khách thấy giá mới ở lần tải kế tiếp.
-8. Form món gồm tên, loại, chất liệu, giá, rộng/sâu/cao (cm), bán chạy, ô rộng hai cột, cỡ món trong ô (có sẵn mức theo loại), các màu (tên, mã màu, nhóm lọc), ảnh, gán ảnh vào màu, thứ tự ảnh, chữ thay ảnh, điểm lấy nét. Món mới là nháp; đăng cần tên, loại, giá, kích thước và ảnh chính đã tách nền. Lưu món đang bán thì hiện ngay. Proved by: e2e tạo món với 6 ảnh và 2 màu, đăng, mở trang khách; đăng món thiếu ảnh tách nền thì bị từ chối.
-9. Món không xóa được, chỉ ẩn. Đường dẫn món cố định từ lần đăng đầu. Proved by: test của `packages/db`.
+7. Bảng sản phẩm ở `/dashboard`: tìm, lọc theo loại và trạng thái, sửa giá ngay trong bảng với món một giá, món nhiều giá thì mở bảng giá của món. Giá là số nguyên đồng, từ 1.000, chia hết cho 1.000. Proved by: e2e sửa giá rồi mở trang khách thấy giá mới ở lần tải kế tiếp.
+8. Form món gồm tên, loại, chất liệu, mô tả, thông số tự do, các cỡ (tên, rộng/sâu/cao cm), giá và tình trạng hàng theo từng phiên bản, nhận đóng theo kích thước riêng, bán chạy, ô rộng hai cột, cỡ món trong ô (có sẵn mức theo loại), các màu (tên, mã màu, nhóm lọc), ảnh, gán ảnh vào màu, thứ tự ảnh, chữ thay ảnh, điểm lấy nét. Món mới là nháp; đăng cần ít nhất một phiên bản và ảnh chính đã tách nền. Lưu món đang bán thì hiện ngay; món đang bán luôn phải còn ít nhất một phiên bản và một ảnh chính, nhưng điều kiện đã tách nền chỉ xét lúc đăng, để món mẫu chỉ có ảnh phòng vẫn sửa được. Proved by: e2e tạo món với 6 ảnh, 2 màu, 2 cỡ khác giá, đăng, mở trang khách và đổi cỡ thấy giá đổi; e2e tạo món một cỡ mà không phải mở bảng giá; đăng món thiếu ảnh tách nền thì bị từ chối.
+9. Món không xóa được, chỉ ẩn. Đường dẫn món và bài viết cố định từ lần đăng đầu. Phòng, bài viết, câu hỏi, showroom, đợt giảm giá cũng chỉ ẩn được, không xóa; ẩn đợt giảm giá là dừng ngay. Màu, cỡ, phiên bản thì bỏ được khi sửa món; khôi phục bản cũ tạo lại chúng với id mới. Proved by: test của `packages/db`.
 10. Tải ảnh JPG, PNG, WebP, AVIF tới 25 MB mỗi tệp, từng ảnh một yêu cầu. Máy chủ kiểm nội dung tệp chứ không tin phần đuôi, xoay đúng chiều, bỏ dữ liệu vị trí, tạo WebP chất lượng 80, rộng 400, 800, 1200, 1600, 2400px (không phóng to, giữ nền trong suốt nếu có), giữ bản gốc ở nơi khách không tải được. HEIC bị từ chối với lời "Ảnh HEIC chưa dùng được. Hãy đổi sang JPG rồi tải lại." Proved by: test với ảnh có EXIF xoay và GPS, tệp giả đuôi `.jpg`, tệp quá cỡ, tệp HEIC.
 11. Tách nền: người sửa kéo khung quanh món, bấm "Tách nền", xem kết quả trên nền thật của web rồi chọn dùng, làm lại, hoặc tải PNG đã tách sẵn. Máy không tự dùng kết quả khi chưa ai xem. Khung món đồ tính tự động từ vùng không trong suốt, để mọi món đứng cùng đường nền. Ảnh thêm (trong phòng, cận cảnh) không cần tách. Màn tải ảnh nhắc: "Chụp riêng một món, nền trống, thấy đủ chân." Proved by: test khung tính từ ảnh trong suốt; thử với ảnh mẫu trong `prototype/` (chủ dự án chọn ngày 28/12/2026, thay cho 20 ảnh thật của shop), ghi số ảnh dùng được ngay.
-12. Đợt giảm giá: chọn nhiều món, phần trăm 1–90, ngày bắt đầu, ngày kết thúc (hết 23:59:59 giờ Việt Nam). Giá gốc không bị sửa. Giá bán làm tròn xuống 1.000đ. Món nằm trong hai đợt cùng lúc thì lấy giá thấp hơn. Hết hạn thì giá tự về như cũ, không cần tác vụ chạy nền. Proved by: test giá ở giây trước, đúng lúc và sau hạn; e2e giảm 12 món.
-13. Mỗi lần lưu món, đợt giảm giá, phòng, bài viết, câu hỏi, showroom hoặc cài đặt đều ghi lịch sử: ai, lúc nào, bản đầy đủ. Khôi phục là một lần lưu mới nên cũng hoàn tác được. Proved by: test sửa, khôi phục, khôi phục lần khôi phục, gồm màu, ảnh, chữ thay ảnh và điểm lấy nét.
+12. Đợt giảm giá: chọn nhiều món, phần trăm 1–90 cho mọi phiên bản của món, ngày bắt đầu, ngày kết thúc (hết 23:59:59 giờ Việt Nam). Giá gốc không bị sửa. Giá bán làm tròn xuống 1.000đ. Món nằm trong hai đợt cùng lúc thì lấy giá thấp hơn. Hết hạn thì giá tự về như cũ, không cần tác vụ chạy nền. Proved by: test giá ở giây trước, đúng lúc và sau hạn; e2e giảm 12 món.
+13. Mỗi lần lưu món, đợt giảm giá, phòng, bài viết, câu hỏi, showroom hoặc cài đặt đều ghi lịch sử: ai, lúc nào, bản đầy đủ. Khôi phục là một lần lưu mới nên cũng hoàn tác được. Lịch sử cài đặt chỉ chủ shop xem và khôi phục được. Proved by: test sửa, khôi phục, khôi phục lần khôi phục, gồm màu, ảnh, chữ thay ảnh và điểm lấy nét.
 14. Người lưu dựa trên bản cũ bị từ chối với lời "Người khác vừa sửa mục này.", chữ đã gõ vẫn còn, có nút xem bản mới. Áp dụng cho mọi thứ ở mục 13. Proved by: e2e hai trình duyệt với món; test từng loại còn lại.
 15. Chủ shop sửa cài đặt có kiểm giá trị: phần trăm cọc, mức miễn phí giao, phí giao, ngày giao, giờ chốt, ngày nghỉ, bảo hành, đổi trả, giờ mở cửa, số Zalo, thông tin người bán. Mọi trang lấy số từ đây. Proved by: e2e đổi số ngày đổi trả, thấy đổi ở trang sản phẩm và hỗ trợ.
 
 ### Tài khoản
 
-16. Hai vai trò. Nhân viên: món, ảnh, đợt giảm giá, phòng, bài viết, câu hỏi, showroom, lịch sử, khôi phục. Chủ shop: thêm cài đặt và tài khoản. Khách không tự đăng ký được. Proved by: test gọi mọi server function của dashboard với khách, nhân viên, chủ shop; test đỏ khi một hàm thiếu lớp kiểm quyền.
+16. Hai vai trò. Nhân viên: món, ảnh, đợt giảm giá, phòng, bài viết, câu hỏi, showroom, lịch sử và khôi phục của các mục đó. Chủ shop: thêm cài đặt và tài khoản. Khách không tự đăng ký được. Proved by: test gọi mọi server function của dashboard với khách, nhân viên, chủ shop; test đỏ khi một server function hay server route của dashboard thiếu `requireStaff` hoặc `requireOwner`, kể cả khi nó dùng `requireUser` của kit.
 17. Khóa tài khoản hoặc đổi vai trò có hiệu lực ngay ở yêu cầu kế tiếp, kể cả khi người đó đang mở trang. Người bị khóa về trang đăng nhập với lời "Phiên đã kết thúc. Hãy đăng nhập lại.", không bị chuyển qua lại giữa hai trang; menu theo vai trò mới. Không khóa hay hạ quyền được chủ shop cuối cùng. Proved by: e2e hai trình duyệt.
-18. Mật khẩu từ 12 ký tự, băm bằng `scrypt` của Node. Chủ shop đặt lại mật khẩu cho nhân viên; đặt lại thì mọi phiên của người đó hết hiệu lực. Chủ shop đầu tiên tạo bằng lệnh trên máy chủ. Mỗi lần đăng nhập có hạn 7 ngày, không tự gia hạn; đăng xuất thì phiên bị xóa khỏi database, cookie chép trước đó không dùng được. Proved by: test.
+18. Mật khẩu từ 12 ký tự, băm bằng `scrypt` của Node. Chủ shop đặt lại mật khẩu cho nhân viên; đặt lại thì mọi phiên của người đó hết hiệu lực. Ai cũng tự đổi được mật khẩu của mình. Chủ shop đầu tiên tạo bằng lệnh trên máy chủ; chạy lại lệnh đó với email đã có thì đặt lại mật khẩu, để chủ shop quên mật khẩu vẫn vào được. Mỗi lần đăng nhập có hạn 7 ngày, không tự gia hạn; đăng xuất thì phiên bị xóa khỏi database, cookie chép trước đó không dùng được. Proved by: test.
 19. Đăng nhập sai 5 lần trong 15 phút với cùng email và địa chỉ mạng thì bị chặn 15 phút. Tối đa 2 phép băm chạy cùng lúc, yêu cầu thừa phải chờ hoặc bị từ chối. Lời báo sai không tiết lộ email có tồn tại hay không. Proved by: test.
 
 ### Nền
 
-20. Một lệnh nhập dữ liệu mẫu từ `prototype/` vào database trống: món, màu, ảnh, phòng, đợt giảm giá, câu hỏi, showroom, cài đặt. Giá gốc là giá cũ của món đang giảm; giá sau giảm có thể lệch vài chục nghìn so với prototype vì phần trăm là số nguyên. Món mẫu chỉ có ảnh phòng vẫn được nhập và hiện. Chạy trên database đã có món thì dừng và không sửa gì. Proved by: test, đếm số món khớp `app.js`.
+20. Một lệnh nhập dữ liệu mẫu từ `prototype/` vào database trống: món, màu, ảnh, phòng, đợt giảm giá, câu hỏi, showroom, cài đặt. Mỗi món mẫu có một cỡ, mỗi màu một phiên bản cùng giá, hàng có sẵn. Giá gốc là giá cũ của món đang giảm; giá sau giảm có thể lệch vài chục nghìn so với prototype vì phần trăm là số nguyên. Món mẫu chỉ có ảnh phòng vẫn được nhập và hiện. Chạy trên database đã có món thì dừng và không sửa gì. Proved by: test, đếm số món khớp `app.js`.
 21. Đổi cấu trúc database bằng tệp SQL được commit, chạy bằng một lệnh riêng trước khi hai app khởi động. Lệnh dừng khi có lỗi và không để lại thay đổi dở dang. Proved by: test chạy hai lần, và một tệp SQL hỏng giữa chừng.
 22. Hai app dùng tài khoản database chỉ đọc ghi dữ liệu, không đổi được cấu trúc. Cổng Postgres không mở ra ngoài máy. Proved by: test `CREATE TABLE` bằng tài khoản của app bị từ chối; kiểm cấu hình compose.
 23. Postgres ngừng thì trang khách báo dịch vụ tạm gián đoạn với mã 503, và tự chạy lại khi Postgres trở lại, không cần khởi động app. Proved by: e2e tắt rồi bật Postgres.
@@ -69,24 +88,26 @@ Ngoài phạm vi bản 1: giỏ hàng, đặt hàng, thanh toán, tài khoản k
 
 **`packages/db`** là gói mới: bảng, tệp SQL, kết nối, và các hàm đọc ghi dùng chung. Dùng PostgreSQL 18 (image `postgres:18.7-alpine`), `drizzle-orm` 0.45.4 và `pg` 8.23.1, đều là bản ổn định. Mỗi app có một nhóm tối đa 10 kết nối, có hạn chờ cho kết nối và câu truy vấn. Postgres chạy bằng `compose.yaml` ở cả máy phát triển, CI và máy chạy thật; test dùng Postgres thật, mỗi tệp test một database riêng.
 
-Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: khóa ngoại, mã món và đường dẫn không trùng, giá từ 1.000 và chia hết cho 1.000, phần trăm giảm 1–90, ngày kết thúc sau ngày bắt đầu. Tiền là `integer` (đồng), thời điểm là `timestamptz`, dữ liệu JSON là `jsonb`. Tìm kiếm không dấu dùng tiện ích `unaccent` có sẵn của Postgres.
+Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: khóa ngoại, mã món và đường dẫn không trùng, màu và cỡ của phiên bản phải thuộc đúng món đó, giá từ 1.000 và chia hết cho 1.000, hàng đặt làm phải có số ngày, phần trăm giảm 1–90, ngày kết thúc không trước ngày bắt đầu. Tiền là `integer` (đồng), thời điểm là `timestamptz`, ngày của đợt giảm giá là `date` theo giờ Việt Nam, dữ liệu JSON là `jsonb`. Tìm kiếm không dấu dùng tiện ích `unaccent` có sẵn của Postgres.
 
-| Bảng                             | Cột chính                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `category`                       | tên, đường dẫn, vị trí, hình và màu theo prototype; có loại "Khác" không nằm ở hàng hình                                             |
-| `product`                        | mã, đường dẫn, tên, loại, chất liệu, giá, rộng/sâu/cao, bán chạy, ô rộng, cỡ trong ô, vị trí, `published_at`, `hidden_at`, `version` |
-| `colour`                         | món, tên, mã màu, nhóm lọc, vị trí                                                                                                   |
-| `photo`                          | mã băm nội dung, rộng, cao, có nền trong suốt hay không                                                                              |
-| `product_photo`                  | món, màu (có thể trống), ảnh, vai trò, vị trí, chữ thay ảnh, điểm lấy nét, khung món đồ                                              |
-| `room`, `room_product`           | ảnh phòng, chữ thay ảnh, điểm lấy nét, `version`; món và vị trí                                                                      |
-| `promotion`, `promotion_product` | phần trăm, bắt đầu, kết thúc, `version`; món                                                                                         |
-| `post`                           | đường dẫn, tiêu đề, tóm tắt, ảnh bìa, nội dung JSON, `published_at`, `version`                                                       |
-| `faq`, `showroom`                | nội dung, vị trí, `version`                                                                                                          |
-| `setting`                        | khóa, giá trị JSON qua Zod, `version`                                                                                                |
-| `revision`                       | loại, mã, `version`, bản JSON đầy đủ, người sửa, thời điểm                                                                           |
-| `user`, `session`                | email, tên, vai trò, mật khẩu băm, `disabled_at`; mã phiên băm, hạn                                                                  |
+| Bảng                             | Cột chính                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `category`                       | tên, đường dẫn, vị trí, hình và màu theo prototype; có loại "Khác" không nằm ở hàng hình                                                                                                   |
+| `product`                        | đường dẫn, tên, loại, chất liệu, mô tả, thông số tự do (JSON), nhận đóng riêng, bán chạy, ô rộng, treo, cỡ trong ô, vị trí, `published_at`, `hidden_at`, `version`; mã `KL-0001` suy từ id |
+| `colour`                         | món, tên, mã màu, nhóm lọc, vị trí                                                                                                                                                         |
+| `size`                           | món, tên, rộng/sâu/cao, vị trí                                                                                                                                                             |
+| `variant`                        | món, màu (có thể trống), cỡ, giá, tình trạng hàng, số ngày đặt làm                                                                                                                         |
+| `photo`                          | mã băm nội dung, rộng, cao, có nền trong suốt hay không                                                                                                                                    |
+| `product_photo`                  | món, màu (có thể trống), ảnh, vai trò, vị trí, chữ thay ảnh, điểm lấy nét, khung món đồ                                                                                                    |
+| `room`, `room_product`           | ảnh phòng, chữ thay ảnh, điểm lấy nét, `hidden_at`, `version`; món, vị trí, có trong ảnh hay là gợi ý                                                                                      |
+| `promotion`, `promotion_product` | phần trăm, bắt đầu, kết thúc, `hidden_at`, `version`; món                                                                                                                                  |
+| `post`                           | đường dẫn, tiêu đề, tóm tắt, ảnh bìa, nội dung JSON, `published_at`, `hidden_at`, `version`                                                                                                |
+| `faq`, `showroom`                | nội dung, vị trí, `hidden_at`, `version`                                                                                                                                                   |
+| `setting`                        | khóa, giá trị JSON qua Zod, `version`                                                                                                                                                      |
+| `revision`                       | loại, mã, `version`, bản JSON đầy đủ, người sửa, thời điểm                                                                                                                                 |
+| `user`, `session`                | email, tên, vai trò, mật khẩu băm, `disabled_at`; mã phiên băm, hạn                                                                                                                        |
 
-**Lưu.** Một transaction: cập nhật với điều kiện `version` khớp, cập nhật màu theo id (không xóa rồi tạo lại, để giữ liên kết ảnh), ghi `revision`. Giá bán tính ở một hàm duy nhất trong `packages/db`, cả danh sách, trang món và lọc giá đều dùng.
+**Lưu.** Một transaction: cập nhật với điều kiện `version` khớp, cập nhật màu, cỡ, phiên bản theo id (không xóa rồi tạo lại, để ảnh, và sau này là đơn hàng, trỏ được vào id ổn định), ghi `revision`. Giá bán tính ở một hàm duy nhất trong `packages/db`, cả danh sách, trang món và lọc giá đều dùng. Lọc giá xét mọi phiên bản của món; sắp xếp theo giá bán thấp nhất.
 
 **Ảnh.** Thư mục `DATA_DIR` chứa ảnh gốc và các cỡ; database chỉ giữ mã ảnh, không giữ đường dẫn. Đường dẫn ảnh ghép từ biến `PHOTO_BASE_URL`, mặc định là `/anh` do `web` phục vụ với cache vĩnh viễn. Spec vận hành có thể trỏ sang kho ảnh ngoài mà không sửa dữ liệu; CSP cho phép đúng địa chỉ đó. Hai container dùng chung một volume: `dashboard` ghi, `web` chỉ đọc. Bản 1 không tự xóa tệp ảnh, vì lịch sử có thể còn dùng. Thư viện thêm mới: `sharp`.
 
@@ -94,11 +115,11 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 
 **Bài viết.** Trình soạn dùng Tiptap, chỉ tải ở dashboard. Trang khách tự dựng HTML từ JSON theo danh sách khối cho phép, không chèn HTML thô. Trang bài viết chưa có trong prototype nên cần thiết kế ở chặng 7.
 
-**Đăng nhập.** `packages/auth/src/providers/local.server.ts` là `PasswordProvider` của kit; `accessToken` và `refreshToken` cùng là một mã phiên ngẫu nhiên, database chỉ giữ bản băm, `refresh` luôn từ chối. Hai lớp kiểm mới `requireStaff` và `requireOwner` tra phiên và tài khoản trong database ở mỗi lần gọi; không hợp lệ thì xóa cookie rồi mới chuyển về đăng nhập. Khung dashboard và trang đăng nhập cũng đọc người dùng theo cách này, không đọc từ cookie. Dashboard không dùng `requireRole` của kit. Bài kiểm lớp quyền có sẵn ở `tooling/__tests__/server-functions.test.ts`, chỉ thêm hai lớp mới. Địa chỉ mạng của khách đọc từ một header khai trong cấu hình; không khai thì chỉ giới hạn theo email.
+**Đăng nhập.** `packages/auth/src/providers/local.server.ts` là `PasswordProvider` của kit; `accessToken` và `refreshToken` cùng là một mã phiên ngẫu nhiên, database chỉ giữ bản băm, `refresh` luôn từ chối. Hai lớp kiểm mới `requireStaff` và `requireOwner` tra phiên và tài khoản trong database ở mỗi lần gọi; không hợp lệ thì xóa cookie rồi mới chuyển về đăng nhập. Khung dashboard và trang đăng nhập cũng đọc người dùng theo cách này, không đọc từ cookie. Dashboard không dùng `requireRole` của kit. Bài kiểm lớp quyền có sẵn ở `tooling/__tests__/server-functions.test.ts` đang chấp nhận cả `requireUser`, là lớp tin cookie, và không xét server route; với dashboard, sửa để chỉ nhận hai lớp mới và xét cả server route. Lời "Phiên đã kết thúc" sửa ở câu có sẵn trong `apps/web/messages/vi.json`. Địa chỉ mạng của khách đọc từ một header khai trong cấu hình; không khai thì chỉ giới hạn theo email.
 
 **Lệnh máy chủ.** `Dockerfile` thêm một đích `ops` chứa lệnh đổi cấu trúc database và tạo chủ shop. Lệnh nhập dữ liệu mẫu chỉ chạy từ mã nguồn trên máy phát triển.
 
-**Sẵn cho SePay.** Giá là số nguyên, mã món cố định, món không bị xóa, database có transaction, server route đọc được thân yêu cầu nguyên bản. Bảng đơn hàng và thanh toán chỉ thêm khi làm phần đó.
+**Sẵn cho SePay.** Giá là số nguyên, mã món cố định, món không bị xóa, database có transaction, server route đọc được thân yêu cầu nguyên bản. Dòng đơn hàng sau này chép lại tên, mã, giá lúc mua và trỏ tới `variant`; phiên bản bị bỏ thì con trỏ thành trống, đơn vẫn đủ nghĩa. Số lượng tồn là một cột thêm vào `variant` khi cần. Bảng đơn hàng và thanh toán chỉ thêm khi làm phần đó.
 
 **Các chặng.** Mỗi chặng chạy được và có plan, review riêng:
 
@@ -112,6 +133,9 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 7. Bài viết.
 
 ## Approaches considered
+
+- **Màu và cỡ là hai trục cố định (chọn)** so với lựa chọn tự đặt tên như Shopify: hai trục phủ hết các món đã xem, và mỗi trục có việc riêng (màu đổi ảnh và lọc được, cỡ đổi kích thước). Thêm trục thứ ba sau này là một cột trong `variant`.
+- **Mỗi cỡ là một món riêng**: bảng đơn giản hơn, nhưng khách phải mở hai trang để so 1m6 với 1m8, và người sửa phải sửa hai lần.
 
 - **PostgreSQL (chủ dự án chọn).** Thư viện ổn định, nhiều người ghi cùng lúc, tách sang máy khác được khi cần. Thêm một dịch vụ phải vận hành.
 - **SQLite.** Ít thứ phải trông hơn và đủ tải cho quy mô này, nhưng `node:sqlite` và Drizzle đi kèm còn là release candidate, và khó mở rộng sang nhiều máy.
@@ -145,7 +169,7 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 
 Understood as: web bán nội thất dựng từ kit, một app cho khách và một app quản trị chung Postgres; khách lưu món và hỏi qua Zalo, không có giỏ. Points: 12, used: 12.
 
-Different from what the owner asked: nothing. Added: hai vai trò và quyền của từng vai, mã món `KL-0001`, nút Zalo màu xanh, hạn đăng nhập 7 ngày, chặn đăng món khi ảnh chính chưa tách nền. Phần bài viết, tách nền và các sửa đổi sau lượt đọc này chưa được đọc lại.
+Different from what the owner asked: nothing. Added: phiên bản theo màu và cỡ, tình trạng hàng, thông số tự do, ẩn thay cho xóa, hai vai trò và quyền của từng vai, mã món `KL-0001`, nút Zalo màu xanh, hạn đăng nhập 7 ngày, chặn đăng món khi ảnh chính chưa tách nền. Lượt đọc thứ hai, sau khi thêm bài viết, tách nền và Nghiệp vụ. Understood as: web xem hàng rồi hỏi Zalo, mỗi món có màu và cỡ, mỗi cặp là một phiên bản có giá và tình trạng hàng riêng, hai app chung một Postgres, bảy chặng. Points: 12, used: 12.
 
 ## Open questions carried forward
 

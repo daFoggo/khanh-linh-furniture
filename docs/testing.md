@@ -2,12 +2,15 @@
 
 Write the failing test first for new logic and for every bug. Copy, configuration and styling need none.
 
+`pnpm test` needs the database: `docker compose up -d --wait postgres`. [Why and how](database.md).
+
 ## What to test where
 
 | What                                         | Where                                | Run             |
 | -------------------------------------------- | ------------------------------------ | --------------- |
 | Schemas, parsing, calculations               | `__tests__/<file>.test.ts` beside it | `pnpm test`     |
 | Session and provider logic                   | `__tests__/` in `packages/auth/src/` | `pnpm test`     |
+| Tables, saving, prices, photos               | `__tests__/` in `packages/db/`       | `pnpm test`     |
 | Pages, redirects, cookies, two users at once | `apps/web/e2e/`                      | `pnpm test:e2e` |
 | The dashboard, through web's address         | `apps/web/e2e/dashboard.spec.ts`     | `pnpm test:e2e` |
 | Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
