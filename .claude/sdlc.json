@@ -44,6 +44,7 @@
   "riskyPaths": [
     "packages/auth/**",
     "packages/core/**",
+    "packages/db/**",
     "apps/keycloak-theme/**",
     "apps/*/vite.config.ts",
     "apps/*/src/router.tsx",
@@ -74,6 +75,10 @@
     }
   ],
   "skills": [
+    {
+      "glob": ["packages/db/**"],
+      "skill": "supabase-postgres-best-practices"
+    },
     {
       "glob": ["Dockerfile", ".dockerignore"],
       "skill": "docker-build-strategies"

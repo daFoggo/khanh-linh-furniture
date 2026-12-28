@@ -7,6 +7,7 @@ apps/keycloak-theme/  the look of Keycloak's sign-in pages, see auth.md
 packages/          code shared between apps
   ui/              components, theme and fonts
   auth/            sessions, sign-in providers and the guards of server functions
+  db/              the tables, saving, prices and photos, see database.md
   core/            what every app needs, one folder for each subject
     errors/        the error the apps share, its pages, its report
     form/          the form hook, its fields and the texts of failures

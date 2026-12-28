@@ -1,0 +1,36 @@
+{
+  "name": "@workspace/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./client": "./src/client.server.ts",
+    "./photo-sizes": "./src/photo-sizes.ts",
+    "./photos": "./src/photos.server.ts",
+    "./product": "./src/product.ts",
+    "./products": "./src/products.server.ts",
+    "./sale-price": "./src/sale-price.server.ts",
+    "./schema": "./src/schema.server.ts",
+    "./settings": "./src/settings.ts"
+  },
+  "scripts": {
+    "import-sample": "node --env-file-if-exists=.env scripts/import-sample.ts",
+    "generate": "pnpm dlx --package=drizzle-kit@0.31.11 --package=drizzle-orm@0.45.4 --allow-build=esbuild drizzle-kit generate",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "sharp": "0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/pg": "8.23.1",
+    "@workspace/typescript-config": "workspace:*",
+    "vite-plus": "catalog:"
+  }
+}

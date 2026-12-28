@@ -10,6 +10,9 @@
       "entry": [".claude/hooks/*.mjs"],
       "ignoreDependencies": ["@commitlint/cli"]
     },
+    "packages/db": {
+      "entry": ["drizzle.config.ts", "scripts/*.ts"]
+    },
     "apps/*": {
       "entry": ["project.inlang/paraglide.config.js", "src/error-handler.ts"],
       "ignoreDependencies": ["tailwindcss", "@inlang/plugin-message-format"]

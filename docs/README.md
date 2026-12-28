@@ -6,6 +6,7 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 
 | To do this                                                                  | Read                                                                | Check with                   |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| Change a table, a price or a photo                                          | [Database and photos](database.md)                                  | `pnpm test`                  |
 | Find where code belongs                                                     | [Project structure](project-structure.md)                           | `pnpm check`                 |
 | See what a change reaches                                                   | [Project structure](project-structure.md#see-what-a-change-reaches) | `pnpm graph impact <file>`   |
 | Add a feature                                                               | [Add a feature](add-a-feature.md)                                   | the steps at its end         |

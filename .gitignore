@@ -21,3 +21,6 @@ graphify-out/
 __pycache__/
 .claude/settings.local.json
 .github/modernize/
+
+# photos of packages/db
+.data/

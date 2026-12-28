@@ -1,0 +1,137 @@
+import { mkdtemp, readdir, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+import { eq } from "drizzle-orm"
+import { afterAll, beforeAll, expect, test } from "vite-plus/test"
+
+import { createTestDb } from "../../src/__tests__/test-db.ts"
+import type { Db } from "../../src/client.server.ts"
+import { readProduct } from "../../src/products.server.ts"
+import { discounts, salePrice } from "../../src/sale-price.server.ts"
+import * as tables from "../../src/schema.server.ts"
+import { settingSchemas } from "../../src/settings.ts"
+import { importSample } from "../import-sample.ts"
+import { readPrototype } from "../prototype.ts"
+
+let db: Db
+let dataDir: string
+let prototype: Awaited<ReturnType<typeof readPrototype>>
+
+beforeAll(async () => {
+  const databases = await createTestDb()
+  db = databases.admin
+  dataDir = await mkdtemp(join(tmpdir(), "sample-"))
+  prototype = await readPrototype()
+  await importSample(db, dataDir)
+}, 120_000)
+afterAll(() => rm(dataDir, { recursive: true }))
+
+async function bySlug(slug: string) {
+  const [row] = await db
+    .select({ id: tables.product.id })
+    .from(tables.product)
+    .where(eq(tables.product.slug, slug))
+  const found = row && (await readProduct(db, row.id))
+  if (!found) throw new Error(`no ${slug}`)
+  return { ...found, id: row.id }
+}
+
+test("everything in the prototype is there", async () => {
+  const colours =
+    prototype.P.length +
+    Object.values(prototype.ANH).flatMap(({ mau }) => mau).length
+  expect(prototype.P.length).toBeGreaterThan(40)
+  expect(await db.$count(tables.product)).toBe(prototype.P.length)
+  expect(await db.$count(tables.size)).toBe(prototype.P.length)
+  expect(await db.$count(tables.colour)).toBe(colours)
+  expect(await db.$count(tables.variant)).toBe(colours)
+  expect(await db.$count(tables.revision)).toBe(prototype.P.length)
+  expect(await db.$count(tables.category)).toBe(7)
+  expect(await db.$count(tables.room)).toBe(4)
+  expect(await db.$count(tables.faq)).toBe(7)
+  expect(await db.$count(tables.showroom)).toBe(2)
+  expect(
+    await db.$count(tables.productPhoto, eq(tables.productPhoto.role, "main"))
+  ).toBe(colours)
+})
+
+test("a product has its colours, photos and first price", async () => {
+  const { id, product, publishedAt } = await bySlug("sofa-dong-3-cho")
+  expect(publishedAt).not.toBeNull()
+  expect(product).toMatchObject({
+    name: "Sofa Đồng 3 chỗ",
+    material: "Bọc da",
+    wide: true,
+    tileScale: 86,
+    sizes: [{ width: 226, depth: 92, height: 78 }],
+    colours: [
+      { name: "Caramel", hex: "#a9692c", hue: "nau" },
+      { name: "Nâu hạt dẻ", hue: "nau" },
+      { name: "Xám", hue: "xam" },
+    ],
+  })
+  expect(product.variants.map(({ price }) => price)).toEqual([
+    38_900_000, 38_900_000, 38_900_000,
+  ])
+  expect(product.photos[0]).toMatchObject({
+    role: "main",
+    colour: "Caramel",
+    box: { x: 60, y: 420, width: 880, height: 339 },
+  })
+
+  const discount = discounts(db, new Date())
+  const rows = await db
+    .select({ price: salePrice(tables.variant.price, discount.percent) })
+    .from(tables.variant)
+    .leftJoin(discount, eq(discount.productId, tables.variant.productId))
+    .where(eq(tables.variant.productId, id))
+  expect(rows[0]?.price).toBe(31_120_000)
+})
+
+test("a product seen only in a room has a main photo without a box", async () => {
+  const { product } = await bySlug("guong-soi")
+  expect(product.photos).toMatchObject([
+    { role: "main", box: null },
+    { role: "extra", focusX: 20, focusY: 10 },
+  ])
+})
+
+test("a room lists what is in its photo first", async () => {
+  const rows = await db
+    .select({ inPhoto: tables.roomProduct.inPhoto })
+    .from(tables.roomProduct)
+    .innerJoin(tables.room, eq(tables.room.id, tables.roomProduct.roomId))
+    .where(eq(tables.room.slug, "phong-khach"))
+    .orderBy(tables.roomProduct.position)
+  expect(rows.map(({ inPhoto }) => inPhoto)).toEqual([
+    ...Array.from({ length: 3 }, () => true),
+    ...Array.from({ length: 8 }, () => false),
+  ])
+})
+
+test("answers take their numbers from the settings", async () => {
+  const faqs = await db.select().from(tables.faq)
+  const answers = faqs.map(({ answer }) => answer).join("\n")
+  expect(answers).toContain("Cọc {coc} tiền hàng")
+  expect(answers).not.toMatch(/[<&]/)
+  const settings = await db.select().from(tables.setting)
+  const values = Object.fromEntries(
+    settings.map(({ key, value }) => [key, value])
+  )
+  expect(settingSchemas.policy.parse(values["policy"])).toMatchObject({
+    depositPercent: 30,
+    returnDays: 7,
+  })
+  expect(settingSchemas.seller.parse(values["seller"]).zalo).toBe("0900000000")
+})
+
+test("a second run is refused and changes nothing", async () => {
+  const files = await readdir(dataDir, { recursive: true })
+  const rows = await db.select().from(tables.product)
+  await expect(importSample(db, dataDir)).rejects.toThrow(
+    "already has products"
+  )
+  expect(await db.select().from(tables.product)).toEqual(rows)
+  expect(await readdir(dataDir, { recursive: true })).toEqual(files)
+})

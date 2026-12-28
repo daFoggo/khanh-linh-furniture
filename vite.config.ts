@@ -137,7 +137,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/*/src/**", "packages/{auth,core}/src/**"],
+        files: ["apps/*/src/**", "packages/{auth,core,db}/src/**"],
         rules: {
           "oxc/no-barrel-file": ["error", { threshold: 0 }],
           "react/jsx-no-literals": [
@@ -246,7 +246,7 @@ export default defineConfig({
       {
         files: [
           "apps/*/src/env.server.ts",
-          "packages/{auth,core}/src/env.server.ts",
+          "packages/{auth,core,db}/src/env.server.ts",
         ],
         rules: { "node/no-process-env": "off" },
       },
@@ -255,8 +255,8 @@ export default defineConfig({
           "apps/*/src/lib/**/*.server.ts",
           "apps/*/src/lib/**/__tests__/**",
           "apps/*/src/__tests__/**",
-          "packages/{auth,core}/src/**/*.server.ts",
-          "packages/{auth,core}/src/**/__tests__/**",
+          "packages/{auth,core,db}/src/**/*.server.ts",
+          "packages/{auth,core,db}/src/**/__tests__/**",
         ],
         rules: importRules("shared", "server"),
       },

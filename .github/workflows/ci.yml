@@ -33,6 +33,7 @@ jobs:
       - run: pnpm audit --prod
       - run: pnpm check
       - run: pnpm knip
+      - run: docker compose up -d --wait postgres # the tests of packages/db write to a real one
       - run: pnpm test
       - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
         env: # Vercel forwards /dashboard with its own routes, which no other check sees
@@ -40,6 +41,7 @@ jobs:
           DASHBOARD_ORIGIN: https://dashboard.test
       - run: docker build -t web . && bash tooling/check-image.sh web
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
+      - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: docker compose up -d --wait
       - run: pnpm test:e2e # builds the app first

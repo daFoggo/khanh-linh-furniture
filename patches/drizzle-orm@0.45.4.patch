@@ -1,0 +1,72 @@
+diff --git a/node-postgres/session.cjs b/node-postgres/session.cjs
+index 8ef1fbdb684c7b9a8fb0e832f9470659707905f9..17eed0708cb3fb047d624c93de8a148d5a538cdd 100644
+--- a/node-postgres/session.cjs
++++ b/node-postgres/session.cjs
+@@ -216,16 +216,19 @@ class NodePgSession extends import_session.PgSession {
+     const isPool = this.client instanceof Pool || Object.getPrototypeOf(this.client).constructor.name.includes("Pool");
+     const session = isPool ? new NodePgSession(await this.client.connect(), this.dialect, this.schema, this.options) : this;
+     const tx = new NodePgTransaction(this.dialect, session, this.schema);
+-    await tx.execute(import_sql.sql`begin${config ? import_sql.sql` ${tx.getTransactionConfigSQL(config)}` : void 0}`);
++    let broken;
+     try {
++      await tx.execute(import_sql.sql`begin${config ? import_sql.sql` ${tx.getTransactionConfigSQL(config)}` : void 0}`);
+       const result = await transaction(tx);
+       await tx.execute(import_sql.sql`commit`);
+       return result;
+     } catch (error) {
+-      await tx.execute(import_sql.sql`rollback`);
++      await tx.execute(import_sql.sql`rollback`).catch((reason) => {
++        broken = reason;
++      });
+       throw error;
+     } finally {
+-      if (isPool) session.client.release();
++      if (isPool) session.client.release(broken);
+     }
+   }
+   async count(sql2) {
+@@ -251,7 +254,7 @@ class NodePgTransaction extends import_pg_core.PgTransaction {
+       await tx.execute(import_sql.sql.raw(`release savepoint ${savepointName}`));
+       return result;
+     } catch (err) {
+-      await tx.execute(import_sql.sql.raw(`rollback to savepoint ${savepointName}`));
++      await tx.execute(import_sql.sql.raw(`rollback to savepoint ${savepointName}`)).catch(() => {});
+       throw err;
+     }
+   }
+diff --git a/node-postgres/session.js b/node-postgres/session.js
+index f60d9ed16ff6e29a6b34b3600f93e2d6e2e09585..dbc3440f919d56326fd0a72471752d1c2b6251c7 100644
+--- a/node-postgres/session.js
++++ b/node-postgres/session.js
+@@ -181,16 +181,19 @@ class NodePgSession extends PgSession {
+     const isPool = this.client instanceof Pool || Object.getPrototypeOf(this.client).constructor.name.includes("Pool");
+     const session = isPool ? new NodePgSession(await this.client.connect(), this.dialect, this.schema, this.options) : this;
+     const tx = new NodePgTransaction(this.dialect, session, this.schema);
+-    await tx.execute(sql`begin${config ? sql` ${tx.getTransactionConfigSQL(config)}` : void 0}`);
++    let broken;
+     try {
++      await tx.execute(sql`begin${config ? sql` ${tx.getTransactionConfigSQL(config)}` : void 0}`);
+       const result = await transaction(tx);
+       await tx.execute(sql`commit`);
+       return result;
+     } catch (error) {
+-      await tx.execute(sql`rollback`);
++      await tx.execute(sql`rollback`).catch((reason) => {
++        broken = reason;
++      });
+       throw error;
+     } finally {
+-      if (isPool) session.client.release();
++      if (isPool) session.client.release(broken);
+     }
+   }
+   async count(sql2) {
+@@ -216,7 +219,7 @@ class NodePgTransaction extends PgTransaction {
+       await tx.execute(sql.raw(`release savepoint ${savepointName}`));
+       return result;
+     } catch (err) {
+-      await tx.execute(sql.raw(`rollback to savepoint ${savepointName}`));
++      await tx.execute(sql.raw(`rollback to savepoint ${savepointName}`)).catch(() => {});
+       throw err;
+     }
+   }
