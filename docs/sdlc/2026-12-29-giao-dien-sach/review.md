@@ -1,6 +1,6 @@
 # Review: Giao diện sạch
 
-Status: open. Base: `471eb32`. Nhiều nhất ba lượt.
+Status: closed 2026-12-29, ba trong ba lượt. Base: `471eb32`. Nhiều nhất ba lượt.
 
 Look chosen: A, 5 of its 6 votes (B 2 to 0, D 2 to 0, C 1 to 1); taken from the others: the soft grey behind the open page in the menu, and the grey tile behind a product photo, which the design already has.
 
@@ -22,21 +22,21 @@ Ruling: chip giữ mảng nhạt, đang chọn màu mực — cùng lý do, và 
 
 ## Proof
 
-Người kiểm mới, chưa thấy mã, dựng lại hai app và trang mẫu từ `36ed61b`, dùng Chromium với cơ sở dữ liệu tạm. Đây là lần chạy **trước lượt sửa**; yêu cầu 10 được thử lại sau khi sửa. Ảnh nằm ở `C:/Users/Foggo/AppData/Local/Temp/verify-giao-dien-sach/`.
+Người kiểm mới, chưa thấy mã, dựng lại hai app và trang mẫu từ `36ed61b`, dùng Chromium với cơ sở dữ liệu tạm. Yêu cầu 1 đến 9 chạy trước lượt sửa; yêu cầu 10 hỏng hai lần và được thử lại trên `c220b8a`. Ảnh nằm ở `C:/Users/Foggo/AppData/Local/Temp/verify-giao-dien-sach/`.
 
-| Yêu cầu                                    | Kết quả | Bằng chứng                                                                                                                                                  |
-| ------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Không khay, nền trắng                   | PASS    | `36ed61b`: không màn nào có khay hay thẻ, `frame.tsx` không còn; ảnh `overview-1280.png`, `faqs-1280.png`                                                   |
-| 2. Viền lúc nghỉ không quá 1 px            | PASS    | `36ed61b`: `pnpm --filter ui test:e2e`, Chromium, 98 passed; đo thêm trên app, không có viền nào quá 1 px                                                   |
-| 3. Nút                                     | PASS    | `36ed61b`: nút phụ trong suốt, viền 1 px, rê chuột là mực 5%; mỗi màn nhiều nhất một nút xanh; ảnh `gal-buttons.png`                                        |
-| 4. Ô nhập                                  | PASS    | `36ed61b`: nền trắng, viền 1 px tương phản 3,29, góc 12 px, lề 14 px; nút con mắt rộng 40 px, 44 px trên màn chạm; ảnh `eye-hover-1280.png`                 |
-| 5. Hộp thoại, bảng trượt                   | PASS    | `36ed61b`: đệm 24 px, chỉ phần thân cuộn, hai nút chia 1:2 trên điện thoại; ảnh `dlg-add-390.png`, `short-320x400.png`                                      |
-| 6. Bảng và trạng thái                      | PASS    | `36ed61b`: ở 390 px trạng thái nằm dưới tên, email dài ngắt ở `@`; ảnh `accounts-390.png`                                                                   |
-| 7. Menu bên                                | PASS    | `36ed61b`: mục đang mở nền xám nhạt, tương phản chữ 16,12, mục khác 7,72; ảnh `menu-1280.png`                                                               |
-| 8. Các trang còn lại                       | PASS    | `36ed61b`: đăng nhập, Tổng quan, 404, lỗi 400 và 500 cùng một vẻ; ảnh `error-390.png`, `static-500-390.png`                                                 |
-| 9. Lời báo lỗi                             | PASS    | `36ed61b`: chữ đỏ có biểu tượng trên nền đỏ rất nhạt, không viền; ảnh `gal-alert.png`                                                                       |
-| 10. Không mất gì đang có                   | FAIL    | `36ed61b`: hàng đang có focus mất vòng khi chuột nằm trên nó, `box-shadow` chỉ còn hai dải xám; ảnh `row-focus-hover.png`. Phần còn lại của yêu cầu này đạt |
-| Safari (WebKit), các bộ e2e của `apps/web` | NOT RUN | máy hết RAM, để CI chạy                                                                                                                                     |
+| Yêu cầu                                    | Kết quả | Bằng chứng                                                                                                                                                                                                                                           |
+| ------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Không khay, nền trắng                   | PASS    | `36ed61b`: không màn nào có khay hay thẻ, `frame.tsx` không còn; ảnh `overview-1280.png`, `faqs-1280.png`                                                                                                                                            |
+| 2. Viền lúc nghỉ không quá 1 px            | PASS    | `36ed61b`: `pnpm --filter ui test:e2e`, Chromium, 98 passed; đo thêm trên app, không có viền nào quá 1 px                                                                                                                                            |
+| 3. Nút                                     | PASS    | `36ed61b`: nút phụ trong suốt, viền 1 px, rê chuột là mực 5%; mỗi màn nhiều nhất một nút xanh; ảnh `gal-buttons.png`                                                                                                                                 |
+| 4. Ô nhập                                  | PASS    | `36ed61b`: nền trắng, viền 1 px tương phản 3,29, góc 12 px, lề 14 px; nút con mắt rộng 40 px, 44 px trên màn chạm; ảnh `eye-hover-1280.png`                                                                                                          |
+| 5. Hộp thoại, bảng trượt                   | PASS    | `36ed61b`: đệm 24 px, chỉ phần thân cuộn, hai nút chia 1:2 trên điện thoại; ảnh `dlg-add-390.png`, `short-320x400.png`                                                                                                                               |
+| 6. Bảng và trạng thái                      | PASS    | `36ed61b`: ở 390 px trạng thái nằm dưới tên, email dài ngắt ở `@`; ảnh `accounts-390.png`                                                                                                                                                            |
+| 7. Menu bên                                | PASS    | `36ed61b`: mục đang mở nền xám nhạt, tương phản chữ 16,12, mục khác 7,72; ảnh `menu-1280.png`                                                                                                                                                        |
+| 8. Các trang còn lại                       | PASS    | `36ed61b`: đăng nhập, Tổng quan, 404, lỗi 400 và 500 cùng một vẻ; ảnh `error-390.png`, `static-500-390.png`                                                                                                                                          |
+| 9. Lời báo lỗi                             | PASS    | `36ed61b`: chữ đỏ có biểu tượng trên nền đỏ rất nhạt, không viền; ảnh `gal-alert.png`                                                                                                                                                                |
+| 10. Không mất gì đang có                   | PASS    | `c220b8a`: hai hộp Thêm ở 320 px chữ 200% có nút trọn vẹn, cả hai thứ tiếng; Tab và Escape đúng; màu bắt buộc còn mép; `playwright test access.spec`: 9 passed; ảnh `C:/Users/Foggo/AppData/Local/Temp/verify_r10_shots/en-faqs-320x568-200-end.png` |
+| Safari (WebKit), các bộ e2e của `apps/web` | PASS    | `c220b8a`: job `check` trên CI xanh, gồm trang mẫu trên WebKit và e2e của `apps/web` trên Chromium; app thật trên Safari chưa thử                                                                                                                    |
 
 ## R1, trọn thay đổi
 
@@ -78,6 +78,10 @@ Snapshot: `fc58551`, tính từ `36ed61b`. Cả sáu điểm cũ đã sửa. Cou
 | Must              | `dialog.tsx`: ở màn thấp, vuốt hay lăn chuột trên thân hộp không cuộn gì. Bản sửa của R1 gây ra; test của nó cuộn bằng mã nên vẫn xanh | fixed: thân hộp nhả cuộn cho cả hộp ở màn thấp; test lăn chuột thật                                 |
 | Should            | Ô sai gần như không cho thấy focus, và `docs/ui.md` nói ngược với mã                                                                   | fixed: ô sai có một nét đỏ lúc nghỉ, hai nét khi focus; `docs/ui.md` nói đúng cách ô cho thấy focus |
 | FAIL (yêu cầu 10) | 320 px, chữ 200%, tiếng Anh: nút gửi ở chân hộp bị cắt, hộp cuộn ngang 306 trên 256 px                                                 | fixed: hai nút tự xuống hai dòng khi một từ không vừa; cùng cách cho `ButtonGroup variant="footer"` |
+
+## R3, hẹp
+
+Snapshot: `1aabcd5`, tính từ `46a6c1e`. Ba điểm đã sửa đúng, không có lỗi mới. Counts: must=0 should=0 minor=0. Kết luận: ship. Người soát nêu ngoài phạm vi: `combobox.tsx` khi sai chỉ cho thấy focus bằng quầng nhạt; chưa màn nào dùng nó, nên sửa khi nó được dùng lần đầu.
 
 ## Broken once
 
