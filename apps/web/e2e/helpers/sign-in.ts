@@ -25,9 +25,11 @@ export async function openAs(page: Page, name: string, path: string) {
   await signIn(page, name)
   await expect(page).toHaveURL(path)
   if (!path.startsWith("/dashboard")) return
-  const menu = page.getByRole("button", { name: "Ẩn hoặc hiện menu" })
-  await expect(menu).toHaveCount(1)
-  await expect(menu).toBeEnabled()
+  const readyMenu = page.getByRole("button", {
+    name: "Ẩn hoặc hiện menu",
+    disabled: false,
+  })
+  await expect(readyMenu).toHaveCount(1)
 }
 
 export async function signOut(page: Page) {

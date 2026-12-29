@@ -1,6 +1,6 @@
 # Text, addresses and search engines
 
-Both apps speak Vietnamese only. An address has no language in it.
+There is one language, Vietnamese. An address has no language in it.
 
 ## Write text
 

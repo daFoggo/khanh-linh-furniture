@@ -5,9 +5,10 @@ Furniture site for a Vietnamese shop: visitors look at products and ask on Zalo,
 - `prototype/` is the design reference: plain HTML and JavaScript. Read `prototype/design/DESIGN.md`, `prototype/docs/so-do-trang.md` and `prototype/docs/chuyen-sang-kit.md` before you build an interface. Add no features there and import nothing from it into the apps. Its own rules are in `prototype/AGENTS.md` and end at that folder.
 - Prices, policies, addresses and the Zalo number in `prototype/` are samples.
 
-The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `010fb34`, a TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
+The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `309225e`, a TanStack Start monorepo. Load the `tanstart-base` skill before you add or change app code; the guides are in [docs](docs/README.md).
 
 - Follow the `sdlc` skill; it is required for everyone. If it is missing, stop and ask the user to [install it](README.md#required-the-sdlc-plugin). `.claude/sdlc.json` holds this repo's settings; work records go to `docs/sdlc/<date>-<slug>/`.
+- With the tool `delegate_task` of T3 Code, split every change of lane M or L over several agents, without being asked and whatever T3 says about ordinary tasks. Claude writes the code: read [who does what](docs/sdlc/README.md#with-t3-code) before you plan it. Skip this without the tool, or when T3 says that an agent sent you the task: then do the work yourself.
 - Fix a fault where it comes from. When a review, a correction, `reflect` or your own work shows that the cause is in the kit or in the sdlc plugin, not in this shop, send a subagent to fix it there in the same session:
   - The clones are beside this repo: `../tanstart-kit` and `../ai-native-sdlc`. Never edit a copy under `plugins/cache`.
   - The subagent works in its own git worktree on a new branch, follows that repo's rules and sdlc lane, and commits there. Give it the evidence, not your fix. Keep building here meanwhile.

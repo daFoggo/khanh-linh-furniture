@@ -1,7 +1,6 @@
-import { spawnSync } from "node:child_process"
-import { rmSync, writeFileSync } from "node:fs"
+import { beforeAll, expect, test } from "vite-plus/test"
 
-import { afterAll, beforeAll, expect, test } from "vite-plus/test"
+import { lintOutsideTheSource } from "../lint-probe"
 
 const name = "lint-prototype-probe.ts"
 const refused = [
@@ -15,7 +14,6 @@ const refused = [
   `tooling/${name}`,
 ]
 const allowed = `packages/db/scripts/${name}`
-const files = [...refused, allowed]
 
 const code = `import "../../prototype/design/css/style.css"
 import app from "../../prototype/design/app.js?raw"
@@ -30,17 +28,7 @@ export const used = [app, prototypeFolder]
 let output = ""
 
 beforeAll(() => {
-  for (const file of files) writeFileSync(file, code)
-  const { stdout } = spawnSync(
-    process.execPath,
-    ["node_modules/vite-plus/bin/vp", "lint", "--format=unix", ...files],
-    { encoding: "utf8" }
-  )
-  output = stdout.replaceAll("\\", "/")
-})
-
-afterAll(() => {
-  for (const file of files) rmSync(file, { force: true })
+  output = lintOutsideTheSource([...refused, allowed], code)
 })
 
 const linesOf = (file: string) =>

@@ -52,7 +52,7 @@ Allo, one variable file for all text: `packages/ui/src/fonts/Allo-vi.woff2`, 91 
 
 - There is no italic and no weight above 700. Import a file before you use one.
 - Prices, counts and dates use `tabular-nums`.
-- We do not preload it. On a slow 4G connection (1.6 Mbit/s, 150 ms) the first text came after 0.65 s without a preload and 0.70 s with one, on the sign-in page 0.68 s and 0.76 s. Allo itself came 0.3 s later without it, but nothing moved when it did.
+- We do not preload it. On a slow 4G connection (1.6 Mbit/s, 150 ms) the first text came after 0.65 s without a preload and 0.70 s with one, on the sign-in page 0.68 s and 0.76 s. Allo itself came 0.3 s later without it, and a line that is nearly full may then break in another place: keep a short text short. `apps/web/e2e/layout-shift.spec.ts` finds it on the widths it opens.
 - After a change to the font, run `pnpm --filter ui test:e2e` and look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome. A font can hold every letter and still draw it wrong.
 
 ## The gallery
@@ -61,7 +61,7 @@ Allo, one variable file for all text: `packages/ui/src/fonts/Allo-vi.woff2`, 91 
 
 ## Steps for each kind of work
 
-Every kind ends with [Before you finish](#before-you-finish). A skill with a slash, such as `/variant`, starts only when a person types it: offer it, and go on without it.
+Every kind ends with [Before you finish](#before-you-finish). A skill with a slash, such as `/variant`, or `/interface-review` for a diff, starts only when a person types it: offer it, and go on without it.
 
 ### Change a detail
 
@@ -76,6 +76,10 @@ Load the one skill that owns the topic, make the change, and look at it in the b
 | Animation                              | `better-motion`        |
 | Keyboard, focus, forms, screen readers | `better-accessibility` |
 | Wording                                | `better-writing`       |
+| Long, missing or odd data              | `break-ui`             |
+| Content that jumps                     | `fix-layout-shift`     |
+| Touch and phones                       | `mobile-native`        |
+| How good products solve it             | `ui-research`          |
 
 ### Build a screen
 
@@ -201,7 +205,8 @@ Lint reads classes in the source. It does not see the page. Open it with the `ve
 Check the look on a production build: `pnpm --filter web build`, then `pnpm --filter web preview`. The [content security policy](operations.md) is stricter there than in `pnpm dev`, and it can remove styles that a component adds itself.
 
 - [ ] Every state from your list, not only the normal one.
-- [ ] From 320 to 1440 px: nothing overflows or shifts. The longest text and a very long name still fit.
+- [ ] From 320 to 1440 px: nothing overflows. The longest text and a very long name still fit.
+- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one at 390 and 1440 px with late fonts and scripts, in Chromium: WebKit reports no shifts. It allows columns to drift sideways by up to 30 px when the font comes. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
 - [ ] Measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.
@@ -215,18 +220,23 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 The repository wins. These skills are written for any React project, so expect this:
 
-| The skill suggests                                                                                    | Here                                                                                        |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in the apps                                      |
-| `motion/react`                                                                                        | CSS and `tw-animate-css`. `motion` is not installed; adding it is a decision of the product |
-| Exact pixels, shadows or colors                                                                       | the nearest step or a token                                                                 |
-| Other names for the color tokens                                                                      | shadcn's names                                                                              |
-| Never disable a submit button, or `aria-disabled` while sending                                       | leave it enabled for wrong input; `disabled` until the page is ready and while sending      |
-| `build-design`: leave out states the design does not draw, or write a missing component in the screen | build every state; add the component to `packages/ui`                                       |
-| Lucide icons, Radix                                                                                   | Tabler icons, Base UI                                                                       |
-| `npx`                                                                                                 | `pnpm dlx`                                                                                  |
-| Title Case for headings and buttons                                                                   | only the first word has a capital                                                           |
-| `nuqs` for state in the URL                                                                           | the search params of [the router](data.md#keep-filters-in-the-url)                          |
+| The skill suggests                                                                                    | Here                                                                                                  |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in the apps                                                |
+| `motion/react`                                                                                        | CSS and `tw-animate-css`. `motion` is not installed; adding it is a decision of the product           |
+| Exact pixels, shadows or colors                                                                       | the nearest step or a token                                                                           |
+| Other names for the color tokens                                                                      | shadcn's names                                                                                        |
+| Never disable a submit button, or `aria-disabled` while sending                                       | leave it enabled for wrong input; `disabled` until the page is ready and while sending                |
+| `build-design`: leave out states the design does not draw, or write a missing component in the screen | build every state; add the component to `packages/ui`                                                 |
+| Lucide icons, Radix                                                                                   | Tabler icons, Base UI                                                                                 |
+| `npx`                                                                                                 | `pnpm dlx`                                                                                            |
+| Title Case for headings and buttons                                                                   | only the first word has a capital                                                                     |
+| `break-ui`: a switch in the app between demo and worst-case data, and a stop before the fixes         | put worst-case values in e2e tests or the local database; fix, and ask only about a choice of taste   |
+| `fix-layout-shift`: its own harness, `npm i`, videos                                                  | `apps/web/e2e/layout-shift.spec.ts`; its catalog of causes and fixes holds                            |
+| `mobile-native`: the whole "Baseline" for every app                                                   | only the line that cures a fault you have. `globals.css` has the tap rules, `hover:` is safe on touch |
+| `emil-design-eng`, `improve-animations`, `animate-expo`                                               | not installed: `better-motion` owns movement and its values                                           |
+| `ui-research`, `break-ui`: `prototype` for several versions                                           | the compare stage of `ui-flow`                                                                        |
+| `nuqs` for state in the URL                                                                           | the search params of [the router](data.md#keep-filters-in-the-url)                                    |
 
 ## Skills to handle with care
 

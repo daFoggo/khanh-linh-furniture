@@ -1,7 +1,6 @@
-import { spawnSync } from "node:child_process"
-import { rmSync, writeFileSync } from "node:fs"
+import { beforeAll, expect, test } from "vite-plus/test"
 
-import { afterAll, beforeAll, expect, test } from "vite-plus/test"
+import { lintOutsideTheSource } from "../lint-probe"
 
 const name = "lint-classes-probe.tsx"
 const places = {
@@ -26,24 +25,7 @@ export const Probe = () => <div className="flex rounded-foo" />
 let output = ""
 
 beforeAll(() => {
-  for (const file of Object.values(places)) {
-    writeFileSync(file, code)
-  }
-  const { stdout } = spawnSync(
-    process.execPath,
-    [
-      "node_modules/vite-plus/bin/vp",
-      "lint",
-      "--format=unix",
-      ...Object.values(places),
-    ],
-    { encoding: "utf8" }
-  )
-  output = stdout.replaceAll("\\", "/")
-})
-
-afterAll(() => {
-  for (const file of Object.values(places)) rmSync(file, { force: true })
+  output = lintOutsideTheSource(Object.values(places), code)
 })
 
 const found = (file: string, rule: string) =>
