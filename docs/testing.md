@@ -36,6 +36,14 @@ More servers only fail. Ports 4174 and 4184 run a second build of each app, made
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
+## Before you push
+
+A run of CI takes 10 to 20 minutes, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone skips the images and the browsers.
+
+- Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
+- Several branches that belong together: join them here, run their tests, then open one pull request.
+- An agent that builds one part of a change runs the tests of that part and does not push.
+
 ## The weight of a page
 
 `apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. The home page and the catalogue may have 200 KB each. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.
