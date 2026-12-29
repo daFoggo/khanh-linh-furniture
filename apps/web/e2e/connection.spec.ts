@@ -99,3 +99,18 @@ test("the pages of the menu open without a connection", async ({
   await menu.getByRole("link", { name: "Tài khoản" }).click()
   await expect(heading).toHaveText("Không kết nối được với dịch vụ")
 })
+
+test("only the pages in the menu of this person load ahead", async ({
+  page,
+}) => {
+  const loaded: string[] = []
+  page.on("request", (request) => {
+    const file = /\/assets\/(\w+)-[^/]*\.js$/.exec(request.url())?.[1]
+    if (file) loaded.push(file)
+  })
+  await page.goto("/dashboard/password")
+  await signIn(page, "lan")
+  await expect.poll(() => loaded).toContain("faqs")
+  await page.waitForLoadState("networkidle")
+  expect(loaded).not.toContain("accounts")
+})
