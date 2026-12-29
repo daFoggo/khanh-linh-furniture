@@ -242,6 +242,15 @@ test("nothing has a shadow, and the open panel is parted by its tone", async ({
   expect(await style(panelOf(page), "background-color")).not.toBe(ground)
 })
 
+test("each kind in the panel has a photo of its own", async ({ page }) => {
+  await openPanel(page, 1440, 800)
+  const photos = await panelOf(page)
+    .locator("img")
+    .evaluateAll((images) => images.map((image) => image.getAttribute("src")))
+  expect(photos).toHaveLength(7)
+  expect(new Set(photos).size).toBe(7)
+})
+
 test("the panel closes when a link in it is pressed", async ({ page }) => {
   await openPanel(page, 1440, 800)
   await panelOf(page).getByRole("link", { name: "Sofa" }).click()
