@@ -1,6 +1,6 @@
 # Chặng 3, phần A, chỉ còn tiếng Việt: review
 
-Status: open. Base: `861f86f`. Nhánh `chi-tieng-viet`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
+Status: closed. Base: `83ac6f5` (trước khi rebase: `861f86f`). Snapshot: `739cb3e`. Nhánh `chi-tieng-viet`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
 
 ## Đã chọn khi làm
 
@@ -12,6 +12,14 @@ Status: open. Base: `861f86f`. Nhánh `chi-tieng-viet`. Nhiều nhất ba vòng;
 - `tooling/check-sdlc.ts` nhận `review-<phần>.md`, cùng luật với `review.md`.
 
 Test bỏ đi vì thứ nó kiểm không còn: nút ngôn ngữ đang chọn khi máy ép màu; liên kết giữa hai app giữ ngôn ngữ. Test chạy hai lần, mỗi ngôn ngữ một lần, nay chạy một lần bằng tiếng Việt.
+
+## Vòng 1, trọn vẹn
+
+Counts: must=0 should=0 minor=1. Người soát chạy thêm nhiều địa chỉ dễ dẫn ra khỏi web, địa chỉ nào cũng ở lại trên web và không quay vòng.
+
+- Minor: dòng ngày 27/12 trong `docs/sdlc/lessons.md` mất dấu gạch dưới của một đường dẫn, nên ai chép ra sẽ không tìm thấy gì. Đã sửa: chỉ nêu tên tệp và ngày bỏ. Chỉ sửa chữ, nên không có vòng 2.
+
+Người kiểm bằng cách dùng (bản dựng thật, cơ sở dữ liệu riêng) cho cả hai mục PASS: mọi màn và lỗi đều là tiếng Việt, trình duyệt đòi tiếng Anh vẫn nhận tiếng Việt, địa chỉ cũ trả 308 và giữ câu truy vấn, đăng nhập với địa chỉ cũ về đúng trang.
 
 ## Proof
 
