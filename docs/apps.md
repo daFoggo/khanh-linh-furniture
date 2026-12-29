@@ -32,7 +32,7 @@ pnpm dev
 This is the part that is special to the dashboard. [Add a feature](add-a-feature.md) has all steps.
 
 1. Protect its data with [a guard](auth.md#protect-data), in the feature's `functions.ts`.
-2. Put its route under `routes/_authed/`. A guest goes to `/dashboard/login`, which has no page: it redirects to web's sign-in with the way back.
+2. [Protect the page](auth.md#protect-a-page) under `routes/_authed/`. A guest goes to `/dashboard/login`, which has no page: it redirects to web's sign-in with the way back.
 3. Build it with `Page` from `@workspace/ui/components/page` and `PageHeading` from `@workspace/core/components/page-heading`. Its content stands [on the page itself](ui.md#group-things), without a box around it.
 4. Add it to the menu in `apps/dashboard/src/lib/menu.ts`. Give a page for owners `isForOwner`, as Accounts has: that hides the link, and `requireOwner` protects the data.
 
