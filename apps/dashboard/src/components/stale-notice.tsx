@@ -6,8 +6,10 @@ import {
   AlertTitle,
 } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
+import { use } from "react"
 import type { ReactNode } from "react"
 
+import { UnsureContext } from "@/components/work-dialog"
 import { m } from "@/paraglide/messages"
 
 export const isStale = (error: unknown) =>
@@ -20,11 +22,13 @@ export function StaleNotice({
   isUnread: boolean
   onShow: () => void
 }) {
+  const savedText = use(UnsureContext) ? m.stale_text_unsure() : m.stale_text()
+
   return (
     <Alert>
       <AlertTitle>{m.stale_title()}</AlertTitle>
       <AlertDescription>
-        {isUnread ? m.stale_unread() : m.stale_text()}
+        {isUnread ? m.stale_unread() : savedText}
       </AlertDescription>
       <div className="pt-1">
         <Button variant="outline" onClick={onShow}>
