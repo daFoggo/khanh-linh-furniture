@@ -138,10 +138,13 @@ for (const width of [1920, 1440, 1280]) {
 }
 
 for (const width of [390, 320]) {
-  test(`two short words stand on one line in the panel at ${width} px`, async ({
+  test(`two short words stand on one line in the panel, with a little to spare, at ${width} px`, async ({
     page,
   }) => {
     await openPanel(page, width, 800)
+    await page.addStyleTag({
+      content: "[data-slot=shape-nav-label] { letter-spacing: 0.03em }",
+    })
     const label = (text: string) =>
       boxOf(labelOf(panelOf(page).getByRole("link", { name: text })))
     expect((await label("Bán chạy")).height).toBe((await label("Sofa")).height)

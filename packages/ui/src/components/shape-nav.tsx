@@ -85,7 +85,7 @@ function ShapeNavLink({
       {
         /* why: a row that scrolls cuts off a ring around the link, so the ring is inside */
         className: cn(
-          "flex h-full flex-col items-center gap-1.5 rounded-tile px-1 py-2 text-center focus-visible:-outline-offset-2",
+          "flex h-full flex-col items-center gap-1.5 rounded-tile px-1 py-2 text-center group-data-[size=lg]/shape-nav:px-0 focus-visible:-outline-offset-2",
           tone && tones[tone],
           className
         ),
