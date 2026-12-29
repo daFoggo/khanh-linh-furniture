@@ -33,7 +33,7 @@ const head = async (page: Page) => ({
   og: await pairs(page, 'meta[property^="og:"]', "property", "content"),
 })
 
-for (const path of ["/login", "/missing"]) {
+for (const path of ["/login", "/missing", "/danh-muc/missing"]) {
   test(`${path} is not indexed`, async ({ page }) => {
     await page.goto(path)
     expect(await head(page)).toMatchObject({
@@ -84,15 +84,38 @@ test("robots.txt leads to the sitemap", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.headers()["content-type"]).toContain("application/xml")
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
-  expect(urls.map(([, url]) => url)).toEqual([home])
+  expect(urls.map(([, url]) => url)).toEqual(
+    [
+      "/",
+      "/danh-muc",
+      "/danh-muc/ban-chay",
+      "/danh-muc/sofa",
+      "/danh-muc/ghe",
+      "/danh-muc/ban",
+      "/danh-muc/giuong",
+      "/danh-muc/den",
+      "/danh-muc/khac",
+      "/san-pham/sofa-vang",
+      "/san-pham/ghe-canh",
+      "/san-pham/ghe-den",
+      "/san-pham/ban-tron",
+      "/san-pham/giuong-go",
+      "/san-pham/den-xanh",
+      "/san-pham/tab-go",
+      "/theo-phong/phong-khach",
+      "/ho-tro",
+    ].map((path) => site + path)
+  )
 })
 
-test("the address in the sitemap can be indexed", async ({ page }) => {
-  const response = await page.goto(home)
-  expect(response?.status()).toBe(200)
-  expect(response?.request().redirectedFrom()).toBeNull()
-  expect(await head(page)).toMatchObject({
-    robots: ["index, follow"],
-    canonical: [home],
+for (const address of [home, `${site}/danh-muc`]) {
+  test(`${address} can be indexed`, async ({ page }) => {
+    const response = await page.goto(address)
+    expect(response?.status()).toBe(200)
+    expect(response?.request().redirectedFrom()).toBeNull()
+    expect(await head(page)).toMatchObject({
+      robots: ["index, follow"],
+      canonical: [address],
+    })
   })
-})
+}

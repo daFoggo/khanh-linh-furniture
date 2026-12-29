@@ -163,14 +163,12 @@ test("a refused page gets a title, the focus and no reference", async ({
   await expect(page).toHaveTitle(title)
 })
 
-test("without a database visitors see the site, and nobody is signed out", async ({
+test("without a database the sign-in opens, and nobody is signed out", async ({
   page,
 }) => {
   const web = originOf("webWithoutDatabase")
   await page.context().addCookies([{ name: "session", value: "any", url: web }])
-  expect((await page.goto(web))?.status()).toBe(200)
-  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible()
-  await page.goto(`${web}/login`)
+  expect((await page.goto(`${web}/login`))?.status()).toBe(200)
   await signIn(page, "lan")
   await expect(page.getByRole("alert")).toHaveText(
     "Không đăng nhập được. Hãy thử lại."

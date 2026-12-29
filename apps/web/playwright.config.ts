@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { appUrl, photoDir } from "./e2e/helpers/database"
+import { appUrl, cutUrl, emptyAppUrl, photoDir } from "./e2e/helpers/database"
 import { originOf, ports } from "./e2e/helpers/ports"
 
 const isCI = !!process.env.CI
@@ -9,6 +9,7 @@ const dashboardOrigin = originOf("dashboard")
 const brokenOrigin = originOf("brokenWeb")
 const brokenDashboardOrigin = originOf("brokenDashboard")
 
+const nowhere = "postgres://nobody@localhost:1/none"
 const app = {
   APP_URL: baseURL,
   DATABASE_URL: appUrl,
@@ -24,7 +25,7 @@ const appWithSwitches = {
     APP_URL: brokenOrigin,
     DASHBOARD_ORIGIN: brokenDashboardOrigin,
   },
-  url: brokenOrigin,
+  url: `${brokenOrigin}/api/health`,
   reuseExistingServer: false,
 }
 const dashboardWithSwitches = {
@@ -45,13 +46,18 @@ const appWithoutSettings = {
   port: ports.webWithoutSettings,
   reuseExistingServer: false,
 }
-const withoutDatabase = (cwd: string, name: keyof typeof ports) => ({
+const onDatabase = (
+  cwd: string,
+  name: keyof typeof ports,
+  databaseUrl: string
+) => ({
   command: "node .output/server/index.mjs",
   cwd,
   env: {
     ...app,
     PORT: String(ports[name]),
-    DATABASE_URL: "postgres://nobody@localhost:1/none",
+    APP_URL: cwd === "." ? originOf(name) : baseURL,
+    DATABASE_URL: databaseUrl,
   },
   port: ports[name],
   reuseExistingServer: false,
@@ -92,7 +98,7 @@ export default defineConfig({
         DASHBOARD_ORIGIN: dashboardOrigin,
         ...app,
       },
-      url: baseURL,
+      url: `${baseURL}/api/health`,
       reuseExistingServer: false,
     },
     {
@@ -105,7 +111,10 @@ export default defineConfig({
     appWithSwitches,
     dashboardWithSwitches,
     appWithoutSettings,
-    withoutDatabase(".", "webWithoutDatabase"),
-    withoutDatabase("../dashboard", "dashboardWithoutDatabase"),
+    onDatabase(".", "webWithoutDatabase", nowhere),
+    onDatabase("../dashboard", "dashboardWithoutDatabase", nowhere),
+    onDatabase(".", "webOnCutLine", cutUrl),
+    onDatabase(".", "webNotOpen", emptyAppUrl),
+    onDatabase("../dashboard", "dashboardNotOpen", emptyAppUrl),
   ],
 })

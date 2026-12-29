@@ -45,6 +45,6 @@ export const Route = createFileRoute("/pricing")({
 })
 ```
 
-`publicPage` adds the canonical link and the Open Graph tags. Add the same path to `paths` in `routes/sitemap[.]xml.ts`. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
+`publicPage` adds the canonical link and the Open Graph tags. Give it `image` when the page has a photo to share, and `facts` for a schema.org record; the router escapes it. Add the same path to `src/lib/sitemap.server.ts`, which reads kinds, products and rooms from the database. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
 
 `robots.txt` blocks nothing: a crawler has to open a page to read its `noindex`.

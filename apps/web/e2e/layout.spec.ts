@@ -18,6 +18,9 @@ const VISUALLY_HIDDEN = 1
 const leftOf = (part: Locator) =>
   part.evaluate((node) => node.getBoundingClientRect().left)
 
+const isOneView = (path: string) =>
+  path === "/login" || /^\/dashboard(?!\/(accounts|faqs)$)/.test(path)
+
 const findCutContent = (hiddenWidth: number) =>
   [document.documentElement, ...document.body.querySelectorAll("*")]
     .filter(
@@ -47,7 +50,7 @@ for (const viewport of sizes) {
       expect
         .soft(await page.evaluate(findCutContent, VISUALLY_HIDDEN), path)
         .toEqual([])
-      if (viewport.width !== 1280 || /\/(accounts|faqs)$/.test(path)) return
+      if (viewport.width !== 1280 || !isOneView(path)) return
       const extra = await page.evaluate(
         () =>
           document.documentElement.scrollHeight -
@@ -56,6 +59,7 @@ for (const viewport of sizes) {
       expect.soft(extra, `${path} fits one view`).toBeLessThanOrEqual(0)
     }
     await visit("/")
+    await visit("/danh-muc")
     await visit("/nope")
     await visit("/login")
     await signIn(page, "chu")
@@ -64,7 +68,6 @@ for (const viewport of sizes) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(`/dashboard${path}`)
     }
-    await visit("/")
   })
 }
 
@@ -184,7 +187,7 @@ for (const width of [320, 390]) {
     const expectFits = async (what: string) => {
       expect.soft(await findTooWide(page), what).toEqual([])
     }
-    for (const path of ["/", "/nope", "/login"]) {
+    for (const path of ["/", "/danh-muc", "/nope", "/login"]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await page.goto(path)
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
@@ -201,8 +204,6 @@ for (const width of [320, 390]) {
     await page.getByRole("button", { name: "Thêm câu hỏi" }).click()
     await expect(page.getByRole("dialog")).toBeVisible()
     await expectFits("a dialog")
-    await page.goto("/")
-    await expectFits("the first page, signed in")
     await page.goto("/dashboard/password")
     await expectFits("/dashboard/password")
     const menu = page.getByRole("dialog")

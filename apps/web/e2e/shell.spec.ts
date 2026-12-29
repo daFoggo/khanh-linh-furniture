@@ -1,0 +1,219 @@
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { setLargeText } from "../../../tooling/large-text"
+import { checkElements } from "./helpers/elements"
+import { recordProblems } from "./helpers/problems"
+import { changeSeller, seller } from "./helpers/shop"
+
+const zalo = `https://zalo.me/${seller.zalo}`
+const header = (page: Page) => page.getByRole("banner")
+const footer = (page: Page) => page.getByRole("contentinfo")
+const button = (page: Page, name: "Menu" | "Sản phẩm") =>
+  header(page).getByRole("button", { name })
+const kinds = (page: Page) =>
+  header(page).getByRole("navigation", { name: "Loại sản phẩm" })
+
+const links = (
+  page: Page,
+  area: "header" | "footer" | "[data-slot=nav-panel-content]"
+) =>
+  checkElements(page.locator(`${area} a:visible`), `links in ${area}`, (all) =>
+    all.map(
+      (link) =>
+        `${link.getAttribute("aria-label") ?? link.textContent} ${link.getAttribute("href")}`
+    )
+  )
+
+const pages = ["Theo phòng /theo-phong", "Đang giảm /danh-muc/dang-giam"]
+const kindsWithGoods = [
+  "Bán chạy /danh-muc/ban-chay",
+  "Sofa /danh-muc/sofa",
+  "Ghế /danh-muc/ghe",
+  "Bàn /danh-muc/ban",
+  "Giường /danh-muc/giuong",
+  "Đèn /danh-muc/den",
+]
+
+test("a visitor on a computer finds every page from the header", async ({
+  page,
+}) => {
+  const problems = recordProblems(page)
+  await page.goto("/", { waitUntil: "networkidle" })
+  await expect(button(page, "Menu")).toBeHidden()
+  expect(await links(page, "header")).toEqual([
+    "Khánh Linh /",
+    ...pages,
+    "Hỗ trợ /ho-tro",
+    "Tìm kiếm /tim-kiem",
+    `Zalo ${zalo}`,
+    "Đã lưu /da-luu",
+  ])
+  await expect(page.getByRole("link", { name: "Đăng nhập" })).toHaveCount(0)
+
+  await button(page, "Sản phẩm").click()
+  await expect(kinds(page).getByRole("link")).toHaveText([
+    "Bán chạy",
+    "Sofa",
+    "Ghế",
+    "Bàn",
+    "Giường",
+    "Đèn",
+    "7Tất cả",
+  ])
+  await kinds(page).getByRole("link", { name: "Tất cả" }).click()
+  await expect(page).toHaveURL("/danh-muc")
+  await expect(kinds(page)).toBeHidden()
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused()
+  expect(problems).toEqual([])
+})
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  for (const width of [820, 390, 320]) {
+    test(`the menu opens at ${width} px and leads on`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto("/")
+      await expect(button(page, "Sản phẩm")).toBeHidden()
+      await expect(kinds(page)).toBeHidden()
+      await button(page, "Menu").click()
+      expect(await links(page, "[data-slot=nav-panel-content]")).toEqual([
+        ...kindsWithGoods,
+        "7Tất cả /danh-muc",
+        ...pages,
+        "Hỗ trợ /ho-tro",
+        "Đã lưu /da-luu",
+        `Zalo ${zalo}`,
+      ])
+      await kinds(page).getByRole("link", { name: "Tất cả" }).click()
+      await expect(page).toHaveURL("/danh-muc")
+    })
+  }
+})
+
+test("the keyboard opens the menu, walks into it and leaves with Escape", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/", { waitUntil: "networkidle" })
+  await page.keyboard.press("Tab")
+  await expect(
+    page.getByRole("link", { name: "Đến phần nội dung" })
+  ).toBeFocused()
+  await button(page, "Menu").focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Tab")
+  await expect(kinds(page).getByRole("link").first()).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(kinds(page)).toBeHidden()
+  await expect(button(page, "Menu")).toBeFocused()
+})
+
+test("the photos of the menu wait until it opens", async ({ page }) => {
+  const photos: string[] = []
+  page.on("request", (request) => {
+    if (request.url().includes("/anh/")) photos.push(request.url())
+  })
+  await page.goto("/", { waitUntil: "networkidle" })
+  expect(photos).toEqual([])
+  await button(page, "Sản phẩm").click()
+  await expect.poll(() => photos.length).toBe(6)
+  expect(new Set(photos).size).toBe(6)
+})
+
+test("the footer follows the settings, and an empty one leaves no line", async ({
+  page,
+}) => {
+  const address = "12 Phố Thử, Hà Nội"
+  await page.goto("/")
+  expect(await links(page, "footer")).toEqual([
+    "Sofa /danh-muc/sofa",
+    "Ghế /danh-muc/ghe",
+    "Bàn /danh-muc/ban",
+    "Giường /danh-muc/giuong",
+    "Đèn /danh-muc/den",
+    "Khác /danh-muc/khac",
+    "Giao hàng, lắp đặt /ho-tro#giao-hang",
+    "Bảo hành /ho-tro#bao-hanh",
+    "Đổi trả /ho-tro#doi-tra",
+    "Câu hỏi thường gặp /ho-tro#hoi-dap",
+    "Showroom /ho-tro#showroom",
+    "0900000111 tel:0900000111",
+    "hoi@shop.example mailto:hoi@shop.example",
+    `Nhắn Zalo ${zalo}`,
+    "Quyền riêng tư /ho-tro#quyen-rieng-tu",
+    "Khiếu nại /ho-tro#khieu-nai",
+    "Khánh Linh /",
+  ])
+  const owner = footer(page).getByRole("group", { name: "Người bán" })
+  const empty = ["Người bán", seller.name, "Quyền riêng tư", "Khiếu nại"]
+  await expect(owner.locator("> *")).toHaveText(empty)
+  try {
+    await changeSeller({ address, taxCode: "0101234567" })
+    await page.reload()
+    await expect(owner.locator("> *")).toHaveText([
+      "Người bán",
+      seller.name,
+      address,
+      "Mã số thuế: 0101234567",
+      "Quyền riêng tư",
+      "Khiếu nại",
+    ])
+  } finally {
+    await changeSeller({})
+  }
+  await page.reload()
+  await expect(owner.locator("> *")).toHaveText(empty)
+})
+
+test("a page that does not exist keeps the header and the footer", async ({
+  page,
+}) => {
+  const response = await page.goto("/danh-muc/khong-co/gi")
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Không tìm thấy trang"
+  )
+  await expect(header(page)).toBeVisible()
+  await expect(footer(page)).toBeVisible()
+})
+
+test("the name of the shop keeps one line at 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto("/")
+  const box = await header(page)
+    .getByRole("link", { name: "Khánh Linh" })
+    .evaluate((name) => {
+      const text = document.createRange()
+      text.selectNodeContents(name)
+      return text.getClientRects().length
+    })
+  expect(box).toBe(1)
+})
+
+test("large text in the footer stays in its column on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setLargeText(page)
+  await page.goto("/")
+  expect(
+    await checkElements(
+      page.locator("[data-slot=site-footer-group]"),
+      "columns of the footer",
+      (columns) =>
+        columns.flatMap((column) => {
+          const { right } = column.getBoundingClientRect()
+          return Array.from(column.querySelectorAll("*")).flatMap((part) => {
+            const text = document.createRange()
+            text.selectNodeContents(part)
+            const end = text.getBoundingClientRect().right
+            return end > right + 1
+              ? [`${part.textContent}: ${end} in ${right}`]
+              : []
+          })
+        })
+    )
+  ).toEqual([])
+})

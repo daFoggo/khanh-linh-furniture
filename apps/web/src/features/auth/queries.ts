@@ -1,5 +1,5 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query"
-import { getCurrentUser, signOut } from "@workspace/auth/functions"
+import { getCurrentUser } from "@workspace/auth/functions"
 import type { z } from "zod/mini"
 
 import { signIn } from "./functions"
@@ -18,10 +18,3 @@ export const signInMutation = (returnTo: string) =>
       if (result === "done") window.location.replace(returnTo)
     },
   })
-
-export const signOutMutation = mutationOptions({
-  mutationFn: () => signOut(),
-  onSuccess: () => {
-    window.location.assign("/login")
-  },
-})
