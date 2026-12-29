@@ -704,6 +704,46 @@ for (const id of ["ten", "vai", "loi"]) {
   })
 }
 
+for (const id of ["ten", "vai", "loi"]) {
+  test(`a wrong field in focus has a line more than at rest: ${id}`, async ({
+    page,
+  }) => {
+    await stopMotion(page)
+    const lines = async () =>
+      (await edgesOf(page, `#o-sai-${id}`))
+        .filter(({ contrast }) => contrast > 3)
+        .reduce((sum, { width }) => sum + width, 0)
+    expect(await lines()).toBe(4)
+    await page.locator(`#o-sai-${id}`).focus()
+    expect(await lines()).toBe(5)
+  })
+}
+
+test("two buttons at the foot of a dialog share a line, or stand on two when a word does not fit", async ({
+  page,
+  browserName,
+}) => {
+  await openAt(page, 390, 700)
+  const footer = (await openLayer(page, "Mở hộp ngắn")).locator(
+    "[data-slot=dialog-footer]"
+  )
+  const [back, save] = await footer
+    .getByRole("button")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().toJSON())
+    )
+  expect(save.top).toBe(back.top)
+  expect(save.width / back.width).toBeCloseTo(2, 1)
+  if (browserName !== "chromium") return
+  await setLargeText(page)
+  await openAt(page, 320, 568)
+  const low = await openLayer(page, "Mở hộp ngắn")
+  await low
+    .getByRole("button", { name: "Lưu" })
+    .evaluate((button) => button.replaceChildren("Nghiêngnghiêng"))
+  expect(await low.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0)
+})
+
 test("a field with a button wears the same focus as a plain one", async ({
   page,
 }) => {
@@ -869,6 +909,13 @@ test("on a phone with large text a long dialog scrolls as a whole", async ({
       .locator("[data-slot=dialog-body]")
       .evaluate((box) => box.scrollHeight - box.clientHeight)
   ).toBe(0)
+  await layer
+    .locator("[data-slot=dialog-body]")
+    .hover({ position: { x: 40, y: 40 } })
+  await page.mouse.wheel(0, 300)
+  await expect
+    .poll(() => layer.evaluate((box) => box.scrollTop))
+    .toBeGreaterThan(200)
   const footer = layer.locator("[data-slot=dialog-footer]")
   await footer.scrollIntoViewIfNeeded()
   expect(await isInView(footer)).toBe(true)

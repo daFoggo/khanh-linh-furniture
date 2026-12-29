@@ -132,13 +132,13 @@ Take a new version from shadcn only for a fix, for accessibility, or when Base U
 | `Status`                | the state of a row: a dot, a ring or a lock with its text. `Badge` is for a label                                                                                                                                                                          |
 | `ItemLinks`, `ItemLink` | places to go to, one per row: a name, a sentence and an arrow. See Overview                                                                                                                                                                                |
 | `Item`                  | `variant="row"` is one entry of a list with a hairline under it: see History. `variant="panel"` is one setting: its name and hint on one side, its control on the other                                                                                    |
-| `Dialog`, `Sheet`       | a header, a `DialogBody` or `SheetBody`, a footer. Only the body scrolls. Pass `closeLabel` to get a button that closes it; without it there is none                                                                                                       |
+| `Dialog`, `Sheet`       | a header, a `DialogBody` or `SheetBody`, a footer. Only the body scrolls, and on a very low screen the whole dialog. Pass `closeLabel` to get a button that closes it; without it there is none                                                            |
 
 A surface that sits inside another with a small gap has the outer radius minus the gap, so a field at the edge of a `Card` or a menu uses `InputGroup` `variant="panel"`.
 
 A button never has a fixed height: a long label breaks into lines and the button grows. Do not add `h-*`, `whitespace-nowrap` or an own color to one.
 
-A focus ring keeps its full color: at half strength it misses 3:1.
+A focus ring keeps its full color: at half strength it misses 3:1. A field shows its focus with its edge instead: 1 px of ink, or a second line of red when it is wrong. The soft ring around it is only for looks.
 
 ## When lint stops you
 

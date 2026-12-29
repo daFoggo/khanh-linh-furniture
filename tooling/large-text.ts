@@ -19,6 +19,9 @@ export const findTooWide = (page: Page) =>
     )
       .filter((button) => button.scrollWidth > button.clientWidth)
       .map((button) => `the text of a button: ${button.textContent}`),
+    ...Array.from(document.querySelectorAll("[data-slot=dialog-content]"))
+      .filter((dialog) => dialog.scrollWidth > dialog.clientWidth)
+      .map((dialog) => `a dialog: ${dialog.scrollWidth}`),
     ...Array.from(document.querySelectorAll("[data-slot=badge]"))
       .filter((badge) => badge.scrollHeight > badge.clientHeight)
       .map((badge) => `a badge cuts its text: ${badge.textContent}`),
