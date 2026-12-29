@@ -100,6 +100,54 @@ test("on a low window the whole panel can be reached with the wheel", async ({
     .toBeLessThanOrEqual((await boxOf(panel)).bottom)
 })
 
+test("the wheel does not move the page behind the end of the panel", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "WebKit on Windows passes it on")
+  await openPanel(page, 844, 390)
+  const panel = panelOf(page)
+  await panel.hover()
+  const start = await page.evaluate(() => scrollY)
+  for (let step = 0; step < 6; step++) {
+    // oxlint-disable-next-line no-await-in-loop -- one turn of the wheel after the other
+    await page.mouse.wheel(0, 200)
+    // oxlint-disable-next-line no-await-in-loop -- a new turn starts once the last has ended
+    await page.waitForTimeout(200)
+  }
+  expect(await panel.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => scrollY)).toBe(start)
+})
+
+for (const width of [1920, 1440, 1280]) {
+  test(`the kinds in the panel fill one row evenly at ${width} px`, async ({
+    page,
+  }) => {
+    await openPanel(page, width, 800)
+    const panel = await boxOf(panelOf(page))
+    const figures = panelOf(page).locator("[data-slot=shape-nav-figure]")
+    const [first, last] = await Promise.all([
+      boxOf(figures.first()),
+      boxOf(figures.last()),
+    ])
+    expect(last.y).toBe(first.y)
+    expect(
+      Math.abs(first.x - panel.x - (panel.right - last.right))
+    ).toBeLessThan(2)
+  })
+}
+
+for (const width of [390, 320]) {
+  test(`two short words stand on one line in the panel at ${width} px`, async ({
+    page,
+  }) => {
+    await openPanel(page, width, 800)
+    const label = (text: string) =>
+      boxOf(labelOf(panelOf(page).getByRole("link", { name: text })))
+    expect((await label("Bán chạy")).height).toBe((await label("Sofa")).height)
+  })
+}
+
 test("the panel closes when a link in it is pressed", async ({ page }) => {
   await openPanel(page, 1440, 800)
   await panelOf(page).getByRole("link", { name: "Sofa" }).click()
@@ -241,7 +289,9 @@ for (const width of [390, 320]) {
   })
 }
 
-for (const width of [430, 390, 375, 360, 320]) {
+for (const width of [
+  1000, 834, 820, 768, 744, 700, 640, 560, 480, 430, 390, 375, 360, 320,
+]) {
   test(`the strip shows a part of the next kind at ${width} px, and the wheel reaches the last`, async ({
     page,
   }) => {
@@ -481,15 +531,24 @@ test("a section takes its name from its title, twice the same title too", async 
   expect(new Set(ids).size).toBe(ids.length)
 })
 
-test("a skip link goes where the app says", async ({ page }) => {
+test("a skip link goes where the app says, and adds nothing to the history", async ({
+  page,
+}) => {
   await openPage(page)
   const skip = page.getByRole("link", { name: "Tới danh sách món" })
   await expect(skip).toHaveAttribute("href", "#danh-sach-mon")
   await expect(skip).toHaveAttribute("data-testid", "bo-qua")
   await skip.focus()
   await expect.poll(async () => (await boxOf(skip)).height).toBeGreaterThan(30)
+  await expect(skip).toHaveCSS("outline-style", "solid")
+  await expect(skip).toHaveCSS("box-shadow", "none")
+  const before = await page.evaluate(() => history.length)
   await page.keyboard.press("Enter")
-  await expect(page).toHaveURL(/#danh-sach-mon$/)
+  const target = page.locator("#danh-sach-mon")
+  await expect(target).toBeFocused()
+  await expect(target).toBeInViewport()
+  await expect(skip).toHaveAttribute("data-pressed", "")
+  expect(await page.evaluate(() => history.length)).toBe(before)
 })
 
 test("on ink every text of the notice and the footer is light, also a link under the mouse, and the ring is white", async ({

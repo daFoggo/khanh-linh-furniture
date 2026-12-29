@@ -8,10 +8,10 @@ import { cn } from "@workspace/ui/lib/utils"
 const shapeNavVariants = cva("group/shape-nav", {
   variants: {
     size: {
-      /* why: on a phone three items and a half show, so that it is seen to scroll. From md on the first shape stands at the margin, not its wider link */
+      /* why: below lg the last item in sight is cut in half, so that the row is seen to scroll. From lg on the first shape stands at the margin, not its wider link */
       default:
-        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad *:basis-[min(calc((100%+var(--pad))/3.5-var(--spacing)),--spacing(28))] md:pl-[calc(var(--pad)-4*var(--spacing))]",
-      lg: "grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-x-1 gap-y-4 md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2",
+        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad [--in-sight:3.5] *:basis-[calc((100%+var(--pad))/var(--in-sight)-var(--spacing))] min-[30rem]:[--in-sight:4.5] sm:[--in-sight:5.5] md:[--in-sight:7.5] lg:pl-[calc(var(--pad)-4*var(--spacing))] lg:*:basis-28",
+      lg: "grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-x-1 gap-y-4 md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2 in-data-[slot=nav-panel-content]:xl:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]",
     },
   },
   defaultVariants: { size: "default" },
@@ -116,7 +116,7 @@ function ShapeNavLabel({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="shape-nav-label"
       className={cn(
-        "rounded-control px-2 py-1 text-sm leading-snug font-semibold in-chosen:bg-inverse in-chosen:text-inverse-foreground md:px-3 md:text-base forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
+        "rounded-control px-1 py-1 text-sm leading-snug font-semibold in-chosen:bg-inverse in-chosen:px-2 in-chosen:text-inverse-foreground md:text-base md:in-chosen:px-3 forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
         className
       )}
       {...props}

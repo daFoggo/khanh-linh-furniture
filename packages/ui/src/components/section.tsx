@@ -21,7 +21,7 @@ function Section({
         data-surface={surface}
         aria-labelledby={id}
         className={cn(
-          "flex min-w-0 flex-col gap-6 md:gap-8",
+          "flex min-w-0 flex-col gap-6 outline-none md:gap-8",
           tone && ["rounded-panel bg-tone p-inset corner", tones[tone]],
           className
         )}
