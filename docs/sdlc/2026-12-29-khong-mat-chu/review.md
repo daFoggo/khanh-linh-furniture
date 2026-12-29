@@ -1,6 +1,6 @@
 # Không làm mất chữ đang gõ: review
 
-Status: open. Base: `46a6c1e`. Nhiều nhất ba vòng.
+Status: open. Base: `692dd68`. Nhiều nhất ba vòng.
 
 ## Broken once
 

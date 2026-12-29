@@ -102,7 +102,23 @@ Where nothing can be saved twice, such as sign-in, pass the form's own text as `
 
 The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `WorkDialog` in `src/components/work-dialog.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. The parent renders them only while they are open, so that nothing typed stays for the next time.
 
-Give `WorkDialog` `isDirty={useIsDirty(form)}` when it holds a form. Escape, a click outside and Cancel then ask before they throw away what was typed. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
+Give `WorkDialog` `isDirty={useIsDirty(form)}` when it holds a form, and always `failure={save.error}`. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
+
+#### What keeps typed text
+
+While `isDirty` is true, `WorkDialog` protects the text:
+
+| What happens                                   | What the person sees                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| Escape, Cancel, a click outside, Back, Forward | the question whether to discard it; the page and the address stay               |
+| any of these while a save is on its way        | nothing                                                                         |
+| a reload, a closed tab, Back out of the app    | the question of the browser                                                     |
+| the session ends                               | a notice with a link to the sign-in in a new window; after that they save again |
+| another person signs in                        | the page loads for that person, without a question, and the text is gone        |
+
+After a save without an answer it remembers that the text may be saved, until the dialog closes. The question to discard then says "may not be saved", and `StaleNotice` adds that the newer version may be their own. Anything else inside the dialog reads this from `UnsureContext`. Where the list does not show whether the change was saved, pass a text for `unanswered` that names the right place, as `EditFaqDialog` does with the history.
+
+`src/router.tsx` of the dashboard holds two parts of this: a save does not wait for the way to the sign-in, and a Back that was held back does not load the page again.
 
 A failure scrolls into view by itself, because in a long dialog it may be below the fold. A failed read is not a failed save: give it its own text and a button that tries again, as `FaqHistoryDialog` does.
 
