@@ -149,11 +149,13 @@ const menuTexts = {
     toggle: "Show or hide the menu",
     account: /^Account menu/,
     signOut: "Sign out",
+    add: "Add question",
   },
   "/vi": {
     toggle: "Ẩn hoặc hiện menu",
     account: /^Menu tài khoản/,
     signOut: "Đăng xuất",
+    add: "Thêm câu hỏi",
   },
 }
 
@@ -182,6 +184,10 @@ for (const prefix of ["", "/vi"] as const) {
         // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
         await expectFits(home + path)
       }
+      await page.goto(`${home}/faqs`)
+      await page.getByRole("button", { name: texts.add }).click()
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await expectFits("a dialog")
       await page.goto(`${prefix}/`)
       await expectFits("the first page, signed in")
       await page.goto(`${home}/password`)
