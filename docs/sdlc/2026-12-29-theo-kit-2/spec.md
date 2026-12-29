@@ -63,7 +63,8 @@ Kit có thêm bốn skill giao diện, một test cho trang tự nhảy, ba phé
 
 - Test trang nhảy chỉ chạy trong Chromium. WebKit không báo trang nhảy, và ngừng vẽ khi mã bị giữ lại nên bài này treo ở đó. Đo riêng một lần trong WebKit, so vị trí trước và sau khi chữ đến: không gì dời theo chiều dọc.
 - Phông thay thế khác nhau giữa các máy. Đã đo trên Windows và trong ảnh Linux của Playwright; máy của khách có thể khác.
-- Cột của bảng vẫn dời ngang tới 11 px khi chữ đến; giới hạn ngang 30 px cho qua điều đó.
+- Cột của bảng vẫn dời ngang tới 11 px khi chữ đến; giới hạn ngang 16 px cho qua điều đó.
+- Trên `/` và `/login` nội dung ở giữa nên chỉ dời một nửa: khối đến muộn cao 8 px, hay ở cửa sổ rộng một cột 24 px, vẫn xanh ở hai trang đó. `docs/ui.md` có ghi.
 - Câu chữ của luật T3 Code ở đây khác bản kit đã thử 20 phiên; unproven, accepted: chưa thử lại, vì mỗi lần thử là một phiên mới.
 - `khong-vien` cũng sửa `docs/ui.md` và `docs/sdlc/lessons.md`; phần ở đây đặt ở chỗ khác.
 

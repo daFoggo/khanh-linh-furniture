@@ -25,7 +25,7 @@ const limitDeclaration =
 const limitEvidence =
   /\blimit ([\d._e+-]*\d), healthy ([\d._e+-]*\d), broken ([\d._e+-]*\d)/gi
 const citedDoc =
-  /`([^`\s]+\.md)` (?:says|states|names|explains|tells|(?:(?:đã|cũng|còn|vẫn|chỉ|có) )?(?:nói|ghi|nêu|kể|viết|giải thích|liệt kê|dặn|bảo|đòi|yêu cầu|quy định|cho biết))(?![\p{L}\d_])/giu
+  /`([^`\s]+\.md)`(?:\]\([^)\s]*\))? (?:says|states|names|explains|tells|(?:(?:đã|cũng|còn|vẫn|có) )?(?:nói|ghi|nêu|kể|viết|giải thích|liệt kê|dặn|bảo|đòi|yêu cầu|quy định|cho biết))(?![\p{L}\d_])/giu
 const quotedText = /["\u201c]([^"\u201c\u201d]+)["\u201d]/g
 
 type Commit = {
