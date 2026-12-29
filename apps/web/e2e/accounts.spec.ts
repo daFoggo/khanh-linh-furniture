@@ -241,3 +241,27 @@ test("the functions of the page answer owners only", async ({
   await page.context().clearCookies()
   expect(await (await send(page)).text()).toContain("/login")
 })
+
+test("the email of a person can be selected with the mouse, and the rest of the row opens them", async ({
+  page,
+}) => {
+  const name = await newPerson()
+  const email = `${name}@example.test`
+  await openAs(page, "chu", "/dashboard/accounts")
+  const text = row(page, name)
+    .locator("[data-slot=table-note]")
+    .filter({ hasText: email })
+  const box = await text.boundingBox()
+  if (!box) throw new Error("No email")
+  await page.mouse.move(box.x + 1, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, {
+    steps: 8,
+  })
+  await page.mouse.up()
+  expect(await page.evaluate(() => String(getSelection()))).toBe(email)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+
+  await page.mouse.click(box.x + box.width + 40, box.y + box.height / 2)
+  await expect(page.getByRole("dialog", { name })).toBeVisible()
+})

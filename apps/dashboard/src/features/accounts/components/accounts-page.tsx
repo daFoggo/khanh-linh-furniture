@@ -136,7 +136,7 @@ function AccountRow({
           </TableRowButton>
           {isOwn && <Badge variant="secondary">{m.accounts_you()}</Badge>}
         </div>
-        <TableNote>
+        <TableNote className="relative w-fit">
           <EmailText>{email}</EmailText>
         </TableNote>
         <TableNote className="flex flex-wrap gap-x-4 md:hidden">
