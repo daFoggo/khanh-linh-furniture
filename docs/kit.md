@@ -1,6 +1,6 @@
 # Bring a fix of the kit in
 
-This repository started from [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `e956b43`. Its sign-in, tables and example pages were replaced or removed, so a commit there that touches them does not apply here.
+This repository started from [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `e956b43`; [CLAUDE.md](../CLAUDE.md) names the newest commit that has been brought in. Its sign-in, tables and example pages were replaced or removed, so a commit there that touches them does not apply here.
 
 ```bash
 git remote add kit https://github.com/daFoggo/tanstart-kit.git # once
@@ -10,7 +10,7 @@ Take the kit's own commits, one at a time:
 
 ```bash
 git fetch --no-tags kit main
-git log --oneline <commit you started from>..kit/main
+git log --oneline <commit in CLAUDE.md>..kit/main
 git cherry-pick -x <commit>
 node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI does
 ```
