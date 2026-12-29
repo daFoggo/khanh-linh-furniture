@@ -281,6 +281,7 @@ Look chosen: existing pattern, prototype.
 
 ### Khác prototype, có lý do, ở phần 7a
 
+- Không có đường kẻ dưới header, quanh bảng Sản phẩm và giữa các câu hỏi: ngày 29/12/2026 chủ dự án muốn gần như không viền. Khoảng trống và bóng của bảng tách thay. Viền vẫn còn nhưng trong suốt, chỉ hiện ở forced colors, nơi bóng và nền mất. Nội dung cuộn dưới header không còn vạch ngăn; bóng cho chỗ này chờ token của vẻ mới.
 - Hàng loại đứng trên nền trắng, không trong khay xám; không có khối xám: chủ dự án chê khay xám.
 - Chưa có chấm vàng trong tên shop và số điện thoại cỡ lớn ở chân trang: chấm là dấu hiệu của shop, app đưa vào `SiteBrand` được; số điện thoại là một liên kết như các liên kết khác.
 - Loại đang mở có nhãn nền mực: riêng hình thì khó biết, ghi ở audit của 3b.
@@ -311,7 +312,7 @@ Một agent mới, một lượt `better-interface`, trên trang mẫu đang ch�
 
 ### Kiểm của phần 7a
 
-`pnpm check` 0, `pnpm knip` 0, test của `ui` 84 qua, tooling 364 qua, 25 bỏ qua; với `E2E_PORT=4273`: trang mẫu 302 qua, 24 bỏ qua ở WebKit vì chỉ Chromium giả được chữ 200%, forced colors và Tab qua liên kết; e2e của web 235 qua. Trang chủ còn 13.479 byte tới mức 200.000.
+`pnpm check` 0, `pnpm knip` 0, test của `ui` 84 qua, tooling 364 qua, 25 bỏ qua; với `E2E_PORT=4273`: trang mẫu 302 qua, 24 bỏ qua ở WebKit vì chỉ Chromium giả được chữ 200%, forced colors và Tab qua liên kết; e2e của web 265 qua sau khi rebase lên PR 13. Trang chủ còn 13.479 byte tới mức 200.000.
 
 `gallery.spec.ts` tìm "Ghế", "Sofa", "Bàn" trong cả trang và đo cả hình đang ẩn, nên đỏ khi mục mới vào trang mẫu: nay tìm trong mục Nút và chỉ đo hình đang thấy, phép đo giữ nguyên.
 

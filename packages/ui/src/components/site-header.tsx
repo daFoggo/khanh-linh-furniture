@@ -10,7 +10,7 @@ function SiteHeader({ className, ...props }: React.ComponentProps<"header">) {
     <header
       data-slot="site-header"
       className={cn(
-        "sticky top-0 z-40 flex min-h-head flex-wrap items-center gap-x-1 border-b bg-background px-pad low:static",
+        "sticky top-0 z-40 flex min-h-head flex-wrap items-center gap-x-1 border-b border-transparent bg-background px-pad low:static",
         className
       )}
       {...props}
