@@ -268,7 +268,7 @@ Hẹp, tính từ `abbabeb` sau khi rebase lên `6b01685`. Bốn điểm trên �
 
 ## Phần 7a, 29/12/2026
 
-Status: open. Base: `fb6fdab`.
+Status: closed 2026-12-29, hai trong ba lượt. Base: `fb6fdab`, rebase lên `54a4e24`. Snapshot: `609cc03`.
 
 Look chosen: existing pattern, prototype.
 
