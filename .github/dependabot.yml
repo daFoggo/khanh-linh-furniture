@@ -49,6 +49,10 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker-compose
     directory: /
+    # A new Postgres major cannot read the old data: change it by hand, with a move of the data
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

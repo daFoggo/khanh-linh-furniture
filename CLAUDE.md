@@ -21,6 +21,7 @@ The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `e956b43`
 - Use Conventional Commits without attribution lines. Commit a change once its checks pass and its review is closed.
 - The owner decided on 2026-12-28, for this repo, the kit and the sdlc plugin: push a branch, open a pull request, and merge it once its review is closed and CI is green. Never push to `main` directly or merge on a red CI.
 - The owner delegated the approval of each stage's spec and the choice of looks that `prototype/` does not have. Stop only when the spec of version one turns out wrong, or a Must is still open after the third review.
+- The owner said on 2026-12-29: propose it and do it. When you have a recommendation, act on it and report it; do not end a report with a question you can answer. A Must that was fixed after the third review gets one more scoped review, and the branch merges when that is clean. Ask only for what nobody else has (the shop's own facts, a sign-in, money) or before something that cannot be undone.
 
 <!-- intent-skills:start -->
 
