@@ -106,11 +106,21 @@ function PageProgress({ label }: { label: string }) {
   )
 }
 
+/* The browser's own jump adds a history entry the router cannot place, and Back then leaves the page */
+function jumpWithoutHistory(event: React.MouseEvent<HTMLAnchorElement>) {
+  const target = document.querySelector(event.currentTarget.hash)
+  if (!(target instanceof HTMLElement)) return
+  event.preventDefault()
+  target.scrollIntoView()
+  target.focus({ preventScroll: true })
+}
+
 function SkipLink({ className, children }: React.ComponentProps<"a">) {
   return (
     <a
       data-slot="skip-link"
       href="#content"
+      onClick={jumpWithoutHistory}
       className={cn(
         "sr-only rounded-lg bg-popover text-sm font-medium text-popover-foreground ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
         className

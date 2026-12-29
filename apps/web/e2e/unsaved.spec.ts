@@ -91,6 +91,24 @@ for (const width of [390, 1280]) {
   })
 }
 
+test("Back asks after the skip link too, and the address stays", async ({
+  page,
+}) => {
+  const question = await newFaq()
+  await openFromOverview(page)
+  const entries = await page.evaluate(() => history.length)
+  const skip = page.getByRole("link", { name: "Skip to the content" })
+  await skip.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("main")).toBeFocused()
+  expect(await page.evaluate(() => history.length)).toBe(entries)
+  await type(page, question)
+  await goBack(page)
+  await keepTyping(page)
+  await expect(page).toHaveURL(path)
+  await expect(answer(page)).toHaveValue("Five days.")
+})
+
 test("Forward asks too", async ({ page }) => {
   const question = await newFaq()
   await openAs(page, "lan", path)

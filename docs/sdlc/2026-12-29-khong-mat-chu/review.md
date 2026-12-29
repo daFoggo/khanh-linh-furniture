@@ -1,6 +1,20 @@
 # Không làm mất chữ đang gõ: review
 
-Status: open. Base: `692dd68`. Nhiều nhất ba vòng.
+Status: closed. Base: `692dd68`. Nhiều nhất ba vòng.
+
+Snapshots: R1 `5490cbc`, R2 `da21b8c`.
+
+## Findings
+
+R1, full: must=0 should=1 minor=0. Người bấm thử độc lập: S1–S7 PASS trong Chromium và WebKit, 390 và 1280 px, trên bản dựng thật.
+
+| #   | Mức    | Điều thấy                                                                                                              | Xử lý                                                                                                                                                 |
+| --- | ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Should | Bấm "Tới nội dung" thêm một mục lịch sử mà router không biết; gõ dở rồi Back thì hộp còn nhưng địa chỉ sang trang khác | Sửa ở `packages/ui/src/components/page.tsx`: liên kết chỉ dời tiêu điểm, không thêm mục. Đã tìm mọi `href="#…"` trong hai app: không còn chỗ nào khác |
+
+R2, scoped: must=0 should=0 minor=0. Mục 1 đã sửa đúng. Kit có cùng lỗi ở `SkipLink`, sửa ở đó trên nhánh `skip-link-history`.
+
+Thấy khi bấm thử, không tính là lỗi: chỉ trong WebKit, bấm Back ra khỏi app khi đang gửi rồi chọn ở lại thì mất câu trả lời của máy chủ. Dữ liệu đã lưu, chữ còn nguyên và hộp nói "Máy chủ không phản hồi". Ruling: giữ nguyên, vì lời báo đó đúng với những gì trang biết; giá phải trả nếu sai: người dùng mở Lịch sử xem lại một lần.
 
 ## Proof
 
@@ -29,6 +43,7 @@ Mỗi dòng: phá một mảnh của mã, chạy test, thấy đỏ, rồi trả
 | `packages/db/src/__tests__/users.test.ts`                                                                         | bỏ `collate "vi-x-icu"`                                          | thứ tự của Postgres                                                                           |
 | `apps/web/e2e/unsaved.spec.ts`, "Back asks…" ở 390 và 1280, "Forward asks too"                                    | mã trước thay đổi này                                            | không có hộp hỏi                                                                              |
 | `apps/web/e2e/unsaved.spec.ts`, "Back asks…" ở 390 và 1280                                                        | chặn cả khi không có chữ gõ dở                                   | Back vẫn hỏi khi chưa gõ gì                                                                   |
+| `apps/web/e2e/unsaved.spec.ts`, "Back asks after the skip link too, and the address stays"                        | mã trước lượt sửa của R1                                         | lịch sử thêm một mục, cả Chromium và WebKit                                                   |
 | `apps/web/e2e/unsaved.spec.ts`, "Back does nothing while a save is on its way"                                    | hỏi cả khi đang gửi                                              | hộp hỏi hiện ra                                                                               |
 | `apps/web/e2e/unsaved.spec.ts`, "the browser asks before typed text goes with the page"                           | mã trước thay đổi này; chặn cả khi không có chữ gõ dở            | trình duyệt không hỏi; trình duyệt hỏi khi chưa gõ gì                                         |
 | `apps/web/e2e/unsaved.spec.ts`, "typed text outlives Back without a connection"                                   | bỏ `stayOnBlockedBack`                                           | trang lỗi thay chỗ hộp                                                                        |
