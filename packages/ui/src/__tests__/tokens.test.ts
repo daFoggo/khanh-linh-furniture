@@ -42,6 +42,8 @@ const elsewhere =
 
 const ownerFoundItHeavy = new Map([
   ["--input", "--alpha(var(--color-zinc-500) / 80%)"],
+  ["--ring", "var(--primary)"],
+  ["--overlay", "--alpha(var(--color-black) / 10%)"],
 ])
 
 for (const screen of screens) {
@@ -62,10 +64,13 @@ for (const screen of screens) {
 
 const palette = new Map([...valuesAt(tailwind, ""), ...valuesAt(css, "")])
 
-function color(name: string): number[] {
+function color(name: string, back = "--card"): number[] {
   const value = palette.get(name) ?? ""
   const reference = /^var\((.+)\)$/.exec(value)?.[1]
-  if (reference) return color(reference)
+  if (reference) return color(reference, back)
+  const [, ink, percent] =
+    /^--alpha\(var\((.+)\) \/ (\d+)%\)$/.exec(value) ?? []
+  if (ink) return over(ink, Number(percent), back)
   if (value === "#fff") return [1, 1, 1]
   const [, l, c, h] = /^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)$/.exec(value) ?? []
   if (!l || !c || !h) throw new Error(`${name} is not a color: ${value}`)
@@ -109,14 +114,8 @@ function contrastOf(front: number[], back: number[]) {
   )
   return (high + 0.05) / (low + 0.05)
 }
-function contrast(front: string, back: string) {
-  const [, name, percent] =
-    /^--alpha\(var\((.+)\) \/ (\d+)%\)$/.exec(palette.get(front) ?? "") ?? []
-  return contrastOf(
-    name ? over(name, Number(percent), back) : color(front),
-    color(back)
-  )
-}
+const contrast = (front: string, back: string) =>
+  contrastOf(color(front, back), color(back))
 
 const tones = ["sky", "red", "amber", "green"].flatMap((name) =>
   [100, 200, 300].map((step) => `--color-${name}-${step}`)
@@ -129,14 +128,24 @@ const text: Record<string, string[]> = {
     "--popover",
     "--muted",
     "--accent",
+    "--canvas",
+    "--field",
+    "--field-hover",
     ...tones,
   ],
-  "--muted-foreground": ["--background", "--muted", "--accent"],
-  "--primary": ["--background", "--muted"],
+  "--muted-foreground": [
+    "--background",
+    "--muted",
+    "--accent",
+    "--canvas",
+    "--field",
+    "--field-hover",
+  ],
+  "--primary": ["--background", "--muted", "--canvas"],
   "--primary-foreground": ["--primary", "--primary-hover", "--primary-active"],
   "--secondary-foreground": ["--secondary"],
   "--accent-foreground": ["--accent"],
-  "--destructive": ["--background", "--muted"],
+  "--destructive": ["--background", "--muted", "--canvas"],
   "--inverse-foreground": ["--inverse", "--inverse-hover"],
   "--inverse-muted": ["--inverse"],
   "--sidebar-foreground": ["--sidebar"],
@@ -145,7 +154,15 @@ const text: Record<string, string[]> = {
 }
 const marks: Record<string, string[]> = {
   "--input": ["--background", "--card"],
-  "--ring": ["--background", "--muted", "--accent", ...tones],
+  "--ring": [
+    "--background",
+    "--muted",
+    "--accent",
+    "--canvas",
+    "--field",
+    "--field-hover",
+    ...tones,
+  ],
   "--success": ["--background"],
   "--like": ["--background", "--muted"],
   "--inverse-foreground": ["--inverse"],
@@ -163,6 +180,21 @@ for (const [pairs, least] of [
     expect(contrast(front, back)).toBeGreaterThanOrEqual(least)
   })
 }
+
+test.each(["--foreground", "--muted-foreground", "--destructive"])(
+  "%s stays readable in a wrong field, also under the mouse",
+  (front) => {
+    const tints = [...css.matchAll(/--destructive\) \/ (\d+)%/g)].map(
+      ([, percent]) => Number(percent)
+    )
+    expect(tints.length).toBeGreaterThan(1)
+    for (const percent of tints) {
+      expect(
+        contrastOf(color(front), over("--destructive", percent, "--card"))
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+)
 
 const classes = readdirSync(components).map((file) => ({
   file,

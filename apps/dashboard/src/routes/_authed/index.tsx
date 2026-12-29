@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import {
   ItemContent,
   ItemDescription,
@@ -25,25 +26,29 @@ function Overview() {
   return (
     <Page>
       <PageHeading title={m.home_hello({ name: user.name })} />
-      <ItemLinks>
-        <Work
-          link={<Link to="/faqs" />}
-          title={m.faqs_title()}
-          text={m.home_faqs()}
-        />
-        {user.role === "owner" && (
-          <Work
-            link={<Link to="/accounts" />}
-            title={m.accounts_title()}
-            text={m.home_accounts()}
-          />
-        )}
-        <Work
-          link={<Link to="/password" />}
-          title={m.password_title()}
-          text={m.home_password()}
-        />
-      </ItemLinks>
+      <Card>
+        <CardContent>
+          <ItemLinks>
+            <Work
+              link={<Link to="/faqs" />}
+              title={m.faqs_title()}
+              text={m.home_faqs()}
+            />
+            {user.role === "owner" && (
+              <Work
+                link={<Link to="/accounts" />}
+                title={m.accounts_title()}
+                text={m.home_accounts()}
+              />
+            )}
+            <Work
+              link={<Link to="/password" />}
+              title={m.password_title()}
+              text={m.home_password()}
+            />
+          </ItemLinks>
+        </CardContent>
+      </Card>
     </Page>
   )
 }

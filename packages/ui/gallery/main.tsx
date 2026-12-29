@@ -10,20 +10,22 @@ import { Foundations } from "./foundations"
 import { Overlays } from "./overlays"
 import { Products } from "./products"
 import { Site } from "./site"
+import { States } from "./states"
 
 function Gallery() {
   return (
-    <main className="mx-auto flex flex-col gap-sec px-pad py-top">
+    <div className="mx-auto flex flex-col gap-sec px-pad py-top">
       <h1 className="text-display">Trang mẫu</h1>
       <Foundations />
       <Buttons />
       <Fields />
+      <States />
       <Choices />
       <Products />
       <Site />
       <Overlays />
       <Dashboard />
-    </main>
+    </div>
   )
 }
 

@@ -87,7 +87,7 @@ export function DefaultError({
         )}
         {(status === 403 || isUnexpected) && (
           <ButtonLink
-            variant={status === 403 ? "default" : "outline"}
+            variant={status === 403 ? "default" : "secondary"}
             render={<Link to="/" />}
           >
             {texts.home}

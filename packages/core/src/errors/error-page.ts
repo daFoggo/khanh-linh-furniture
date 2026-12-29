@@ -38,24 +38,27 @@ a {
   box-sizing: border-box;
   min-height: 3rem;
   padding: 0.6875rem 1.4375rem;
-  border: 1px solid;
-  border-color: oklch(92% 0.004 286.32);
+  border: 1px solid transparent;
   border-radius: 1.5rem;
+  background: oklch(21% 0.006 285.885 / 7%);
   color: inherit;
   font-weight: 600;
   line-height: 1.5rem;
   text-decoration: none;
 }
-a:hover { background: oklch(21% 0.006 285.885 / 5%) }
+a:hover { background: oklch(21% 0.006 285.885 / 14%) }
 a:first-child {
-  border-color: transparent;
   background: oklch(48.8% 0.243 264.376);
   color: #fff;
 }
 a:first-child:hover {
   background: oklch(42.4% 0.199 265.638);
 }
-a:focus-visible { outline: 2px solid; outline-color: oklch(21% 0.006 285.885); outline-offset: 2px }
+a:focus-visible {
+  outline: 2px solid;
+  outline-color: oklch(48.8% 0.243 264.376);
+  outline-offset: 2px;
+}
 @media (prefers-contrast: more) {
   p { color: inherit }
   a { border-color: currentColor }

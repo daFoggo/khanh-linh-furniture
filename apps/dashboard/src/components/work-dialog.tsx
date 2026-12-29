@@ -1,3 +1,4 @@
+import { IconInfoCircle } from "@tabler/icons-react"
 import { useBlocker } from "@tanstack/react-router"
 import { isUnanswered } from "@workspace/core/form/failure-text"
 import { isLoadingForOther } from "@workspace/core/request/load-for-other"
@@ -36,10 +37,11 @@ export const UnsureContext = createContext(false)
 function EndedNotice() {
   return (
     <Alert>
+      <IconInfoCircle aria-hidden="true" />
       <AlertTitle>{m.ended_title()}</AlertTitle>
       <AlertDescription>{m.ended_text()}</AlertDescription>
       <div className="pt-1">
-        <ButtonLink variant="outline" href="/login" target="_blank">
+        <ButtonLink variant="secondary" href="/login" target="_blank">
           {m.ended_sign_in()}
         </ButtonLink>
       </div>
@@ -137,7 +139,7 @@ export function WorkDialogFooter({
 }) {
   return (
     <DialogFooter>
-      <DialogClose disabled={isBusy} render={<Button variant="outline" />}>
+      <DialogClose disabled={isBusy} render={<Button variant="secondary" />}>
         {closeLabel}
       </DialogClose>
       {children}

@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-xl border border-transparent px-3.5 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full gap-0.5 rounded-xl border border-transparent px-3.5 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-3 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 has-[>svg]:[&>:not(svg)]:col-start-2",
   {
     variants: {
       variant: {
-        default: "bg-muted text-foreground",
+        default: "bg-field text-foreground",
         destructive:
-          "bg-destructive/5 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
+          "bg-destructive/8 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
         /* A band across the whole window, above the header. On ink every text and link in it is light. */
         notice:
           "rounded-none surface-inverse px-pad py-2 text-center [--foreground:var(--inverse-foreground)] [--muted-foreground:var(--inverse-foreground)] selection:text-inverse",
@@ -54,11 +54,7 @@ function AlertRegion({
       data-slot="alert"
       aria-label={label}
       tabIndex={-1}
-      className={cn(
-        alertVariants(),
-        "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-        className
-      )}
+      className={cn(alertVariants(), className)}
       {...props}
     />
   )

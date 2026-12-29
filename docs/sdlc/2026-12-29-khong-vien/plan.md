@@ -14,18 +14,19 @@ Standards cho mọi task: `.claude/rules/features.md`, `docs/ui.md`, `docs/testi
 ## T2. Token, ô nhập, nút
 
 - `globals.css`: token của spec; `prefers-contrast: more` trả viền 1 px; màu bắt buộc: viền hệ thống. `tokens.test.ts` kiểm tương phản chữ trên `canvas`, `field`, `field-hover`, nền đỏ nhạt.
-- `input`, `textarea`, `native-select` (kèm `base-select`), `input-group`, `combobox`, `checkbox`, `switch`: bảng trạng thái. Lớp chung của ô nằm ở một chỗ (`inputClass`), không chép bốn lần. Trình duyệt điền sẵn: nền `field`.
+- `input`, `textarea`, `select` của shadcn (thay `native-select`), `input-group`, `combobox`, `checkbox`, `switch`: bảng trạng thái. Lớp chung của ô nằm ở một chỗ (`@utility field-box`), không chép bốn lần. Trình duyệt điền sẵn: nền `field`.
 - `button`, `button-group`, `toggle`, `toggle-group`, `badge`: đệm hai phần ba bên có biểu tượng; `outline` nhập vào `secondary` nếu không còn khác, sửa mọi nơi gọi.
 - Test: mỗi trạng thái của ô một bài đo nền, nét, và "không gì xê dịch"; nút đo đệm hai bên ở ba cỡ.
 
 ## T3. Hàng, bảng, menu, lớp nổi
 
-- `table`, `item`, `separator`, `card`, `alert`, `failure-alert`, `empty`, `avatar`, `status`, `swatch`, `page`, `sidebar`, `pagination`, `dropdown-menu`, `dialog`, `alert-dialog`, `sheet`, `toast`, `tooltip`.
-- `row-tint`: nền `field` góc 12 ở hai đầu hàng, chữ thẳng cột với tiêu đề. Biến thể nào của `item` không còn khác nhau hay không ai dùng thì bỏ.
+- `table`, `item`, `card` (`separator` bỏ: vẻ mới không có vạch), `alert`, `failure-alert`, `empty`, `avatar`, `status`, `swatch`, `page`, `sidebar`, `pagination`, `dropdown-menu`, `dialog`, `alert-dialog`, `sheet`, `toast`, `tooltip`.
+- Hàng: một lớp `::before` nền `field` góc 12, chữ thẳng cột với tiêu đề; `row-tint` bỏ. Biến thể nào của `item` không còn khác nhau hay không ai dùng thì bỏ.
 - Test: hàng không có vạch ở nghỉ, rê, focus, mở; mục menu dùng bàn phím có nét ≥ 3:1; độ sáng của lớp phủ.
 
 ## T4. Các màn
 
+- `T1` và `T2`, `T3` chung một commit: phép đo chỉ xanh khi mọi component đã đổi.
 - Dashboard: khung `canvas`, tên trang trên nền, nội dung trong `Card`; Tổng quan, Câu hỏi, Tài khoản, Mật khẩu, mọi hộp thoại. `web`: đăng nhập là thẻ trên `canvas`. `packages/core/src/errors/error-page.ts`.
 - `packages/core/src/form/components/`: `placeholder` bắt buộc ở ô chữ, ô nhiều dòng và ô mật khẩu; chữ gợi ý cho mọi form, không trùng nghĩa với dòng giúp.
 - e2e: đi qua mọi form, không ô nào trống trơn; các bộ đang có xanh.
@@ -38,5 +39,5 @@ Standards cho mọi task: `.claude/rules/features.md`, `docs/ui.md`, `docs/testi
 ## Rủi ro
 
 - `khung-khach` sửa cùng `globals.css`, `page.tsx`, `sheet.tsx`: ai vào sau thì rebase; không sửa phần đầu trang và chân trang ở đây.
-- `<tr>` không nhận `border-radius`: bo góc ở ô đầu và ô cuối.
+- `<tr>` không nhận `border-radius`: bo góc ở `::before` của hàng, đo cả ở WebKit.
 - Ô nằm trong lớp phủ hay thẻ mờ: nền trong suốt nhân lên; đo ở hộp thoại.

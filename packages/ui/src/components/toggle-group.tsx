@@ -1,9 +1,7 @@
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
-import { type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { toggleVariants } from "@workspace/ui/components/toggle"
+import { Toggle } from "@workspace/ui/components/toggle"
 
 function ToggleGroup({ className, ...props }: ToggleGroupPrimitive.Props) {
   return (
@@ -15,18 +13,8 @@ function ToggleGroup({ className, ...props }: ToggleGroupPrimitive.Props) {
   )
 }
 
-function ToggleGroupItem({
-  className,
-  variant,
-  ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
-  return (
-    <TogglePrimitive
-      data-slot="toggle-group-item"
-      className={cn(toggleVariants({ variant, className }))}
-      {...props}
-    />
-  )
+function ToggleGroupItem(props: React.ComponentProps<typeof Toggle>) {
+  return <Toggle data-slot="toggle-group-item" {...props} />
 }
 
 export { ToggleGroup, ToggleGroupItem }

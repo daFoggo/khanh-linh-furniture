@@ -13,7 +13,7 @@ function Page({
       data-slot="page"
       data-size={size}
       className={cn(
-        "group/page mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 outline-none data-[size=md]:my-auto data-[size=md]:max-w-md data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:gap-8 md:p-10",
+        "group/page mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 outline-none data-[size=md]:my-auto data-[size=md]:max-w-md data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:p-8",
         className
       )}
       {...props}
@@ -134,7 +134,7 @@ function SkipLink({
         if (!event.defaultPrevented) jumpWithoutHistory(event)
       }}
       className={cn(
-        "sr-only rounded-lg bg-popover text-sm font-medium text-popover-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
+        "sr-only rounded-xl bg-popover text-sm font-medium text-popover-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
         className
       )}
       {...props}

@@ -1,8 +1,9 @@
-import { IconDots, IconPlus } from "@tabler/icons-react"
+import { IconDots, IconMessageQuestion, IconPlus } from "@tabler/icons-react"
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,7 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
 import { Page } from "@workspace/ui/components/page"
@@ -70,42 +72,51 @@ export function FaqsPage() {
         {moved &&
           m.faqs_moved({ question: moved.question, place: movedTo + 1 })}
       </SpokenStatus>
-      {faqs.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{m.faqs_empty()}</EmptyTitle>
-            <EmptyDescription>{m.faqs_empty_text()}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <Table aria-label={m.faqs_title()}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{m.faqs_question()}</TableHead>
-              <TableHead className="max-md:hidden">{m.faqs_status()}</TableHead>
-              <TableHead>
-                <VisuallyHidden>{m.faqs_edit()}</VisuallyHidden>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {faqs.map((faq, place) => (
-              <FaqRow
-                key={faq.id}
-                faq={faq}
-                isFirst={place === 0}
-                isLast={place === faqs.length - 1}
-                onAction={(action) => {
-                  setWork({ action, faq })
-                }}
-                onMove={(direction) => {
-                  move.mutate({ id: faq.id, direction })
-                }}
-              />
-            ))}
-          </TableBody>
-        </Table>
-      )}
+      <Card>
+        <CardContent>
+          {faqs.length === 0 ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <IconMessageQuestion aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyTitle>{m.faqs_empty()}</EmptyTitle>
+                <EmptyDescription>{m.faqs_empty_text()}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <Table aria-label={m.faqs_title()}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{m.faqs_question()}</TableHead>
+                  <TableHead className="max-md:hidden">
+                    {m.faqs_status()}
+                  </TableHead>
+                  <TableHead>
+                    <VisuallyHidden>{m.faqs_edit()}</VisuallyHidden>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {faqs.map((faq, place) => (
+                  <FaqRow
+                    key={faq.id}
+                    faq={faq}
+                    isFirst={place === 0}
+                    isLast={place === faqs.length - 1}
+                    onAction={(action) => {
+                      setWork({ action, faq })
+                    }}
+                    onMove={(direction) => {
+                      move.mutate({ id: faq.id, direction })
+                    }}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
       <FaqWork
         work={work}
         onClose={() => {

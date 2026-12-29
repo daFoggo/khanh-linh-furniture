@@ -144,7 +144,7 @@ export function Foundations() {
               key={name}
               className={cn(
                 look,
-                "flex min-h-24 items-end rounded-tile border p-4 font-semibold wrap-anywhere"
+                "flex min-h-24 items-end rounded-tile p-4 font-semibold wrap-anywhere"
               )}
             >
               {name}

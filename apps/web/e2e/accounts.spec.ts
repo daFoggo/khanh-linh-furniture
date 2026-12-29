@@ -122,7 +122,8 @@ test("a person who is no longer an owner loses the page and the menu", async ({
   await openAs(page, name, "/dashboard/accounts")
   const owner = await openOwner(browser)
   const dialog = await act(owner, name, "Sửa")
-  await dialog.getByLabel("Vai trò").selectOption("Nhân viên")
+  await dialog.getByLabel("Vai trò").click()
+  await owner.getByRole("option", { name: "Nhân viên" }).click()
   await dialog.getByRole("button", { name: "Lưu" }).click()
   await expect(row(owner, name)).toContainText("Nhân viên")
 

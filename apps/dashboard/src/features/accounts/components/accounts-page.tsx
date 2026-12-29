@@ -4,6 +4,7 @@ import { useHydrated } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,32 +58,38 @@ export function AccountsPage({ ownId }: { ownId: number }) {
           {m.accounts_add()}
         </Button>
       </PageHeading>
-      <Table aria-label={m.accounts_title()}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{m.accounts_name()}</TableHead>
-            <TableHead className="max-md:hidden">{m.accounts_role()}</TableHead>
-            <TableHead className="max-md:hidden">
-              {m.accounts_status()}
-            </TableHead>
-            <TableHead>
-              <VisuallyHidden>{m.accounts_edit()}</VisuallyHidden>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {accounts.map((account) => (
-            <AccountRow
-              key={account.id}
-              account={account}
-              isOwn={account.id === ownId}
-              onAction={(action) => {
-                setWork({ action, account })
-              }}
-            />
-          ))}
-        </TableBody>
-      </Table>
+      <Card>
+        <CardContent>
+          <Table aria-label={m.accounts_title()}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{m.accounts_name()}</TableHead>
+                <TableHead className="max-md:hidden">
+                  {m.accounts_role()}
+                </TableHead>
+                <TableHead className="max-md:hidden">
+                  {m.accounts_status()}
+                </TableHead>
+                <TableHead>
+                  <VisuallyHidden>{m.accounts_edit()}</VisuallyHidden>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {accounts.map((account) => (
+                <AccountRow
+                  key={account.id}
+                  account={account}
+                  isOwn={account.id === ownId}
+                  onAction={(action) => {
+                    setWork({ action, account })
+                  }}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
       <AccountWork
         work={work}
         ownId={ownId}

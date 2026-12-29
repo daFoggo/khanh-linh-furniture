@@ -101,6 +101,7 @@ function FaqForm({
                 {(field) => (
                   <field.TextField
                     label={m.faqs_question()}
+                    placeholder={m.faqs_question_example()}
                     autoComplete="off"
                   />
                 )}
@@ -109,6 +110,7 @@ function FaqForm({
                 {(field) => (
                   <field.TextareaField
                     label={m.faqs_answer()}
+                    placeholder={m.faqs_answer_example()}
                     hint={m.faqs_answer_hint({ marks: markList() })}
                   />
                 )}

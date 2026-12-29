@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { checkElements } from "./helpers/elements"
+import { newFaq } from "./helpers/faqs"
 import { holdRequests, holdScripts } from "./helpers/hold-requests"
 import { newPerson } from "./helpers/people"
 import { recordProblems } from "./helpers/problems"
@@ -10,6 +12,57 @@ async function fillChange(page: Page, current: string, next: string) {
   await page.getByLabel("Mật khẩu hiện tại").fill(current)
   await page.getByLabel("Mật khẩu mới").fill(next)
 }
+
+const blankFields = (page: Page) =>
+  checkElements(
+    page.locator(
+      "form :is(input:not([aria-hidden=true]), textarea, [data-slot=select-trigger])"
+    ),
+    "fields of a form",
+    (fields) =>
+      fields
+        .filter(
+          (field) =>
+            !field.textContent.trim() &&
+            !(
+              (field instanceof HTMLInputElement ||
+                field instanceof HTMLTextAreaElement) &&
+              (field.value || field.placeholder)
+            )
+        )
+        .map((field) => field.outerHTML)
+  )
+
+test("no field is ever blank: something inside says that it is one", async ({
+  page,
+}) => {
+  const [name, question] = [await newPerson(), await newFaq()]
+  await page.goto("/login")
+  expect(await blankFields(page)).toEqual([])
+  await openAs(page, "chu", "/dashboard/password")
+  await expect(page.getByLabel("Mật khẩu mới")).toBeVisible()
+  expect(await blankFields(page)).toEqual([])
+  for (const [path, opener, item] of [
+    ["accounts", "Thêm người", ""],
+    ["accounts", `Việc với ${name}`, "Sửa"],
+    ["accounts", `Việc với ${name}`, "Đặt lại mật khẩu"],
+    ["faqs", "Thêm câu hỏi", ""],
+    ["faqs", `Việc với “${question}”`, "Sửa"],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one tab opens one form after the other
+    await page.goto(`/dashboard/${path}`)
+    // oxlint-disable-next-line no-await-in-loop -- one tab opens one form after the other
+    await page.getByRole("button", { name: opener }).click()
+    if (item) {
+      // oxlint-disable-next-line no-await-in-loop -- one tab opens one form after the other
+      await page.getByRole("menuitem", { name: item, exact: true }).click()
+    }
+    // oxlint-disable-next-line no-await-in-loop -- one tab opens one form after the other
+    await expect(page.getByRole("dialog")).toBeVisible()
+    // oxlint-disable-next-line no-await-in-loop -- one tab opens one form after the other
+    expect.soft(await blankFields(page), `${opener} ${item}`).toEqual([])
+  }
+})
 
 test("/dashboard/password explains a wrong value and follows the correction", async ({
   page,
