@@ -509,7 +509,6 @@ describe("a cited doc in a spec", () => {
       "cho biết",
       "cũng nói",
       "đã ghi",
-      "chỉ liệt kê",
       "Nói",
     ]) {
       expect(check(`\`docs/ui.md\` ${verb} rằng nút màu đỏ.`, ui)).toContain(
@@ -519,8 +518,20 @@ describe("a cited doc in a spec", () => {
         check(`\`docs/ui.md\` ${verb} "Nút chính màu xanh."`, ui)
       ).toBeUndefined()
     }
+    expect(
+      check("Lệnh trong `docs/ui.md` chỉ liệt kê phần chưa xem.", ui)
+    ).toBeUndefined()
     for (const other of ["không nói gì", "đổi theo", "kểu cũ", "nóir"])
       expect(check(`\`docs/ui.md\` ${other}.`, ui)).toBeUndefined()
+  })
+
+  test("reads a path that is written as a link", () => {
+    const ui = { "docs/ui.md": "Nút chính màu xanh." }
+    for (const verb of ["nói", "says"]) {
+      const cited = `[\`docs/ui.md\`](../../ui.md) ${verb}`
+      expect(check(`${cited} nút đỏ.`, ui)).toContain("docs/ui.md")
+      expect(check(`${cited} "Nút chính màu xanh."`, ui)).toBeUndefined()
+    }
   })
 
   test("ignores markdown marks and whitespace differences on both sides", () => {

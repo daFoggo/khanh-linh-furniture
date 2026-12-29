@@ -48,4 +48,4 @@ Spec: [spec.md](spec.md). Record: none
 ## Review focus
 
 - Câu nào còn trỏ tới thứ chưa mang về.
-- Giới hạn ngang 30 px có che một lỗi thật không.
+- Giới hạn ngang 16 px có che một lỗi thật không.

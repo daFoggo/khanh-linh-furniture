@@ -11,7 +11,7 @@ declare global {
 }
 
 const DOWN_LIMIT_PX = 4
-const SIDE_LIMIT_PX = 30
+const SIDE_LIMIT_PX = 16
 
 const rememberPlaces = async () => {
   for (let frames = 0; frames < 2;) {
