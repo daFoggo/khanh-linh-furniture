@@ -123,6 +123,13 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
 
 - Để lại từ audit của 3b: mục đang mở của `ShapeNav` có nhãn nền mực chữ trắng, vì riêng hình thì khó biết mục nào đang chọn; mục "Tất cả" khi rê và khi chọn có hình màu mực, số màu trắng.
 
+- Đổi khi làm, ngày 29/12/2026:
+  - không có `Section surface="muted"`, và `ShapeNav` đứng trên nền trắng: chủ dự án chê khay xám
+  - `ShapeNav` mặc định là một hàng cuộn, mở ra đã thấy mục đang chọn; `size="lg"` xuống hàng, để chọn lần đầu. `ShapeNavFigure` có thêm `variant="clip"` cho ảnh phòng
+  - `SiteFooterGroup` nhận `label`
+  - `stopMotion` chuyển từ `gallery/gallery.spec.ts` sang `gallery/measure.ts` để hai tệp test dùng chung
+- Để lại cho chặng 3: app đặt `scroll-pt-head` lên `<html>`; không có loại nào thì app không vẽ `NavPanel`; menu điện thoại của prototype là `Sheet side="left"` do app ghép, còn bảng Sản phẩm mở được ở mọi cỡ màn khi tắt JavaScript.
+
 ### 7b. Ô nhập và dashboard
 
 > Đổi ngày 29/12/2026: vẻ ngoài của mọi tệp dưới đây, việc xóa `frame.tsx`, email gãy chữ ở 390px và việc viết lại `design-system.md` làm ở [giao diện sạch](../2026-12-29-giao-dien-sach/plan.md). Phần này còn vùng bấm 44px của menu và thanh bên, vùng báo của `SubmitButton`, các biến thể `search`, `thumb`, `shape`, và `gallery.test.ts`, và chạy sau thay đổi đó.

@@ -115,16 +115,27 @@ function jumpWithoutHistory(event: React.MouseEvent<HTMLAnchorElement>) {
   target.focus({ preventScroll: true })
 }
 
-function SkipLink({ className, children }: React.ComponentProps<"a">) {
+/* `href` names an element with that id and `tabIndex={-1}`, so that it can take the focus. */
+function SkipLink({
+  className,
+  children,
+  href = "#content",
+  onClick,
+  ...props
+}: React.ComponentProps<"a">) {
   return (
     <a
       data-slot="skip-link"
-      href="#content"
-      onClick={jumpWithoutHistory}
+      href={href}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) jumpWithoutHistory(event)
+      }}
       className={cn(
-        "sr-only rounded-lg bg-popover text-sm font-medium text-popover-foreground ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
+        "sr-only rounded-lg bg-popover text-sm font-medium text-popover-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2",
         className
       )}
+      {...props}
     >
       {children}
     </a>
