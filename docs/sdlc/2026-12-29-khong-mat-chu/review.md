@@ -2,6 +2,24 @@
 
 Status: open. Base: `692dd68`. Nhiều nhất ba vòng.
 
+## Proof
+
+Chạy trên `0672a14`: bản dựng thật, Postgres thật. `pnpm check`, `pnpm knip` và mọi test đơn vị qua. E2e của `unsaved`, `faqs`, `accounts`, `dashboard`, `auth`, `password`, `forms` trong Chromium và `unsaved` trong WebKit: 127 bài qua. `unsaved` trong WebKit thêm tám lượt: 112 trên 112. Chưa chạy trọn bộ e2e; CI chạy.
+
+| Yêu cầu | Kết quả | Bằng chứng                                                                                                                                                                    |
+| ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | PASS    | `apps/web/e2e/unsaved.spec.ts`: "Back asks…" ở 390 và 1280 px, "Forward asks too", "Back does nothing while a save is on its way"                                             |
+| 2       | PASS    | `apps/web/e2e/unsaved.spec.ts`: "the browser asks before typed text goes with the page", cho tải lại và đóng tab; Back ra khỏi app chưa có test riêng                         |
+| 3       | PASS    | `apps/web/e2e/unsaved.spec.ts`: bốn test về phiên hết; ảnh màn `het-phien-1280.png`, `het-phien-390.png`                                                                      |
+| 4       | PASS    | `apps/web/e2e/unsaved.spec.ts`: hai test "after another person signed in…"                                                                                                    |
+| 5       | PASS    | `faq-errors.test.tsx`, `account-forms.test.tsx`, từng dòng của bảng; `apps/web/e2e/unsaved.spec.ts`: "a save without an answer…"                                              |
+| 6       | PASS    | `apps/web/e2e/unsaved.spec.ts`: "a save without an answer…", "an account without an answer…"; ảnh màn `hoi-bo-sau-khong-tra-loi-1280.png`, `hoi-bo-sau-khong-tra-loi-390.png` |
+| 7       | PASS    | `packages/db/src/__tests__/users.test.ts`, "the list follows the Vietnamese alphabet"                                                                                         |
+
+## Lỗi thấy trên đường, không sửa ở đây
+
+Trong WebKit, rời một trang khi nó chưa khởi động xong thì trang sau có thể không chạy: nút khóa mãi, log ghi `t.t=new Map`. `$_TSR.h()` của trang mới đã bị gọi trước khi mã của trang mới chạy; nhiều khả năng do trang cũ gọi. Lỗi có ở trang đăng nhập, không liên quan tới thay đổi này. Lặp lại được trong khoảng 4 trên 10 lần: mở `/login`, rồi gọi ngay `location.assign("/login")`. Nguồn: `hydrateStart` của `@tanstack/react-start-client` 1.168.48.
+
 ## Broken once
 
 Mỗi dòng: phá một mảnh của mã, chạy test, thấy đỏ, rồi trả lại. Cả các test này cũng đã xanh trên mã đúng.
