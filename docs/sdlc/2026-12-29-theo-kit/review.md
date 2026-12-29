@@ -1,6 +1,6 @@
 # Mang bản sửa của kit về: review
 
-Status: open. Base: `54a4e24`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa.
+Status: open. Base: `5060c63`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa.
 
 ## Findings
 
@@ -8,7 +8,7 @@ Chưa có vòng nào.
 
 ## Proof
 
-Chạy trên `4caae89`: `pnpm check`, `pnpm knip`, `pnpm test` đều trả 0. E2e chỉ chạy các tệp bị đụng, `E2E_PORT=5373`, hai worker: `connection`, `log`, `leave-early`, `dashboard`, `layout` 72 trên 72; sau đó `log` thêm một bước, 5 trên 5. Trọn bộ e2e: NOT RUN ở máy này, CI chạy.
+Chạy trên `016d8c1`: `pnpm check`, `pnpm knip`, `pnpm test` đều trả 0. E2e chỉ chạy các tệp bị đụng, `E2E_PORT=5373`, hai worker: `connection`, `log`, `leave-early`, `dashboard`, `layout` 72 trên 72. Trọn bộ e2e: NOT RUN ở máy này, CI chạy.
 
 | Yêu cầu | Kết quả | Bằng chứng                                                                                                                                    |
 | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
