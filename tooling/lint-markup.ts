@@ -136,7 +136,61 @@ export const layoutOnly = defineRule({
   }),
 })
 
+const nameOf = (node: ESTree.Node) =>
+  node.type === "Property" && node.key.type === "Identifier"
+    ? node.key.name
+    : undefined
+
+export const confirmAfterAnswer = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      early:
+        "onSubmit also runs after onSubmitAsync met a failure that names no field, so this can confirm a save that failed. Confirm it in onSubmitAsync, after the awaited save, or in the onSuccess of the mutation.",
+    },
+  },
+  create: ({ report }) => ({
+    CallExpression(node) {
+      const { callee, arguments: given } = node
+      const [options] = given
+      const isFinish = callee.type === "Identifier" && callee.name === "finish"
+      const isSuccessToast =
+        callee.type === "MemberExpression" &&
+        callee.object.type === "Identifier" &&
+        callee.object.name === "toast" &&
+        options?.type === "ObjectExpression" &&
+        options.properties.some(
+          (item) =>
+            nameOf(item) === "type" &&
+            item.type === "Property" &&
+            item.value.type === "Literal" &&
+            item.value.value === "success"
+        )
+      if (!isFinish && !isSuccessToast) return
+      let part: ESTree.Node | null = node
+      while (part && nameOf(part) !== "onSubmit") {
+        if (nameOf(part) === "onSuccess") return
+        part = part.parent
+      }
+      const form = part?.parent
+      if (form?.type !== "ObjectExpression") return
+      const sendsBefore = form.properties.some(
+        (item) =>
+          item.type === "Property" &&
+          nameOf(item) === "validators" &&
+          item.value.type === "ObjectExpression" &&
+          item.value.properties.some((rule) => nameOf(rule) === "onSubmitAsync")
+      )
+      if (sendsBefore) report({ node, messageId: "early" })
+    },
+  }),
+})
+
 export default definePlugin({
   meta: { name: "markup" },
-  rules: { "components-only": componentsOnly, "layout-only": layoutOnly },
+  rules: {
+    "components-only": componentsOnly,
+    "layout-only": layoutOnly,
+    "confirm-after-answer": confirmAfterAnswer,
+  },
 })

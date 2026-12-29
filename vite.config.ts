@@ -134,6 +134,7 @@ export default defineConfig({
         rules: {
           "markup/components-only": "error",
           "markup/layout-only": "error",
+          "markup/confirm-after-answer": "error",
         },
       },
       {
@@ -199,6 +200,10 @@ export default defineConfig({
           ],
           ...importRules("route"),
         },
+      },
+      {
+        files: ["apps/*/src/router.tsx"],
+        rules: importRules("route"),
       },
       {
         files: ["apps/*/src/routes/**/*.ts"],
