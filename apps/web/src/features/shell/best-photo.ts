@@ -15,8 +15,12 @@ export function pickBestPhoto(best: BestSeller[], kinds: ShownKind[]) {
   const others = cutOut.filter(
     ({ category }) => category.slug !== kinds[0]?.slug
   )
-  const unseen = others.find(
-    (item) => !kinds.some(({ photo }) => photo?.id === item.photo?.id)
-  )
-  return (unseen ?? others[0] ?? cutOut[0])?.photo
+  const isUnseen = (item: BestSeller) =>
+    !kinds.some(({ photo }) => photo?.id === item.photo?.id)
+  return (
+    others.find(isUnseen) ??
+    cutOut.find(isUnseen) ??
+    others[0] ??
+    cutOut[0]
+  )?.photo
 }

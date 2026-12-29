@@ -1,6 +1,6 @@
 # Chặng 3, phần C, khung, lỗi, máy tìm kiếm: review
 
-Status: open. Base: `6f33404` (trước đó: `5121eb6`, `5060c63`). Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
+Status: closed. Base: `6f33404` (trước đó: `5121eb6`, `5060c63`). Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
 
 Look chosen: existing pattern, prototype
 
@@ -89,6 +89,14 @@ Snapshot: `75399ec`. Verdict: ship. Counts: must=0 should=0 minor=1. Năm nhóm 
 Sửa thêm cho dáng mới: nút "Sản phẩm" đậm lên khi đang mở `/danh-muc` nên rộng thêm 0,67 px và đẩy các liên kết bên cạnh. Nút nay giữ sẵn chỗ cho chữ đậm như các liên kết (`packages/ui/src/components/nav-panel.tsx`).
 
 Không còn nơi nào dùng `outline`, `ButtonGroup joined`, `EntryPage`, `native-select`, `separator`. Dùng phép đo của trang mẫu trên trang thật (test tạm, không giữ lại): `/`, `/danh-muc`, 404, đăng nhập, 503 ở 1440 và 390 px, menu đóng và mở, đều không có nét kẻ hay bóng.
+
+## Vòng 3, phần sửa cuối
+
+Snapshot: `e72884b`, mã của `567673e`. Verdict: ship. Counts: must=0 should=0 minor=1. Đầu trang không còn xê dịch khi "Sản phẩm" đậm lên: đã xử lý.
+
+- Minor, `best-photo.ts`: khi hàng bán chạy chỉ có loại đứng đầu, ảnh vẫn lặp dù loại ấy còn ảnh chưa dùng. fixed đúng cách người soát nêu: tìm ảnh chưa dùng ở loại khác, rồi ở mọi loại, rồi mới lặp. Test thêm hai ca, đỏ trước. Hết ba vòng nên phần này không soát lại; nó chỉ chọn ảnh, sai thì một ảnh hiện hai lần.
+
+Ruling: S6 chỉ kiểm được với trang đã có — D, E, F thêm trang của mình vào sitemap cùng lúc, và test "every address in the sitemap opens" bắt địa chỉ hỏng — sai thì test đỏ ở nhánh ấy.
 
 ## Proof
 

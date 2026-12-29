@@ -25,6 +25,8 @@ test("a photo that a kind already shows is taken last", () => {
   const kinds = [{ slug: "sofa", photo: sofa.photo }, shown]
   expect(pickBestPhoto([sofa, chair, table], kinds)?.id).toBe("e")
   expect(pickBestPhoto([sofa, chair], kinds)?.id).toBe("c")
+  expect(pickBestPhoto([sofa, otherSofa], kinds)?.id).toBe("b")
+  expect(pickBestPhoto([sofa, chair, otherSofa], kinds)?.id).toBe("b")
 })
 
 test("with one kind among the best sellers it is the first of them", () => {
