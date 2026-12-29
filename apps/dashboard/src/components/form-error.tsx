@@ -1,3 +1,4 @@
+import { isRedirect } from "@tanstack/react-router"
 import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import { failureText } from "@workspace/core/form/failure-text"
 
@@ -24,6 +25,7 @@ export function FormError({
   fallback: string
   unanswered?: string
 }) {
+  if (isRedirect(error)) return null
   return (
     <FailureAlert>{writeErrorText(error, fallback, unanswered)}</FailureAlert>
   )
