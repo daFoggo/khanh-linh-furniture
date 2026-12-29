@@ -1,0 +1,127 @@
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Shape } from "@workspace/ui/components/shape"
+import { tones, type Tone } from "@workspace/ui/lib/tone"
+import { cn } from "@workspace/ui/lib/utils"
+
+const shapeNavVariants = cva("group/shape-nav", {
+  variants: {
+    size: {
+      /* why: on a phone three items and a half show, so that it is seen to scroll. From md on the first shape stands at the margin, not its wider link */
+      default:
+        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad *:basis-[min(calc((100%+var(--pad))/3.5-var(--spacing)),--spacing(28))] md:pl-[calc(var(--pad)-4*var(--spacing))]",
+      lg: "grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-x-1 gap-y-4 md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2",
+    },
+  },
+  defaultVariants: { size: "default" },
+})
+
+const showChosen = (list: HTMLElement | null) => {
+  const chosen = list?.querySelector("[aria-current]")?.closest("li")
+  if (list && chosen)
+    list.scrollLeft =
+      chosen.offsetLeft -
+      list.offsetLeft -
+      (list.clientWidth - chosen.clientWidth) / 2
+}
+
+/* Kinds or rooms to choose from. `default` is one row that scrolls, to go from one to the next; `lg` breaks into rows, to choose the first. Pass its name as `aria-label`. Without any link nothing shows. */
+function ShapeNav({
+  className,
+  size = "default",
+  children,
+  ...props
+}: React.ComponentProps<"nav"> & VariantProps<typeof shapeNavVariants>) {
+  return (
+    <nav
+      data-slot="shape-nav"
+      data-size={size}
+      className={cn("group/shape-nav min-w-0 not-has-[li]:hidden", className)}
+      {...props}
+    >
+      <ul
+        // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari does not call a list without markers a list, https://bugs.webkit.org/show_bug.cgi?id=170179
+        role="list"
+        ref={showChosen}
+        className={shapeNavVariants({ size })}
+      >
+        {children}
+      </ul>
+    </nav>
+  )
+}
+
+/* `aria-current` marks the one that is open. */
+function ShapeNavLink({
+  className,
+  tone,
+  render,
+  ...props
+}: useRender.ComponentProps<"a"> & { tone?: Tone }) {
+  const link = useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
+      {
+        /* why: a row that scrolls cuts off a ring around the link, so the ring is inside */
+        className: cn(
+          "flex h-full flex-col items-center gap-1.5 rounded-tile px-1 py-2 text-center focus-visible:-outline-offset-2",
+          tone && tones[tone],
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: { slot: "shape-nav-link", tone: tone ?? "none" },
+  })
+  return <li className="min-w-min shrink-0">{link}</li>
+}
+
+/* A photo of a product or a word stands on the shape; with `variant="clip"` a photo of a room is cut by it. A word on a shape without a tone turns the shape to ink when chosen. */
+function ShapeNavFigure({
+  className,
+  shape,
+  active,
+  variant = "backdrop",
+  children,
+  ...props
+}: React.ComponentProps<"span"> &
+  Pick<React.ComponentProps<typeof Shape>, "shape" | "active" | "variant">) {
+  return (
+    <span
+      data-slot="shape-nav-figure"
+      className={cn(
+        "[container-type:size] relative isolate grid size-16 shrink-0 place-items-center text-[length:--spacing(6)] leading-none font-bold tabular-nums transition-colors duration-200 [--cutout-height:72cqh] in-data-[tone=none]:not-has-[img]:[--tone-3:var(--inverse)] md:size-20 md:text-[length:--spacing(7)] group-data-[size=lg]/shape-nav:md:size-24 in-data-[tone=none]:not-has-[img]:engaged:text-inverse-foreground",
+        className
+      )}
+      {...props}
+    >
+      {variant === "clip" ? (
+        <Shape variant="clip" shape={shape} active={active}>
+          {children}
+        </Shape>
+      ) : (
+        <>
+          <Shape shape={shape} active={active} />
+          {children}
+        </>
+      )}
+    </span>
+  )
+}
+
+function ShapeNavLabel({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="shape-nav-label"
+      className={cn(
+        "rounded-control px-2 py-1 text-sm leading-snug font-semibold in-chosen:bg-inverse in-chosen:text-inverse-foreground md:px-3 md:text-base forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { ShapeNav, ShapeNavLink, ShapeNavFigure, ShapeNavLabel }

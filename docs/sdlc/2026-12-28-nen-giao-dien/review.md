@@ -61,6 +61,7 @@ Giữ cách không tải trước: chữ đọc được sớm hơn, và lúc đ
 | `packages/ui/gallery/products.spec.ts`, sau R1 của phần 4                                           | chạy trước khi sửa `price.tsx`; rồi đổi `after:absolute` của ảnh thành `after:static`                                                                                                                                                                                                                                        | dòng của giá cao 1,5 và 1,56 lần cỡ chữ thay vì 1,375; "a photo that does not load leaves a plain tile"                                                                                                                                                                                                         |
 | `packages/ui/gallery/measure.ts`, `openAt`                                                          | đổi cỡ màn sau khi trang đã mở, như cũ                                                                                                                                                                                                                                                                                       | khoảng 1 trong 110 lượt trên WebKit khi máy tải nặng, trang rộng 335px                                                                                                                                                                                                                                          |
 | `packages/ui/src/__tests__/gallery.test.ts`                                                         | chạy với README và hai tệp test của `81a52c8`                                                                                                                                                                                                                                                                                | sáu ảnh không có nguồn; hai tệp test gọi `setViewportSize`                                                                                                                                                                                                                                                      |
+| `packages/ui/gallery/site.spec.ts`                                                                  | chạy trên mục mẫu còn trống; rồi 41 lần hỏng riêng từng chỗ, liệt kê ở [phần 7a](#phần-7a-29122026)                                                                                                                                                                                                                          | 33 test đỏ; rồi mỗi lần đúng test của chỗ đó                                                                                                                                                                                                                                                                    |
 
 ## R1
 
@@ -145,6 +146,7 @@ Look chosen: `prototype/design/mau.html`, giao diện chủ dự án đã duyệ
 | `packages/ui/gallery/buttons.tsx`, hàng "Liên kết lọc", "Chấm màu", "Trên nền mực", cạnh `mau.html#c-chon-mau` và `#c-nut-nho` | người dựng trang, để xem lựa chọn bằng liên kết | thường, rê, focus, nhấn, đang chọn, khóa | 1440, 820, 390, 320px; chuột và cảm ứng; forced colors sáng và tối | vùng bấm của chấm 44px; chấm 24px; vòng focus trên nền mực trắng |
 | `packages/ui/gallery/foundations.tsx`, mục "Hình", cạnh `mau.html#hinh` và `#c-hinh-loai` | người dựng trang, để xem hình cắt | thường, rê, focus, nhấn, đang chọn, không có tông | 1440, 820, 390, 320px; tắt chuyển động; forced colors | hình khi chọn lớn 1,1, khi nhấn 0,95; viền forced colors 2px |
 | `packages/ui/gallery/products.tsx`, cạnh `mau.html#c-the`, `#c-the-kieu` và `#c-gia` | người dựng trang, để xem thẻ món và giá | thường, rê, focus, đã lưu, nút khóa, tạm hết, đang giảm, tên dài, ảnh hỏng | 1440, 820, 390, 320px; chuột và cảm ứng; chữ 200%; forced colors tối | 4, 2, 1 cột; ô cùng hàng cao bằng nhau; vùng bấm từ 44px; ảnh lệch tỉ lệ dưới 1% |
+| `packages/ui/gallery/site.tsx`, cạnh `index.html`, `danh-muc.html`, `mau.html#c-dau-trang` và `#c-hinh-loai` | người dựng trang, để xem khung của trang khách | bảng đóng và mở, trang và loại đang mở, rê, focus, hỏi đáp đóng và mở, 0 và 1 loại, tên shop dài, tên loại dài, địa chỉ dài, tắt JavaScript | 1440, 820, 390, 320px, và màn thấp 340px; chuột và cảm ứng; chữ 200%; forced colors; giảm chuyển động | bảng cách nút không quá 24px, cách mép 16 và 40px; vùng bấm từ 44px; hàng hình luôn lộ 20 đến 80% món kế |
 
 Khác prototype, có lý do:
 
@@ -258,3 +260,38 @@ Status: closed 2026-12-29, hai trong ba lượt. Base: `dc69bf2`. Snapshot: `836
 ### R2 của phần 4
 
 Hẹp, tính từ `abbabeb` sau khi rebase lên `6b01685`. Bốn điểm trên đều đã sửa đúng, không có lỗi mới. Counts: must=0 should=0 minor=0. Kết luận: ship.
+
+## Phần 7a, 29/12/2026
+
+Status: open. Base: `fb6fdab`.
+
+Look chosen: existing pattern, prototype.
+
+### Thứ có sẵn đã xem của phần 7a
+
+| Đã xem                                                             | Dùng hay bỏ        | Vì sao, nguồn                                                                                                                                                                  |
+| ------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NavigationMenu` của Base UI, và của shadcn dựng trên đó           | bỏ                 | cần JavaScript mới mở; bảng phải mở được khi tắt JavaScript. [Tài liệu](https://base-ui.com/react/components/navigation-menu)                                                  |
+| `popover` và `popoverTarget` của trình duyệt                       | dùng               | mở, Esc, bấm ra ngoài và trả focus mà không cần mã. [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)                                                |
+| CSS anchor positioning                                             | dùng, có đường lui | bảng theo nút, cả khi header xuống hàng. Trình duyệt chưa có thì bảng treo dưới header. [Tài liệu](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning) |
+| `Accordion` của Base UI                                            | bỏ                 | cần JavaScript mới mở; `<details>` đủ, kể cả chỉ mở một câu bằng `name`. [Tài liệu](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details)              |
+| `Shape`, `tones`, `surface-inverse`, `Button`, `useRender` đang có | dùng               | từ phần 3 và 3b                                                                                                                                                                |
+| `Alert`, `SkipLink` đang có                                        | dùng, sửa tại chỗ  | thêm `notice`; nhận `href` và props                                                                                                                                            |
+
+### Khác prototype, có lý do, ở phần 7a
+
+- Hàng loại đứng trên nền trắng, không trong khay xám; không có khối xám: chủ dự án chê khay xám.
+- Chưa có chấm vàng trong tên shop và số điện thoại cỡ lớn ở chân trang: chấm là dấu hiệu của shop, app đưa vào `SiteBrand` được; số điện thoại là một liên kết như các liên kết khác.
+- Loại đang mở có nhãn nền mực: riêng hình thì khó biết, ghi ở audit của 3b.
+
+### Hỏng thử của phần 7a
+
+Chromium, mỗi dòng một lần sửa hỏng rồi trả lại; bản tốt không đỏ test nào.
+
+- Bảng Sản phẩm: bỏ `popoverTarget`; `popover="manual"`; bỏ `justify-self-stretch`; bỏ giới hạn cao; đẩy bảng xuống 64px; bỏ đóng khi bấm liên kết; bỏ đóng khi focus rời; nút không đổi nền; mũi tên không quay; viền đen 2px; không viền.
+- Hàng loại: vòng focus ra ngoài; vừa khít bốn món; `overflow-x-hidden`; không cuộn tới mục đang chọn; hàng rỗng vẫn đứng đó; hình lệch lề; món hẹp hơn chữ; nhãn không có nền mực, và không có màu ở forced colors; món không tông không thành mực; ảnh món cũng thành mực.
+- Header: không dính; vẫn dính ở màn thấp; tên shop không xuống dòng, hoặc chiếm cả hàng; trang đang mở không có nền, và không có màu ở forced colors.
+- Chân trang: liên kết thấp hơn 44px; cột co lại; không viền; liên kết màu mực.
+- Còn lại: `Section` không tên, hoặc trùng `id`; `SkipLink` khóa `href`, hoặc bỏ props; `notice` có liên kết màu mực, hoặc góc bo; câu hỏi vẫn chuyển động khi đã tắt, dấu không quay, không bấm được.
+
+Bốn lần lúc đầu không đỏ, nên đã sửa test, không sửa code: lộ món kế nay đo từ đầu hàng, hàng rỗng nay đo `display`, và màu ở forced colors nay so với nền trang. Nền của trang đang mở nay đo bằng nền của nút đang mở bảng, vì `Button` tự có một nền đậm hơn khi được chọn.
