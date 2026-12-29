@@ -30,3 +30,28 @@ Vẻ cũ, trước khi đổi component nào (`playwright test --project chromiu
 | `packages/ui/gallery/site.spec.ts`, "nothing in the frame has a line…"                                | nét dưới của câu hỏi (`disclosure`) thành màu mực                                                          | ba câu hỏi, mỗi câu một nét 17,72:1                                                                                                      |
 | `apps/web/e2e/forms.spec.ts`, "no field is ever blank"                                                | bỏ chữ gợi ý của ô nhiều dòng                                                                              | ô "Câu trả lời" của hộp Thêm câu hỏi                                                                                                     |
 | `apps/dashboard/src/components/__tests__/choice-field.test.tsx`                                       | viết lại cho `select`; mã cũ                                                                               | không nạp được `select`                                                                                                                  |
+
+## Screens
+
+Đã nhìn từng ảnh. "Mọi cỡ" là 1280 và 390 px, 320 px, chữ 200%, tương phản cao, màu bắt buộc; mỗi trạng thái trong bảng xem ở 1280 và 390. Ở 320 px, chữ 200%, tương phản cao và màu bắt buộc chỉ xem lúc thường, một menu, hộp thêm người và danh sách vai trò; màu bắt buộc chỉ ở 1280.
+
+| Page                                                            | Who opens it and why                     | States seen                                                                                                                                          | Sizes     | Measured                              |
+| --------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------- |
+| `apps/dashboard/src/routes/_authed/index.tsx`                   | chủ và nhân viên, để đi tới việc cần làm | thường, rê chuột, bàn phím                                                                                                                           | mọi cỡ    | `layout.spec.ts`, `access.spec.ts`    |
+| `apps/dashboard/src/routes/_authed/faqs.tsx`                    | nhân viên, để viết và xếp câu hỏi        | thường, trống, rê chuột, menu mở bằng chuột và bàn phím; hộp thêm, sửa, ẩn, lịch sử; sai; người khác vừa sửa; hỏi trước khi bỏ chữ; thông báo đã lưu | mọi cỡ    | `faqs.spec.ts`, `layout.spec.ts`      |
+| `apps/dashboard/src/routes/_authed/accounts.tsx`                | chủ shop, để thêm và khóa người          | thường, tên và email dài, menu, hộp thêm người, danh sách vai trò đang mở, hộp khóa                                                                  | mọi cỡ    | `accounts.spec.ts`, `layout.spec.ts`  |
+| `apps/dashboard/src/routes/_authed/password.tsx`                | ai cũng tự đổi mật khẩu                  | trống, sai, sai và đang gõ                                                                                                                           | mọi cỡ    | `forms.spec.ts`                       |
+| `apps/web/src/features/auth/components/login-page.tsx`          | chủ và nhân viên, để đăng nhập           | trống, đang gõ, sai                                                                                                                                  | mọi cỡ    | `forms.spec.ts`, `light-only.spec.ts` |
+| `apps/web/src/routes/index.tsx`                                 | người mở trang đầu                       | thường                                                                                                                                               | 1280, 390 | `landing.spec.ts`                     |
+| trang 404 của hai app, `packages/core/src/errors/error-page.ts` | người đi nhầm địa chỉ                    | thường                                                                                                                                               | 1280, 390 | test của `error-page`                 |
+| `packages/ui/gallery`                                           | người dựng trang                         | mọi component, mọi trạng thái, chín lớp nổi, khung trang cho khách                                                                                   | 1280      | `gallery.spec.ts`, `site.spec.ts`     |
+
+Ảnh ở `C:/Users/Foggo/AppData/Local/Temp/kl-nhin/khong-vien/` (thư mục tạm): `man/` từng màn, `mau/` trang mẫu, `tong-hop-1280.png` và `tong-hop-390.png` để xem nhanh.
+
+## Lựa chọn khi dựng
+
+- T1 đến T4 nằm trong một commit: token, component và màn hình đổi cùng lúc, tách ra thì từng commit đỏ test.
+- `variant="outline"` gộp vào `secondary`; `native-select`, `separator`, `EntryPage`, `InputGroup variant="panel"` và các biến thể của `Item` hết nơi dùng nên bỏ.
+- `Select` khóa cho tới khi trang sẵn sàng, vì không có JavaScript thì không mở được.
+- Danh sách của ô tìm giữ một nét ở mục hiện tại: con trỏ bàn phím ở ô tìm phía trên, nét này nói Enter sẽ chọn mục nào. Chưa app nào dùng.
+- Trang mẫu nền `canvas`; khung trang cho khách đứng trên nền trắng như ở `web`. Phép đo nét chạy trên khung đó nữa.

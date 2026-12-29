@@ -157,7 +157,7 @@ Nothing at rest has a line or a shadow, so a state must show in another way. **E
 | `Button`                      | darker                         | a ring outside                               | corner of 8 px while pressed; `secondary` turns to ink with a tick |                                                                | pale, and the pointer that forbids |
 | Icon button                   | a round fill                   | a ring outside                               | corner of 8 px, and the fill stays                                 |                                                                | pale                               |
 | Chip                          | darker                         | a ring outside                               | ink, with a tick                                                   |                                                                | pale                               |
-| Link of the sidebar           | `field`, ink text              | a ring inside                                | ink, quite round                                                   |                                                                |                                    |
+| Link of the sidebar           | `field`, ink text              | a ring outside                               | ink, quite round                                                   |                                                                |                                    |
 | Item of a menu or a list      | `field`                        | the fill, and a line of 2 px inside the edge | bold, with a tick                                                  |                                                                | pale                               |
 | Row                           | `field` with a corner of 12 px | the same, and a line of 2 px inside the edge | the same while its menu is open                                    |                                                                |                                    |
 
@@ -166,7 +166,7 @@ Nothing at rest has a line or a shadow, so a state must show in another way. **E
 - `prefers-contrast: more` gives every card, field, button and layer an edge of 1 px, in `globals.css`. With forced colors a `border border-transparent` becomes the edge, so keep it on whatever has a fill.
 - A focus ring keeps its full color: at half strength it misses 3:1.
 
-`gallery.spec.ts` measures all of this: the lines and the shadows at rest, with each layer open, and what each state changes. A line that must stay, such as the edge of a checkbox, has its name in `allowedLines` in `packages/ui/gallery/measure.ts`.
+`gallery.spec.ts` measures all of this: the lines and the shadows at rest, with each layer open, and what each state changes. A line that must stay, such as the edge of a checkbox, is named with its reason at the end of `packages/ui/gallery/measure.ts`.
 
 ## When lint stops you
 
