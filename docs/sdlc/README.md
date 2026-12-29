@@ -1,6 +1,6 @@
 # The record of each change
 
-One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and `review.md`. The [sdlc plugin](../../README.md#required-the-sdlc-plugin) holds the process and the templates. [lessons.md](lessons.md) lists the mistakes, [debt.md](debt.md) what was put off.
+One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and `review.md`. A part that is built and reviewed on a branch of its own has `review-<part>.md` instead, held to the same rules. The [sdlc plugin](../../README.md#required-the-sdlc-plugin) holds the process and the templates. [lessons.md](lessons.md) lists the mistakes, [debt.md](debt.md) what was put off.
 
 ## One change, from request to main
 
