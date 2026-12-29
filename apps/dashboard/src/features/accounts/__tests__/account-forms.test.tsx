@@ -29,6 +29,9 @@ vi.mock("@/components/confirm-dialog", () => ({
 }))
 vi.mock("@/components/work-drawer", () => ({
   WorkDrawer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  WorkDrawerBody: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
   WorkDrawerFooter: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),

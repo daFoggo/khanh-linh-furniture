@@ -19,6 +19,7 @@ import {
 } from "@workspace/ui/components/alert"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import {
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -27,12 +28,13 @@ import {
   DrawerTitle,
   ResponsiveDrawer,
 } from "@workspace/ui/components/drawer"
-import { createContext, useState } from "react"
+import { createContext, use, useState } from "react"
 import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
 
 export const UnsureContext = createContext(false)
+const EndedContext = createContext(false)
 
 export function useUnsure(failure: unknown) {
   const [isUnsure, setIsUnsure] = useState(false)
@@ -133,9 +135,10 @@ export function WorkDrawer({
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {text && <DrawerDescription>{text}</DrawerDescription>}
-          {hasEnded && <EndedNotice />}
         </DrawerHeader>
-        <UnsureContext value={isUnsure}>{children}</UnsureContext>
+        <EndedContext value={hasEnded}>
+          <UnsureContext value={isUnsure}>{children}</UnsureContext>
+        </EndedContext>
         <AlertDialog open={isAsking} onOpenChange={setIsAsking}>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -154,6 +157,15 @@ export function WorkDrawer({
         </AlertDialog>
       </DrawerContent>
     </ResponsiveDrawer>
+  )
+}
+
+export function WorkDrawerBody({ children }: { children: ReactNode }) {
+  return (
+    <DrawerBody>
+      {use(EndedContext) && <EndedNotice />}
+      {children}
+    </DrawerBody>
   )
 }
 

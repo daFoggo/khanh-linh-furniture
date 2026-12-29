@@ -188,7 +188,7 @@ function DrawerContent({
             <DrawerPrimitive.Content
               data-slot="drawer-content"
               className={cn(
-                "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none [&>form]:flex [&>form]:min-h-0 [&>form]:flex-1 [&>form]:flex-col [@media(max-height:28rem)]:overflow-y-auto [@media(max-height:28rem)]:[&>form]:min-h-auto [@media(max-height:28rem)]:[&>form]:shrink-0 [@media(max-height:28rem)]:[&>form]:basis-auto"
+                "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none [&>form]:flex [&>form]:min-h-0 [&>form]:flex-1 [&>form]:flex-col [@media(max-height:20rem)]:[&>form]:min-h-auto [@media(max-height:20rem)]:[&>form]:shrink-0 [@media(max-height:20rem)]:[&>form]:basis-auto"
               )}
             >
               {children}
@@ -213,13 +213,13 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* The only part that scrolls, but on a screen too low for that, such as a phone with large text, the whole drawer does. */
+/* The only part that scrolls, as long as there is room for a field in it. Without it, as above the keyboard of a phone held sideways, the whole drawer scrolls too. */
 function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-body"
       className={cn(
-        "flex min-h-0 flex-1 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-2 md:px-6 md:py-3 [@media(max-height:28rem)]:min-h-auto [@media(max-height:28rem)]:shrink-0 [@media(max-height:28rem)]:basis-auto [@media(max-height:28rem)]:overflow-y-visible",
+        "flex min-h-24 flex-1 scroll-py-4 flex-col gap-4 overflow-y-auto px-4 py-2 md:px-6 md:py-3 [@media(max-height:20rem)]:min-h-auto [@media(max-height:20rem)]:shrink-0 [@media(max-height:20rem)]:basis-auto [@media(max-height:20rem)]:overflow-y-visible",
         className
       )}
       {...props}

@@ -1,6 +1,6 @@
 # Review: form mở trong ngăn kéo
 
-Status: open. Base: `6f33404`.
+Status: open. Base: `6f33404`, sau R1 rebase lên `c014d9d` (`theo-kit-2`, PR 19); `0259589` thành `5957426`.
 
 Look chosen: existing pattern, the kit's drawer (`8358acb`), in the look without borders.
 
@@ -16,6 +16,29 @@ Look chosen: existing pattern, the kit's drawer (`8358acb`), in the look without
 | `apps/web/e2e/accounts.spec.ts`             | bỏ `relative` của email                                                                                                                                                                                                         | chuột không chọn được email                                                                                                                                                                              |
 | `tooling/__tests__/lint-boundaries.test.ts` | bỏ luật cấm `dialog` và `sheet`                                                                                                                                                                                                 | 1 test. Thử thêm: một import thật trong dashboard bị `vp check` từ chối                                                                                                                                  |
 | `packages/ui/gallery/gallery.spec.ts`       | bỏ khoảng trên hai nút của ngăn                                                                                                                                                                                                 | chữ đang cuộn chạm vào nút: cần từ 8 px                                                                                                                                                                  |
+| `apps/web/e2e/drawer.spec.ts`               | R1, mã cũ `5957426`                                                                                                                                                                                                             | 9 test: bấm lúc ngăn trượt đi (form, form mới, tài khoản), focus ra `body` sau khi bấm ngoài hộp hỏi (2), nút "Xem" nhảy dòng ở 320 px, hết phiên có bàn phím, tiêu đề cuộn mất ở 844×390 và 640×360     |
+| `apps/web/e2e/drawer.spec.ts`               | bỏ chiều cao tối thiểu của phần giữa                                                                                                                                                                                            | "the keyboard leaves room for a field": còn 59 và 63 px, cần từ 90                                                                                                                                       |
+| `apps/web/e2e/accounts.spec.ts`             | R1, mã cũ `5957426`                                                                                                                                                                                                             | chạm vào email ở 390 px không mở gì                                                                                                                                                                      |
+
+Hai trường hợp "the history" và "a question" của test bấm lúc đang đóng xanh cả trên mã cũ: chúng mở một loại cửa sổ khác nên không dùng lại cái đang đóng. Giữ để canh.
+
+## Findings
+
+**R1**, trên `0259589`. Người soát: must=1 should=0 minor=1. Kiểm giao diện: should=2 minor=2. Thêm hai điểm của agent chính. Sửa trong một lượt, test đỏ trước:
+
+| #   | Điểm                                                              | Sửa                                                                                                                    |
+| --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | Must. Cú bấm lúc ngăn đang trượt đi bị nuốt, 18 trên 18           | `useWork`: mỗi lần mở là một cửa sổ mới, trang nào dùng cũng được. Focus vào cửa sổ mới, đóng thì về đúng nút đã mở nó |
+| 2   | Should. Hết phiên, bàn phím đang mở: chỉ còn 16 px để gõ          | lời báo nằm trong phần cuộn (`WorkDrawerBody`) và tự hiện ra trong tầm nhìn                                            |
+| 3   | Minor. 844×390 và 640×360: tiêu đề và nút cuộn mất                | ngưỡng 20rem. Phần giữa cao ít nhất 96 px; bàn phím lấy hết chỗ thì cả ngăn cuộn thêm                                  |
+| 4   | Minor. "Xem" thành "Thu gọn" thì nhảy xuống dòng ở 320 px         | `ItemContent` `basis-40`                                                                                               |
+| 5   | Minor. Test bàn phím đo "Câu hỏi" trong khi đang gõ "Câu trả lời" | đo ô đang có focus, mép trên và mép dưới                                                                               |
+| 6   | Chạm vào email trên điện thoại không mở người đó                  | email chỉ nằm trên nút của hàng khi con trỏ chính là chuột                                                             |
+| 7   | Bấm ngoài hộp hỏi thì focus ra `body`                             | lớp phủ của `AlertDialog` không nhận focus (`preventDefault` ở `mousedown`)                                            |
+
+Ruling: máy tính có cả chuột và màn cảm ứng thì chạm vào email vẫn không mở — con trỏ chính là chuột, CSS không biết ngón tay nào đang chạm; tên và phần còn lại của hàng vẫn mở — sai thì bắt `pointerType` ở hàng.
+Ruling: mở cửa sổ mới lúc cái cũ đang trượt đi thì cái cũ mất ngay — người dùng đã đòi cái khác — sai thì giữ hai cửa sổ cùng lúc.
+Ruling: khi điện thoại nằm ngang và bàn phím mở, hai nút nằm một phần dưới bàn phím — ô đang gõ được ưu tiên, cuộn thì tới nút — sai thì hạ 96 px.
 
 ## Screens
 
@@ -24,7 +47,7 @@ Look chosen: existing pattern, the kit's drawer (`8358acb`), in the look without
 | `apps/dashboard/src/routes/_authed/faqs.tsx`     | chủ shop và nhân viên thêm, sửa, ẩn câu hỏi, xem lịch sử | trống, đang gõ, lỗi ô trống, câu trả lời dài, đang gửi, không có trả lời, bản mới hơn, hết phiên, bàn phím ở 500 px, chữ 200%, màu bắt buộc | 1280, 390, 320           | chỗ của ngăn ở từng khung hình, mép, vùng cuộn, thứ tự Tab |
 | `apps/dashboard/src/routes/_authed/accounts.tsx` | chủ shop thêm người, đổi vai trò, đặt lại mật khẩu, khóa | trống, khóa, mở khóa, menu bên                                                                                                              | 1280, 767, 640, 390, 320 | hộp hỏi ở giữa, chọn email bằng chuột                      |
 
-Ảnh ở `C:/Users/Foggo/AppData/Local/Temp/kl-nhin/ngan-keo/` (thư mục tạm), xem gọn trong `tong-hop-1280.png` và `tong-hop-390.png`. Xem ảnh thấy hai lỗi và đã sửa: chữ đang cuộn chạm vào tiêu đề và hai nút; "Gõ tiếp" gãy thành hai dòng ở 320 px.
+Ảnh ở `C:/Users/Foggo/AppData/Local/Temp/kl-nhin/ngan-keo/` (thư mục tạm), xem gọn trong `tong-hop-1280.png` và `tong-hop-390.png`; phần sửa của R1 trong `tong-hop-r1.png`. Xem ảnh thấy hai lỗi và đã sửa: chữ đang cuộn chạm vào tiêu đề và hai nút; "Gõ tiếp" gãy thành hai dòng ở 320 px.
 
 ## Choices
 
@@ -49,6 +72,31 @@ Look chosen: existing pattern, the kit's drawer (`8358acb`), in the look without
 
 Mỗi bộ chạy riêng, nhiều nhất 3 worker, không thử lại.
 
+Sau lượt sửa R1, trên mã đã rebase:
+
+| Lệnh                                 | Kết quả                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `pnpm check`, `pnpm knip`            | qua                                                                                                    |
+| `pnpm test`                          | lần đầu đỏ 1: `lessons.test.ts` đọc tên nhánh của kit như một đường dẫn. Sửa dòng đó, chạy lại qua hết |
+| cả e2e web: Chromium, 390 px, WebKit | 337 qua, 9 bỏ qua                                                                                      |
+| trang mẫu, Chromium và WebKit        | 407 qua, 35 bỏ qua                                                                                     |
+
 ## Proof
 
-Chờ lượt kiểm bằng cách dùng.
+Người kiểm mới, trên `02595891ba29`: bảy file e2e 136 qua, 9 bỏ qua; trang mẫu 407 qua, 35 bỏ qua; `lint-boundaries` 3 qua; và dùng tay bằng Chromium ở 390, 767, 768 và 1280 px.
+
+| Yêu cầu                             | Kết quả | Test canh mục này, trên `02595891ba29`               |
+| ----------------------------------- | ------- | ---------------------------------------------------- |
+| S1. Form và lịch sử trong ngăn      | PASS    | `drawer.spec.ts`                                     |
+| S2. Hộp hỏi ở giữa                  | PASS    | `drawer.spec.ts`, `faqs.spec.ts`, `accounts.spec.ts` |
+| S3. Vuốt, bấm ngoài, Esc, Back      | PASS    | `drawer.spec.ts`                                     |
+| S4. Không mất chữ                   | PASS    | `unsaved.spec.ts` ở máy tính và 390 px               |
+| S5. Bàn phím                        | PASS    | `drawer.spec.ts`                                     |
+| S6. Chỉ phần giữa cuộn              | PASS    | `drawer.spec.ts`, trang mẫu                          |
+| S7. Menu bên                        | PASS    | `drawer.spec.ts`, `layout.spec.ts`                   |
+| S8. Bàn phím, focus, ít chuyển động | PASS    | `drawer.spec.ts`                                     |
+| S9. Vẻ                              | PASS    | trang mẫu, `access.spec.ts`                          |
+| S10. Lint                           | PASS    | `lint-boundaries.test.ts`                            |
+| S11. Email bôi đen được             | PASS    | `accounts.spec.ts`                                   |
+
+Kết quả từng mục do agent chính chuyển lại, không kèm chi tiết phần dùng tay. Các chỗ sửa của R1 đến sau lượt này; chúng có test ở `## Broken once`.

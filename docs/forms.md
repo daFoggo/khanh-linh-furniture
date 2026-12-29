@@ -101,7 +101,9 @@ Where nothing can be saved twice, such as sign-in, pass the form's own text as `
 
 ### In a drawer
 
-A form opens in `ResponsiveDrawer`, and a question with two answers in `AlertDialog`: [open something over the page](ui.md#open-something-over-the-page). Both stay open while they send, because closing it would hide a failure. After a write without an answer the text says to close it and look at the list, which has been read again. `WorkDrawer` in `src/components/work-drawer.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. The parent renders them only while they are open, so that nothing typed stays for the next time.
+A form opens in `ResponsiveDrawer`, and a question with two answers in `AlertDialog`: [open something over the page](ui.md#open-something-over-the-page). Both stay open while they send, because closing it would hide a failure. After a write without an answer the text says to close it and look at the list, which has been read again. `WorkDrawer` in `src/components/work-drawer.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. `WorkDrawerBody` holds the fields; the notice of an ended session scrolls with them, so that the keyboard of a phone leaves room to type.
+
+A page opens them with `useWork` from `src/components/use-work.tsx`. It renders a window only while there is work, and gives each opening a window of its own: nothing typed stays for the next time, and a click that comes while the last window slides away is not lost. `AccountsPage` is the example.
 
 Give `WorkDrawer` `isDirty={useIsDirty(form)}` when it holds a form, and always `failure={save.error}`. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
 

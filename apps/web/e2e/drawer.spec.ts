@@ -10,6 +10,7 @@ import { openAs } from "./helpers/sign-in"
 
 const phone = { width: 390, height: 844 }
 const desktop = { width: 1280, height: 720 }
+const sideways = { width: 844, height: 390 }
 const down = { x: 0, y: 300 }
 
 const drawer = (page: Page) => page.locator("[data-slot=drawer-popup]")
@@ -128,6 +129,7 @@ for (const size of [phone, desktop]) {
       await page.mouse.click(5, 5)
       await atRest(page)
       await expect(box).toBeVisible()
+      await expect(box.locator(":focus")).toHaveCount(1)
     }
     await openAs(page, "chu", "/dashboard/faqs")
     for (const [row, item] of [
@@ -171,6 +173,80 @@ for (const size of [phone, desktop]) {
     }
   })
 }
+
+for (const { name, path, start, leave, next } of [
+  { name: "a form", path: "faqs", start: "Sửa", leave: "Hủy", next: "row" },
+  {
+    name: "the history",
+    path: "faqs",
+    start: "Lịch sử",
+    leave: "Đóng",
+    next: "row",
+  },
+  { name: "a question", path: "faqs", start: "Ẩn", leave: "Hủy", next: "row" },
+  {
+    name: "a person",
+    path: "accounts",
+    start: "Sửa",
+    leave: "Hủy",
+    next: "row",
+  },
+  { name: "a new form", path: "faqs", start: "", leave: "Hủy", next: "add" },
+]) {
+  test(`a click while ${name} goes away opens the next one, which gets the focus and gives it back`, async ({
+    page,
+  }) => {
+    const make = () => (path === "faqs" ? newFaq() : newPerson())
+    const first = await make()
+    const second = await make()
+    await page.setViewportSize(next === "add" ? phone : desktop)
+    await openAs(page, "chu", `/dashboard/${path}`)
+    const opener =
+      next === "add"
+        ? add(page)
+        : page.getByRole("button", { name: second, exact: true })
+    if (start) await choose(page, path === "faqs" ? `“${first}”` : first, start)
+    else await opener.click()
+    const open = page.locator(
+      "[data-slot=drawer-popup], [data-slot=alert-dialog-content]"
+    )
+    await atRest(page)
+    await open.getByRole("button", { name: leave }).click()
+    await opener.click()
+    await atRest(page)
+    const field = drawer(page).getByRole("textbox").first()
+    await expect(field).toHaveValue(next === "add" ? "" : second)
+    await expect(field).toBeFocused()
+    await expect(open).toHaveCount(1)
+    await page.keyboard.press("Escape")
+    await expect(open).toHaveCount(0)
+    await expect(opener).toBeFocused()
+  })
+}
+
+test("the button that opens an old version stays where it is at 320 px", async ({
+  page,
+}) => {
+  const faq = await newFaq()
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openAs(page, "lan", "/dashboard/faqs")
+  await choose(page, `“${faq}”`, "Lịch sử")
+  const entry = drawer(page).getByRole("listitem")
+  const toggle = entry.getByRole("button", { expanded: false })
+  await expect(toggle).toBeVisible()
+  const beside = async (name: string) => {
+    const { top = 0, right } = await edges(
+      page,
+      entry.getByRole("button", { name })
+    )
+    const words = await edges(page, entry.getByText("Tạo mới"))
+    return { right, isBeside: top < (words.bottom ?? 0) }
+  }
+  const before = await beside("Xem")
+  expect(before.isBeside).toBe(true)
+  await toggle.click()
+  expect(await beside("Thu gọn")).toEqual(before)
+})
 
 test("a question that sends cannot be closed, and shows its failure", async ({
   page,
@@ -344,28 +420,85 @@ const showKeyboard = (page: Page, height: number) =>
   page.evaluate((left) => {
     const seen = window.visualViewport
     if (!seen) throw new Error("No visual viewport")
-    Object.defineProperty(seen, "height", { get: () => left })
+    Object.defineProperty(seen, "height", {
+      get: () => left,
+      configurable: true,
+    })
     seen.dispatchEvent(new Event("resize"))
   }, height)
 
-test("the keyboard of a phone leaves the field and the buttons in sight", async ({
+async function expectRoomFor(page: Page, field: Locator, height: number) {
+  await field.focus()
+  await showKeyboard(page, height)
+  await expect
+    .poll(async () => {
+      const { top = 0, bottom = 0 } = await edges(page, field)
+      const above = (await edges(page, title(page))).bottom ?? 0
+      const below = (await edges(page, button(page, "Hủy"))).top ?? 0
+      return top >= above && bottom <= Math.min(below, height)
+    })
+    .toBe(true)
+}
+
+test("the keyboard of a phone leaves the field in focus and the buttons in sight", async ({
   page,
 }) => {
   await openNew(page, phone)
-  const answer = drawer(page).getByLabel("Câu trả lời")
-  await answer.focus()
-  await showKeyboard(page, 500)
-  for (const part of [
-    question(page),
-    button(page, "Hủy"),
-    button(page, "Thêm câu hỏi"),
-  ]) {
-    // oxlint-disable-next-line no-await-in-loop -- one part after the other
-    await expect
-      .poll(async () => (await edges(page, part)).bottom)
-      .toBeLessThanOrEqual(500)
-  }
+  await expectRoomFor(page, drawer(page).getByLabel("Câu trả lời"), 500)
+  for (const name of ["Hủy", "Thêm câu hỏi"])
+    // oxlint-disable-next-line no-await-in-loop -- one button after the other
+    expect((await edges(page, button(page, name))).bottom).toBeLessThanOrEqual(
+      500
+    )
 })
+
+test("an ended session leaves room to type above the keyboard", async ({
+  page,
+  context,
+}) => {
+  await openNew(page, { width: 390, height: 664 })
+  const answer = drawer(page).getByLabel("Câu trả lời")
+  await question(page).fill("Half a question")
+  await answer.fill("Half an answer")
+  await showKeyboard(page, 360)
+  await context.clearCookies()
+  await button(page, "Thêm câu hỏi").click()
+  const notice = drawer(page).getByRole("alert")
+  await expect(notice).toContainText("Phiên đã kết thúc.")
+  await expect(notice.getByRole("link")).toBeInViewport({ ratio: 1 })
+  expect(
+    (await edges(page, notice.getByRole("link"))).bottom
+  ).toBeLessThanOrEqual((await edges(page, button(page, "Hủy"))).top ?? 0)
+  await expectRoomFor(page, answer, 360)
+})
+
+for (const size of [sideways, { width: 640, height: 360 }]) {
+  test(`the keyboard leaves room for a field at ${size.width} x ${size.height}`, async ({
+    page,
+  }) => {
+    await openNew(page, size)
+    await expectRoomFor(page, question(page), 200)
+    const { top = 0, bottom = 0 } = await edges(page, body(page))
+    expect(Math.min(bottom, 200) - top).toBeGreaterThanOrEqual(90)
+  })
+
+  test(`the title and the buttons stay at ${size.width} x ${size.height}`, async ({
+    page,
+  }) => {
+    await openNew(page, size)
+    await body(page).hover()
+    await page.mouse.wheel(0, 4000)
+    await expect
+      .poll(() =>
+        body(page).evaluate(
+          (box) => box.scrollHeight - box.clientHeight - box.scrollTop
+        )
+      )
+      .toBeLessThanOrEqual(1)
+    await isReached(title(page))
+    await isReached(button(page, "Thêm câu hỏi"))
+  })
+}
 
 const isReached = (part: Locator) => expect(part).toBeInViewport({ ratio: 1 })
 

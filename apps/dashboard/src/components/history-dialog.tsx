@@ -1,7 +1,6 @@
 import type { Action, Revision } from "@workspace/db/history"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { DrawerBody } from "@workspace/ui/components/drawer"
 import {
   ItemActions,
   ItemContent,
@@ -16,7 +15,11 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { useState } from "react"
 import type { ReactNode } from "react"
 
-import { WorkDrawer, WorkDrawerFooter } from "@/components/work-drawer"
+import {
+  WorkDrawer,
+  WorkDrawerBody,
+  WorkDrawerFooter,
+} from "@/components/work-drawer"
 import { formatTime } from "@/lib/format-time"
 import { m } from "@/paraglide/messages"
 
@@ -61,7 +64,7 @@ export function HistoryDialog({
       failure={failure}
       onClose={onClose}
     >
-      <DrawerBody>
+      <WorkDrawerBody>
         {error}
         {!revisions && !error && <SkeletonText label={m.loading()} />}
         {revisions && (
@@ -128,7 +131,7 @@ export function HistoryDialog({
             ))}
           </ItemGroup>
         )}
-      </DrawerBody>
+      </WorkDrawerBody>
       <WorkDrawerFooter isBusy={isBusy} closeLabel={m.dialog_close()} />
     </WorkDrawer>
   )

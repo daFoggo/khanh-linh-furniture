@@ -25,8 +25,8 @@ import {
   TableRowButton,
 } from "@workspace/ui/components/table"
 import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
-import { useState } from "react"
 
+import { useWork } from "@/components/use-work"
 import { roleName } from "@/lib/role-name"
 import { m } from "@/paraglide/messages"
 import { accountsQuery } from "../queries"
@@ -39,11 +39,13 @@ import {
 } from "./account-forms"
 
 type Action = "edit" | "password" | "lock"
-type Work = "new" | { action: Action; account: Account } | null
+type Work = "new" | { action: Action; account: Account }
 
 export function AccountsPage({ ownId }: { ownId: number }) {
   const { data: accounts } = useSuspenseQuery(accountsQuery)
-  const [work, setWork] = useState<Work>(null)
+  const [workWindow, open] = useWork((work: Work, onClose) => (
+    <AccountWork work={work} ownId={ownId} onClose={onClose} />
+  ))
   const hydrated = useHydrated()
 
   return (
@@ -52,7 +54,7 @@ export function AccountsPage({ ownId }: { ownId: number }) {
         <Button
           disabled={!hydrated}
           onClick={() => {
-            setWork("new")
+            open("new")
           }}
         >
           <IconPlus aria-hidden="true" data-icon="inline-start" />
@@ -85,7 +87,7 @@ export function AccountsPage({ ownId }: { ownId: number }) {
                   account={account}
                   isOwn={account.id === ownId}
                   onAction={(action) => {
-                    setWork({ action, account })
+                    open({ action, account })
                   }}
                 />
               ))}
@@ -93,13 +95,7 @@ export function AccountsPage({ ownId }: { ownId: number }) {
           </Table>
         </CardContent>
       </Card>
-      <AccountWork
-        work={work}
-        ownId={ownId}
-        onClose={() => {
-          setWork(null)
-        }}
-      />
+      {workWindow}
     </Page>
   )
 }
@@ -136,7 +132,7 @@ function AccountRow({
           </TableRowButton>
           {isOwn && <Badge variant="secondary">{m.accounts_you()}</Badge>}
         </div>
-        <TableNote className="relative w-fit">
+        <TableNote className="w-fit not-pointer-coarse:relative">
           <EmailText>{email}</EmailText>
         </TableNote>
         <TableNote className="flex flex-wrap gap-x-4 md:hidden">
@@ -204,7 +200,6 @@ function AccountWork({
   ownId: number
   onClose: () => void
 }) {
-  if (!work) return null
   if (work === "new") return <NewAccountDialog onClose={onClose} />
   const { action, account } = work
   if (action === "password") {

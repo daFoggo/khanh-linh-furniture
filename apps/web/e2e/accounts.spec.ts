@@ -251,6 +251,7 @@ test("the email of a person can be selected with the mouse, and the rest of the 
   const text = row(page, name)
     .locator("[data-slot=table-note]")
     .filter({ hasText: email })
+  await text.scrollIntoViewIfNeeded()
   const box = await text.boundingBox()
   if (!box) throw new Error("No email")
   await page.mouse.move(box.x + 1, box.y + box.height / 2)
@@ -264,4 +265,25 @@ test("the email of a person can be selected with the mouse, and the rest of the 
 
   await page.mouse.click(box.x + box.width + 40, box.y + box.height / 2)
   await expect(page.getByRole("dialog", { name })).toBeVisible()
+})
+
+test.describe("on a phone", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  })
+
+  test("a tap on the email opens the person, as on the rest of the row", async ({
+    page,
+  }) => {
+    const name = await newPerson()
+    await openAs(page, "chu", "/dashboard/accounts")
+    const text = row(page, name).locator("[data-slot=table-note]").first()
+    await text.scrollIntoViewIfNeeded()
+    const box = await text.boundingBox()
+    if (!box) throw new Error("No email")
+    await page.touchscreen.tap(box.x + 20, box.y + box.height / 2)
+    await expect(page.getByRole("dialog", { name })).toBeVisible()
+  })
 })

@@ -4,14 +4,17 @@ import {
   validationLogic,
 } from "@workspace/core/form/create-app-form"
 import { newAccountSchema, newPasswordSchema } from "@workspace/db/user"
-import { DrawerBody } from "@workspace/ui/components/drawer"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"
 import { z } from "zod/mini"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { fieldErrors, useAppForm } from "@/components/form"
-import { WorkDrawer, WorkDrawerFooter } from "@/components/work-drawer"
+import {
+  WorkDrawer,
+  WorkDrawerBody,
+  WorkDrawerFooter,
+} from "@/components/work-drawer"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
 import {
@@ -83,7 +86,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
             submitted.current = form.state.values
           }}
         >
-          <DrawerBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="name">
                 {(field) => (
@@ -128,7 +131,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
                 <AccountError error={create.error} />
               )}
             </FieldGroup>
-          </DrawerBody>
+          </WorkDrawerBody>
           <WorkDrawerFooter isBusy={create.isPending}>
             <form.SubmitButton pending={create.isPending}>
               {m.accounts_add()}
@@ -178,7 +181,7 @@ export function EditAccountDialog({
             submitted.current = form.state.values
           }}
         >
-          <DrawerBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="name">
                 {(field) => (
@@ -201,7 +204,7 @@ export function EditAccountDialog({
               )}
               {update.isError && <AccountError error={update.error} />}
             </FieldGroup>
-          </DrawerBody>
+          </WorkDrawerBody>
           <WorkDrawerFooter isBusy={update.isPending}>
             <form.SubmitButton pending={update.isPending}>
               {m.save()}
@@ -250,7 +253,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
             submitted.current = form.state.values
           }}
         >
-          <DrawerBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="password">
                 {(field) => (
@@ -271,7 +274,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
                 />
               )}
             </FieldGroup>
-          </DrawerBody>
+          </WorkDrawerBody>
           <WorkDrawerFooter isBusy={reset.isPending}>
             <form.SubmitButton pending={reset.isPending}>
               {m.accounts_reset()}

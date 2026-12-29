@@ -7,7 +7,6 @@ import { faqSchema } from "@workspace/db/content"
 import type { Faq } from "@workspace/db/content"
 import { marks } from "@workspace/db/marks"
 import type { Mark } from "@workspace/db/marks"
-import { DrawerBody } from "@workspace/ui/components/drawer"
 import { FieldGroup, FieldMarks } from "@workspace/ui/components/field"
 import { useRef, useState } from "react"
 import type { ReactNode } from "react"
@@ -15,7 +14,11 @@ import type { ReactNode } from "react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { useAppForm } from "@/components/form"
 import { isStale, NewerVersion, StaleNotice } from "@/components/stale-notice"
-import { WorkDrawer, WorkDrawerFooter } from "@/components/work-drawer"
+import {
+  WorkDrawer,
+  WorkDrawerBody,
+  WorkDrawerFooter,
+} from "@/components/work-drawer"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
 import {
@@ -102,7 +105,7 @@ function FaqForm({
             submitted.current = form.state.values
           }}
         >
-          <DrawerBody>
+          <WorkDrawerBody>
             <FieldGroup>
               {newer}
               <form.AppField name="question">
@@ -125,7 +128,7 @@ function FaqForm({
               </form.AppField>
               {error}
             </FieldGroup>
-          </DrawerBody>
+          </WorkDrawerBody>
           <WorkDrawerFooter isBusy={isBusy}>
             <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
           </WorkDrawerFooter>

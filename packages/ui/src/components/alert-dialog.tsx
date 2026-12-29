@@ -30,6 +30,10 @@ function AlertDialogOverlay({
       /* A question over an open dialog dims that dialog too: white on white has no edge. */
       forceRender
       data-slot="alert-dialog-overlay"
+      /* A press beside the question answers nothing, so the focus stays in it. */
+      onMouseDown={(event) => {
+        event.preventDefault()
+      }}
       className={cn(
         "fixed inset-0 isolate z-50 bg-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
