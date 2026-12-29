@@ -1,6 +1,6 @@
 # Review: form mở trong ngăn kéo
 
-Status: open. Base: `6f33404`, sau R1 rebase lên `c014d9d` (`theo-kit-2`, PR 19); `0259589` thành `5957426`.
+Status: closed. Base: `6f33404`, sau R1 rebase lên `c014d9d` (`theo-kit-2`, PR 19); `0259589` thành `5957426`.
 
 Look chosen: existing pattern, the kit's drawer (`8358acb`), in the look without borders.
 
@@ -39,6 +39,8 @@ Hai trường hợp "the history" và "a question" của test bấm lúc đang �
 Ruling: máy tính có cả chuột và màn cảm ứng thì chạm vào email vẫn không mở — con trỏ chính là chuột, CSS không biết ngón tay nào đang chạm; tên và phần còn lại của hàng vẫn mở — sai thì bắt `pointerType` ở hàng.
 Ruling: mở cửa sổ mới lúc cái cũ đang trượt đi thì cái cũ mất ngay — người dùng đã đòi cái khác — sai thì giữ hai cửa sổ cùng lúc.
 Ruling: khi điện thoại nằm ngang và bàn phím mở, hai nút nằm một phần dưới bàn phím — ô đang gõ được ưu tiên, cuộn thì tới nút — sai thì hạ 96 px.
+
+**R2, scoped**, trên `f09c9c0`: must=0 should=0 minor=0. Người soát tự bấm 16 lần trong lúc ngăn trượt đi, cả 16 mở đúng người; đo chỗ còn lại khi có bàn phím ở năm cỡ màn, ít nhất 96 px; 43 test Chromium và 13 test WebKit qua.
 
 ## Screens
 
