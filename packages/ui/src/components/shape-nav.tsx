@@ -1,3 +1,4 @@
+import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -5,7 +6,7 @@ import { Shape } from "@workspace/ui/components/shape"
 import { tones, type Tone } from "@workspace/ui/lib/tone"
 import { cn } from "@workspace/ui/lib/utils"
 
-const shapeNavVariants = cva("group/shape-nav", {
+const shapeNavVariants = cva("", {
   variants: {
     size: {
       /* why: below lg the last item in sight is cut in half, so that the row is seen to scroll. From lg on the first shape stands at the margin, not its wider link */
@@ -17,13 +18,31 @@ const shapeNavVariants = cva("group/shape-nav", {
   defaultVariants: { size: "default" },
 })
 
-const showChosen = (list: HTMLElement | null) => {
-  const chosen = list?.querySelector("[aria-current]")?.closest("li")
-  if (list && chosen)
+const showInMiddle = (list: HTMLElement, link: Element | null) => {
+  const item = link?.closest("li")
+  if (item)
     list.scrollLeft =
-      chosen.offsetLeft -
+      item.offsetLeft -
       list.offsetLeft -
-      (list.clientWidth - chosen.clientWidth) / 2
+      (list.clientWidth - item.clientWidth) / 2
+}
+
+/* The strip stays on the page while the router moves `aria-current` to another link. */
+const followChosen = (list: HTMLElement | null) => {
+  if (!list) return
+  const show = () => showInMiddle(list, list.querySelector("[aria-current]"))
+  show()
+  const observer = new MutationObserver(show)
+  observer.observe(list, { subtree: true, attributeFilter: ["aria-current"] })
+  return () => observer.disconnect()
+}
+
+/* A browser leaves a link that is half in sight where it is. Only for the keyboard: under a finger the link must not move away. */
+const showFocus = ({
+  currentTarget,
+  target,
+}: React.FocusEvent<HTMLElement>) => {
+  if (target.matches(":focus-visible")) showInMiddle(currentTarget, target)
 }
 
 /* Kinds or rooms to choose from. `default` is one row that scrolls, to go from one to the next; `lg` breaks into rows, to choose the first. Pass its name as `aria-label`. Without any link nothing shows. */
@@ -43,7 +62,8 @@ function ShapeNav({
       <ul
         // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari does not call a list without markers a list, https://bugs.webkit.org/show_bug.cgi?id=170179
         role="list"
-        ref={showChosen}
+        ref={followChosen}
+        onFocus={showFocus}
         className={shapeNavVariants({ size })}
       >
         {children}

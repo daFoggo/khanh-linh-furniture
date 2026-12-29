@@ -108,7 +108,9 @@ function PageProgress({ label }: { label: string }) {
 
 /* The browser's own jump adds a history entry the router cannot place, and Back then leaves the page */
 function jumpWithoutHistory(event: React.MouseEvent<HTMLAnchorElement>) {
-  const target = document.querySelector(event.currentTarget.hash)
+  const target = document.getElementById(
+    decodeURIComponent(event.currentTarget.hash.slice(1))
+  )
   if (!(target instanceof HTMLElement)) return
   event.preventDefault()
   target.scrollIntoView()

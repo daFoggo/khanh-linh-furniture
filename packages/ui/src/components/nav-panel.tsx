@@ -10,6 +10,21 @@ const close = (panel: Element | null) => {
   if (panel instanceof HTMLElement) panel.hidePopover()
 }
 
+/* For a browser that cannot tie the panel to its button: the header may stand under a notice, and moves while the page scrolls. */
+const hangUnderHeader = (panel: HTMLElement | null) => {
+  const header = panel?.closest("[data-slot=site-header]")
+  if (!panel || !header || CSS.supports("position-area: bottom")) return
+  const stop = new AbortController()
+  const place = () => {
+    const bottom = Math.max(0, header.getBoundingClientRect().bottom)
+    panel.style.setProperty("--under-header", `${bottom}px`)
+  }
+  panel.addEventListener("beforetoggle", place, stop)
+  window.addEventListener("scroll", place, stop)
+  window.addEventListener("resize", place, stop)
+  return () => stop.abort()
+}
+
 /* A button in the header with a panel of links under it. The browser opens it, closes it on Escape and on a press outside, and does so without JavaScript. This part closes it when the focus moves on. */
 function NavPanel({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -54,11 +69,12 @@ function NavPanelTrigger({
   )
 }
 
-/* It is as wide as the page and hangs under its button. A browser that cannot tie the two hangs it under the header. */
+/* It is as wide as the page and hangs under its button. A browser that cannot tie the two hangs it under the header; without JavaScript too, as if nothing stood above the header. */
 function NavPanelContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       role="group"
+      ref={hangUnderHeader}
       popover="auto"
       id={React.use(NavPanelId)}
       data-slot="nav-panel-content"
@@ -67,7 +83,7 @@ function NavPanelContent({ className, ...props }: React.ComponentProps<"div">) {
           close(currentTarget)
       }}
       className={cn(
-        "inset-x-pad top-head bottom-auto m-0 h-fit max-h-[calc(100svh-2*var(--head))] w-auto justify-self-stretch overflow-y-auto overscroll-contain rounded-card border border-transparent bg-popover p-inset text-popover-foreground shadow-2xl transition-opacity duration-150 corner supports-[position-area:bottom]:top-gap supports-[position-area:bottom]:max-h-[calc(100%-2*var(--gap))] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:opacity-0",
+        "inset-x-pad top-(--under-header,var(--head)) bottom-auto m-0 h-fit max-h-[calc(100svh-var(--under-header,var(--head))-var(--gap))] w-auto justify-self-stretch overflow-y-auto overscroll-contain rounded-card border border-transparent bg-popover p-inset text-popover-foreground shadow-2xl shadow-foreground/12 transition-opacity duration-150 corner supports-[position-area:bottom]:top-gap supports-[position-area:bottom]:max-h-[calc(100%-2*var(--gap))] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:opacity-0",
         className
       )}
       {...props}

@@ -148,6 +148,102 @@ for (const width of [390, 320]) {
   })
 }
 
+async function withoutAnchorPositioning(page: Page) {
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS)
+    CSS.supports = (condition: string, value?: string) =>
+      !condition.includes("position-area") &&
+      (value === undefined ? supports(condition) : supports(condition, value))
+  })
+  await page.route(/\.css(\?|$)/, async (route) => {
+    const response = await route.fetch()
+    const css = (await response.text()).replaceAll("position-area", "no-area")
+    await route.fulfill({ response, body: css })
+  })
+}
+
+for (const [width, height] of [
+  [1440, 800],
+  [390, 800],
+  [320, 800],
+  [390, 340],
+] as const) {
+  test(`without anchors the panel hangs under the header, also while the page scrolls, at ${width} × ${height} px`, async ({
+    page,
+  }) => {
+    await withoutAnchorPositioning(page)
+    await openPanel(page, width, height)
+    await expect(panelOf(page)).toHaveCSS("position-area", /^(none|)$/)
+    const place = async () => {
+      const [header, panel] = await Promise.all([
+        boxOf(headerOf(page)),
+        boxOf(panelOf(page)),
+      ])
+      return {
+        under: Math.round(panel.y - Math.max(0, header.bottom)),
+        inside: panel.bottom <= height,
+      }
+    }
+    expect(await place()).toEqual({ under: 0, inside: true })
+    for (const step of [300, -300]) {
+      // oxlint-disable-next-line no-await-in-loop -- down, then back
+      await page.evaluate((by) => scrollBy(0, by), step)
+      // oxlint-disable-next-line no-await-in-loop -- down, then back
+      await expect.poll(place).toEqual({ under: 0, inside: true })
+    }
+  })
+}
+
+test("without anchors the panel finds the header again after the notice above it has grown", async ({
+  page,
+}) => {
+  await withoutAnchorPositioning(page)
+  await openPanel(page, 390, 800)
+  await page.keyboard.press("Escape")
+  await page
+    .getByRole("note")
+    .filter({ hasText: "Giao và lắp" })
+    .evaluate((notice) => {
+      document.documentElement.style.overflowAnchor = "none"
+      notice.style.height = "120px"
+    })
+  await page.keyboard.press("Enter")
+  await expect(panelOf(page)).toBeVisible()
+  const header = await boxOf(headerOf(page))
+  expect(header.bottom).toBeGreaterThan(150)
+  expect((await boxOf(panelOf(page))).y).toBeCloseTo(header.bottom, 0)
+})
+
+test("on a low window every link of the panel is whole when Tab reaches it", async ({
+  page,
+  browserName,
+}) => {
+  await openPanel(page, 390, 340)
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Enter")
+  const links = panelOf(page).getByRole("link")
+  await walkThereAndBack(page, browserName, triggerOf(page), await links.all())
+})
+
+test("only the open panel has a shadow, and a light one", async ({ page }) => {
+  await openPanel(page, 1440, 800)
+  const shadows = await page.locator("#khung-trang").evaluate((section) =>
+    [...section.querySelectorAll("*")].flatMap((part) => {
+      const { boxShadow } = getComputedStyle(part)
+      const strengths = [...boxShadow.matchAll(/(?:, |\/ )([\d.]+)\)/g)]
+        .map(([, alpha]) => Number(alpha))
+        .filter((alpha) => alpha > 0)
+      return strengths.length > 0 || /rgb\(/.test(boxShadow)
+        ? [{ part: part.getAttribute("data-slot"), strengths }]
+        : []
+    })
+  )
+  expect(shadows).toHaveLength(1)
+  expect(shadows[0]?.part).toBe("nav-panel-content")
+  expect(shadows[0]?.strengths).toHaveLength(1)
+  expect(Math.max(...(shadows[0]?.strengths ?? []))).toBeLessThanOrEqual(0.15)
+})
+
 test("the panel closes when a link in it is pressed", async ({ page }) => {
   await openPanel(page, 1440, 800)
   await panelOf(page).getByRole("link", { name: "Sofa" }).click()
@@ -270,6 +366,66 @@ const ringOf = (link: Locator) =>
     }
   })
 
+async function walkThereAndBack(
+  page: Page,
+  browserName: string,
+  start: Locator,
+  links: Locator[]
+) {
+  const isSafari = browserName === "webkit"
+  await start.focus()
+  await page.keyboard.press("Shift")
+  for (const [press, order] of [
+    ["Tab", links],
+    ["Shift+Tab", links.toReversed().slice(1)],
+  ] as const)
+    for (const link of order) {
+      // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+      await (isSafari ? link.focus() : page.keyboard.press(press))
+      // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+      await expect(link).toBeFocused()
+      // oxlint-disable-next-line no-await-in-loop -- the focus is in one place at a time
+      await expect
+        .poll(() => ringOf(link))
+        .toEqual({ width: "2px", clips: 2, isWhole: true })
+    }
+}
+
+for (const width of [820, 390, 320]) {
+  test(`every kind is whole, with its ring, when Tab reaches it at ${width} px`, async ({
+    page,
+    browserName,
+  }) => {
+    await openAt(page, width, 800)
+    await stopMotion(page)
+    const links = await strip(page, "Loại món").getByRole("link").all()
+    const before = headerOf(page)
+      .locator("[data-slot=site-header-actions]")
+      .locator(":is(a, button):visible")
+      .last()
+    await walkThereAndBack(page, browserName, before, links)
+  })
+}
+
+test("a kind half in sight stays under the pointer that presses it", async ({
+  page,
+}) => {
+  await openAt(page, 390, 800)
+  const list = strip(page, "Loại món").getByRole("list")
+  await list.scrollIntoViewIfNeeded()
+  await list.evaluate((node) => {
+    node.scrollLeft = 0
+  })
+  const half = strip(page, "Loại món").getByRole("link").nth(3)
+  const { x, y, right } = await boxOf(half)
+  expect(right).toBeGreaterThan(390)
+  await page.mouse.move(x + 10, y + 20)
+  await page.mouse.down()
+  expect((await boxOf(half)).x).toBe(x)
+  await page.mouse.up()
+  await expect(page).toHaveURL(/#khung-trang$/)
+})
+
 for (const width of [390, 320]) {
   test(`at the ends of the scrolling strip the focus ring is whole at ${width} px`, async ({
     page,
@@ -328,6 +484,26 @@ test("a strip opens with the chosen kind in sight", async ({ page }) => {
   const { x, right } = await boxOf(chosen)
   expect(x).toBeGreaterThanOrEqual(0)
   expect(right).toBeLessThanOrEqual(390)
+})
+
+test("the strip follows the chosen kind on the open page, and leaves the focus", async ({
+  page,
+}) => {
+  await openAt(page, 390, 800)
+  const links = strip(page, "Loại món").getByRole("link")
+  const next = links.last()
+  await links.first().evaluate((link) => {
+    link.focus({ preventScroll: true })
+  })
+  await next.evaluate((link) => {
+    const old = link.closest("nav")?.querySelector("[aria-current]")
+    old?.removeAttribute("aria-current")
+    link.setAttribute("aria-current", "page")
+  })
+  await expect
+    .poll(async () => (await boxOf(next)).right)
+    .toBeLessThanOrEqual(390)
+  await expect(links.first()).toBeFocused()
 })
 
 test("the header marks the page that is open like an open button", async ({
@@ -549,6 +725,47 @@ test("a skip link goes where the app says, and adds nothing to the history", asy
   await expect(target).toBeInViewport()
   await expect(skip).toHaveAttribute("data-pressed", "")
   expect(await page.evaluate(() => history.length)).toBe(before)
+})
+
+test("a skip link reaches an id with accents or a number first", async ({
+  page,
+}) => {
+  await openPage(page)
+  const skip = page.getByRole("link", { name: "Tới danh sách món" })
+  const target = page.locator("[data-slot=section]").first()
+  for (const id of ["sản-phẩm", "3-phòng"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await target.evaluate((node, name) => {
+      node.id = name
+    }, id)
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await skip.evaluate((link, name) => {
+      link.setAttribute("href", `#${name}`)
+    }, id)
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await skip.focus()
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await page.keyboard.press("Enter")
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await expect(target).toBeFocused()
+    expect(new URL(page.url()).hash).toBe("")
+  }
+})
+
+test("selected text on ink stays dark on its yellow", async ({ page }) => {
+  await openPage(page)
+  const ink = await style(page.locator("body"), "color")
+  const colors = await page
+    .locator("#khung-trang :is([role=note], [data-slot=site-footer])")
+    .evaluateAll((surfaces) =>
+      surfaces.flatMap((surface) =>
+        [surface, ...surface.querySelectorAll("*")].map(
+          (part) => getComputedStyle(part, "::selection").color
+        )
+      )
+    )
+  expect(colors.length).toBeGreaterThan(10)
+  expect([...new Set(colors)]).toEqual([ink])
 })
 
 test("on ink every text of the notice and the footer is light, also a link under the mouse, and the ring is white", async ({

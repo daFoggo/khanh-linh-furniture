@@ -12,7 +12,7 @@ const alertVariants = cva(
           "bg-destructive/5 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
         /* A band across the whole window, above the header. On ink every text and link in it is light. */
         notice:
-          "rounded-none surface-inverse px-pad py-2 text-center [--foreground:var(--inverse-foreground)] [--muted-foreground:var(--inverse-foreground)]",
+          "rounded-none surface-inverse px-pad py-2 text-center [--foreground:var(--inverse-foreground)] [--muted-foreground:var(--inverse-foreground)] selection:text-inverse",
       },
     },
     defaultVariants: {
