@@ -245,9 +245,13 @@ test("the functions of the page answer owners only", async ({
 test("the email of a person can be selected with the mouse, and the rest of the row opens them", async ({
   page,
 }) => {
-  const name = await newPerson()
+  const name = await newPerson("staff", "00")
   const email = `${name}@example.test`
   await openAs(page, "chu", "/dashboard/accounts")
+  await expect(
+    row(page, name).getByRole("button", { name, exact: true })
+  ).toBeEnabled()
+  await page.evaluate(() => document.fonts.ready)
   const text = row(page, name)
     .locator("[data-slot=table-note]")
     .filter({ hasText: email })
@@ -277,8 +281,12 @@ test.describe("on a phone", () => {
   test("a tap on the email opens the person, as on the rest of the row", async ({
     page,
   }) => {
-    const name = await newPerson()
+    const name = await newPerson("staff", "00")
     await openAs(page, "chu", "/dashboard/accounts")
+    await expect(
+      row(page, name).getByRole("button", { name, exact: true })
+    ).toBeEnabled()
+    await page.evaluate(() => document.fonts.ready)
     const text = row(page, name).locator("[data-slot=table-note]").first()
     await text.scrollIntoViewIfNeeded()
     const box = await text.boundingBox()
