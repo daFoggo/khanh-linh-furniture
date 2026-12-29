@@ -206,7 +206,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 - [ ] Every state from your list, not only the normal one.
 - [ ] From 320 to 1440 px: nothing overflows. The longest text and a very long name still fit.
-- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one at 390 and 1440 px with late fonts and scripts, in Chromium: WebKit reports no shifts. It allows columns to drift sideways by up to 30 px when the font comes. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
+- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one at 390 and 1440 px with late fonts and scripts, in Chromium: WebKit reports no shifts. All moves of one load add up to at most 4 px down and 30 px sideways, because columns drift when the font comes. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
 - [ ] Measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.

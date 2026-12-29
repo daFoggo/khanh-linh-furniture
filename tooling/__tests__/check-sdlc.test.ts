@@ -491,6 +491,38 @@ describe("a cited doc in a spec", () => {
     expect(check("`docs/ui.md` also says so.", ui)).toBeUndefined()
   })
 
+  test("knows the verbs of our own specs, which are in Vietnamese", () => {
+    const ui = { "docs/ui.md": "Nút chính màu xanh." }
+    for (const verb of [
+      "nói",
+      "ghi",
+      "nêu",
+      "kể",
+      "viết",
+      "giải thích",
+      "liệt kê",
+      "dặn",
+      "bảo",
+      "đòi",
+      "yêu cầu",
+      "quy định",
+      "cho biết",
+      "cũng nói",
+      "đã ghi",
+      "chỉ liệt kê",
+      "Nói",
+    ]) {
+      expect(check(`\`docs/ui.md\` ${verb} rằng nút màu đỏ.`, ui)).toContain(
+        "docs/ui.md"
+      )
+      expect(
+        check(`\`docs/ui.md\` ${verb} "Nút chính màu xanh."`, ui)
+      ).toBeUndefined()
+    }
+    for (const other of ["không nói gì", "đổi theo", "kểu cũ", "nóir"])
+      expect(check(`\`docs/ui.md\` ${other}.`, ui)).toBeUndefined()
+  })
+
   test("ignores markdown marks and whitespace differences on both sides", () => {
     const ui = {
       "docs/ui.md":
@@ -521,7 +553,11 @@ describe("a cited doc in a spec", () => {
     expect(
       judge(
         { [oldReview]: "" },
-        { others: { [oldSpec]: "`docs/ui.md` says so." } }
+        {
+          others: {
+            [oldSpec]: "`docs/ui.md` says so.\n`docs/ui.md` nói vậy.",
+          },
+        }
       )
     ).toBeUndefined()
   })
