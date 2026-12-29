@@ -285,7 +285,7 @@ export function Site() {
   return (
     <Block id="khung-trang" title="Khung trang">
       <h3 className="text-title">Đầu trang</h3>
-      <div data-testid="khung" className="-mx-pad">
+      <div data-testid="khung" className="-mx-pad bg-background">
         <SkipLink
           href="#danh-sach-mon"
           data-testid="bo-qua"
@@ -341,7 +341,7 @@ export function Site() {
             <SectionHeader>
               <SectionTitle>Bán chạy tuần này</SectionTitle>
               <SectionActions>
-                <ButtonLink variant="outline" href="#khung-trang">
+                <ButtonLink variant="secondary" href="#khung-trang">
                   Xem tất cả sản phẩm
                 </ButtonLink>
               </SectionActions>

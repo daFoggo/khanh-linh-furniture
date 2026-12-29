@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 import { setLargeText } from "../../../tooling/large-text"
-import { edgesOf, openAt, openPage, stopMotion, style } from "./measure"
+import { linesIn, openAt, openPage, stopMotion, style } from "./measure"
 
 const white = "rgb(255, 255, 255)"
 const clear = "rgba(0, 0, 0, 0)"
@@ -241,7 +241,8 @@ test("nothing has a shadow, and the open panel is parted by its tone", async ({
       .map((part) => part.getAttribute("data-slot"))
   )
   expect(shadows).toEqual([])
-  const ground = await style(page.locator("body"), "background-color")
+  const ground = await style(page.getByTestId("khung"), "background-color")
+  expect(ground).toBe(white)
   expect(await style(panelOf(page), "background-color")).not.toBe(ground)
 })
 
@@ -323,15 +324,13 @@ test("the button shows that its panel is open", async ({ page }) => {
   await expect(triggerOf(page).locator("svg")).toHaveCSS("rotate", "none")
 })
 
-test("the open panel has no dark edge, and one in forced colors", async ({
+test("nothing in the frame has a line, the open panel neither, and it has an edge in forced colors", async ({
   page,
   browserName,
 }) => {
   await openPanel(page, 1440, 800)
-  const heavy = (await edgesOf(page, "#khung-trang [popover]")).filter(
-    ({ width, contrast }) => width > 1 || contrast > 1.5
-  )
-  expect(heavy).toEqual([])
+  await page.mouse.move(0, 0)
+  expect(await linesIn(page, "#khung-trang")).toEqual([])
   if (browserName !== "chromium") return
   await page.emulateMedia({ forcedColors: "active" })
   const colors = await panelOf(page).evaluate((panel) => {

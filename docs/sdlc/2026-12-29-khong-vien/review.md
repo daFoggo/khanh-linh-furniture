@@ -1,6 +1,6 @@
 # Review: Không viền, không bóng
 
-Status: open. Base: `54a4e24`. Nhiều nhất ba lượt.
+Status: open. Base: `5060c63`. Nhiều nhất ba lượt.
 
 Look chosen: B, one of three versions built apart on the same seven screens; taken from C: the neutral grey, a hint in every field and the way corners group.
 
@@ -27,5 +27,6 @@ Vẻ cũ, trước khi đổi component nào (`playwright test --project chromiu
 | cùng tệp, "who asks for more contrast gets an edge"                                                   | chọn nút theo `data-slot="button"`                                                                         | nút "Hủy" của hộp thoại không có mép; thấy trong ảnh trước, rồi mới thành test                                                           |
 | `packages/ui/src/__tests__/gallery.test.ts`, "the gallery shows every component that draws something" | mã cũ                                                                                                      | thiếu 11 component                                                                                                                       |
 | `packages/ui/src/__tests__/tokens.test.ts`, "… stays readable in a wrong field"                       | nền đỏ 60%                                                                                                 | chữ gợi ý và chữ đỏ dưới 4,5:1                                                                                                           |
+| `packages/ui/gallery/site.spec.ts`, "nothing in the frame has a line…"                                | nét dưới của câu hỏi (`disclosure`) thành màu mực                                                          | ba câu hỏi, mỗi câu một nét 17,72:1                                                                                                      |
 | `apps/web/e2e/forms.spec.ts`, "no field is ever blank"                                                | bỏ chữ gợi ý của ô nhiều dòng                                                                              | ô "Câu trả lời" của hộp Thêm câu hỏi                                                                                                     |
 | `apps/dashboard/src/components/__tests__/choice-field.test.tsx`                                       | viết lại cho `select`; mã cũ                                                                               | không nạp được `select`                                                                                                                  |
