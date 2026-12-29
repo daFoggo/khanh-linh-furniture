@@ -7,7 +7,7 @@ import type { AnyRouter } from "@tanstack/react-router"
 import { beforeEach, expect, test, vi } from "vite-plus/test"
 
 import { ApiError } from "@workspace/core/errors/api-error"
-import { getUrlOrigin } from "@/paraglide/runtime"
+import { siteOrigin } from "@workspace/core/request/site-origin"
 import server from "../server"
 
 type Render = (context: { request: Request; router?: AnyRouter }) => unknown
@@ -15,7 +15,10 @@ type Render = (context: { request: Request; router?: AnyRouter }) => unknown
 const current = vi.hoisted((): { router?: AnyRouter } => ({}))
 const setResponseStatus = vi.hoisted(() => vi.fn<(code: number) => void>())
 const renderPage = vi.hoisted(() => vi.fn<() => string>(() => "page"))
-vi.mock("@/env.server", () => ({ appUrl: "https://app.test" }))
+vi.mock("@/env.server", () => ({}))
+vi.mock("@workspace/core/env", () => ({
+  env: { APP_URL: "https://app.test/" },
+}))
 vi.mock("@tanstack/react-start/server", () => ({
   createStartHandler: (callback: Render) => (request: Request) =>
     callback({ request, router: current.router }),
@@ -52,11 +55,20 @@ test.each(["//", "///", "//evil.test/"])(
   "answers %s from our own origin",
   async (path) => {
     current.router = await load(() => {})
-    renderPage.mockImplementationOnce(getUrlOrigin)
+    renderPage.mockImplementationOnce(siteOrigin)
     const request = new Request(`https://app.test${path}`)
     expect(await server.fetch(request)).toBe("https://app.test")
   }
 )
+
+test("an old address moves before the page is drawn", async () => {
+  renderPage.mockClear()
+  const request = new Request("https://app.test/vi//evil.test?a=1")
+  const response = await server.fetch(request)
+  expect(response.status).toBe(308)
+  expect(response.headers.get("Location")).toBe("/evil.test?a=1")
+  expect(renderPage).not.toHaveBeenCalled()
+})
 
 test("writes one line for a loader that fails", async () => {
   await render(() => {

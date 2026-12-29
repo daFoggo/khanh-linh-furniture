@@ -77,9 +77,9 @@ Whatever tool made it, a commit that changes code, lint rules, hooks or CI must 
 
 `apps/web/.env.example` lists them all. When a required one is missing or invalid, every request fails with status 500 and the log names it. Add each `VITE_*` variable to `apps/web/src/env.ts`, which validates it at startup. [Where a secret goes](docs/project-structure.md#secrets). Never give one the `VITE_` prefix.
 
-## Languages
+## Text
 
-English is at `/`, Vietnamese at `/vi`. Text is in the `messages` folder of each app, and in the one of `packages/core` when both apps say the same. The landing page, the sign-in page and the dashboard's sidebar switch the language. [How it works](docs/language-and-search.md).
+Both apps speak Vietnamese only. Text is in `messages/vi.json` of each app, and in the one of `packages/core` when both apps say the same. [How it works](docs/language-and-search.md).
 
 ## Sign-in
 

@@ -1,8 +1,10 @@
-# Languages and search engines
+# Text, addresses and search engines
+
+Both apps speak Vietnamese only. An address has no language in it.
 
 ## Write text
 
-Every text a visitor reads is a message. Add the same key to `messages/en.json` and `messages/vi.json` of the app. A text that both apps show stands once, in `packages/core/messages`, which each app reads before its own. Only a text that differs on purpose, such as `error_home`, has the same key in both apps. `pnpm test` checks all of this. Then call it:
+Every text a visitor reads is a message in `messages/vi.json` of the app. A text that both apps show stands once, in `packages/core/messages/vi.json`, which each app reads before its own. Only a text that differs on purpose, such as `error_home`, has the same key in both apps. `pnpm test` checks all of this. Then call it:
 
 ```tsx
 import { m } from "@/paraglide/messages"
@@ -10,24 +12,23 @@ import { m } from "@/paraglide/messages"
 ;<h1>{m.home_hello({ name })}</h1>
 ```
 
-`pnpm dev`, `pnpm check`, `pnpm test` and `pnpm build` compile the messages into `src/paraglide`, which git ignores. [Paraglide](https://paraglidejs.com/) documents plurals and other variants.
+`pnpm dev`, `pnpm check`, `pnpm test` and `pnpm build` compile the messages into `src/paraglide`, which git ignores. [Paraglide](https://paraglidejs.com/) documents plurals and other variants. We keep it for one language because it checks the name of each text and of the values in it, and sends a page only the texts it uses.
 
-A server function runs at a URL without a language, so it always sees English. Return a code or `null`, and let the page choose the text.
+A server function returns a code or `null`, and the page chooses the text.
 
 `packages/ui` holds no text. Give its components their text as props.
 
 ## Show a date
 
-Format it with the locale and a fixed time zone, `Asia/Ho_Chi_Minh`, in one place for each app. The server and the browser must use the same zone, or the page changes after it loads.
+Format it with `vi-VN` and a fixed time zone, `Asia/Ho_Chi_Minh`, in one place for each app. The server and the browser must use the same zone, or the page changes after it loads.
 
 ## Link to a page
 
-English is at `/login`, Vietnamese at `/vi/login`; in the dashboard, `/dashboard/password` and `/dashboard/vi/password`. The URL alone decides the language.
+- Use `<Link to>` and `redirect({ to })` inside an app, and a plain address such as `href="/login"` for the other app.
+- To send someone back to a page later, store `location.publicHref`: it starts with the `/dashboard` of its app, and `location.href` does not.
+- Check an address from a visitor with `safeReturnTo`: `//evil.test` is another site.
 
-- Write routes, `<Link to>` and `redirect({ to })` without `/vi`. The router's `rewrite` adds it.
-- Use `localizeHref("/login")` where the router does not build the URL: a plain `<a>` or `window.location`.
-- To send someone back to a page later, store `location.publicHref`. `location.href` has lost the language.
-- Check an address from a visitor with `safeReturnTo` after `localizeHref`, not before: `/vi//evil.test` turns into `//evil.test`, which is another site.
+Vietnamese pages once stood under `/vi` and `/dashboard/vi`. `movedAddress` in `packages/core/src/request/old-address.ts` sends such an address to the new one for good, with its query. Do not name a route `vi`.
 
 ## Let search engines find a page
 
@@ -44,12 +45,6 @@ export const Route = createFileRoute("/pricing")({
 })
 ```
 
-`publicPage` adds the canonical link, one `hreflang` link for each language and the Open Graph tags. Add the same path to `paths` in `routes/sitemap[.]xml.ts`. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
+`publicPage` adds the canonical link and the Open Graph tags. Add the same path to `paths` in `routes/sitemap[.]xml.ts`. Full URLs come from `APP_URL`, so a forged `Host` header cannot change them.
 
 `robots.txt` blocks nothing: a crawler has to open a page to read its `noindex`.
-
-## Add a language
-
-1. Add it to `locales` in `project.inlang/settings.json` of both apps.
-2. Add `messages/<locale>.json` with every key, in `packages/core` and in both apps.
-3. Give it an address in `packages/core/src/request/url-patterns.ts`, before `en`: that pattern matches every address, and the first match wins.

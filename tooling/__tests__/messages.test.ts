@@ -1,12 +1,5 @@
-import {
-  globSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
-import { tmpdir } from "node:os"
-import { basename, dirname, join } from "node:path"
+import { globSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
@@ -21,82 +14,44 @@ function readObject(file: string) {
   return new Map<string, unknown>(Object.entries(parsed))
 }
 
-function readTexts(folder: string, locale: string) {
-  const texts = readObject(join(folder, `${locale}.json`))
+function readTexts(folder: string) {
+  const texts = readObject(join(folder, "vi.json"))
   texts.delete("$schema")
   return texts
 }
 
-function baseLocaleOf(file: string) {
-  const value = readObject(file).get("baseLocale")
-  if (typeof value !== "string" || value.length === 0) {
-    throw new Error(`${file} has no baseLocale`)
-  }
-  return value
-}
-
-const baseLocales = [...new Set(settings.map(baseLocaleOf))]
-
-function localeCheck(folder: string, locale: string, baseLocale: string) {
-  const texts = readTexts(folder, locale)
-  return {
-    keys: [...texts.keys()].toSorted(),
-    baseKeys: [...readTexts(folder, baseLocale).keys()].toSorted(),
-    empty: [...texts.values()].filter((value) => value === ""),
-  }
-}
-
-test("every app uses the same baseLocale", () => {
-  expect(baseLocales).toHaveLength(1)
+test("both apps have texts to check", () => {
+  expect(settings).toHaveLength(2)
 })
 
-test.each(settings)("%s reads the shared texts and its own", (file) => {
-  const project = readObject(file)
-  expect(project.get("plugin.inlang.messageFormat")).toEqual({
-    pathPattern: [`../../${shared}/{locale}.json`, "./messages/{locale}.json"],
-  })
-  const locales = [project.get("locales")].flat()
-  for (const folder of [shared, join(dirname(file), "../messages")]) {
-    const files = globSync("*.json", { cwd: folder })
-    expect(files.map((name) => basename(name, ".json")).toSorted()).toEqual(
-      locales.map(String).toSorted()
-    )
+test.each(settings)(
+  "%s is Vietnamese, from the shared texts and its own",
+  (file) => {
+    const project = readObject(file)
+    expect(project.get("baseLocale")).toBe("vi")
+    expect(project.get("locales")).toEqual(["vi"])
+    expect(project.get("plugin.inlang.messageFormat")).toEqual({
+      pathPattern: [
+        `../../${shared}/{locale}.json`,
+        "./messages/{locale}.json",
+      ],
+    })
   }
-})
-
-const files = [shared, ...folders].flatMap((folder) =>
-  globSync("*.json", { cwd: folder }).map((name) => [
-    folder,
-    basename(name, ".json"),
-  ])
 )
 
-test.each(files)("%s has every text in %s", (folder = "", locale = "") => {
-  const [baseLocale = ""] = baseLocales
-  const result = localeCheck(folder, locale, baseLocale)
-  expect(result.keys).toEqual(result.baseKeys)
-  expect(result.empty).toEqual([])
-})
-
-test("comparing locales relies on baseLocale, not a hard-coded English file", () => {
-  const folder = mkdtempSync(join(tmpdir(), "messages-vi-"))
-  try {
-    writeFileSync(join(folder, "vi.json"), JSON.stringify({ hello: "Chào" }))
-    const result = localeCheck(folder, "vi", "vi")
-    expect(result.keys).toEqual(result.baseKeys)
-    expect(result.empty).toEqual([])
-  } finally {
-    rmSync(folder, { recursive: true, force: true })
+test.each([shared, ...folders])(
+  "%s holds Vietnamese only, none empty",
+  (folder) => {
+    expect(globSync("*", { cwd: folder })).toEqual(["vi.json"])
+    const texts = [...readTexts(folder).values()]
+    expect(texts.length).toBeGreaterThan(5)
+    expect(texts.filter((text) => text === "")).toEqual([])
   }
-})
-
-const locales = globSync("*.json", { cwd: shared }).map((name) =>
-  basename(name, ".json")
 )
 
-test.each(locales)("no text stands in two places in %s", (locale) => {
-  const apps = folders.map((folder) => readTexts(folder, locale))
-  const inShared = [...readTexts(shared, locale).keys()]
+test("no text stands in two places", () => {
+  const apps = folders.map(readTexts)
+  const inShared = [...readTexts(shared).keys()]
   expect(inShared.length).toBeGreaterThan(20)
   for (const app of apps) {
     expect(inShared.filter((key) => app.has(key))).toEqual([])
@@ -113,9 +68,9 @@ test.each(locales)("no text stands in two places in %s", (locale) => {
 const oldTone = /(?<!\p{L})(?!q)\p{L}*(?:o[áàảãạéèẻẽẹ]|u[ýỳỷỹỵ])(?!\p{L})/iu
 
 test("the texts put the tone mark in one place: khóa, not khoá", () => {
-  const texts = files
-    .filter(([, locale]) => locale === "vi")
-    .flatMap(([folder = ""]) => Array.from(readTexts(folder, "vi").values()))
+  const texts = [shared, ...folders].flatMap((folder) =>
+    Array.from(readTexts(folder).values())
+  )
   expect("đã khoá, đã xoá, thuý".match(oldTone)?.[0]).toBe("khoá")
   expect("khóa, xóa, quý, ngoài, hoặc").not.toMatch(oldTone)
   expect(texts.length).toBeGreaterThan(100)

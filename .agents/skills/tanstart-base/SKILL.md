@@ -28,8 +28,8 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Add a server route | a `.ts` file in `routes/`; guard all its handlers | [guard](../../../docs/auth.md#protect-a-server-route) | `@tanstack/start-client-core#start-core/server-routes` |
 | Build, change or review what users see | skill `ui-flow`: its stages, and what each hands over | [user interface](../../../docs/ui.md) | |
 | Add a shared component | shadcn into `packages/ui`; a new look is a variant there | [shared component](../../../docs/ui.md#add-or-change-a-shared-component) | |
-| Show text | a message in both `messages/*.json` of the app, or of `packages/core` when both apps show it; then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
-| Link or redirect across languages | routes without `/vi`; `localizeHref` outside the router; `location.publicHref` to return | [links](../../../docs/language-and-search.md#link-to-a-page) | |
+| Show text | a message in `messages/vi.json` of the app, or of `packages/core` when both apps show it; then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
+| Link to the other app, or send someone back | a plain `href`; `location.publicHref` to return, checked with `safeReturnTo` | [links](../../../docs/language-and-search.md#link-to-a-page) | |
 | Make a page public | `publicPage()` in `head`, its path in the sitemap | [search](../../../docs/language-and-search.md#let-search-engines-find-a-page) | |
 | Change a color, a size or a corner | a token in `globals.css`, then `pnpm --filter ui tables`; the site is light only | [tokens](../../../docs/ui.md#tokens) | |
 | Build or run the Docker image | `docker build -t web .`, then `bash tooling/check-image.sh web`; `… dashboard dashboard` for the second app | [image](../../../docs/operations.md#docker-image) | |

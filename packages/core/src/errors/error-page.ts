@@ -83,13 +83,11 @@ export const wantsPage = ({ headers }: Request) =>
 export function errorPage({
   status,
   requestId,
-  locale,
   homeHref,
   texts,
 }: {
   status: number
   requestId?: string
-  locale: string
   homeHref: string
   texts: ErrorPageTexts
 }) {
@@ -110,7 +108,7 @@ export function errorPage({
 
   return new Response(
     `<!doctype html>
-<html lang="${locale}">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

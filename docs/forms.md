@@ -41,13 +41,13 @@ return (
 - `validationLogic` checks on every change. A field shows its error once the visitor leaves it filled, or after a submit. `Form` moves the focus to the first wrong field.
 - Send `submitted.current`, not the `value` that the form passes. The check before a submit takes a moment, and `value` holds what was typed in that moment too.
 - Read pending and failure from the mutation. The form state does not know them. `save.reset()` in `onSubmitCapture` removes the message of the last failure before each attempt. `onSubmitInvalid` is too late: after `onSubmitAsync` it can delete the failure that just arrived.
-- `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Sign out**, needs `disabled={!useHydrated()}` too.
+- `SubmitButton` is disabled until the page is ready and while `pending`, never for a wrong value. Any other button that only works with JavaScript, such as **Đăng xuất**, needs `disabled={!useHydrated()}` too.
 - A button that sends holds `<Spinner variant="shapes" />` before its label, and has `disabled` with `focusableWhenDisabled`. It keeps its width and the focus. `SubmitButton` does this.
 - `TextField`, `TextareaField`, `PasswordField` and `ChoiceField` keep what a person or a password manager entered before the page was ready. A new kind of field goes beside `packages/core/src/form/components/fields.tsx`, uses `useFieldControl` so it keeps the same `ref`, blur and `aria-describedby` rules, and is registered in `@workspace/core/form/create-editing-form` when only editing apps use it.
 
 ## Error messages
 
-Schemas hold no text. `createAppForm` turns the code of a failed check into a message in the page's language. A check that is not listed there shows "This value is not accepted. Try another one", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one. A rule of our own, `z.refine(…, { params: { code: "unknown-mark" } })`, gets its text by that code from `codes` in `src/components/form.ts`.
+Schemas hold no text. `createAppForm` turns the code of a failed check into a message. A check that is not listed there shows "Giá trị này không được chấp nhận. Hãy thử giá trị khác.", so add a line there and [a message](language-and-search.md#write-text) when a form uses a new one. A rule of our own, `z.refine(…, { params: { code: "unknown-mark" } })`, gets its text by that code from `codes` in `src/components/form.ts`.
 
 ## Show what the server rejects
 
@@ -75,7 +75,7 @@ Say what went well right there, after `mutateAsync`, and not in `onSubmit`: that
 
 Name the fields with `keyof` the type of the input. A field that you add later and forget here is then a type error; give one that the server never rejects `{}`.
 
-The field gets the message and the focus, and the user can correct it and send again. A field that the server names without a known `code` shows "This value is not accepted. Try another one". When the server names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
+The field gets the message and the focus, and the user can correct it and send again. A field that the server names without a known `code` shows "Giá trị này không được chấp nhận. Hãy thử giá trị khác.". When the server names fields, only those get a message. `fieldErrors` returns `undefined` when no field is at fault: then [show the failure](#show-a-failed-write) next to the form.
 
 ## Show a failed write
 

@@ -17,7 +17,7 @@ Each fact lives in one guide. The code wins when a guide disagrees with it: fix 
 | Protect data, add an owner, know how a session ends                         | [Sign-in](auth.md)                                                  | `pnpm test:e2e`              |
 | Run or extend the second app, link between the apps                         | [Two apps, one sign-in](apps.md)                                    | `pnpm test:e2e`              |
 | Read the log, load a script or style, run the Docker image, update packages | [Operations](operations.md)                                         | `pnpm test:e2e`              |
-| Write text, link pages, get a page into search results                      | [Languages and search engines](language-and-search.md)              | `pnpm test`, `pnpm test:e2e` |
+| Write text, link pages, get a page into search results                      | [Text, addresses and search engines](language-and-search.md)        | `pnpm test`, `pnpm test:e2e` |
 | Decide what to test, and run it                                             | [Testing](testing.md)                                               | `pnpm test`, `pnpm test:e2e` |
 | Know what lint enforces and what we refused                                 | [Standards](standards.md)                                           | `pnpm check`                 |
 

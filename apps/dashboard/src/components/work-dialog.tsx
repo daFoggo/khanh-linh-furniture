@@ -30,7 +30,6 @@ import { createContext, useState } from "react"
 import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
-import { localizeHref } from "@/paraglide/runtime"
 
 export const UnsureContext = createContext(false)
 
@@ -40,11 +39,7 @@ function EndedNotice() {
       <AlertTitle>{m.ended_title()}</AlertTitle>
       <AlertDescription>{m.ended_text()}</AlertDescription>
       <div className="pt-1">
-        <ButtonLink
-          variant="outline"
-          href={localizeHref("/login")}
-          target="_blank"
-        >
+        <ButtonLink variant="outline" href="/login" target="_blank">
           {m.ended_sign_in()}
         </ButtonLink>
       </div>

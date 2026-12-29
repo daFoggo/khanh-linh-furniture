@@ -17,9 +17,13 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
 
 ### A. Chỉ còn tiếng Việt
 
-- Files: xóa `messages/en.json` ở hai app và `packages/core`, `LanguageSwitch` ở cả ba nơi, tiền tố ngôn ngữ trong `packages/core/src/request`, hai `vite.config.ts` và `project.inlang`; sửa mọi e2e sang chữ tiếng Việt; `docs/language-and-search.md`, `docs/product/design-system.md`.
-- Interfaces: produces địa chỉ không tiền tố; `m.key()` giữ nguyên. `/vi/...` cũ chuyển vĩnh viễn về địa chỉ mới, vì link đăng nhập đã được dùng.
-- Test: `tooling/__tests__/messages.test.ts` còn đúng khi chỉ có một ngôn ngữ; e2e: `/vi/login` về `/login`, không trang nào còn chữ "EN".
+- Files: xóa `messages/en.json` ở hai app và `packages/core`, `LanguageSwitch` ở cả ba nơi, phần chọn ngôn ngữ trong `packages/core/src/request`, `rewrite` ở hai `router.tsx`, `project.inlang`; sửa mọi e2e sang chữ tiếng Việt; tài liệu, `.agents/skills` và `README.md` nói tới hai ngôn ngữ. Tạo `packages/core/src/request/old-address.ts` và `site-origin.ts`. `tooling/check-sdlc.ts` nhận `review-<phần>.md`, vì mỗi phần của chặng có review riêng.
+- Interfaces: produces địa chỉ không tiền tố; `m.key()` giữ nguyên. `/vi/...` cũ chuyển vĩnh viễn (308) về địa chỉ mới, vì link đăng nhập đã được dùng.
+  - Khác bản đầu của kế hoạch, sửa khi làm:
+    - Chuyển địa chỉ nằm ở cửa vào chung của hai app (`createEntry`), không ở `routeRules` của Nitro: luật `/dashboard/vi/**` về `/dashboard/**` bị h3 lặng lẽ bỏ qua, vì nó tưởng là chuyển về chính nó.
+    - Giữ Paraglide: `m.key()`, kiểm tên và tham số, chỉ gửi chữ trang dùng. Bỏ nó thì phải tự viết lại phần đó và sửa mọi component. Phần chọn ngôn ngữ của nó không còn dùng.
+    - `/en/...` chưa từng có (tiếng Anh vốn không tiền tố) nên vẫn là 404.
+- Test: `tooling/__tests__/messages.test.ts` đòi đúng một ngôn ngữ; `apps/web/e2e/language.spec.ts`: địa chỉ cũ về địa chỉ mới, giữ câu truy vấn, không ra khỏi web, không trang nào còn nút đổi ngôn ngữ.
 - Yêu cầu 3. Standards: `docs/language-and-search.md`; skill `tanstart-base`.
 
 ### B. Đọc dữ liệu cho khách

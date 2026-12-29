@@ -170,7 +170,7 @@ Lint reads classes in the source. It does not see the page. Open it with the `ve
 Check the look on a production build: `pnpm --filter web build`, then `pnpm --filter web preview`. The [content security policy](operations.md) is stricter there than in `pnpm dev`, and it can remove styles that a component adds itself.
 
 - [ ] Every state from your list, not only the normal one.
-- [ ] From 320 to 1440 px: nothing overflows or shifts. The text of every language and a very long name still fit.
+- [ ] From 320 to 1440 px: nothing overflows or shifts. The longest text and a very long name still fit.
 - [ ] Measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.
@@ -178,7 +178,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 - [ ] Headings go down one level at a time. A notice that is not urgent has `role="note"`; shadcn's `Alert` is `role="alert"`.
 - [ ] Every shortcut the page shows works.
 - [ ] One main action stands out, and things that belong together stand together.
-- [ ] The text says what happens, in every language. The tab shows the page's own title, from `head` in the route.
+- [ ] The text says what happens. The tab shows the page's own title, from `head` in the route.
 
 ## When a skill and this repository disagree
 

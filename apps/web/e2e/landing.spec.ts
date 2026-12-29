@@ -8,8 +8,8 @@ test("a guest signs in from the landing page and arrives on the dashboard", asyn
 }) => {
   const problems = recordProblems(page)
   await page.goto("/", { waitUntil: "networkidle" })
-  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0)
-  await page.getByRole("link", { name: "Sign in" }).click()
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toHaveCount(0)
+  await page.getByRole("link", { name: "Đăng nhập" }).click()
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused()
   await signIn(page, "lan")
   await expect(page).toHaveURL(/\/dashboard\/?$/)
@@ -21,14 +21,16 @@ test("a signed-in visitor opens the dashboard or signs out", async ({
 }) => {
   await page.goto("/login?redirect=/")
   await signIn(page, "lan")
-  await expect(page.getByText("You are signed in as lan")).toBeVisible()
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0)
   await expect(
-    page.getByRole("link", { name: "Open dashboard" })
+    page.getByText("Bạn đang đăng nhập bằng tài khoản lan")
+  ).toBeVisible()
+  await expect(page.getByRole("link", { name: "Đăng nhập" })).toHaveCount(0)
+  await expect(
+    page.getByRole("link", { name: "Mở bảng điều khiển" })
   ).toHaveAttribute("href", "/dashboard")
   const response = await page.reload()
   expect(response?.headers()["cache-control"]).toBe("private, no-store")
-  await page.getByRole("button", { name: "Sign out" }).click()
+  await page.getByRole("button", { name: "Đăng xuất" }).click()
   await expect(page).toHaveURL("/login")
 })
 
@@ -37,7 +39,7 @@ test("the sign-in page goes back home and shows no demo account", async ({
 }) => {
   await page.goto("/login")
   await expect(page.getByText("example.test")).toHaveCount(0)
-  await page.getByRole("link", { name: "Home" }).click()
+  await page.getByRole("link", { name: "Trang chủ" }).click()
   await expect(page).toHaveURL("/")
 })
 
@@ -46,16 +48,16 @@ test("a wrong email says so when the field is left, and the password can be read
 }) => {
   await page.goto("/login", { waitUntil: "networkidle" })
   const email = page.getByLabel("Email")
-  const password = page.getByLabel("Password", { exact: true })
+  const password = page.getByLabel("Mật khẩu", { exact: true })
   await email.focus()
   await password.focus()
   await expect(email).toHaveAttribute("aria-invalid", "false")
   await email.fill("abc")
   await password.fill("secret")
-  await expect(email).toHaveAccessibleDescription("Enter a valid email address")
-  await page.getByRole("button", { name: "Show password" }).click()
+  await expect(email).toHaveAccessibleDescription("Nhập địa chỉ email hợp lệ")
+  await page.getByRole("button", { name: "Hiện mật khẩu" }).click()
   await expect(password).toHaveAttribute("type", "text")
-  await page.getByRole("button", { name: "Hide password" }).click()
+  await page.getByRole("button", { name: "Ẩn mật khẩu" }).click()
   await expect(password).toHaveAttribute("type", "password")
 })
 
@@ -83,7 +85,7 @@ test("the landing gives its content room, and the name one line on a phone", asy
 })
 
 for (const width of [320, 1280]) {
-  for (const path of ["/", "/vi/", "/login", "/vi/login"]) {
+  for (const path of ["/", "/login"]) {
     test(`${path} fits one view at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 })
       await page.goto(path)

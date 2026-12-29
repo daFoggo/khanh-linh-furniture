@@ -5,9 +5,9 @@ import { newPerson } from "./helpers/people"
 import { openAs, signIn, signOut } from "./helpers/sign-in"
 
 async function change(page: Page, current: string, next: string) {
-  await page.getByLabel("Current password").fill(current)
-  await page.getByLabel("New password").fill(next)
-  await page.getByRole("button", { name: "Change password" }).click()
+  await page.getByLabel("Mật khẩu hiện tại").fill(current)
+  await page.getByLabel("Mật khẩu mới").fill(next)
+  await page.getByRole("button", { name: "Đổi mật khẩu" }).click()
 }
 
 test("a new password signs the other devices out", async ({
@@ -21,11 +21,11 @@ test("a new password signs the other devices out", async ({
 
   await change(page, "not my password", "a brand new one")
   await expect(page.getByRole("alert")).toHaveText(
-    "This is not your current password."
+    "Đây không phải mật khẩu hiện tại của bạn."
   )
-  await expect(page.getByLabel("Current password")).toBeFocused()
+  await expect(page.getByLabel("Mật khẩu hiện tại")).toBeFocused()
   await change(page, "password", "a brand new one")
-  await expect(page.getByText("Password changed")).toBeVisible()
+  await expect(page.getByText("Đã đổi mật khẩu")).toBeVisible()
   await page.reload()
   await expect(page).toHaveURL("/dashboard/password")
   await other.reload()
@@ -37,7 +37,7 @@ test("a new password signs the other devices out", async ({
 test("five wrong tries block the change, not the sign-in", async ({ page }) => {
   const name = await newPerson()
   await openAs(page, name, "/dashboard/password")
-  const save = page.getByRole("button", { name: "Change password" })
+  const save = page.getByRole("button", { name: "Đổi mật khẩu" })
   for (let turn = 0; turn < 5; turn += 1) {
     const answer = page.waitForResponse(/_serverFn/)
     // oxlint-disable-next-line no-await-in-loop -- one try after the other
@@ -49,7 +49,7 @@ test("five wrong tries block the change, not the sign-in", async ({ page }) => {
   }
   await change(page, "password", "a brand new one")
   await expect(page.getByRole("alert")).toHaveText(
-    "Too many wrong tries. Wait 15 minutes, then try again."
+    "Thử sai nhiều lần quá. Hãy đợi 15 phút rồi thử lại."
   )
   await signOut(page)
   await expect(page).toHaveURL("/login")
@@ -61,7 +61,7 @@ test("five wrong sign-ins block the email, and unknown ones look the same", asyn
   page,
 }) => {
   const known = await newPerson()
-  const submit = page.getByRole("button", { name: "Sign in" })
+  const submit = page.getByRole("button", { name: "Đăng nhập" })
   await page.goto("/login")
   for (const name of [known, `nobody-${known}`]) {
     for (let turn = 0; turn < 5; turn += 1) {
@@ -69,7 +69,7 @@ test("five wrong sign-ins block the email, and unknown ones look the same", asyn
       await signIn(page, name, `wrong ${turn}`)
       // oxlint-disable-next-line no-await-in-loop -- one try after the other
       await expect(page.getByRole("alert")).toHaveText(
-        "The email or password is wrong."
+        "Email hoặc mật khẩu không đúng."
       )
       // oxlint-disable-next-line no-await-in-loop -- one try after the other
       await expect(submit).toBeEnabled()
@@ -78,7 +78,7 @@ test("five wrong sign-ins block the email, and unknown ones look the same", asyn
     await signIn(page, name)
     // oxlint-disable-next-line no-await-in-loop -- one try after the other
     await expect(page.getByRole("alert")).toHaveText(
-      "Too many wrong tries. Wait 15 minutes, then try again."
+      "Thử sai nhiều lần quá. Hãy đợi 15 phút rồi thử lại."
     )
   }
 })

@@ -23,7 +23,6 @@
   "form_too_long": "Dùng tối đa {max} ký tự",
   "form_too_short": "Dùng ít nhất {min} ký tự",
   "form_unanswered": "Dịch vụ không phản hồi. Có thể nội dung đã được lưu, nên hãy kiểm tra trước khi thử lại. Phần bạn nhập vẫn còn nguyên.",
-  "language_label": "Ngôn ngữ",
   "logout": "Đăng xuất",
   "logout_failed": "Không đăng xuất được. Hãy thử lại."
 }

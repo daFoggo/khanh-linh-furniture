@@ -3,7 +3,9 @@ import { expect, test, vi } from "vite-plus/test"
 import { createAppStart } from "../start"
 
 vi.mock("../instance.server", () => ({ auth: {} }))
-vi.mock("@workspace/core/env", () => ({ env: {} }))
+vi.mock("@workspace/core/env", () => ({
+  env: { APP_URL: "https://app.test" },
+}))
 
 async function send(
   method: string,
@@ -11,9 +13,7 @@ async function send(
   handlerType: "serverFn" | "router",
   path = "/api/x"
 ) {
-  const { requestMiddleware } = await createAppStart(
-    () => "https://app.test"
-  ).getOptions()
+  const { requestMiddleware } = await createAppStart().getOptions()
   const result: unknown = await requestMiddleware?.[1]?.options.server?.({
     // @ts-expect-error -- Start's own result type is internal
     next: async () => "passed",

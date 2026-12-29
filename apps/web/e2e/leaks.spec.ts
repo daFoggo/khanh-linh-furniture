@@ -47,11 +47,11 @@ for (const [place, method] of [
         response.request().method() === method
     )
     if (method === "GET") {
-      await page.getByRole("link", { name: "Accounts" }).click()
+      await page.getByRole("link", { name: "Tài khoản" }).click()
     } else {
-      await page.getByLabel("Current password").fill("password")
-      await page.getByLabel("New password").fill("long enough for it")
-      await page.getByRole("button", { name: "Change password" }).click()
+      await page.getByLabel("Mật khẩu hiện tại").fill("password")
+      await page.getByLabel("Mật khẩu mới").fill("long enough for it")
+      await page.getByRole("button", { name: "Đổi mật khẩu" }).click()
     }
     const answer = await answers
     expect(await answer.text()).not.toContain("secret of")

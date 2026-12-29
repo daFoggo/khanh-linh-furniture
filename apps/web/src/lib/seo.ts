@@ -1,14 +1,6 @@
-import {
-  baseLocale,
-  getLocale,
-  getUrlOrigin,
-  locales,
-  localizeUrl,
-} from "@/paraglide/runtime"
-import type { Locale } from "@/paraglide/runtime"
+import { siteOrigin } from "@workspace/core/request/site-origin"
 
-export const siteUrl = (path: string, locale: Locale = baseLocale) =>
-  localizeUrl(new URL(path, getUrlOrigin()), { locale }).href
+export const siteUrl = (path: `/${string}`) => siteOrigin() + path
 
 export function publicPage({
   path,
@@ -19,8 +11,7 @@ export function publicPage({
   title: string
   description: string
 }) {
-  const locale = getLocale()
-  const url = siteUrl(path, locale)
+  const url = siteUrl(path)
   return {
     meta: [
       { title },
@@ -29,17 +20,9 @@ export function publicPage({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:url", content: url },
-      { property: "og:locale", content: locale },
+      { property: "og:locale", content: "vi_VN" },
       { property: "og:type", content: "website" },
     ],
-    links: [
-      { rel: "canonical", href: url },
-      ...locales.map((language) => ({
-        rel: "alternate",
-        hrefLang: language,
-        href: siteUrl(path, language),
-      })),
-      { rel: "alternate", hrefLang: "x-default", href: siteUrl(path) },
-    ],
+    links: [{ rel: "canonical", href: url }],
   }
 }

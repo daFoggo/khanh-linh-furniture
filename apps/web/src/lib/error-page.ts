@@ -1,38 +1,20 @@
 import { errorPage as renderErrorPage } from "@workspace/core/errors/error-page"
 
 import { m } from "@/paraglide/messages"
-import {
-  baseLocale,
-  extractLocaleFromUrl,
-  localizeHref,
-} from "@/paraglide/runtime"
 
-export function errorPage({
-  status,
-  request,
-  requestId,
-}: {
-  status: number
-  request: Request
-  requestId?: string
-}) {
-  const locale = extractLocaleFromUrl(request.url) ?? baseLocale
-  const inLocale = { locale }
-  return renderErrorPage({
-    status,
-    requestId,
-    locale,
-    homeHref: localizeHref("/", inLocale),
+export const errorPage = (failure: { status: number; requestId?: string }) =>
+  renderErrorPage({
+    ...failure,
+    homeHref: "/",
     texts: {
-      title: m.error_title({}, inLocale),
-      text: m.error_text({}, inLocale),
-      badUrlTitle: m.error_bad_url_title({}, inLocale),
-      badUrlText: m.error_bad_url_text({}, inLocale),
-      notFoundTitle: m.error_not_found_title({}, inLocale),
-      notFoundText: m.error_not_found({}, inLocale),
-      reference: m.error_reference({}, inLocale),
-      retry: m.error_retry({}, inLocale),
-      home: m.error_home({}, inLocale),
+      title: m.error_title(),
+      text: m.error_text(),
+      badUrlTitle: m.error_bad_url_title(),
+      badUrlText: m.error_bad_url_text(),
+      notFoundTitle: m.error_not_found_title(),
+      notFoundText: m.error_not_found(),
+      reference: m.error_reference(),
+      retry: m.error_retry(),
+      home: m.error_home(),
     },
   })
-}
