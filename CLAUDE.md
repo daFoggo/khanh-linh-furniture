@@ -17,7 +17,7 @@ The base is [tanstart-kit](https://github.com/daFoggo/tanstart-kit) at `309225e`
   - Name the upstream branch or commit as the guard in the line of `docs/sdlc/lessons.md`. Bring a fix of the kit in here once it is on its `main`.
 - Use pnpm, and `pnpm dlx` for one-off tools.
 - Verify with `pnpm check && pnpm knip && pnpm test`; each exits 0. For a page, a route or a server function also run the e2e files that open it; only a change of the router needs the whole suite here, because CI runs it.
-- CI confirms a change, it does not search for faults. Push once, when the review is closed, and gather small changes in one pull request. After a red run, reproduce the fault here and name its cause before you push again; what draws text or needs Linux runs in Linux first. [How](docs/testing.md#before-you-push).
+- CI confirms a change, it does not search for faults. Push once, when the review is closed, and gather small changes in one pull request. After a red run, reproduce the fault here and name its cause in the commit, or the push is refused; what draws text or needs Linux runs in Linux first. [How](docs/testing.md#before-you-push).
 - Before you change or review a file that others import, run `pnpm graph impact <file>`. It changes no tracked file, and it counts every import except the few that its last line names, so do not rebuild its list by searching. For the uses of one name, use `git grep`. [Details](docs/project-structure.md#see-what-a-change-reaches).
 - Check an API in the current docs or the installed package before you use it. These libraries change fast.
 - TanStack ships skills with the installed version; load them as described below. When one disagrees with this repo's docs or lint, the repo wins.
