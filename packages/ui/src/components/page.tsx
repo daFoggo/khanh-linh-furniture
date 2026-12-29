@@ -5,7 +5,7 @@ function Page({
   className,
   size = "default",
   ...props
-}: React.ComponentProps<"main"> & { size?: "default" | "sm" | "md" }) {
+}: React.ComponentProps<"main"> & { size?: "default" | "sm" | "md" | "full" }) {
   return (
     <main
       id="content"
@@ -13,7 +13,7 @@ function Page({
       data-slot="page"
       data-size={size}
       className={cn(
-        "group/page mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 outline-none data-[size=md]:my-auto data-[size=md]:max-w-md data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:p-8",
+        "group/page mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 outline-none data-[size=full]:max-w-none data-[size=full]:px-pad data-[size=full]:pb-sec data-[size=md]:my-auto data-[size=md]:max-w-md data-[size=sm]:mt-[18svh] data-[size=sm]:max-w-sm md:p-8",
         className
       )}
       {...props}
