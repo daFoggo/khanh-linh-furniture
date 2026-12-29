@@ -68,7 +68,7 @@ Trên `0c115e9`, sau khi máy khởi động lại, chạy lặp "the browser as
 
 ## Proof
 
-Chạy trên `58d9b50`, mã của lần sửa sau vòng 1: bản dựng thật, Postgres thật, cổng 5273, 2 worker. `pnpm check`, `pnpm knip`, `pnpm test` đều thoát 0. Trọn bộ e2e của web, Chromium và WebKit: 274 bài qua, 0 đỏ. Chạy lặp lại hai bài `unsaved.spec.ts` trong WebKit trên mã này: 20 qua, 0 đỏ.
+Chạy trên `2a23e2d`, mã của lần sửa sau vòng 1: bản dựng thật, Postgres thật, cổng 5273, 2 worker. `pnpm check`, `pnpm knip`, `pnpm test` đều thoát 0. Trọn bộ e2e của web, Chromium và WebKit: 274 bài qua, 0 đỏ. Chạy lặp lại hai bài `unsaved.spec.ts` trong WebKit trên mã này: 20 qua, 0 đỏ.
 
 Trọn bộ của trang mẫu `packages/ui`: 331 bài qua, 1 đỏ, là "only the body of a long sheet scrolls at 390 px" trong WebKit (`packages/ui/gallery/gallery.spec.ts`). Chạy lặp 15 lần: đỏ 10 với mã này, đỏ 8 khi trả bốn tệp `packages/ui` về như trước lần sửa, nên không do lần sửa này. Bài đo lúc bảng trượt còn lệch 40 px của kiểu mở đầu. Nhánh `khong-vien` đã chờ kiểu đó hết rồi mới đo, nên ở đây không sửa.
 
