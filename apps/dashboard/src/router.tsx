@@ -75,6 +75,15 @@ export function getRouter() {
     defaultNotFoundComponent: DefaultNotFound,
   })
   setupRouterSsrQueryIntegration({ router, queryClient })
+  const mutations = queryClient.getMutationCache()
+  const { onError } = mutations.config
+  mutations.config = {
+    ...mutations.config,
+    // why: the way to the sign-in never ends while a dialog holds it back, and the save would wait for it, https://tanstack.com/router/latest/docs/guide/navigation-blocking
+    onError: (...failure) => {
+      void onError?.(...failure)
+    },
+  }
   stayOnBlockedBack(router)
   watchErrors(router)
   loadPages(router)

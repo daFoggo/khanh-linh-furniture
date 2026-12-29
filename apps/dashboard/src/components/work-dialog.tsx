@@ -9,7 +9,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
-import { Button } from "@workspace/ui/components/button"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
+import { Button, ButtonLink } from "@workspace/ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -23,6 +28,25 @@ import { useState } from "react"
 import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
+import { localizeHref } from "@/paraglide/runtime"
+
+function EndedNotice() {
+  return (
+    <Alert>
+      <AlertTitle>{m.ended_title()}</AlertTitle>
+      <AlertDescription>{m.ended_text()}</AlertDescription>
+      <div className="pt-1">
+        <ButtonLink
+          variant="outline"
+          href={localizeHref("/login")}
+          target="_blank"
+        >
+          {m.ended_sign_in()}
+        </ButtonLink>
+      </div>
+    </Alert>
+  )
+}
 
 export function WorkDialog({
   title,
@@ -42,10 +66,18 @@ export function WorkDialog({
   children: ReactNode
 }) {
   const [isAsking, setIsAsking] = useState(false)
+  const [hasEnded, setHasEnded] = useState(false)
+  const [wasBusy, setWasBusy] = useState(isBusy)
+  if (isBusy !== wasBusy) {
+    setWasBusy(isBusy)
+    if (isBusy) setHasEnded(false)
+  }
+
   useBlocker({
     disabled: !isDirty,
-    shouldBlockFn: () => {
-      setIsAsking(!isBusy)
+    shouldBlockFn: ({ next }) => {
+      if (next.routeId === "/login") setHasEnded(true)
+      else setIsAsking(!isBusy)
       return true
     },
   })
@@ -67,6 +99,7 @@ export function WorkDialog({
           <DialogTitle>{title}</DialogTitle>
           {text && <DialogDescription>{text}</DialogDescription>}
         </DialogHeader>
+        {hasEnded && <EndedNotice />}
         {children}
         <AlertDialog open={isAsking} onOpenChange={setIsAsking}>
           <AlertDialogContent>

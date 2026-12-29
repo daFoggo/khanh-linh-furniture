@@ -433,7 +433,10 @@ test("a write without a session says that the session has ended", async ({
   await fillAccount(page, "Too late")
   await context.clearCookies()
   await page.keyboard.press("Enter")
-  await expect(page.getByText("Your session has ended")).toBeVisible()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByText("Your session has ended")).toBeVisible()
+  await expect(dialog.getByLabel("Name")).toHaveValue("Too late")
+  await expect(page).toHaveURL("/dashboard/accounts")
 })
 
 test("without a connection the sign-out names the reason", async ({

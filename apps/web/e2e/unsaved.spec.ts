@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 
 import { newFaq } from "./helpers/faqs"
 import { holdRequests } from "./helpers/hold-requests"
-import { openAs } from "./helpers/sign-in"
+import { accountMenu, openAs, signIn } from "./helpers/sign-in"
 
 const path = "/dashboard/faqs"
 
@@ -17,6 +17,9 @@ const edit = (page: Page) =>
 const answer = (page: Page) => edit(page).getByLabel("Answer")
 const ask = (page: Page) => page.getByRole("alertdialog")
 const save = (page: Page) => edit(page).getByRole("button", { name: "Save" })
+const ended = (page: Page) =>
+  edit(page).getByRole("alert").filter({ hasText: "Your session has ended" })
+
 async function type(page: Page, question: string) {
   await open(page, question, "Edit")
   await answer(page).fill("Five days.")
@@ -147,6 +150,67 @@ test("the browser asks before typed text goes with the page", async ({
   expect(asked).toHaveLength(2)
 })
 
+test("typed text outlives an ended session and is saved after the sign-in", async ({
+  page,
+  context,
+}) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  await type(page, question)
+  await context.clearCookies()
+  await save(page).click()
+  await expect(ended(page)).toBeVisible()
+  await expect(edit(page).getByRole("alert")).toHaveCount(1)
+  await expect(page).toHaveURL(path)
+  await expect(answer(page)).toHaveValue("Five days.")
+
+  const hold = await holdRequests(page, /_serverFn/, "POST")
+  await save(page).click()
+  await expect(ended(page)).toBeHidden()
+  hold()
+  await expect(ended(page)).toBeVisible()
+
+  const opened = context.waitForEvent("page")
+  await ended(page).getByRole("link").click()
+  const other = await opened
+  await signIn(other, "lan")
+  await expect(accountMenu(other)).toBeVisible()
+  await save(page).click()
+  await expect(edit(page)).toBeHidden()
+  await open(page, question, "Edit")
+  await expect(answer(page)).toHaveValue("Five days.")
+})
+
+for (const { name, act } of [
+  { name: "the page reads again", act: lookAgain },
+  {
+    name: "Back is pressed",
+    act: async (page: Page) => {
+      await goBackAndReturn(page)
+      await keepTyping(page)
+    },
+  },
+]) {
+  test(`typed text outlives a session that ends before ${name}`, async ({
+    page,
+    context,
+  }) => {
+    const question = await newFaq()
+    await page.clock.install()
+    await openFromOverview(page)
+    await type(page, question)
+    await context.clearCookies()
+    await page.clock.fastForward(31_000)
+    await act(page)
+    await lookAgain(page)
+    await expect(
+      page.getByText("Your session has ended", { exact: false })
+    ).toBeVisible()
+    await expect(page).toHaveURL(path)
+    await expect(answer(page)).toHaveValue("Five days.")
+  })
+}
+
 test("typed text outlives Back without a connection", async ({ page }) => {
   const question = await newFaq()
   await page.clock.install()
@@ -164,4 +228,20 @@ test("typed text outlives Back without a connection", async ({ page }) => {
   await expect.poll(() => failed.length).toBeGreaterThan(0)
   await keepTyping(page)
   await expect(answer(page)).toHaveValue("Five days.")
+})
+
+test("an ended session leads to the sign-in when nothing was typed", async ({
+  page,
+  context,
+}) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  await open(page, question, "Hide")
+  await context.clearCookies()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Hide", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/login\?/)
+  await expect(page.getByText("Your session has ended")).toBeVisible()
 })
