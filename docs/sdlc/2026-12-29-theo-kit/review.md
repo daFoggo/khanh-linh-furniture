@@ -1,14 +1,16 @@
 # Mang bản sửa của kit về: review
 
-Status: open. Base: `5060c63`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa.
+Status: closed. Base: `5060c63`. Snapshot: `1032844`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa.
 
 ## Findings
 
-Chưa có vòng nào.
+**R1, trọn vẹn.** Counts: must=0 should=0 minor=0. Người soát so hai bản vá với bản của kit, đọc mọi chỗ gọi `finish()` và thông báo thành công, và chạy lại 169 bài của `tooling`. Không có gì để sửa nên không có vòng 2.
+
+**Kiểm bằng cách dùng** (bản dựng thật của hai app, WebKit của Playwright): bảy yêu cầu đều PASS. Rời trang sớm khoảng 710 lần: không lần nào trang trắng hay lỗi dựng trang; không có bản vá thì 30 trên 120 lần hỏng. Một lần trong script đầu, nút "Đăng nhập" chưa sẵn sàng sau 10 giây, không có lỗi trang và không lặp lại trong 200 lần sau trên cùng đường; chưa rõ nguyên nhân. Chưa thử Safari thật.
 
 ## Proof
 
-Chạy trên `016d8c1`: `pnpm check`, `pnpm knip`, `pnpm test` đều trả 0. E2e chỉ chạy các tệp bị đụng, `E2E_PORT=5373`, hai worker: `connection`, `log`, `leave-early`, `dashboard`, `layout` 72 trên 72. Trọn bộ e2e: NOT RUN ở máy này, CI chạy.
+Chạy trên `016d8c1`: `pnpm check`, `pnpm knip`, `pnpm test` đều trả 0. E2e chỉ chạy các tệp bị đụng, `E2E_PORT=5373`, hai worker: `connection`, `log`, `leave-early`, `dashboard`, `layout` 72 trên 72. Trọn bộ e2e: CI chạy trên `2f93405`, xanh.
 
 | Yêu cầu | Kết quả | Bằng chứng                                                                                                                                    |
 | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
