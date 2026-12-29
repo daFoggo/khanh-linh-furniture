@@ -43,7 +43,7 @@ jobs:
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
       - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
       - run: bash tooling/check-image.sh photos web dashboard ops
-      - run: pnpm --filter web exec playwright install --with-deps chromium webkit # webkit is for the gallery, unsaved.spec.ts and leave-early.spec.ts
+      - run: pnpm --filter web exec playwright install --with-deps chromium webkit # webkit is for the gallery, unsaved.spec.ts, leave-early.spec.ts and drawer.spec.ts
       - run: pnpm test:e2e # builds the apps first
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
