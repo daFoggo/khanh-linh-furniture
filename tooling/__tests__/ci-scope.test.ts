@@ -131,7 +131,7 @@ const workflow = read(".github/workflows/ci.yml")
 const jobs = new Map(
   workflow
     .slice(workflow.indexOf("\njobs:\n"))
-    .split(/\n {2}(?=[a-z]+:\n)/)
+    .split(/\n {2}(?=[\w-]+:\n)/)
     .slice(1)
     .map((job) => [job.slice(0, job.indexOf(":")), job])
 )
