@@ -243,33 +243,47 @@ test("the rows of all columns of the footer stand on the same lines", async ({
 
 const widenLetters = (page: Page) =>
   page.evaluate(() => {
-    document.documentElement.style.letterSpacing = "0.03em"
+    document.documentElement.style.letterSpacing = "0.06em"
   })
 
-for (const width of [360, 390]) {
-  test(`four kinds stand side by side at ${width} px, each name on one line`, async ({
+const linesOfKinds = async (page: Page, path: string) => {
+  await page.goto(path)
+  await widenLetters(page)
+  await button(page, "Menu").click()
+  return checkElements(
+    kinds(page).locator("[data-slot=shape-nav-label]"),
+    "names of the kinds",
+    (labels) =>
+      labels.map((label) => {
+        const text = document.createRange()
+        text.selectNodeContents(label)
+        const lines = Array.from(text.getClientRects(), ({ top }) => top)
+        return { top: Math.min(...lines), lines: new Set(lines).size }
+      })
+  )
+}
+
+for (const { width, inFirstRow } of [
+  { width: 320, inFirstRow: 3 },
+  { width: 344, inFirstRow: 3 },
+  { width: 360, inFirstRow: 4 },
+  { width: 375, inFirstRow: 4 },
+  { width: 390, inFirstRow: 4 },
+]) {
+  test(`${inFirstRow} kinds stand side by side at ${width} px, each name on one line with room to spare`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 })
-    await page.goto("/danh-muc/ban-chay")
-    await widenLetters(page)
-    await button(page, "Menu").click()
+    const names = await linesOfKinds(page, "/")
+    await expect(kinds(page).locator("[aria-current]")).toHaveCount(0)
+    const withChosen = await linesOfKinds(page, "/danh-muc/ban-chay")
     await expect(kinds(page).locator("[aria-current]")).toHaveText("Bán chạy")
-    const names = await checkElements(
-      kinds(page).locator("[data-slot=shape-nav-label]"),
-      "names of the kinds",
-      (labels) =>
-        labels.map((label) => {
-          const text = document.createRange()
-          text.selectNodeContents(label)
-          const lines = Array.from(text.getClientRects(), ({ top }) => top)
-          return { top: Math.min(...lines), lines: new Set(lines).size }
-        })
-    )
-    expect(names.map(({ lines }) => lines)).toEqual(names.map(() => 1))
-    const [top = 0] = names.map((name) => name.top)
-    const first = names.filter((name) => Math.abs(name.top - top) < 8)
-    expect(first).toHaveLength(4)
+    for (const all of [names, withChosen]) {
+      expect(all.map(({ lines }) => lines)).toEqual(all.map(() => 1))
+      const [top = 0] = all.map((name) => name.top)
+      const first = all.filter((name) => Math.abs(name.top - top) < 8)
+      expect(first).toHaveLength(inFirstRow)
+    }
   })
 }
 

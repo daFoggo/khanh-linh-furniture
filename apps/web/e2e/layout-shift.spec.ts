@@ -82,8 +82,8 @@ for (const width of [390, 1440]) {
     const visit = async (path: string) => {
       const release = await holdRequests(page, "**/*.{js,woff2}")
       await page.goto(path, { waitUntil: "commit" })
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       const before = await page.evaluateHandle(rememberPlaces)
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       release()
       await page.waitForLoadState("networkidle")
       await expect(page.locator("button:disabled")).toHaveCount(0)
@@ -94,6 +94,7 @@ for (const width of [390, 1440]) {
       expect.soft(moves.replaced, path).toEqual([])
     }
     await visit("/")
+    await visit("/danh-muc")
     await visit("/login")
     await openAs(page, "chu", "/dashboard/password")
     for (const path of ["/", "/faqs", "/accounts", "/password"]) {
