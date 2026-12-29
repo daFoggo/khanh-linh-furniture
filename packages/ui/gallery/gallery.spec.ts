@@ -614,6 +614,9 @@ async function openLayer(page: Page, name: string) {
 const layers = [
   "Mở hộp ngắn",
   "Mở hộp dài",
+  "Mở ngăn kéo",
+  "Mở ngăn kéo dài",
+  "Mở ngăn bên trái",
   "Mở hộp xác nhận",
   "Mở bảng trượt",
   "Mở trình đơn",
@@ -695,6 +698,7 @@ test("with forced colors the focus shows on a toast, and another layer in focus 
     ["Mở hộp ngắn", "1px"],
     ["Mở hộp xác nhận", "1px"],
     ["Mở bảng trượt", "1px"],
+    ["Mở ngăn kéo", "1px"],
     ["Mở trình đơn", "1px"],
     ["Mở danh sách chọn", "1px"],
     ["Mở thông báo", "2px"],
@@ -1129,6 +1133,7 @@ test("a dialog and a sheet hardly dim the page behind them", async ({
     ["Mở hộp ngắn", "dialog-overlay"],
     ["Mở hộp xác nhận", "alert-dialog-overlay"],
     ["Mở bảng trượt", "sheet-overlay"],
+    ["Mở ngăn kéo", "drawer-overlay"],
   ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- one layer at a time
     const layer = await openLayer(page, name)
@@ -1329,11 +1334,12 @@ const phones = [
 const longLayers = [
   { name: "Mở hộp dài", slot: "dialog", parts: ["header", "footer"] },
   { name: "Mở bảng trượt", slot: "sheet", parts: ["header"] },
+  { name: "Mở ngăn kéo dài", slot: "drawer", parts: ["header", "footer"] },
 ]
 
 for (const { isLarge, width, height } of phones) {
   for (const { name, slot, parts } of longLayers) {
-    if (isLarge && slot === "dialog") continue
+    if (isLarge && slot !== "sheet") continue
     test(`only the body of a long ${slot} scrolls at ${width} px`, async ({
       page,
       browserName,
@@ -1362,8 +1368,10 @@ for (const { isLarge, width, height } of phones) {
       expect(await Promise.all([layer, ...still].map(isInView))).not.toContain(
         false
       )
+      const frame =
+        slot === "drawer" ? layer.locator("[data-slot=drawer-content]") : layer
       expect(
-        await layer.evaluate((box) => [
+        await frame.evaluate((box) => [
           box.scrollHeight - box.clientHeight,
           box.scrollWidth - box.clientWidth,
         ])

@@ -43,7 +43,7 @@ Ngoài phạm vi: bộ lọc và ảnh món cho khách (chặng 3 dùng lại `D
 
 ## Safe because
 
-- Vuốt đi qua `onOpenChange` như nút đóng, và `cancel()` đưa ngăn kéo về chỗ cũ. `unproven`: thử đầu tiên khi dựng, bằng test của yêu cầu 3 trên trình duyệt thật.
+- Vuốt đi qua `onOpenChange` như nút đóng, và `cancel()` đưa ngăn kéo về chỗ cũ. Đã thử trên Chromium bằng ngón tay giả lập (`Input.dispatchTouchEvent`), ở ngăn cao 252 px của trang mẫu: có `cancel()` thì ngăn đi theo ngón tay từ y = 592 tới 792, thả ra về đúng 592, còn mở và còn chữ; không có `cancel()` thì đóng. Giữ bằng `packages/ui/gallery/drawer.spec.ts`, "a drawer that refuses to close follows the finger and goes back to its place".
 
 ## Areas of concern
 

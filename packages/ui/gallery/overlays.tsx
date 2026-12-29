@@ -32,6 +32,18 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog"
 import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+  ResponsiveDrawer,
+} from "@workspace/ui/components/drawer"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -118,6 +130,85 @@ function LayerDialog({
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function LayerDrawer({
+  name,
+  isLong = false,
+}: {
+  name: string
+  isLong?: boolean
+}) {
+  const id = isLong ? "ngan-dai" : "ngan-ngan"
+  const [text, setText] = useState("Ghế bành Đêm")
+  return (
+    <ResponsiveDrawer
+      onOpenChange={(isOpen, { cancel }) => {
+        if (!isOpen && text !== "Ghế bành Đêm") cancel()
+      }}
+    >
+      <DrawerTrigger
+        render={<Button variant="secondary" data-opens="drawer-popup" />}
+      >
+        {name}
+      </DrawerTrigger>
+      <DrawerContent size={isLong ? "lg" : "default"}>
+        <DrawerHeader>
+          <DrawerTitle>
+            {isLong
+              ? "Lịch sử của “Cầu thang hẹp, không có thang máy thì sao?”"
+              : "Sửa tên món"}
+          </DrawerTitle>
+          {!isLong && (
+            <DrawerDescription>
+              Đổi chữ rồi thì ngăn không đóng.
+            </DrawerDescription>
+          )}
+        </DrawerHeader>
+        <form>
+          <DrawerBody>
+            <Field>
+              <FieldLabel htmlFor={id}>Tên món</FieldLabel>
+              <Input
+                id={id}
+                value={text}
+                onChange={({ target }) => {
+                  setText(target.value)
+                }}
+              />
+            </Field>
+            {isLong && lines.map((line) => <p key={line}>{line}</p>)}
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Hủy
+            </DrawerClose>
+            <Button type="submit">Lưu</Button>
+          </DrawerFooter>
+        </form>
+      </DrawerContent>
+    </ResponsiveDrawer>
+  )
+}
+
+function LayerSide() {
+  return (
+    <Drawer swipeDirection="left">
+      <DrawerTrigger
+        render={<Button variant="secondary" data-opens="drawer-popup" />}
+      >
+        Mở ngăn bên trái
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Lọc món</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <Button variant="secondary">Phòng khách</Button>
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>
   )
 }
 
@@ -293,6 +384,9 @@ export function Overlays() {
       <div className="flex flex-wrap gap-4">
         <LayerDialog name="Mở hộp ngắn" />
         <LayerDialog name="Mở hộp dài" isLong />
+        <LayerDrawer name="Mở ngăn kéo" />
+        <LayerDrawer name="Mở ngăn kéo dài" isLong />
+        <LayerSide />
         <LayerConfirm />
         <LayerSheet />
         <LayerMenu />
