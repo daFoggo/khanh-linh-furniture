@@ -1,6 +1,6 @@
 # Mang đợt mới của kit về: review
 
-Status: open. Base: `5121eb6`, rebase lên `6f33404`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa. Viết: Claude Opus 5.6, tiếp phần dở của hai agent trước. Soát: `sdlc:reviewer` và `sdlc:verifier`, hai người mới, không viết dòng nào.
+Status: closed. Base: `5121eb6`, rebase lên `6f33404`. Nhiều nhất ba vòng: R1 đọc cả thay đổi, tối đa hai vòng sau chỉ đọc phần sửa. Viết: Claude Opus 5.6, tiếp phần dở của hai agent trước. Soát: `sdlc:reviewer` và `sdlc:verifier`, hai người mới, không viết dòng nào.
 
 ## Findings
 
@@ -29,6 +29,8 @@ Bốn điểm của người đọc spec đã sửa trước vòng 1, xem `## Fr
 | 3   | Minor. Plan còn nói không đụng `packages/ui`                                                                        | plan ghi chỗ khác và lý do                                                                                                                                                                                                                             |
 
 Một Must sửa sau vòng ba nên có thêm một lượt soát hẹp, theo luật của repo.
+
+**Lượt soát hẹp thêm**, trên `8e1f0fa`: Verdict: ship. Counts: must=0 should=0 minor=0. CI 52479574072 xanh, cả 390 và 1440 px. Chưa đo: còn cách giới hạn 10 px bao nhiêu trên Linux.
 
 ## Proof
 
