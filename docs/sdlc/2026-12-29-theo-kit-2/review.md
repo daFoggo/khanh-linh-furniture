@@ -16,7 +16,7 @@ Bốn điểm của người đọc spec đã sửa trước vòng 1, xem `## Fr
 
 **Sau rebase** lên `6f33404`, không xung đột: Tổng quan nhảy 21 px, câu đã ngắn lại; độ trôi ngang lành lớn hơn nên giới hạn ngang là 18, không phải 16; hai chỗ còn bảo chờ `khong-vien` đã sửa.
 
-**R2, chỉ phần sửa**, trên `5e68e8b`, gồm cả phần sau rebase. Verdict: ship. Counts: must=0 should=0 minor=0. Người soát tự chạy `check-sdlc.test.ts`: 72 xanh. Nhắc: "chỉ nói" không trích dẫn nay lọt qua phép kiểm, là giá của lần sửa điểm 1; hạn trả của món nợ phông thay thế đã tới, nên đổi thành việc kế tiếp chạm `packages/ui`.
+**R2, chỉ phần sửa**, trên `5e68e8b`, gồm cả phần sau rebase. Verdict: ship. Counts: must=0 should=0 minor=0. Người soát tự chạy `check-sdlc.test.ts`: 72 xanh. Nhắc: "chỉ nói" không trích dẫn nay lọt qua phép kiểm, là giá của lần sửa điểm 1; hạn trả của món nợ về chữ tiếng Anh và nút không tên trong `packages/ui` đã tới, nên đổi thành việc kế tiếp chạm `packages/ui`.
 
 ## Proof
 
