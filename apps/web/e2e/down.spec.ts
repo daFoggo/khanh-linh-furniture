@@ -3,7 +3,7 @@ import type { Server, Socket } from "node:net"
 
 import { expect, test } from "@playwright/test"
 
-import { databasePort } from "./helpers/database"
+import { databaseHost, databasePort } from "./helpers/database"
 import { notOpenLog, originOf, ports } from "./helpers/ports"
 import { readLog } from "./helpers/server-log"
 import { breakSettingOfClosedShop } from "./helpers/shop"
@@ -12,7 +12,7 @@ import { signIn } from "./helpers/sign-in"
 function layLine() {
   const sockets = new Set<Socket>()
   const join = (visitor: Socket) => {
-    const database = connect(databasePort, "localhost")
+    const database = connect(databasePort, databaseHost)
     for (const [socket, other] of [
       [visitor, database],
       [database, visitor],

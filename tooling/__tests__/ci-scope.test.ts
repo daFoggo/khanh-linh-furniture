@@ -13,16 +13,22 @@ function scope({
   pullRequest = "",
   headTree = "tree",
   green = [],
+  lastGreen = "",
+  since = [],
 }: {
   event?: string
   changed?: string[]
   pullRequest?: string
   headTree?: string
   green?: string[]
+  lastGreen?: string
+  since?: string[]
 }) {
   const answers: Record<string, string> = {
     "commits/new/pulls": pullRequest,
     "git/commits/head": headTree,
+    "actions/workflows/ci.yml/runs?branch=a%2Fb&event=pull_request&status=success&per_page=1":
+      lastGreen,
   }
   return scopeOf(
     (path) => {
@@ -35,7 +41,15 @@ function scope({
           )
         : (answers[path] ?? "unknown path")
     },
-    { event, base: "base", commit: "new", tree: "tree", changed }
+    {
+      event,
+      base: "base",
+      commit: "new",
+      tree: "tree",
+      branch: "a/b",
+      changed,
+      changedSince: (commit) => (commit === lastGreen ? since : code),
+    }
   )
 }
 
@@ -78,24 +92,86 @@ test.each([
     "all",
   ],
   ["no change that git can name", { changed: [], green: ["base push"] }, "all"],
+  [
+    "guides and records on top of code that was green in the pull request",
+    {
+      event: "pull_request",
+      lastGreen: "green",
+      since: [...guides, "docs/sdlc/process.svg"],
+    },
+    "guides",
+  ],
+  [
+    "code since the pull request was last green",
+    { event: "pull_request", lastGreen: "green", since: code },
+    "all",
+  ],
+  [
+    "nothing new since the pull request was last green, so somebody asked again",
+    { event: "pull_request", lastGreen: "green" },
+    "all",
+  ],
+  [
+    "guides in a pull request that never was green",
+    { event: "pull_request", since: guides },
+    "all",
+  ],
+  [
+    "a push to main never looks at a branch",
+    { lastGreen: "green", since: guides },
+    "all",
+  ],
 ])("CI tests what is left: %s", (_, push, left) => {
   expect(scope(push)).toBe(left)
 })
 
-test("the slow steps of CI ask for the scope, and the records are always read", () => {
-  const steps = readFileSync(
-    new URL("../../.github/workflows/ci.yml", import.meta.url),
-    "utf8"
-  ).split(/\n {6}- /)
-  const slow = steps.filter((step) =>
-    /docker|playwright install|test:e2e|web build/.test(step)
+const read = (path: string) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
+const workflow = read(".github/workflows/ci.yml")
+const jobs = new Map(
+  workflow
+    .slice(workflow.indexOf("\njobs:\n"))
+    .split(/\n {2}(?=[a-z]+:\n)/)
+    .slice(1)
+    .map((job) => [job.slice(0, job.indexOf(":")), job])
+)
+const job = (name: string) => jobs.get(name) ?? ""
+const imagesOf = (text: string) =>
+  [...text.matchAll(/^\s+image: (\S+)/gm)].map(([, image]) => image)
+
+test("the slow jobs of CI ask for the scope, and the records are always read", () => {
+  const slow = [...jobs].filter(([, text]) =>
+    /docker build|playwright|test:e2e|web build/.test(text)
   )
-  expect(slow.length).toBeGreaterThan(4)
-  for (const step of slow)
-    expect(step).toMatch(
-      /if: .*steps\.left\.outputs\.scope (?:== 'all'|!= 'nothing')/
-    )
-  const records = steps.find((step) => step.includes("check-sdlc.ts range"))
-  expect(records).toBeDefined()
-  expect(records).not.toContain("if:")
+  expect(slow.map(([name]) => name)).toEqual(["images", "gallery", "browsers"])
+  for (const [, text] of slow)
+    expect(text).toMatch(/^ {4}if: needs\.scope\.outputs\.scope == 'all'$/m)
+  expect(job("checks")).toMatch(
+    /^ {4}if: needs\.scope\.outputs\.scope != 'nothing'$/m
+  )
+  expect(job("scope")).toContain("check-sdlc.ts range")
+  expect(job("scope")).not.toContain("if:")
+})
+
+test("the job check waits for every other job, and is red when one failed or was cancelled", () => {
+  const others = [...jobs.keys()].filter((name) => name !== "check")
+  expect(job("check")).toContain(`needs: [${others.join(", ")}]\n`)
+  expect(job("check")).toMatch(/^ {4}if: always\(\)/m)
+  expect(job("check")).toContain(
+    "- run: exit 1\n        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')\n"
+  )
+})
+
+test("CI uses the browsers of the installed Playwright and the Postgres of compose.yaml", () => {
+  const [, version] =
+    /"version": "(.+)"/.exec(
+      read("node_modules/@playwright/test/package.json")
+    ) ?? []
+  const postgres = imagesOf(read("compose.yaml"))
+  expect(postgres).toHaveLength(1)
+  expect(imagesOf(job("gallery"))).toEqual([
+    `mcr.microsoft.com/playwright:v${version}-noble`,
+  ])
+  expect(imagesOf(job("browsers"))).toEqual(postgres)
+  expect(job("browsers")).toContain("container: *playwright\n")
 })

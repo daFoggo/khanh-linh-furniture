@@ -38,7 +38,14 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 ## Before you push
 
-A run of CI takes 10 to 20 minutes, so it comes last. `tooling/ci-scope.ts` leaves out what it need not test: nothing runs again after a merge whose files a green pull request already had, and a change of Markdown files alone, on a commit that was green, skips the images and the browsers.
+CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`. The job `check` is red when one of them failed or was cancelled. It still comes last, because each push takes minutes.
+
+`tooling/ci-scope.ts` decides once for all of them what they need not test:
+
+- Nothing runs again after a merge whose files a green pull request already had.
+- Only `checks` runs when Markdown files and records in `docs/sdlc/` are all that changed on top of a green commit: the one below the change, or the last green one of the same pull request.
+
+Before each push:
 
 - Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
 - After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
