@@ -40,8 +40,6 @@ Ngoài phạm vi: tính năng mới. Bản dựng thử có tìm kiếm, tab và
 | Khóa                 | rất mờ                                                       | chữ phụ                                             |
 | Trình duyệt điền sẵn | `field`                                                      | không đổi sang vàng                                 |
 
-### Token
-
 Không có ô "chỉ đọc" hay "đang lưu": chưa form nào có, và lúc lưu thì nút bấm đã nói. Không có biểu tượng trong ô khi sai hay khóa: lời báo ở dưới đã có, và ô giữ nguyên là một phần tử.
 
 Danh sách của ô chọn: `appearance: base-select` cho chuột ở trình duyệt có nó, để danh sách theo cùng một kiểu; nơi khác và khi dùng ngón tay thì giữ danh sách của máy.
