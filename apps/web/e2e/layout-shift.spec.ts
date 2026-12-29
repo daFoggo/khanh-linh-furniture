@@ -1,43 +1,42 @@
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import { holdRequests } from "./helpers/hold-requests"
 import { openAs } from "./helpers/sign-in"
 
 declare global {
   interface PerformanceEntry {
-    sources?: {
-      node: Node | null
-      previousRect: DOMRect
-      currentRect: DOMRect
-    }[]
+    sources?: { previousRect: DOMRect; currentRect: DOMRect }[]
   }
 }
 
 const DOWN_LIMIT_PX = 4
 const SIDE_LIMIT_PX = 30
 
-const whenAllHtmlIsPainted = async () => {
+const rememberPlaces = async () => {
   for (let frames = 0; frames < 2;) {
     // oxlint-disable-next-line no-await-in-loop -- one frame after the other
     await new Promise(requestAnimationFrame)
     if (document.readyState !== "loading") frames += 1
   }
-  return performance.now()
+  const places = new Map<Element, { name: string; from: DOMRect }>()
+  for (const element of document.body.querySelectorAll("*")) {
+    const from = element.getBoundingClientRect()
+    const name = `${element.tagName} ${element.getAttribute("data-slot") ?? ""} ${element.textContent.slice(0, 30)}`
+    if (from.width > 0 && from.top < innerHeight)
+      places.set(element, { name, from })
+  }
+  return { since: performance.now(), places }
 }
 
-const collectShifts = async (since: number) => {
-  const shifts: { down: number; side: number; moved: string[] }[] = []
+const movesSince = async ({
+  since,
+  places,
+}: Awaited<ReturnType<typeof rememberPlaces>>) => {
+  const onTheWay = { down: 0, side: 0 }
   new PerformanceObserver((list) => {
     for (const { startTime, sources = [] } of list.getEntries()) {
       if (startTime < since) continue
-      const moved = sources.map(({ node, previousRect, currentRect }) => {
-        const element = node instanceof Element ? node : node?.parentElement
-        const [from, to] = [previousRect, currentRect].map(
-          ({ x, y, width, height }) =>
-            [x, y, width, height].map(Math.round).join(" ")
-        )
-        return `${element?.tagName} ${element?.getAttribute("data-slot") ?? ""}: ${from} -> ${to}`
-      })
       const furthest = (axis: "x" | "y") =>
         Math.max(
           0,
@@ -45,14 +44,34 @@ const collectShifts = async (since: number) => {
             Math.abs(currentRect[axis] - previousRect[axis])
           )
         )
-      shifts.push({ down: furthest("y"), side: furthest("x"), moved })
+      onTheWay.down += furthest("y")
+      onTheWay.side += furthest("x")
     }
   }).observe({ type: "layout-shift", buffered: true })
   await document.fonts.ready
   await new Promise((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(resolve))
   })
-  return shifts
+  const moved = [...places].flatMap(([element, { name, from }]) => {
+    const to = element.getBoundingClientRect()
+    return to.width === 0
+      ? []
+      : {
+          name,
+          down: Math.abs(to.y - from.y),
+          side: Math.abs(to.x - from.x),
+        }
+  })
+  return {
+    down: Math.max(onTheWay.down, ...moved.map(({ down }) => down)),
+    side: Math.max(onTheWay.side, ...moved.map(({ side }) => side)),
+    furthest: moved
+      .toSorted((a, b) => b.down + b.side - a.down - a.side)
+      .slice(0, 3),
+    replaced: [...places].flatMap(([element, { name }]) =>
+      element.isConnected ? [] : name
+    ),
+  }
 }
 
 for (const width of [390, 1440]) {
@@ -64,19 +83,15 @@ for (const width of [390, 1440]) {
       const release = await holdRequests(page, "**/*.{js,woff2}")
       await page.goto(path, { waitUntil: "commit" })
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-      const since = await page.evaluate(whenAllHtmlIsPainted)
+      const before = await page.evaluateHandle(rememberPlaces)
       release()
       await page.waitForLoadState("networkidle")
       await expect(page.locator("button:disabled")).toHaveCount(0)
-      const shifts = await page.evaluate(collectShifts, since)
-      expect
-        .soft(
-          shifts.filter(
-            ({ down, side }) => down > DOWN_LIMIT_PX || side > SIDE_LIMIT_PX
-          ),
-          path
-        )
-        .toEqual([])
+      const moves = await page.evaluate(movesSince, before)
+      const report = `${path} ${JSON.stringify(moves, null, 2)}`
+      expect.soft(moves.down, report).toBeLessThanOrEqual(DOWN_LIMIT_PX)
+      expect.soft(moves.side, report).toBeLessThanOrEqual(SIDE_LIMIT_PX)
+      expect.soft(moves.replaced, path).toEqual([])
     }
     await visit("/")
     await visit("/login")
@@ -88,3 +103,45 @@ for (const width of [390, 1440]) {
     await visit("/")
   })
 }
+
+async function movesOf(page: Page, change: () => Promise<void>) {
+  await page.setContent(
+    `${'<p style="height: 100px; width: 600px">Large</p>'.repeat(5)}<b style="display: block; width: 40px">Small</b>`
+  )
+  const before = await page.evaluateHandle(rememberPlaces)
+  await change()
+  const { down, side } = await page.evaluate(movesSince, before)
+  return { down: Math.round(down), side: Math.round(side) }
+}
+
+const pushDownTo = async (steps: number[]) => {
+  for (const step of steps) {
+    document.body.style.paddingTop = `${step}px`
+    // oxlint-disable-next-line no-await-in-loop -- each step has to be painted
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    })
+  }
+}
+
+test("a small thing that jumps counts beside five large ones that drift", async ({
+  page,
+}) => {
+  const moves = await movesOf(page, () =>
+    page.evaluate(() => {
+      for (const large of document.querySelectorAll("p"))
+        large.style.marginLeft = "10px"
+      const small = document.querySelector("b")
+      if (small) small.style.marginTop = "116px"
+    })
+  )
+  expect(moves).toEqual({ down: 100, side: 10 })
+})
+
+test("small jumps add up, and so does one there and back", async ({ page }) => {
+  const steps = Array.from({ length: 10 }, (_, step) => (step + 1) * 4)
+  const inSteps = await movesOf(page, () => page.evaluate(pushDownTo, steps))
+  expect(inSteps.down).toBe(40)
+  const andBack = await movesOf(page, () => page.evaluate(pushDownTo, [40, 0]))
+  expect(andBack.down).toBe(80)
+})
