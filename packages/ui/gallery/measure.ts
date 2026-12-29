@@ -237,3 +237,40 @@ export const shadowsOf = (page: Page, inside: string) =>
         ),
     inside
   )
+
+const allowedLines = [
+  {
+    selector: "[data-slot=checkbox], input[type=radio]",
+    why: "nothing inside an empty box says that it is one",
+  },
+  {
+    selector: "[data-slot=photo]",
+    why: "a pale product must not melt into the page",
+  },
+  {
+    selector: "[data-slot=swatch]",
+    why: "a white color must show on white, and the chosen one has a ring",
+  },
+  {
+    selector: "[data-slot=combobox-item][data-highlighted]",
+    why: "the field above keeps the focus, so this line says which item Enter takes",
+  },
+  {
+    selector: "[data-slot=page-progress] *",
+    why: "a bar at the top of the window, only while a page is on its way",
+  },
+  {
+    selector:
+      "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=dropdown-menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=toast]",
+    why: "the hairline that shadcn gives a floating layer",
+    most: 1.3,
+  },
+]
+
+export const linesIn = async (page: Page, inside: string) =>
+  (await edgesOf(page, inside, allowedLines))
+    .filter(({ isAllowed, length }) => !isAllowed && length >= 16)
+    .map(
+      ({ name, width, contrast }) =>
+        `${name}: ${width}px, ${contrast.toFixed(2)}`
+    )
