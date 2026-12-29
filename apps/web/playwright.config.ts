@@ -70,7 +70,11 @@ export default defineConfig({
     {
       name: "chromium",
       testIgnore: "leave-early.spec.ts",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        // why: on Linux Chromium rounds each letter to whole pixels, so text there is up to 10% wider than on a phone, https://peter.sh/experiments/chromium-command-line-switches/#font-render-hinting
+        launchOptions: { args: ["--font-render-hinting=none"] },
+      },
     },
     {
       name: "webkit",

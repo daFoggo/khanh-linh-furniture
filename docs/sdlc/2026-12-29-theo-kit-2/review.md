@@ -20,6 +20,16 @@ Bốn điểm của người đọc spec đã sửa trước vòng 1, xem `## Fr
 
 **CI đỏ sau R2**, trên `9010c88`: `/dashboard` nhảy 21 px và `/dashboard/password` nhảy 20 px ở 390 px, chỉ trên Linux, vì phông tạm ở đó có bề rộng khác. Sửa gốc: `@font-face` cho Arial, Liberation Sans và Roboto với `size-adjust` đo từ Allo; giới hạn ngang hạ từ 18 xuống 10.
 
+**R3, chỉ phần sửa đó**, trên `d8c281f`. Counts: must=1 should=0 minor=2. Sửa cả ba:
+
+| #   | Điểm                                                                                                                | Sửa                                                                                                                                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Must. CI vẫn đỏ: không còn nhảy dòng, nhưng ở 1440 px nút dời ngang 12 px, cột dời 10,6 px, trong khi hồ sơ ghi 4,8 | Đo trong container Linux: Chromium ở đó làm tròn bề rộng từng chữ cái tới pixel nguyên, cả với Allo ("Thêm câu hỏi" 94 px thay vì 89). Điện thoại không làm vậy, nên trình duyệt của e2e chạy với `--font-render-hinting=none`. Giới hạn 10 giữ nguyên |
+| 2   | Minor. Món nợ về chữ tiếng Anh hẹn trả ở lần sửa `packages/ui` kế tiếp, mà lần này đã là lần đó                     | hẹn rõ: lần sửa component kế tiếp                                                                                                                                                                                                                      |
+| 3   | Minor. Plan còn nói không đụng `packages/ui`                                                                        | plan ghi chỗ khác và lý do                                                                                                                                                                                                                             |
+
+Một Must sửa sau vòng ba nên có thêm một lượt soát hẹp, theo luật của repo.
+
 ## Proof
 
 Người kiểm chạy trên `cb9d06d`, trong một bản sao riêng.
