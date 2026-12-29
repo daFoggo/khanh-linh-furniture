@@ -1348,6 +1348,14 @@ for (const { name, slot, frame } of longLayers) {
     })
     expect(hidden).toBeLessThanOrEqual(0)
     expect(await places()).toEqual(before)
+    const end = await body.boundingBox()
+    const button = await layer
+      .locator(`[data-slot=${slot}-footer] button`)
+      .first()
+      .boundingBox()
+    expect(
+      (button?.y ?? 0) - (end?.y ?? 0) - (end?.height ?? 0)
+    ).toBeGreaterThanOrEqual(8)
     expect(await Promise.all([layer, ...still].map(isInView))).not.toContain(
       false
     )

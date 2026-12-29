@@ -205,7 +205,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-2 px-4 pt-4 md:px-6 md:pt-6",
+        "flex shrink-0 flex-col gap-2 px-4 pt-4 pb-2 md:px-6 md:pt-6 md:pb-3",
         className
       )}
       {...props}
@@ -219,7 +219,7 @@ function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-body"
       className={cn(
-        "flex min-h-0 flex-1 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain p-4 md:p-6 [@media(max-height:28rem)]:min-h-auto [@media(max-height:28rem)]:shrink-0 [@media(max-height:28rem)]:basis-auto [@media(max-height:28rem)]:overflow-y-visible",
+        "flex min-h-0 flex-1 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-2 md:px-6 md:py-3 [@media(max-height:28rem)]:min-h-auto [@media(max-height:28rem)]:shrink-0 [@media(max-height:28rem)]:basis-auto [@media(max-height:28rem)]:overflow-y-visible",
         className
       )}
       {...props}
@@ -237,7 +237,7 @@ function DrawerFooter({
       variant="dialog"
       data-slot="drawer-footer"
       className={cn(
-        "mt-auto px-4 pb-[calc(--spacing(4)+var(--drawer-keyboard-inset,0px))] md:px-6 md:pb-[calc(--spacing(6)+var(--drawer-keyboard-inset,0px))]",
+        "mt-auto px-4 pt-2 pb-[calc(--spacing(4)+var(--drawer-keyboard-inset,0px))] md:px-6 md:pt-3 md:pb-[calc(--spacing(6)+var(--drawer-keyboard-inset,0px))]",
         className
       )}
       {...props}

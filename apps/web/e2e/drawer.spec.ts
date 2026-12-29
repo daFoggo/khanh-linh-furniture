@@ -440,10 +440,8 @@ test("on a very low screen with large text the wheel reaches the save button", a
   const save = button(page, "Thêm câu hỏi")
   await expect(save).not.toBeInViewport()
   await page.mouse.move(160, 180)
-  await expect(async () => {
-    await page.mouse.wheel(0, 400)
-    await expect(save).toBeInViewport({ ratio: 1, timeout: 500 })
-  }).toPass({ timeout: 10_000 })
+  await page.mouse.wheel(0, 4000)
+  await expect(save).toBeInViewport({ ratio: 1 })
 })
 
 test("a window that turns keeps the form, its text and the focus", async ({

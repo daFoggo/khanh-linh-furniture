@@ -9,7 +9,7 @@ const buttonGroupVariants = cva("max-w-full", {
       footer:
         "flex flex-wrap gap-3 *:grow *:basis-1/4 *:px-3 *:last:grow-2 *:last:basis-1/2",
       dialog:
-        "flex shrink-0 flex-wrap gap-3 max-sm:*:grow max-sm:*:basis-1/4 max-sm:*:px-3 max-sm:*:last:grow-2 max-sm:*:last:basis-1/2 sm:justify-end",
+        "flex shrink-0 flex-wrap gap-3 max-sm:*:grow max-sm:*:basis-1/4 max-sm:*:px-3 max-sm:*:first:min-w-max max-sm:*:last:grow-2 max-sm:*:last:basis-1/2 sm:justify-end",
     },
   },
   defaultVariants: {
