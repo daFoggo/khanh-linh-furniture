@@ -7,7 +7,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const urls = (await readSitemap(new Date())).map(
+        const urls = (await readSitemap()).map(
           (path) => `<url><loc>${siteUrl(`/${path}`)}</loc></url>`
         )
         return new Response(

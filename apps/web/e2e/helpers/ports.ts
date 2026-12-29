@@ -14,5 +14,7 @@ export const ports = {
   dashboardNotOpen: base + 14,
 }
 
+export const notOpenLog = ".output/not-open.log"
+
 export const originOf = (name: keyof typeof ports) =>
   `http://localhost:${ports[name]}`

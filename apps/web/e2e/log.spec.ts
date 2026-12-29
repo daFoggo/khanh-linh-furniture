@@ -74,8 +74,8 @@ test("reports an error that the error page caught, not one of the backend", asyn
   await failAt(page, "function")
   const accounts = page.getByRole("link", { name: "Tài khoản" })
   await accounts.click()
-  const again = page.getByRole("button", { name: "Thử lại" })
-  await expect(again).toBeEnabled()
+  const again = page.getByRole("link", { name: "Thử lại" })
+  await expect(again).toBeVisible()
   expect(reports).toEqual([])
 
   await page.context().clearCookies({ name: "fail" })

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test"
 
 import { appUrl, cutUrl, emptyAppUrl, photoDir } from "./e2e/helpers/database"
-import { originOf, ports } from "./e2e/helpers/ports"
+import { notOpenLog, originOf, ports } from "./e2e/helpers/ports"
 
 const isCI = !!process.env.CI
 const baseURL = originOf("web")
@@ -114,7 +114,10 @@ export default defineConfig({
     onDatabase(".", "webWithoutDatabase", nowhere),
     onDatabase("../dashboard", "dashboardWithoutDatabase", nowhere),
     onDatabase(".", "webOnCutLine", cutUrl),
-    onDatabase(".", "webNotOpen", emptyAppUrl),
+    {
+      ...onDatabase(".", "webNotOpen", emptyAppUrl),
+      command: `node .output/server/index.mjs 2> ${notOpenLog}`,
+    },
     onDatabase("../dashboard", "dashboardNotOpen", emptyAppUrl),
   ],
 })

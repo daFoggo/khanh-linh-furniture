@@ -4,13 +4,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-/* It stays at the top while the page scrolls, except in a low window or with large text, where it would cover too much. The app puts `scroll-pt-head` on <html>, so that nothing in focus hides under it. */
+/* It stays at the top while the page scrolls, except in a low window or with large text, where it would cover too much. The app puts `scroll-pt-head` on <html>, so that nothing in focus hides under it. A `NavPanel` hangs from its lower edge. */
 function SiteHeader({ className, ...props }: React.ComponentProps<"header">) {
   return (
     <header
       data-slot="site-header"
       className={cn(
-        "sticky top-0 z-40 flex min-h-head flex-wrap items-center gap-x-1 border-b border-transparent bg-background px-pad low:static",
+        "sticky top-0 z-40 flex min-h-head flex-wrap items-center gap-x-1 border-b border-transparent bg-background px-pad [anchor-name:--site-header] [anchor-scope:--site-header] low:static",
         className
       )}
       {...props}

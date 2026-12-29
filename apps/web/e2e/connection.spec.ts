@@ -19,11 +19,11 @@ test("a click without a connection says so", async ({ page, context }) => {
   await expect(heading).toBeFocused()
   await expect(page).toHaveTitle("Không kết nối được với dịch vụ")
 
-  await page.getByRole("button", { name: "Thử lại" }).click()
+  await page.getByRole("link", { name: "Thử lại" }).click()
   await expect(heading).toBeFocused()
 
   await context.setOffline(false)
-  await page.getByRole("button", { name: "Thử lại" }).click()
+  await page.getByRole("link", { name: "Thử lại" }).click()
   await expect(page.getByRole("table")).toBeVisible()
 })
 

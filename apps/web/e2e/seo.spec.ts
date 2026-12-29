@@ -76,6 +76,11 @@ for (const path of ["/", "/sitemap.xml", "/robots.txt"]) {
   })
 }
 
+const addresses = (sitemap: string) =>
+  [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    ([, address = ""]) => address
+  )
+
 test("robots.txt leads to the sitemap", async ({ request }) => {
   const robots = await request.get("/robots.txt")
   expect(robots.headers()["content-type"]).toContain("text/plain")
@@ -83,29 +88,19 @@ test("robots.txt leads to the sitemap", async ({ request }) => {
 
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.headers()["content-type"]).toContain("application/xml")
-  const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
-  expect(urls.map(([, url]) => url)).toEqual(
-    [
-      "/",
-      "/danh-muc",
-      "/danh-muc/ban-chay",
-      "/danh-muc/sofa",
-      "/danh-muc/ghe",
-      "/danh-muc/ban",
-      "/danh-muc/giuong",
-      "/danh-muc/den",
-      "/danh-muc/khac",
-      "/san-pham/sofa-vang",
-      "/san-pham/ghe-canh",
-      "/san-pham/ghe-den",
-      "/san-pham/ban-tron",
-      "/san-pham/giuong-go",
-      "/san-pham/den-xanh",
-      "/san-pham/tab-go",
-      "/theo-phong/phong-khach",
-      "/ho-tro",
-    ].map((path) => site + path)
+  expect(addresses(await sitemap.text())).toEqual([home, `${site}/danh-muc`])
+})
+
+test("every address in the sitemap opens", async ({ request }) => {
+  const found = addresses(await (await request.get("/sitemap.xml")).text())
+  expect(found.length).toBeGreaterThan(0)
+  const answers = await Promise.all(
+    found.map(async (address) => {
+      const response = await request.get(address, { maxRedirects: 0 })
+      return `${address} ${response.status()}`
+    })
   )
+  expect(answers).toEqual(found.map((address) => `${address} 200`))
 })
 
 for (const address of [home, `${site}/danh-muc`]) {

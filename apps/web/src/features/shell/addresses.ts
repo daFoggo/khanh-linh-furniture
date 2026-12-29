@@ -20,9 +20,12 @@ export const rooms = page("theo-phong")
 export const help = (part?: string) => page("ho-tro", part)
 export const search = page("tim-kiem")
 export const saved = page("da-luu")
-export const phone = (number: string) => ({
-  to: `tel:${number.replaceAll(/[^\d+]/g, "")}`,
-})
+const digits = (number: string) => number.replaceAll(/\D/g, "")
+export const phone = (number: string) => ({ to: `tel:${digits(number)}` })
+export const readablePhone = (number: string) =>
+  /^\d{10}$/.test(digits(number))
+    ? digits(number).replace(/^(\d{4})(\d{3})/, "$1 $2 ")
+    : number
 export const mail = (address: string) => ({ to: `mailto:${address}` })
 export const zalo = (number: string) => ({
   to: `https://zalo.me/${number}`,

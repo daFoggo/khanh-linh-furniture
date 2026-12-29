@@ -1,9 +1,10 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
-import { ApiError } from "@workspace/core/errors/api-error"
 import { db } from "@workspace/db/instance"
-import { readSettings } from "@workspace/db/settings-reader"
 import { listCategories, listProducts } from "@workspace/db/shop-reader"
 import { z } from "zod/mini"
+
+import { readShopSettings } from "@/lib/settings.server"
+import { pickBestPhoto } from "./best-photo"
 
 const shape = z.enum([
   "circle",
@@ -25,11 +26,10 @@ const known = <T>(schema: z.ZodMiniType<T>, value: string | null) =>
 export const readShell = () =>
   orUnavailable(async () => {
     const [settings, categories, best] = await Promise.all([
-      readSettings(db),
+      readShopSettings(),
       listCategories(db),
       listProducts(db, { bestSeller: true, page: 1 }, new Date()),
     ])
-    if (!settings) throw new ApiError(503, { code: "not-open" })
 
     const kinds = categories
       .filter(({ count }) => count > 0)
@@ -41,10 +41,10 @@ export const readShell = () =>
         shape: known(shape, category.shape),
         activeShape: known(shape, category.shapeActive),
       }))
-    const used = new Set(kinds.map(({ photo }) => photo?.id))
-    const bestPhoto = best.items.find(
-      ({ photo }) => photo?.box && !used.has(photo.id)
-    )?.photo
+    const bestPhoto = pickBestPhoto(
+      best.items,
+      kinds.find((kind) => kind.shape)?.slug
+    )
     return {
       seller: settings.seller,
       freeShippingFrom: settings.policy.freeShippingFrom,
