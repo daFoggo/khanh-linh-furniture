@@ -64,7 +64,11 @@ const siteNavLinkVariants = cva(
   }
 )
 
-/* `aria-current` marks the page that is open. Its text is heavier, and the unseen copy under it keeps that width for every link, so the row stands still from page to page. */
+/* The text of the open page is heavier. An unseen copy of `data-label` under it keeps that width for every link, so the row stands still from page to page. */
+const boldWidth =
+  "flex-col gap-0 after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]"
+
+/* `aria-current` marks the page that is open. */
 function SiteNavLink({
   className,
   emphasis,
@@ -79,7 +83,7 @@ function SiteNavLink({
         className: cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
           siteNavLinkVariants({ emphasis }),
-          "flex-col gap-0 after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]",
+          boldWidth,
           className
         ),
         children,
@@ -113,5 +117,6 @@ export {
   SiteNav,
   SiteNavLink,
   siteNavLinkVariants,
+  boldWidth,
   SiteHeaderActions,
 }

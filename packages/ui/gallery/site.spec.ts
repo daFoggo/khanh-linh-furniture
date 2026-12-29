@@ -542,14 +542,19 @@ test("the open page is ink and bold in the header, and its neighbours stand wher
         })
       )
   const before = await places()
-  await open.evaluate((node) => {
-    node.removeAttribute("aria-current")
-  })
-  await other.evaluate((node) => {
-    node.setAttribute("aria-current", "page")
-  })
-  await expect(other).toHaveCSS("background-color", ink)
-  expect(await places()).toEqual(before)
+  const move = async (from: Locator, to: Locator) => {
+    await from.evaluate((node) => {
+      node.removeAttribute("aria-current")
+    })
+    await to.evaluate((node) => {
+      node.setAttribute("aria-current", "page")
+    })
+    await expect(to).toHaveCSS("background-color", ink)
+    await expect(to).toHaveCSS("font-weight", "600")
+    expect(await places()).toEqual(before)
+  }
+  await move(open, other)
+  await move(other, triggerOf(page))
 })
 
 test("a long shop name breaks into lines beside its buttons", async ({
