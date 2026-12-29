@@ -1,6 +1,6 @@
 # Plan: Không làm mất chữ đang gõ
 
-Spec: [spec.md](spec.md). Base: `lam-sach` ở `46a6c1e`, chuyển lên `main` khi PR 11 merge.
+Spec: [spec.md](spec.md). Base: `main` ở `692dd68`, sau khi PR 10 và 11 merge.
 
 Standards: `.claude/rules/features.md`, `docs/forms.md`, `docs/auth.md`, `docs/testing.md`. Test đỏ trước cho từng bước, và mỗi test mới chạy cả trên mã đúng lẫn mã đã phá.
 

@@ -51,11 +51,13 @@ A session ends 7 days after the sign-in, at the sign-out, when the account is lo
 
 Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user. The dashboard also reads the user again each time its tab gets the focus. When a session ended by itself, `signInAgain` adds `error=ended` to the address of the sign-in, which then says so. When it ends during a call from the browser, sign-in returns to the page in the address bar: `packages/core/src/request/server-fn-fetch.ts` sends its address in the header `X-Return-To`, and `safeReturnTo` checks it.
 
+A dialog of the dashboard that holds typed text stays when the session ends, after a save or after a read in the background. It asks the person to sign in in a new window and then to save again: [typed text](forms.md#what-keeps-typed-text).
+
 While the database is down, pages that do not read it still open, pages that read it and the dashboard answer 503, and nobody loses the session. Sign-out shows an error then, because the session would live on.
 
 ## Two people in one browser
 
-All windows of a browser share one cookie. When another person signs in from a second window, the first one still shows the page of the person before. So each call of a server function names the user on the screen (`data-user` in `_authed.tsx` and on the home page, sent as `X-Shown-User`), and every guard refuses a call for anyone else with an `ApiError` 409 before it reads or writes. The browser then loads the page again, now for the person who is signed in. A layout that shows personal data or a sign-out needs the same `data-user`.
+All windows of a browser share one cookie. When another person signs in from a second window, the first one still shows the page of the person before. So each call of a server function names the user on the screen (`data-user` in `_authed.tsx` and on the home page, sent as `X-Shown-User`), and every guard refuses a call for anyone else with an `ApiError` 409 before it reads or writes. The browser then loads the page again, now for the person who is signed in. It does so with `loadForOther` from `@workspace/core/request/load-for-other`, which does not ask about typed text: that text belongs to the person before. A layout that shows personal data or a sign-out needs the same `data-user`.
 
 ## Keep the CSRF check
 
