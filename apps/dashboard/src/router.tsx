@@ -31,6 +31,19 @@ const watchErrors = createIsomorphicFn().client((router: AnyRouter) => {
   router.stores.published.subscribe(createErrorWatcher())
 })
 
+// why: the router loads the page again after a Back that a dialog held back, and an ended session or a lost connection would then take the dialog away, https://tanstack.com/router/latest/docs/guide/navigation-blocking
+const stayOnBlockedBack = createIsomorphicFn().client((router: AnyRouter) => {
+  const { load } = router
+  router.load = async (options) => {
+    const type = options?.action?.type
+    const isMove = type === "BACK" || type === "FORWARD" || type === "GO"
+    const { __TSR_key: key } = router.history.location.state
+    const { __TSR_key: loaded } = router.latestLocation.state
+    if (isMove && key === loaded) return
+    await load(options)
+  }
+})
+
 // shortcut: loads the code of every page once the first is there, limit it to the menu when the dashboard has many pages
 const loadPages = createIsomorphicFn().client((router: AnyRouter) => {
   router.subscribe("onRendered", () => {
@@ -62,6 +75,7 @@ export function getRouter() {
     defaultNotFoundComponent: DefaultNotFound,
   })
   setupRouterSsrQueryIntegration({ router, queryClient })
+  stayOnBlockedBack(router)
   watchErrors(router)
   loadPages(router)
 
