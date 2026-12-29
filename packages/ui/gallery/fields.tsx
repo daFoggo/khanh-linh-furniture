@@ -14,12 +14,21 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { Block } from "./block"
+
+const roles = [
+  { value: "staff", label: "Nhân viên" },
+  { value: "owner", label: "Chủ shop" },
+]
 
 const answer =
   "Trong nội thành: 2 đến 4 ngày.\nTỉnh khác: 5 đến 9 ngày.\nShop gọi trước khi giao."
@@ -65,10 +74,20 @@ function Kinds({
         </Field>
         <Field data-invalid={isWrong}>
           <FieldLabel htmlFor={`${id}-vai`}>Vai trò</FieldLabel>
-          <NativeSelect id={`${id}-vai`} {...state}>
-            <NativeSelectOption value="staff">Nhân viên</NativeSelectOption>
-            <NativeSelectOption value="owner">Chủ shop</NativeSelectOption>
-          </NativeSelect>
+          <Select items={roles} defaultValue="staff">
+            <SelectTrigger id={`${id}-vai`} {...state}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {roles.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </Field>
         <Field data-invalid={isWrong}>
           <FieldLabel htmlFor={`${id}-loi`}>Lời đáp</FieldLabel>

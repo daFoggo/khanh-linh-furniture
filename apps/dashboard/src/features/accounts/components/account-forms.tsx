@@ -89,6 +89,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
                 {(field) => (
                   <field.TextField
                     label={m.accounts_name()}
+                    placeholder={m.accounts_name_example()}
                     autoComplete="off"
                   />
                 )}
@@ -97,6 +98,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
                 {(field) => (
                   <field.TextField
                     label={m.accounts_email()}
+                    placeholder={m.accounts_email_example()}
                     type="email"
                     autoComplete="off"
                   />
@@ -114,6 +116,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
                 {(field) => (
                   <field.PasswordField
                     label={m.accounts_password()}
+                    placeholder={m.password_new_example()}
                     hint={m.accounts_password_hint()}
                     showLabel={m.form_show_password()}
                     hideLabel={m.form_hide_password()}
@@ -181,6 +184,7 @@ export function EditAccountDialog({
                 {(field) => (
                   <field.TextField
                     label={m.accounts_name()}
+                    placeholder={m.accounts_name_example()}
                     autoComplete="off"
                   />
                 )}
@@ -252,6 +256,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
                 {(field) => (
                   <field.PasswordField
                     label={m.password_new()}
+                    placeholder={m.password_new_example()}
                     hint={m.password_new_hint()}
                     showLabel={m.form_show_password()}
                     hideLabel={m.form_hide_password()}

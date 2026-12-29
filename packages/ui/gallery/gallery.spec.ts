@@ -6,6 +6,7 @@ import {
   cutLabels,
   easingOf,
   edgesOf,
+  shadowsOf,
   heights,
   looksOf,
   measureControls,
@@ -526,13 +527,7 @@ test("a shape without a tone is grey, shows on a grey surface too, and a screen 
   page,
 }) => {
   const shape = shapeOf(page.getByRole("link", { name: "Hình tất cả" }))
-  const locked = page.locator("#nut button[data-disabled]", {
-    hasText: "Mua ngay",
-  })
-  await expect(shape).toHaveCSS(
-    "background-color",
-    await style(locked, "background-color")
-  )
+  await expect(shape).toHaveCSS("background-color", /^oklch\(0\.92 /)
   await expect(shape).not.toHaveCSS(
     "background-color",
     await style(page.getByTestId("grey"), "background-color")
@@ -586,14 +581,15 @@ test("with forced colors the focus shows on what is chosen, and what is locked l
 })
 
 async function openLayer(page: Page, name: string) {
-  const trigger = page.getByRole("button", { name, exact: true })
-  const role = (await trigger.getAttribute("data-opens")) ?? ""
-  await trigger.click()
-  const layer = page.locator(
-    role === "toast" ? "[data-slot=toast]" : `[role=${role}]`
+  const trigger = page.locator(
+    `[data-opens]:text-is("${name}"), [data-opens][aria-label="${name}"]`
   )
+  const slot = (await trigger.getAttribute("data-opens")) ?? ""
+  await trigger.click()
+  const layer = page.locator(`[data-slot=${slot}]`)
   await expect(layer).toBeVisible()
-  if (role !== "toast") {
+  await expect(layer).not.toHaveAttribute("data-starting-style")
+  if (slot !== "toast" && slot !== "tooltip-content") {
     await expect(page.locator("body > :not(#root) :focus")).toHaveCount(1)
   }
   return layer
@@ -605,36 +601,81 @@ const layers = [
   "Mở hộp xác nhận",
   "Mở bảng trượt",
   "Mở trình đơn",
+  "Mở danh sách chọn",
+  "Mở danh sách tìm",
+  "Mở chú thích",
   "Mở thông báo",
 ]
 
+const allowedLines = [
+  {
+    selector: "[data-slot=checkbox], input[type=radio]",
+    why: "nothing inside an empty box says that it is one",
+  },
+  {
+    selector: "[data-slot=photo]",
+    why: "a pale product must not melt into the page",
+  },
+  {
+    selector: "[data-slot=swatch]",
+    why: "a white color must show on white, and the chosen one has a ring",
+  },
+  {
+    selector: "[data-slot=combobox-item][data-highlighted]",
+    why: "the field above keeps the focus, so this line says which item Enter takes",
+  },
+  {
+    selector: "[data-slot=page-progress] *",
+    why: "a bar at the top of the window, only while a page is on its way",
+  },
+  {
+    selector:
+      "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=dropdown-menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=toast]",
+    why: "the hairline that shadcn gives a floating layer",
+    most: 1.3,
+  },
+]
+const lifted: Record<string, string[]> = {
+  "Mở bảng trượt": ["sheet-content"],
+  "Mở trình đơn": ["dropdown-menu-content"],
+  "Mở danh sách chọn": ["select-content"],
+  "Mở danh sách tìm": ["combobox-content"],
+  "Mở thông báo": ["toast"],
+}
+
+const openAtRest = async (page: Page, layer: string) => {
+  await stopMotion(page)
+  if (layer) await openLayer(page, layer)
+  await page.evaluate(() => {
+    const { activeElement } = document
+    if (activeElement instanceof HTMLElement) activeElement.blur()
+  })
+  await page.mouse.move(0, 0)
+  return layer ? "body > :not(#root)" : "#root"
+}
+
+const linesIn = async (page: Page, inside: string) =>
+  (await edgesOf(page, inside, allowedLines))
+    .filter(({ isAllowed, length }) => !isAllowed && length >= 16)
+    .map(
+      ({ name, width, contrast }) =>
+        `${name}: ${width}px, ${contrast.toFixed(2)}`
+    )
+
 for (const layer of ["", ...layers]) {
-  test(`no resting edge is heavier than a field: ${layer || "the page"}`, async ({
+  test(`nothing at rest has a visible line: ${layer || "the page"}`, async ({
     page,
   }) => {
-    await stopMotion(page)
-    const [field] = await edgesOf(page, "#o-thuong-ten")
-    if (!field) throw new Error("A field has no edge")
-    expect(field.width).toBe(1)
-    if (layer) await openLayer(page, layer)
-    await page.evaluate(() => {
-      const { activeElement } = document
-      if (activeElement instanceof HTMLElement) activeElement.blur()
-    })
-    await page.mouse.move(0, 0)
-    const edges = await edgesOf(page, layer ? "body > :not(#root)" : "main")
-    if (!layer) expect(edges.length).toBeGreaterThan(100)
-    expect(
-      edges
-        .filter(
-          ({ isExempt, width, contrast }) =>
-            !isExempt && (width > 1 || contrast > field.contrast + 0.01)
-        )
-        .map(
-          ({ name, width, contrast }) =>
-            `${name}: ${width}px, ${contrast.toFixed(2)}`
-        )
-    ).toEqual([])
+    const inside = await openAtRest(page, layer)
+    expect(await page.locator(`${inside} *`).count()).toBeGreaterThan(2)
+    expect(await linesIn(page, inside)).toEqual([])
+  })
+
+  test(`only what floats has a shadow: ${layer || "the page"}`, async ({
+    page,
+  }) => {
+    const inside = await openAtRest(page, layer)
+    expect(await shadowsOf(page, inside)).toEqual(lifted[layer] ?? [])
   })
 }
 
@@ -677,44 +718,394 @@ test("with forced colors a field with a button is ringed as one", async ({
   ).toHaveCSS("outline-width", "2px")
 })
 
-for (const id of ["ten", "vai", "loi"]) {
-  test(`a field in focus has a thin ink edge and a soft ring: ${id}`, async ({
+const fields = {
+  ten: "#o-thuong-ten",
+  khoa: "[data-testid=o-thuong] [data-slot=input-group]",
+  vai: "#o-thuong-vai",
+  loi: "#o-thuong-loi",
+}
+const wrong = (selector: string) => selector.replace("thuong", "sai")
+const linesOf = async (page: Page, selector: string) =>
+  (await edgesOf(page, selector)).map(({ width, contrast }) => ({
+    width,
+    isClear: contrast >= 3,
+  }))
+const see = "rgba(0, 0, 0, 0)"
+
+for (const [id, field] of Object.entries(fields)) {
+  test(`a field says with its fill and one line what state it is in: ${id}`, async ({
     page,
   }) => {
     await stopMotion(page)
-    const field = page.locator(`#o-thuong-${id}`)
-    const ink = await style(page.locator("body"), "color")
-    await field.focus()
-    await expect(field).toHaveCSS("border-top-color", ink)
-    await expect(field).toHaveCSS("border-top-width", "1px")
-    const rings = () => edgesOf(page, `#o-thuong-${id}`)
-    const soft = (await rings()).filter(({ width }) => width > 1)
-    expect(soft).toHaveLength(1)
-    expect(soft[0]?.contrast).toBeGreaterThan(1.2)
-    expect(soft[0]?.contrast).toBeLessThan(2)
-    await page.emulateMedia({ contrast: "more" })
-    await openPage(page)
-    await stopMotion(page)
-    await field.focus()
-    const strong = (await rings()).find(({ width }) => width > 1)
-    expect(strong?.contrast).toBeGreaterThan(7)
+    const fill = (selector: string) =>
+      style(page.locator(selector), "background-color")
+    const places = () =>
+      page
+        .getByTestId("o-thuong")
+        .locator("[data-slot]")
+        .evaluateAll((parts) => {
+          const top = parts[0]?.getBoundingClientRect().top ?? 0
+          return parts.map((part) => {
+            const { x, y, width, height } = part.getBoundingClientRect()
+            return [x, y - top, width, height].map(Math.round).join(" ")
+          })
+        })
+    const [rest, before] = [await fill(field), await places()]
+    expect([see, white]).not.toContain(rest)
+    await page.locator(field).hover()
+    expect([see, white, rest]).not.toContain(await fill(field))
+    await page.locator(`#o-thuong-${id}`).focus()
+    expect(await fill(field)).toBe(white)
+    expect(await linesOf(page, field)).toEqual([{ width: 2, isClear: true }])
+    await expect(page.locator(field)).toHaveCSS("outline-offset", "-2px")
+    expect(await places()).toEqual(before)
+
+    const red = await fill(wrong(field))
+    expect([see, white, rest]).not.toContain(red)
+    expect(await linesOf(page, wrong(field))).toEqual([])
+    await page.locator(`#o-sai-${id}`).focus()
+    expect(await fill(wrong(field))).toBe(white)
+    expect(await linesOf(page, wrong(field))).toEqual([
+      { width: 2, isClear: true },
+    ])
+    await expect(page.locator(wrong(field))).toHaveCSS(
+      "outline-color",
+      await style(page.getByRole("alert").first(), "color")
+    )
+
+    const locked = page.locator(field.replace("thuong", "tat"))
+    await expect(locked).not.toHaveCSS("background-color", rest)
+    await expect(locked).toHaveCSS("cursor", "not-allowed")
   })
 }
 
-for (const id of ["ten", "vai", "loi"]) {
-  test(`a wrong field in focus has a line more than at rest: ${id}`, async ({
+test("a field that the browser filled in keeps its color", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium forces a state")
+  await stopMotion(page)
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send("DOM.enable")
+  await devtools.send("CSS.enable")
+  const { root } = await devtools.send("DOM.getDocument")
+  const { nodeId } = await devtools.send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: "#o-thuong-ten",
+  })
+  const field = page.locator("#o-thuong-ten")
+  await field.fill("Ghế gỗ sồi")
+  await field.blur()
+  const rest = await field.screenshot()
+  const mostApart = (now: Buffer) =>
+    page.evaluate(
+      async (shots) => {
+        const [one = [], other = []] = await Promise.all(
+          shots.map(async (shot) => {
+            const picture = new Image()
+            picture.src = `data:image/png;base64,${shot}`
+            await picture.decode()
+            const { width, height } = picture
+            const canvas = new OffscreenCanvas(width, height).getContext("2d")
+            canvas?.drawImage(picture, 0, 0)
+            return [...(canvas?.getImageData(0, 0, width, height).data ?? [])]
+          })
+        )
+        return Math.max(
+          ...one.map((value, index) => Math.abs(value - (other[index] ?? 0)))
+        )
+      },
+      [rest, now].map((shot) => shot.toString("base64"))
+    )
+  await devtools.send("CSS.forcePseudoState", {
+    nodeId,
+    forcedPseudoClasses: ["autofill"],
+  })
+  await expect(field).toHaveCSS("background-clip", "text")
+  expect(await mostApart(await field.screenshot())).toBeLessThan(10)
+})
+
+const traitsOf = (part: Locator) =>
+  part.evaluate((node) => {
+    const look = getComputedStyle(node)
+    const row = getComputedStyle(node, "::before")
+    const isRow = node.tagName === "TR"
+    const field = node.closest("[data-slot=field]")
+    const marks = [...node.querySelectorAll("svg, [data-slot=spinner]")]
+    return {
+      fill: isRow ? row.backgroundColor : look.backgroundColor,
+      color: look.color,
+      corner: look.borderRadius,
+      line: look.outlineStyle === "none" ? "" : look.outlineWidth,
+      gap: look.outlineStyle === "none" ? "" : look.outlineOffset,
+      weight: look.fontWeight,
+      faded: look.opacity,
+      mark:
+        marks.filter((mark) => mark.checkVisibility()).length +
+        (!isRow && row.content !== "none" ? 1 : 0),
+      message: field?.querySelectorAll("[role=alert]").length,
+    }
+  })
+type Traits = Awaited<ReturnType<typeof traitsOf>>
+
+const differences = (one: Traits, other: Traits) => {
+  const theirs = new Map(Object.entries(other))
+  return Object.entries(one)
+    .filter(([name, value]) => theirs.get(name) !== value)
+    .map(([name]) => name)
+}
+const expectTwo = (state: string, rest: Traits, now: Traits) => {
+  const found = differences(rest, now)
+  expect
+    .soft(found.length, `${state}: ${found.join()}`)
+    .toBeGreaterThanOrEqual(2)
+  expect
+    .soft(
+      found.filter((name) => name !== "fill" && name !== "color"),
+      `${state} is told by color alone`
+    )
+    .not.toEqual([])
+}
+
+test("each state of a field, a button and a chip differs from rest in two ways, one of them not a color", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  for (const { rest, states } of [
+    {
+      rest: page.locator("#tt-nghi"),
+      states: { wrong: page.locator("#tt-sai") },
+    },
+    {
+      rest: page.getByTestId("tt-nut"),
+      states: { busy: page.getByTestId("tt-nut-ban") },
+    },
+    {
+      rest: page.getByTestId("tt-icon"),
+      states: { open: page.getByTestId("tt-icon-mo") },
+    },
+    {
+      rest: page.getByTestId("tt-chip"),
+      states: { chosen: page.getByTestId("tt-chip-chon") },
+    },
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    await page.mouse.move(0, 0)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    const before = await traitsOf(rest)
+    for (const [name, other] of Object.entries(states)) {
+      // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+      expectTwo(name, before, await traitsOf(other))
+    }
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    await rest.hover()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    expect.soft(differences(before, await traitsOf(rest))).toContain("fill")
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    if ((await rest.getAttribute("id")) === null) {
+      // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+      await page.mouse.down()
+      // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+      expectTwo("pressed", before, await traitsOf(rest))
+      // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+      await page.mouse.move(0, 0)
+      // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+      await page.mouse.up()
+    }
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    await page.mouse.move(0, 0)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    await page.keyboard.press("Tab")
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    await rest.focus()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse and one focus
+    expectTwo("focus", before, await traitsOf(rest))
+  }
+})
+
+const startOf = (cell: Locator) =>
+  cell.evaluate((node) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    return range.getBoundingClientRect().left
+  })
+
+test("a row answers with a round shape and never with a line", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  const table = page.locator("[data-testid=tt-bang]")
+  const [head, row] = [
+    table.getByRole("columnheader").first(),
+    table.getByRole("row").nth(1),
+  ]
+  expect(await startOf(head)).toBe(await startOf(row.getByRole("rowheader")))
+  const rest = await traitsOf(row)
+  expect(rest.fill).toBe(see)
+  await row.hover()
+  const hovered = await traitsOf(row)
+  expect(hovered.fill).not.toBe(rest.fill)
+  expect(
+    await row.evaluate(
+      (node) => getComputedStyle(node, "::before").borderRadius
+    )
+  ).toBe("12px")
+  expect(await linesIn(page, "[data-testid=tt-bang]")).toEqual([])
+  await row.getByRole("button").focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("menu")).toBeVisible()
+  await page.mouse.move(0, 0)
+  expect((await traitsOf(row)).fill).toBe(hovered.fill)
+  expect(await shadowsOf(page, "[data-testid=tt-bang]")).toEqual([])
+  expect(await linesIn(page, "[data-testid=tt-bang]")).toEqual([])
+})
+
+test("an item of a menu shows the mouse, the keyboard, a choice and a lock", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  const open = page.getByTestId("tt-bang").getByRole("button").first()
+  await open.click()
+  const [first, second] = [
+    page.getByRole("menuitem", { name: "Sửa" }),
+    page.getByRole("menuitem", { name: "Ẩn khỏi trang" }),
+  ]
+  const rest = await traitsOf(second)
+  await second.hover()
+  await expect(second).toBeFocused()
+  expect(differences(rest, await traitsOf(second))).toEqual(["fill"])
+  await page.keyboard.press("Escape")
+  await page.mouse.move(0, 0)
+  await open.focus()
+  await page.keyboard.press("Enter")
+  await expect(first).toBeFocused()
+  expectTwo("keyboard", rest, await traitsOf(first))
+  expect(await linesOf(page, "[role=menuitem]:focus")).toEqual([
+    { width: 2, isClear: true },
+  ])
+  expectTwo(
+    "chosen",
+    rest,
+    await traitsOf(page.getByRole("menuitemcheckbox", { checked: true }))
+  )
+  expect(
+    differences(rest, await traitsOf(page.getByRole("menuitem").last()))
+  ).toEqual(["faded"])
+})
+
+for (const [name, role] of [
+  ["Mở danh sách chọn", "option"],
+  ["Mở danh sách tìm", "option"],
+] as const) {
+  test(`the keyboard draws a line in a list, the mouse does not: ${name}`, async ({
     page,
   }) => {
     await stopMotion(page)
-    const lines = async () =>
-      (await edgesOf(page, `#o-sai-${id}`))
-        .filter(({ contrast }) => contrast > 3)
-        .reduce((sum, { width }) => sum + width, 0)
-    expect(await lines()).toBe(4)
-    await page.locator(`#o-sai-${id}`).focus()
-    expect(await lines()).toBe(5)
+    const trigger = page.locator(`[data-opens][aria-label="${name}"]`)
+    const options = page.getByRole(role)
+    const now = page.locator("[role=option][data-highlighted]")
+    await trigger.click()
+    await options.nth(1).hover()
+    await expect(now).toHaveText("Phòng ngủ")
+    await expect(now).toHaveCSS("outline-style", "none")
+    await page.keyboard.press("Escape")
+    await expect(options).toHaveCount(0)
+    await page.mouse.move(0, 0)
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(options).toHaveCount(3)
+    await expect(options.first()).toHaveAttribute("aria-selected", "true")
+    await expect(options.first()).toHaveCSS("font-weight", "600")
+    await expect(options.first().locator("svg")).toBeVisible()
+    await page.keyboard.press("ArrowDown")
+    await expect(now).toHaveCount(1)
+    await expect(now).toHaveCSS("outline-width", "2px")
+    await expect(now).toHaveCSS("outline-style", "solid")
   })
 }
+
+test("a dialog and a sheet hardly dim the page behind them", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  for (const [name, overlay] of [
+    ["Mở hộp ngắn", "dialog-overlay"],
+    ["Mở hộp xác nhận", "alert-dialog-overlay"],
+    ["Mở bảng trượt", "sheet-overlay"],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    const layer = await openLayer(page, name)
+    const behind = page.locator(`[data-slot=${overlay}]`)
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    const darkness = await behind.evaluate((node) => {
+      const context = document.createElement("canvas").getContext("2d")
+      if (!context) throw new Error("No canvas")
+      context.fillStyle = getComputedStyle(node).backgroundColor
+      context.fillRect(0, 0, 1, 1)
+      return (context.getImageData(0, 0, 1, 1).data[3] ?? 255) / 255
+    })
+    expect.soft(darkness, name).toBeCloseTo(0.1, 1)
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    expect.soft(await style(behind, "backdrop-filter"), name).toBe("blur(4px)")
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await page.keyboard.press("Escape")
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await expect(layer).toBeHidden()
+  }
+})
+
+for (const [size, plain, beside] of [
+  ["sm", 16, 12],
+  ["default", 24, 16],
+  ["lg", 32, 24],
+] as const) {
+  test(`a ${size} button keeps ${plain} px beside its text and ${beside} beside its icon`, async ({
+    page,
+  }) => {
+    const paddings = (text: string) =>
+      page
+        .locator(
+          `[data-density=comfortable] button:text-is("${text}"), [data-density=comfortable] button:has-text("${text}")`
+        )
+        .evaluateAll((buttons) =>
+          buttons.map((button) => {
+            const look = getComputedStyle(button)
+            return [
+              parseFloat(look.paddingLeft) + parseFloat(look.borderLeftWidth),
+              parseFloat(look.paddingRight) + parseFloat(look.borderRightWidth),
+            ]
+          })
+        )
+    const place = ["sm", "default", "lg"].indexOf(size)
+    expect((await paddings("Mua ngay"))[place]).toEqual([plain, plain])
+    expect((await paddings("Quay lại"))[place]).toEqual([beside, plain])
+  })
+}
+
+test("who asks for more contrast gets an edge around everything that has a fill", async ({
+  page,
+}) => {
+  await page.emulateMedia({ contrast: "more" })
+  await stopMotion(page)
+  for (const selector of [
+    "#tt-nghi",
+    "#o-thuong-vai",
+    "#o-thuong-loi",
+    "[data-testid=o-thuong] [data-slot=input-group]",
+    "[data-testid=tt-nut]",
+    "[data-testid=tt-chip]",
+    "#trang-thai [data-slot=card]",
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
+    const [edge] = await edgesOf(page, selector)
+    expect.soft(edge?.width, selector).toBe(1)
+    expect.soft(edge?.contrast, selector).toBeGreaterThan(3)
+  }
+  const layer = await openLayer(page, "Mở hộp ngắn")
+  await expect(layer).toHaveCSS("outline-style", "solid")
+  const [edge] = await edgesOf(page, "[data-slot=dialog-footer] :first-child")
+  expect(edge?.contrast).toBeGreaterThan(3)
+})
 
 test("two buttons at the foot of a dialog share a line, or stand on two when a word does not fit", async ({
   page,
@@ -743,32 +1134,14 @@ test("two buttons at the foot of a dialog share a line, or stand on two when a w
   expect(await low.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0)
 })
 
-test("a field with a button wears the same focus as a plain one", async ({
-  page,
-}) => {
+test("a row in focus keeps its line under the mouse", async ({ page }) => {
   await stopMotion(page)
-  const plain = page.locator("#o-thuong-ten")
-  await plain.focus()
-  const look = await Promise.all(
-    ["border-top-color", "box-shadow"].map((name) => style(plain, name))
-  )
-  await page.locator("#o-thuong-khoa").focus()
-  const group = page.getByTestId("o-thuong").locator("[data-slot=input-group]")
-  expect(
-    await Promise.all(
-      ["border-top-color", "box-shadow"].map((name) => style(group, name))
-    )
-  ).toEqual(look)
-})
-
-test("a row in focus keeps its ring under the mouse", async ({ page }) => {
-  await stopMotion(page)
-  const row = page.locator("a[data-slot=item][data-variant=row]").first()
+  const row = page.locator("a[data-slot=item]").first()
   await row.focus()
-  const ring = await style(row, "box-shadow")
-  expect(ring).toContain("0px 0px 0px 2px")
+  await expect(row).toHaveCSS("outline-width", "2px")
+  await expect(row).toHaveCSS("outline-offset", "-2px")
   await row.hover()
-  await expect(row).toHaveCSS("box-shadow", ring)
+  await expect(row).toHaveCSS("outline-style", "solid")
 })
 
 test("a long email breaks only before a dot or the @", async ({ page }) => {
@@ -791,7 +1164,15 @@ test("a long email breaks only before a dot or the @", async ({ page }) => {
 })
 
 test("every layer of the page is measured", async ({ page }) => {
-  await expect(page.locator("[data-opens]")).toHaveText(layers)
+  expect(
+    await page
+      .locator("[data-opens]")
+      .evaluateAll((triggers) =>
+        triggers.map(
+          (trigger) => trigger.getAttribute("aria-label") ?? trigger.textContent
+        )
+      )
+  ).toEqual(layers)
 })
 
 test("the kinds of field share their corner, their margin and their lines", async ({

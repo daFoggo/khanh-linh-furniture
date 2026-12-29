@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
+import { PageHeading } from "@workspace/core/components/page-heading"
 import { ButtonLink } from "@workspace/ui/components/button"
+import { Page } from "@workspace/ui/components/page"
 
-import { EntryPage } from "@/components/entry-page"
 import { env } from "@/env"
 import { SignOutButton } from "@/features/auth/components/sign-out-button"
 import { currentUserQuery } from "@/features/auth/queries"
@@ -28,10 +29,11 @@ function Landing() {
   const { data: user } = useQuery(currentUserQuery)
 
   return (
-    <EntryPage
-      title={env.VITE_APP_TITLE}
-      lead={user ? m.home_user({ name: user.name }) : m.home_description()}
-    >
+    <Page size="md">
+      <PageHeading
+        title={env.VITE_APP_TITLE}
+        lead={user ? m.home_user({ name: user.name }) : m.home_description()}
+      />
       <div className="flex flex-col gap-2" data-user={user?.id}>
         {!user && (
           <ButtonLink render={<Link to="/login" />}>
@@ -43,6 +45,6 @@ function Landing() {
         )}
         {user && <SignOutButton variant={hasDashboard ? "ghost" : "default"} />}
       </div>
-    </EntryPage>
+    </Page>
   )
 }

@@ -67,7 +67,7 @@ export function HistoryDialog({
         {revisions && (
           <ItemGroup>
             {revisions.map(({ version, action, by, at }) => (
-              <ItemGroupItem key={version} variant="row">
+              <ItemGroupItem key={version}>
                 <ItemContent>
                   <ItemTitle>
                     {actionNames[action]()}
@@ -108,7 +108,7 @@ export function HistoryDialog({
                           <>
                             {renderRestoreError(version)}
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               disabled={isBusy}
                               focusableWhenDisabled
                               onClick={() => {

@@ -7,7 +7,7 @@ export function TextareaField({
   label,
   hint: fullHint,
   ...props
-}: { label: string; hint?: string } & Pick<
+}: { label: string; hint?: string; placeholder: string } & Pick<
   ComponentProps<"textarea">,
   "maxLength"
 >) {

@@ -25,7 +25,7 @@ function ReadFailure({
   return (
     <div className="flex flex-col items-start gap-2">
       <FormError error={error} fallback={text} unanswered={text} />
-      <Button variant="outline" onClick={onRetry}>
+      <Button variant="secondary" onClick={onRetry}>
         {m.error_retry()}
       </Button>
     </div>

@@ -27,3 +27,21 @@ test("no test resizes an open page: openAt sets the size first", () => {
     specs.filter((name) => read(name).includes("setViewportSize"))
   ).toEqual([])
 })
+
+const drawsNothing = new Set(["csp.tsx", "form.tsx"])
+
+test("the gallery shows every component that draws something", () => {
+  const pages = readdirSync(gallery)
+    .filter((name) => name.endsWith(".tsx"))
+    .map(read)
+    .join("\n")
+  const components = readdirSync(new URL("../components/", import.meta.url))
+  expect(components.length).toBeGreaterThan(40)
+  expect(
+    components.filter(
+      (file) =>
+        !drawsNothing.has(file) &&
+        !pages.includes(`/components/${file.replace(".tsx", "")}"`)
+    )
+  ).toEqual([])
+})

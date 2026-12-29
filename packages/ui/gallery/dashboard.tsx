@@ -156,7 +156,11 @@ export function Dashboard() {
   return (
     <Block id="dashboard" title="Dashboard">
       <Menu />
-      <People />
+      <Card>
+        <CardContent>
+          <People />
+        </CardContent>
+      </Card>
       <div className="flex max-w-xl flex-col gap-4">
         <PlainText weight="medium">Bao lâu thì nhận được hàng?</PlainText>
         <PlainText>
@@ -177,16 +181,14 @@ export function Dashboard() {
           </AlertDescription>
         </AlertRegion>
         <ItemGroup>
-          {(["default", "outline", "muted", "panel"] as const).map(
-            (variant) => (
-              <ItemGroupItem key={variant} variant={variant}>
-                <ItemContent>
-                  <ItemTitle>{`Hàng ${variant}`}</ItemTitle>
-                  <ItemDescription>Hệ thống, 04:57 29/12/2026</ItemDescription>
-                </ItemContent>
-              </ItemGroupItem>
-            )
-          )}
+          {["Đã sửa", "Đã thêm"].map((name) => (
+            <ItemGroupItem key={name}>
+              <ItemContent>
+                <ItemTitle>{name}</ItemTitle>
+                <ItemDescription>Hệ thống, 04:57 29/12/2026</ItemDescription>
+              </ItemContent>
+            </ItemGroupItem>
+          ))}
         </ItemGroup>
         <ItemLinks aria-label="Việc">
           {pages.map(({ name }) => (

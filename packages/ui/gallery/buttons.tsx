@@ -26,7 +26,6 @@ const variants = [
   ["default", "Mua ngay"],
   ["inverse", "Hỏi qua Zalo"],
   ["secondary", "Dưới 15 triệu"],
-  ["outline", "Xem chi tiết"],
   ["ghost", "Trang chủ"],
   ["link", "Bỏ hết bộ lọc"],
   ["destructive", "Xóa món"],
@@ -120,12 +119,12 @@ function Sending() {
         onClick={start}
       >
         {sending && <Spinner variant="shapes" />}
-        <IconShoppingBag aria-hidden="true" />
+        <IconShoppingBag aria-hidden="true" data-icon="inline-start" />
         Giữ món này
       </Button>
       <Button
         data-testid="send-sm"
-        variant="outline"
+        variant="secondary"
         size="sm"
         disabled={sending}
         focusableWhenDisabled
@@ -162,8 +161,8 @@ function Controls({ badges = false }: { badges?: boolean }) {
               {label}
             </Button>
           ))}
-          <Button variant="outline" size={size}>
-            <IconArrowLeft aria-hidden="true" />
+          <Button variant="secondary" size={size}>
+            <IconArrowLeft aria-hidden="true" data-icon="inline-start" />
             Quay lại
           </Button>
         </Row>
@@ -239,7 +238,7 @@ export function Buttons() {
             {`Kiểu ${variant}`}
           </Button>
         ))}
-        {(["secondary", "outline", "ghost"] as const).map((variant) => (
+        {(["secondary", "ghost"] as const).map((variant) => (
           <ButtonLink
             key={variant}
             variant={variant}
@@ -364,12 +363,12 @@ export function Buttons() {
       <Row name="Hàng nút">
         <ButtonGroup variant="spaced" aria-label="Việc với món này">
           <Button>Mua ngay</Button>
-          <Button variant="outline">Xem chi tiết</Button>
+          <Button variant="secondary">Xem chi tiết</Button>
         </ButtonGroup>
       </Row>
       <Row name="Đáy hộp thoại">
         <ButtonGroup variant="footer" aria-label="Đáy hộp" className="w-96">
-          <ButtonLink variant="outline" href="#nut">
+          <ButtonLink variant="secondary" href="#nut">
             Chi tiết
           </ButtonLink>
           <Button>Hỏi qua Zalo</Button>
@@ -377,12 +376,12 @@ export function Buttons() {
       </Row>
       <Row name="Chữ dài trong ô hẹp">
         <div className="w-64">
-          <Button data-testid="long" variant="outline">
+          <Button data-testid="long" variant="secondary">
             {long}
           </Button>
         </div>
         <Button data-testid="long-icon" variant="inverse" size="lg">
-          <IconShoppingBag aria-hidden="true" />
+          <IconShoppingBag aria-hidden="true" data-icon="inline-start" />
           {long}
         </Button>
       </Row>

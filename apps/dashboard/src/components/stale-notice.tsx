@@ -1,3 +1,4 @@
+import { IconInfoCircle } from "@tabler/icons-react"
 import { ApiError } from "@workspace/core/errors/api-error"
 import {
   Alert,
@@ -26,12 +27,13 @@ export function StaleNotice({
 
   return (
     <Alert>
+      <IconInfoCircle aria-hidden="true" />
       <AlertTitle>{m.stale_title()}</AlertTitle>
       <AlertDescription>
         {isUnread ? m.stale_unread() : savedText}
       </AlertDescription>
       <div className="pt-1">
-        <Button variant="outline" onClick={onShow}>
+        <Button variant="secondary" onClick={onShow}>
           {m.stale_show()}
         </Button>
       </div>

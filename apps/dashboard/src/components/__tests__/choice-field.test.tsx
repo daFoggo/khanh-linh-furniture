@@ -1,22 +1,24 @@
 import { validationLogic } from "@workspace/core/form/create-app-form"
-import type * as NativeSelectModule from "@workspace/ui/components/native-select"
+import type * as SelectModule from "@workspace/ui/components/select"
+import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vite-plus/test"
 import { z } from "zod/mini"
 
 import { useAppForm } from "../form"
 
-const captured = vi.hoisted<{
-  ref?: ((node: HTMLSelectElement | null) => void) | undefined
-}>(() => ({}))
+const captured = vi.hoisted<{ choose?: (value: string) => void }>(() => ({}))
 
-vi.mock("@workspace/ui/components/native-select", async (load) => {
-  const actual = await load<typeof NativeSelectModule>()
+vi.mock("@workspace/ui/components/select", async (load) => {
+  const actual = await load<typeof SelectModule>()
   return {
     ...actual,
-    NativeSelect: (props: Parameters<typeof actual.NativeSelect>[0]) => {
-      if (typeof props.ref === "function") captured.ref = props.ref
-      return actual.NativeSelect(props)
+    Select: (props: {
+      children: ReactNode
+      onValueChange: (value: string | null) => void
+    }) => {
+      captured.choose = props.onValueChange
+      return <actual.Select {...props} />
     },
   }
 })
@@ -38,7 +40,7 @@ function renderChoice({
   errors: { message: string }[]
   hint?: string
 }) {
-  captured.ref = undefined
+  delete captured.choose
   let latest = value
   function Harness() {
     const form = useAppForm({
@@ -104,14 +106,13 @@ test("ChoiceField hides errors before submit and links aria-describedby once wro
   expect(after.html).toContain("Controls dashboard access")
 })
 
-test("ChoiceField keeps a choice picked before hydration", () => {
-  const { getLatest } = renderChoice({
+test("ChoiceField shows the name of its value and hands a new choice to the form", () => {
+  const { html, getLatest } = renderChoice({
     value: "staff",
     submitted: false,
     errors: [],
   })
-  expect(captured.ref).toBeDefined()
-  // @ts-expect-error -- fake select element without a DOM environment
-  captured.ref?.({ value: "owner" })
+  expect(html).toMatch(/data-slot="select-value"[^>]*>Staff</)
+  captured.choose?.("owner")
   expect(getLatest()).toBe("owner")
 })

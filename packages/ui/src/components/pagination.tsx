@@ -48,7 +48,7 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <ButtonLink
-      variant={isActive ? "outline" : "ghost"}
+      variant={isActive ? "secondary" : "ghost"}
       size={size}
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"

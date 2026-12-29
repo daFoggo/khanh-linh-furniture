@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 
 export async function openPage(page: Page) {
   await page.goto("/")
-  await page.locator("main").waitFor()
+  await page.locator("#root section").last().waitFor()
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -102,77 +102,138 @@ const contrastOf = (one: number[], other: number[]) => {
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
 }
 
-export const edgesOf = async (page: Page, inside: string) => {
-  const edges = await page.evaluate((root) => {
-    const canvas = document.createElement("canvas")
-    const context = canvas.getContext("2d", { willReadFrequently: true })
-    if (!context) throw new Error("No canvas")
-    const paint = (colors: string[]) => {
-      for (const color of ["#fff", ...colors]) {
-        context.fillStyle = color
-        context.fillRect(0, 0, 1, 1)
+type Exception = { selector: string; why: string; most?: number }
+
+export const edgesOf = async (
+  page: Page,
+  inside: string,
+  exceptions: Exception[] = []
+) => {
+  const edges = await page.evaluate(
+    ({ root, except }) => {
+      const canvas = document.createElement("canvas")
+      const context = canvas.getContext("2d", { willReadFrequently: true })
+      if (!context) throw new Error("No canvas")
+      const paint = (colors: string[]) => {
+        for (const color of ["#fff", ...colors]) {
+          context.fillStyle = color
+          context.fillRect(0, 0, 1, 1)
+        }
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
       }
-      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-    }
-    return [...document.querySelectorAll(`${root}, ${root} *`)]
-      .filter((element) => element.checkVisibility({ opacityProperty: true }))
-      .flatMap((element) => {
-        const under: string[] = []
-        for (let box = element.parentElement; box; box = box.parentElement)
-          under.unshift(getComputedStyle(box).backgroundColor)
-        const outside = paint(under)
-        const label = [
-          element.tagName.toLowerCase(),
-          element.getAttribute("data-slot") ?? "",
-          element.textContent.trim().slice(0, 24),
-        ].join(" ")
-        const isExempt = element.matches(
-          "[data-slot=swatch], [aria-invalid=true], [data-slot=input-group]:has([aria-invalid=true])"
-        )
-        return [undefined, "::before", "::after"].flatMap((pseudo) => {
-          const look = getComputedStyle(element, pseudo)
-          if (pseudo && look.content === "none") return []
-          const filled = [...under, look.backgroundColor]
-          const unseen = new Set([paint(filled).join(), outside.join()])
-          const lines = [
-            ...["top", "right", "bottom", "left"].map((side) => ({
-              width: parseFloat(look.getPropertyValue(`border-${side}-width`)),
-              color: look.getPropertyValue(`border-${side}-color`),
-              isOnFill: look.backgroundClip === "border-box",
-            })),
-            {
-              width:
-                look.outlineStyle === "none"
-                  ? 0
-                  : parseFloat(look.outlineWidth),
-              color: look.outlineColor,
-              isOnFill: false,
-            },
-            ...(look.boxShadow.match(/(?:[^,(]|\([^)]*\))+/g) ?? []).map(
-              (shadow) => {
-                const [, , blur = "0", spread = "0"] =
-                  shadow.match(/-?[\d.]+px/g) ?? []
-                return {
-                  width: parseFloat(blur) === 0 ? parseFloat(spread) : 0,
-                  color: shadow.replace(/-?[\d.]+px|inset/g, "").trim(),
-                  isOnFill: shadow.includes("inset"),
+      return [...document.querySelectorAll(`${root}, ${root} *`)]
+        .filter((element) => element.checkVisibility({ opacityProperty: true }))
+        .filter((element) => !element.closest("svg"))
+        .flatMap((element) => {
+          const under: string[] = []
+          for (let box = element.parentElement; box; box = box.parentElement)
+            under.unshift(getComputedStyle(box).backgroundColor)
+          const label = [
+            element.tagName.toLowerCase(),
+            element.getAttribute("data-slot") ?? "",
+            element.textContent.trim().slice(0, 24),
+          ].join(" ")
+          const exception = except.findIndex((selector) =>
+            element.matches(selector)
+          )
+          return [undefined, "::before", "::after"].flatMap((pseudo) => {
+            const look = getComputedStyle(element, pseudo)
+            if (pseudo && look.content === "none") return []
+            const behind = pseudo
+              ? [...under, getComputedStyle(element).backgroundColor]
+              : under
+            const outside = paint(behind)
+            const box = element.getBoundingClientRect()
+            const wide = pseudo ? parseFloat(look.width) || 0 : box.width
+            const high = pseudo ? parseFloat(look.height) || 0 : box.height
+            const longest = Math.max(wide, high)
+            const filled = [...behind, look.backgroundColor]
+            const unseen = new Set([paint(filled).join(), outside.join()])
+            const lines = [
+              ...["top", "right", "bottom", "left"].map((side, index) => ({
+                width: parseFloat(
+                  look.getPropertyValue(`border-${side}-width`)
+                ),
+                length: index % 2 ? high : wide,
+                color: look.getPropertyValue(`border-${side}-color`),
+                isOnFill: look.backgroundClip === "border-box",
+              })),
+              {
+                width:
+                  look.outlineStyle === "none"
+                    ? 0
+                    : parseFloat(look.outlineWidth),
+                length: longest,
+                color: look.outlineColor,
+                isOnFill: false,
+              },
+              ...(look.boxShadow.match(/(?:[^,(]|\([^)]*\))+/g) ?? []).map(
+                (shadow) => {
+                  const [, , blur = "0", spread = "0"] =
+                    shadow.match(/-?[\d.]+px/g) ?? []
+                  return {
+                    width: parseFloat(blur) === 0 ? parseFloat(spread) : 0,
+                    length: longest,
+                    color: shadow.replace(/-?[\d.]+px|inset/g, "").trim(),
+                    isOnFill: shadow.includes("inset"),
+                  }
                 }
-              }
-            ),
-          ].filter(({ width }) => width > 0)
-          return lines.flatMap(({ width, color, isOnFill }) => {
-            const line = paint([...(isOnFill ? filled : under), color])
-            if (unseen.has(line.join())) return []
+              ),
+            ].filter(({ width }) => width > 0)
             const name = `${label}${pseudo ?? ""}`
-            return [{ name, isExempt, width, line, outside }]
+            const drawn = lines.flatMap(
+              ({ width, length, color, isOnFill }) => {
+                const line = paint([...(isOnFill ? filled : behind), color])
+                if (unseen.has(line.join())) return []
+                return [{ name, exception, width, length, line, outside }]
+              }
+            )
+            const fill = paint(filled)
+            const thin = Math.min(wide, high)
+            if (thin > 0 && thin <= 3 && fill.join() !== outside.join())
+              drawn.push({
+                name,
+                exception,
+                width: thin,
+                length: longest,
+                line: fill,
+                outside,
+              })
+            return drawn
           })
         })
-      })
-  }, inside)
-  return edges.map(({ name, isExempt, width, line, outside }) => ({
-    name,
-    isExempt,
-    width,
-    contrast: contrastOf(line, outside),
-  }))
+    },
+    { root: inside, except: exceptions.map(({ selector }) => selector) }
+  )
+  return edges.map(({ name, exception, width, length, line, outside }) => {
+    const contrast = contrastOf(line, outside)
+    const { most = Infinity } = exceptions[exception] ?? { most: 0 }
+    return { name, width, length, contrast, isAllowed: contrast <= most }
+  })
 }
+
+export const shadowsOf = (page: Page, inside: string) =>
+  page.evaluate(
+    (root) =>
+      [...document.querySelectorAll(`${root}, ${root} *`)]
+        .filter((element) => element.checkVisibility({ opacityProperty: true }))
+        .flatMap((element) =>
+          [undefined, "::before", "::after"].flatMap((pseudo) => {
+            const { boxShadow, filter } = getComputedStyle(element, pseudo)
+            const shadows = boxShadow.match(/(?:[^,(]|\([^)]*\))+/g) ?? []
+            const lifts = shadows.some((shadow) => {
+              const [x, y, blur] = (shadow.match(/-?[\d.]+px/g) ?? []).map(
+                parseFloat
+              )
+              return (
+                !/rgba\(0, 0, 0, 0\)|\/ 0\)/.test(shadow) &&
+                Boolean(x || y || blur)
+              )
+            })
+            return lifts || filter.includes("drop-shadow")
+              ? [element.getAttribute("data-slot") ?? element.tagName]
+              : []
+          })
+        ),
+    inside
+  )

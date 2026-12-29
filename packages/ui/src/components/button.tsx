@@ -6,7 +6,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 /* why: a spinner takes the place of the icon beside it. Without an icon it takes its room from both paddings, so the button keeps its width and its lines. A link has no padding to give: it takes no spinner */
 const buttonVariants = cva(
-  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:focus-visible:outline-[Highlight] data-disabled:border-transparent data-disabled:bg-accent data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:chosen:bg-[SelectedItem]! forced-colors:chosen:text-[SelectedItemText]! forced-colors:chosen:forced-color-adjust-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
+  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:focus-visible:outline-[Highlight] data-disabled:border-transparent data-disabled:bg-field/50 data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:chosen:bg-[SelectedItem]! forced-colors:chosen:text-[SelectedItemText]! forced-colors:chosen:forced-color-adjust-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
   {
     variants: {
       variant: {
@@ -15,27 +15,35 @@ const buttonVariants = cva(
         inverse:
           "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-accent active:bg-accent aria-expanded:bg-accent forced-colors:border-[ButtonBorder] data-disabled:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
-        outline:
-          "border-border hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted chosen:bg-inverse chosen:text-inverse-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
         ghost:
-          "hover:bg-foreground/5 active:bg-accent aria-expanded:bg-muted data-disabled:bg-transparent chosen:bg-accent chosen:has-data-[slot=swatch]:bg-transparent",
+          "hover:bg-field active:bg-field-hover aria-expanded:rounded-lg aria-expanded:bg-field-hover data-disabled:bg-transparent chosen:bg-field-hover chosen:has-data-[slot=swatch]:bg-transparent",
         destructive:
           "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13",
-        link: "underline underline-offset-2 hover:underline-offset-4 forced-colors:border-0 data-disabled:bg-transparent data-disabled:underline-offset-2",
+        link: "border-0 underline underline-offset-2 hover:underline-offset-4 data-disabled:bg-transparent data-disabled:underline-offset-2",
       },
       size: {
         default:
-          "control gap-2 px-5.75 py-0.75 text-base/snug has-[>[data-slot=spinner]]:px-2.75 has-[>[data-slot=spinner]+svg]:px-5.75 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:-ml-0.5 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5 [&>svg:first-child]:-ml-0.5",
-        sm: "control-sm gap-1.5 px-3.75 py-0.75 text-sm/snug has-[>[data-slot=spinner]]:px-1.5 has-[>[data-slot=spinner]+svg]:px-3.75 [&_svg]:stroke-3 [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=spinner]]:size-3 [&>[data-slot=spinner]:has(+svg)]:size-4",
-        lg: "control-lg gap-2 px-7.75 py-0.75 text-base/snug not-data-disabled:active:rounded-xl has-[>[data-slot=spinner]]:px-4.75 has-[>[data-slot=spinner]+svg]:px-7.75 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:-ml-0.5 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5 [&>svg:first-child]:-ml-0.5",
+          "control gap-2 px-5.75 py-0.75 text-base/snug has-data-[icon=inline-end]:pr-3.75 has-data-[icon=inline-start]:pl-3.75 has-[>[data-slot=spinner]]:px-2.75 has-[>[data-slot=spinner]+svg]:px-5.75 has-[>[data-slot=spinner]+svg]:pl-3.75 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5",
+        sm: "control-sm gap-1.5 px-3.75 py-0.75 text-sm/snug has-data-[icon=inline-end]:pr-2.75 has-data-[icon=inline-start]:pl-2.75 has-[>[data-slot=spinner]]:px-1.5 has-[>[data-slot=spinner]+svg]:px-3.75 has-[>[data-slot=spinner]+svg]:pl-2.75 [&_svg]:stroke-3 [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=spinner]]:size-3 [&>[data-slot=spinner]:has(+svg)]:size-4",
+        lg: "control-lg gap-2 px-7.75 py-0.75 text-base/snug not-data-disabled:active:rounded-xl has-data-[icon=inline-end]:pr-5.75 has-data-[icon=inline-start]:pl-5.75 has-[>[data-slot=spinner]]:px-4.75 has-[>[data-slot=spinner]+svg]:px-7.75 has-[>[data-slot=spinner]+svg]:pl-5.75 [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-4 [&>[data-slot=spinner]:has(+svg)]:size-6 [&>[data-slot=spinner]:has(+svg)]:p-0.5",
         icon: "control w-(--control-height) shrink-0 text-base [&_svg:not([class*='size-'])]:size-6 [&>[data-slot=spinner]]:size-6 [&>[data-slot=spinner]]:p-0.5",
         "icon-sm":
           "control-sm w-(--control-height) shrink-0 text-sm [&_svg:not([class*='size-'])]:size-5 [&>[data-slot=spinner]]:size-5 [&>[data-slot=spinner]]:p-0.5",
       },
     },
     compoundVariants: [
-      { variant: "link", size: ["default", "sm", "lg"], className: "px-0" },
+      {
+        variant: "link",
+        size: ["default", "sm", "lg"],
+        className:
+          "px-0 has-data-[icon=inline-end]:pr-0 has-data-[icon=inline-start]:pl-0",
+      },
+      {
+        variant: "secondary",
+        size: ["default", "sm", "lg"],
+        className: "chosen:tick",
+      },
     ],
     defaultVariants: {
       variant: "default",

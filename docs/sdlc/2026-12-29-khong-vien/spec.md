@@ -6,6 +6,8 @@ Status: approved (chủ dự án ủy quyền ngày 28/12/2026). Source: chủ d
 
 "Form, table trông rất bẩn. Kết hợp shadcn và Material (đặc biệt là shape) cùng các style tôi gửi: clean, no border hoặc less. Ngoài no border thì còn cả no shadow, hoặc chỉ cho một số component đặc biệt. Không có border thì các trạng thái phải có cách khác để thể hiện." Về vạch đen bên trái hàng đang chọn của một bản thử: "xấu tởm".
 
+Khi xem bản đang dựng, ngày 29/12/2026, về bóng tự vẽ của spec này: "t đã bảo no shadow rồi mà, shadow chỉ khi cần cho các cái đặc thù như dialog, sheet,... hoặc thậm chí cũng ko có luôn, giữ nguyên gốc effect của shadcn ấy". Cùng ngày: có component của shadcn thì dùng component của shadcn. Các dòng dưới đã sửa theo hai câu này.
+
 Mẫu chủ dự án gửi: một dashboard (nền rất nhạt, thẻ trắng, mục đang mở màu mực) và một app đọc bài (ô tìm nền xám nhạt không viền, danh sách không kẻ).
 
 Nguyên nhân: thay đổi trước bỏ khay xám rồi dùng nét kẻ thay vào. Viền ô 3:1, viền mực khi gõ, kẻ dưới mọi hàng và màn che tối sau hộp thoại là thứ làm bẩn.
@@ -14,9 +16,9 @@ Ngoài phạm vi: tính năng mới. Bản dựng thử có tìm kiếm, tab và
 
 ## Requirements
 
-1. **Không viền lúc nghỉ.** Mọi component của `packages/ui` lúc nghỉ không có nét nào nhìn thấy, trừ: ô đánh dấu (không có gì bên trong để nhận ra, nên viền từ 3:1; công tắc thì chính mảng nền của nó đã từ 3:1); đường 1 px quanh ảnh món (đồ màu nhạt không được chìm vào nền); vòng rỗng của trạng thái "Đang ẩn"; nét mảnh quanh chấm màu; dấu gạch chéo. Hàng, mục menu, mục thanh bên và lời báo không có vạch, sọc hay nét kẻ ở trạng thái nào. Proved by: `packages/ui/gallery/gallery.spec.ts` đo mọi phần tử của trang mẫu, cả khi mở lớp nổi, theo danh sách ngoại lệ có tên; một test đòi mọi component của `packages/ui` có mặt ở trang mẫu.
-2. **Không bóng, trừ thứ nổi trên nội dung khác:** menu, danh sách của ô chọn, hộp thoại, bảng trượt, thông báo nổi. Tất cả dùng một token `--shadow-float`. Proved by: cùng phép đo, đọc `box-shadow`.
-3. **Nền tách nhóm.** Trang dashboard và thanh bên nền `canvas`, tên trang nằm trên nền, nội dung nằm trên thẻ trắng, không có hộp trong hộp. Đăng nhập là một thẻ trắng trên nền `canvas`; trang mở đầu nền trắng. Trên điện thoại, menu trượt nền trắng để tách khỏi lớp phủ. Lớp phủ sau hộp thoại là màu sáng, không làm tối trang. Proved by: ảnh các màn; phép đo độ sáng của lớp phủ.
+1. **Không viền lúc nghỉ.** Mọi component của `packages/ui` lúc nghỉ không có nét nào nhìn thấy, trừ: ô đánh dấu (không có gì bên trong để nhận ra, nên viền từ 3:1; công tắc thì chính mảng nền của nó đã từ 3:1); đường 1 px quanh ảnh món (đồ màu nhạt không được chìm vào nền); vòng rỗng của trạng thái "Đang ẩn"; nét mảnh quanh chấm màu; dấu gạch chéo; mép 1 px 10% mực mà shadcn vẽ quanh hộp thoại, menu, danh sách của ô chọn và thông báo nổi. Hàng, mục menu, mục thanh bên và lời báo không có vạch, sọc hay nét kẻ ở trạng thái nào. Proved by: `packages/ui/gallery/gallery.spec.ts` đo mọi phần tử của trang mẫu, cả khi mở lớp nổi, theo danh sách ngoại lệ có tên; một test đòi mọi component của `packages/ui` có mặt ở trang mẫu.
+2. **Không bóng ở trạng thái nào**, kể cả thẻ, thanh dính, tab đang chọn, rê chuột. Lớp nổi mặc đúng hiệu ứng gốc của shadcn (`base-nova`), không thêm bóng tự vẽ: hộp thoại không bóng; bảng trượt `shadow-lg`; menu, danh sách của ô chọn và ô tìm `shadow-md`; thông báo nổi `shadow-lg`. Proved by: cùng phép đo, đọc `box-shadow`, mỗi lớp được phép có tên.
+3. **Nền tách nhóm.** Trang dashboard và thanh bên nền `canvas`, tên trang nằm trên nền, nội dung nằm trên thẻ trắng, không có hộp trong hộp. Đăng nhập là một thẻ trắng trên nền `canvas`; trang mở đầu nền trắng. Trên điện thoại, menu trượt nền trắng để tách khỏi lớp phủ. Lớp phủ sau hộp thoại và bảng trượt là của shadcn: đen 10% và làm mờ nhẹ. Proved by: ảnh các màn; phép đo độ sáng của lớp phủ.
 4. **Ô nhập** (một dòng, nhiều dòng, chọn, nhóm ô) theo bảng trạng thái ở dưới. Proved by: `gallery.spec.ts`, một mẫu cho mỗi trạng thái.
 5. **Ô không bao giờ trống trơn:** luôn có chữ gợi ý, biểu tượng, đơn vị hay giá trị ở bên trong, vì WCAG 1.4.11 chỉ cho bỏ viền khi nội dung bên trong cho biết đó là ô. Field dùng chung bắt buộc nhận `placeholder` theo kiểu dữ liệu. Chữ gợi ý dạng "Ví dụ: …" và không thay cho nhãn. Ô mật khẩu ghi việc cần làm ("Nhập mật khẩu"), không ghi mật khẩu mẫu. Ô chọn luôn có giá trị nên không cần. Proved by: `pnpm check` đỏ khi thiếu; e2e đi qua mọi form của hai app.
 6. **Mỗi trạng thái khác lúc nghỉ ở ít nhất hai điểm, một điểm không phải là màu** (nền đậm nhạt, góc, dấu, độ đậm chữ, vị trí, lời). Hai ngoại lệ: rê chuột chỉ cần nền đổi một nấc, vì con trỏ đã ở đó; thứ bị khóa chỉ cần mờ, và app nói lý do ở gần đó khi biết. Proved by: bảng trong `docs/ui.md`; trang mẫu bày đủ; `gallery.spec.ts` đo hai điểm của từng trạng thái ở ô, nút, chip, hàng, mục menu.
@@ -42,11 +44,11 @@ Ngoài phạm vi: tính năng mới. Bản dựng thử có tìm kiếm, tab và
 
 Không có ô "chỉ đọc" hay "đang lưu": chưa form nào có, và lúc lưu thì nút bấm đã nói. Không có biểu tượng trong ô khi sai hay khóa: lời báo ở dưới đã có, và ô giữ nguyên là một phần tử.
 
-Danh sách của ô chọn: `appearance: base-select` cho chuột ở trình duyệt có nó, để danh sách theo cùng một kiểu; nơi khác và khi dùng ngón tay thì giữ danh sách của máy.
+Ô chọn là `select` của shadcn (Base UI) thay cho `native-select`: cùng nhãn, dòng giúp, lời báo và `aria-invalid` như trước. Trước khi trang sẵn sàng thì ô bị khóa, như nút gửi. Danh sách mặc hiệu ứng gốc, mục theo dòng "Mục menu" ở dưới.
 
 ### Token
 
-Đổi trong `packages/ui/src/styles/globals.css`: `--canvas` là `zinc-100`; `--field` là mực 7%, `--field-hover` mực 14%, trong suốt nên thấy được cả trên thẻ trắng lẫn trên `canvas`; thẻ trắng; `--ring` là xanh `primary` (trên nền mực thì trắng như hôm nay); `--shadow-float`: `0 1px 4px` 6% và `0 12px 40px` 10%; `--overlay` là `canvas` 78%. `--input` giữ cho các ngoại lệ cần 3:1; `--border` chỉ còn cho `prefers-contrast: more` và nét quanh chấm màu; `--field-ring` bỏ.
+Đổi trong `packages/ui/src/styles/globals.css`: `--canvas` là `zinc-100`; `--field` là mực 7%, `--field-hover` mực 14%, trong suốt nên thấy được cả trên thẻ trắng lẫn trên `canvas`; thẻ trắng; `--ring` là xanh `primary` (trên nền mực thì trắng như hôm nay); `--overlay` là đen 10%. Không có token bóng. `--input` giữ cho các ngoại lệ cần 3:1; `--border` chỉ còn cho `prefers-contrast: more` và nét quanh chấm màu; `--field-ring` bỏ.
 
 ### Component khác
 
@@ -88,19 +90,19 @@ Ba bản dựng độc lập trên cùng bảy màn: **A** trang trắng, không
 
 ## Safe because
 
-- Component giữ tên và cách dùng; chỉ `placeholder` thành bắt buộc, và `pnpm check` chỉ ra từng chỗ. `unproven`: kiểu của field dùng chung cho phép bắt buộc mà không chạm `packages/ui`; kiểm khi dựng bước ô nhập.
+- Component giữ tên và cách dùng; chỉ `placeholder` thành bắt buộc, và `pnpm check` chỉ ra từng chỗ. Đã thử: `placeholder` thành bắt buộc ở `packages/core/src/form/components/`, `packages/ui` không đổi vì việc này.
 - Trạng thái đọc từ thuộc tính đang có (`aria-invalid`, `disabled`, `readonly`, `aria-current`, `data-*`), nên không đổi hành vi.
 
 ## Areas of concern
 
 - Thẻ trắng trên `canvas` chỉ 1,09:1, ô trên thẻ 1,16:1. Đây là cái giá của việc bỏ viền, chủ dự án đã chọn. Mắt kém dựa vào nội dung trong ô, nhãn và chế độ tương phản cao.
-- Nhánh [nền giao diện](../2026-12-28-nen-giao-dien/plan.md) phần 7a (đầu trang, bảng Sản phẩm, chân trang) đi song song; bảng Sản phẩm nhận `--shadow-float` khi hai nhánh gặp nhau.
+- Nhánh [nền giao diện](../2026-12-28-nen-giao-dien/plan.md) phần 7a (đầu trang, bảng Sản phẩm, chân trang) đi song song; bảng Sản phẩm tách khỏi trang bằng nền nhạt, không có bóng.
 - Người dùng phải phân biệt chữ gợi ý với chữ đã gõ: màu phụ và "Ví dụ:" lo việc đó.
 
 ## Fresh read
 
-Understood as: bỏ viền và bóng lúc nghỉ ở `packages/ui`, thể hiện trạng thái bằng nền, góc, dấu và lời; dashboard thành thẻ trắng trên nền xám nhạt; ô nhập nền xám và luôn có nội dung bên trong; một token bóng cho thứ nổi.
+Understood as: bỏ viền và bóng lúc nghỉ ở `packages/ui`, thể hiện trạng thái bằng nền, góc, dấu và lời; dashboard thành thẻ trắng trên nền xám nhạt; ô nhập nền xám và luôn có nội dung bên trong; một token bóng cho thứ nổi (điểm này chủ dự án đã bỏ, xem Intent).
 
 Points: 17, used: 17. Bốn điểm làm spec hẹp lại: bỏ ô chỉ đọc, ô đang lưu, biểu tượng trong ô, thang góc 20 và 28.
 
-Different from what the owner asked: chủ dự án nói "no border"; spec giữ viền ở ô đánh dấu, ảnh món và chế độ tương phản cao. Tôi thêm: chữ gợi ý bắt buộc, danh sách của ô chọn, trang lỗi tĩnh, mọi component có mặt ở trang mẫu.
+Different from what the owner asked: chủ dự án nói "no border"; spec giữ viền ở ô đánh dấu, ảnh món, chế độ tương phản cao, và mép mảnh gốc của shadcn ở lớp nổi. Bản đầu của spec còn tự vẽ một bóng riêng dù chủ dự án đã nói "no shadow"; họ phải nói lần thứ hai, và bóng đó đã bỏ. Tôi thêm: chữ gợi ý bắt buộc, danh sách của ô chọn, trang lỗi tĩnh, mọi component có mặt ở trang mẫu.

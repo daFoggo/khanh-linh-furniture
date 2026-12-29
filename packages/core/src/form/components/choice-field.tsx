@@ -1,7 +1,12 @@
+import { useHydrated } from "@tanstack/react-router"
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select"
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 
 import { LabelledField, useFieldControl } from "./fields"
 
@@ -14,17 +19,38 @@ export function ChoiceField({
   hint?: string
   choices: { value: string; label: string }[]
 }) {
-  const { errors, hint, input } = useFieldControl<HTMLSelectElement>(fullHint)
+  const { errors, hint, input, setValue } = useFieldControl(fullHint)
+  const hydrated = useHydrated()
 
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
-      <NativeSelect {...input}>
-        {choices.map((choice) => (
-          <NativeSelectOption key={choice.value} value={choice.value}>
-            {choice.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <Select
+        items={choices}
+        name={input.name}
+        value={input.value}
+        onValueChange={(next) => {
+          if (next !== null) setValue(next)
+        }}
+      >
+        <SelectTrigger
+          id={input.id}
+          aria-invalid={input["aria-invalid"]}
+          aria-describedby={input["aria-describedby"]}
+          disabled={!hydrated}
+          onBlur={input.onBlur}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {choices.map((choice) => (
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
     </LabelledField>
   )
 }

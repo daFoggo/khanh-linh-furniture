@@ -8,10 +8,12 @@
   "home_user": "Bạn đang đăng nhập bằng tài khoản {name}",
   "login_blocked": "Thử sai nhiều lần quá. Hãy đợi 15 phút rồi thử lại.",
   "login_email": "Email",
+  "login_email_example": "Ví dụ: ten@gmail.com",
   "login_ended": "Phiên đã kết thúc. Hãy đăng nhập lại.",
   "login_failed": "Không đăng nhập được. Hãy thử lại.",
   "login_no_script": "Đăng nhập cần JavaScript. Hãy bật JavaScript trong trình duyệt rồi tải lại trang này.",
   "login_password": "Mật khẩu",
+  "login_password_example": "Nhập mật khẩu",
   "login_rejected": "Email hoặc mật khẩu không đúng.",
   "login_title": "Đăng nhập"
 }

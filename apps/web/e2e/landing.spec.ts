@@ -70,7 +70,7 @@ test("the landing gives its content room, and the name one line on a phone", asy
   const main = await page.getByRole("main").boundingBox()
   const name = await heading.boundingBox()
   expect(main?.width).toBeGreaterThan(440)
-  expect((name?.x ?? 0) - (main?.x ?? 0)).toBeGreaterThan(32)
+  expect((name?.x ?? 0) - (main?.x ?? 0)).toBeGreaterThanOrEqual(32)
   expect(
     await heading.evaluate((text) =>
       parseFloat(getComputedStyle(text).fontSize)

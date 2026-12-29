@@ -35,6 +35,7 @@ export function PasswordForm({ returnTo }: { returnTo: string }) {
             {(field) => (
               <field.TextField
                 label={m.login_email()}
+                placeholder={m.login_email_example()}
                 type="email"
                 autoComplete="username"
               />
@@ -44,6 +45,7 @@ export function PasswordForm({ returnTo }: { returnTo: string }) {
             {(field) => (
               <field.PasswordField
                 label={m.login_password()}
+                placeholder={m.login_password_example()}
                 showLabel={m.form_show_password()}
                 hideLabel={m.form_hide_password()}
                 autoComplete="current-password"

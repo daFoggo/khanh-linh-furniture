@@ -14,7 +14,15 @@ async function colorsOn(page: Page, colorScheme: "light" | "dark") {
   )
 }
 
-for (const path of ["/login", "/%", "/dashboard/"]) {
+const white = /^rgb\(255, 255, 255\)$/
+const canvas = /^oklch\(0\.967 /
+
+for (const [path, surface] of [
+  ["/", white],
+  ["/login", canvas],
+  ["/%", white],
+  ["/dashboard/", canvas],
+] as const) {
   test(`${path} is light on a dark device, also with an old cookie`, async ({
     page,
     baseURL,
@@ -25,10 +33,7 @@ for (const path of ["/login", "/%", "/dashboard/"]) {
       .addCookies([{ name: "theme", value: "dark", url: baseURL }])
     await page.goto(baseURL + path, { waitUntil: "networkidle" })
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light")
-    await expect(page.locator("body")).toHaveCSS(
-      "background-color",
-      "rgb(255, 255, 255)"
-    )
+    await expect(page.locator("body")).toHaveCSS("background-color", surface)
     const light = await colorsOn(page, "light")
     expect(await colorsOn(page, "dark")).toEqual(light)
   })

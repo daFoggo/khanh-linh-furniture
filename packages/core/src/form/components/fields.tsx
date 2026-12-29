@@ -22,16 +22,15 @@ const { fieldContext, formContext, useFieldContext, useFormContext } =
 
 export { fieldContext, formContext, useFormContext }
 
-type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-type TextProps = { label: string; hint?: string } & Pick<
+type FieldElement = HTMLInputElement | HTMLTextAreaElement
+type TextProps = { label: string; hint?: string; placeholder: string } & Pick<
   ComponentProps<"input">,
-  "autoComplete" | "maxLength" | "placeholder"
+  "autoComplete" | "maxLength"
 >
 
-export function useFieldControl<Element extends FieldElement>(
-  fullHint: string | undefined,
-  hintIsTheRule = false
-) {
+export function useFieldControl<
+  Element extends FieldElement = HTMLInputElement,
+>(fullHint: string | undefined, hintIsTheRule = false) {
   const field = useFieldContext<string>()
   const id = useId()
   const { errors, isValid } = field.state.meta
@@ -46,6 +45,7 @@ export function useFieldControl<Element extends FieldElement>(
   return {
     hint,
     errors: isWrong ? errors : [],
+    setValue: field.handleChange,
     input: {
       id,
       name: field.name,
@@ -100,7 +100,7 @@ export function TextField({
   type = "text",
   ...props
 }: TextProps & { type?: "text" | "email" }) {
-  const { errors, hint, input } = useFieldControl<HTMLInputElement>(fullHint)
+  const { errors, hint, input } = useFieldControl(fullHint)
 
   return (
     <LabelledField id={input.id} label={label} hint={hint} errors={errors}>
@@ -116,10 +116,7 @@ export function PasswordField({
   hideLabel,
   ...props
 }: TextProps & { showLabel: string; hideLabel: string }) {
-  const { errors, hint, input } = useFieldControl<HTMLInputElement>(
-    fullHint,
-    true
-  )
+  const { errors, hint, input } = useFieldControl(fullHint, true)
   const [isShown, setIsShown] = useState(false)
   const hydrated = useHydrated()
 

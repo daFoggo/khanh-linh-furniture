@@ -1420,6 +1420,9 @@
   --color-inverse-muted: var(--inverse-muted);
   --color-inverse-hover: var(--inverse-hover);
   --color-inverse-border: var(--inverse-border);
+  --color-canvas: var(--canvas);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
   --color-overlay: var(--overlay);
   --color-outline-image: var(--outline-image);
   --color-photo: var(--photo);
@@ -1429,8 +1432,6 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-tone: var(--tone);
   --color-tone-2: var(--tone-2);
   --color-tone-3: var(--tone-3);
@@ -1458,7 +1459,7 @@
   --popover-foreground: var(--foreground);
   --muted: var(--color-zinc-100);
   --muted-foreground: var(--color-zinc-600);
-  --secondary: var(--muted);
+  --secondary: var(--field);
   --secondary-foreground: var(--foreground);
   --accent: var(--color-zinc-200);
   --accent-foreground: var(--foreground);
@@ -1470,12 +1471,16 @@
   --success: var(--color-green-700);
   --like: var(--color-red-600);
   --mark: var(--color-amber-400);
+  /* why: nothing has an edge at rest; only a visitor who asks for more contrast sees this one */
   --border: var(--color-zinc-200);
-  /* why: lighter than the design, whose edges the owner found heavy in use; 3.29 on white, and a field needs 3 */
+  /* why: the edge of an empty checkbox, which nothing else tells apart; 3.29 on white, and it needs 3 */
   --input: --alpha(var(--color-zinc-500) / 80%);
-  --ring: var(--foreground);
-  /* why: the owner found a thick black edge dirty, and a dialog opens with a field in focus; the edge itself turns to ink, 1 px */
-  --field-ring: 15%;
+  --ring: var(--primary);
+
+  --canvas: var(--color-zinc-100);
+  /* why: see-through ink, so that a field shows on a card and on the canvas */
+  --field: --alpha(var(--color-zinc-900) / 7%);
+  --field-hover: --alpha(var(--color-zinc-900) / 14%);
 
   --inverse: var(--foreground);
   --inverse-foreground: var(--color-white);
@@ -1483,7 +1488,7 @@
   --inverse-hover: var(--color-zinc-700);
   --inverse-border: var(--color-zinc-700);
 
-  --overlay: --alpha(var(--color-zinc-900) / 40%);
+  --overlay: --alpha(var(--color-black) / 10%);
   --outline-image: --alpha(var(--color-black) / 10%);
   --photo: var(--color-stone-400);
   /* why: a kind of furniture may have no tone, and its shape must not vanish */
@@ -1491,14 +1496,12 @@
   --tone-2: var(--accent);
   --tone-3: var(--color-zinc-300);
 
-  --sidebar: var(--background);
+  --sidebar: var(--canvas);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--inverse);
   --sidebar-primary-foreground: var(--inverse-foreground);
-  --sidebar-accent: var(--muted);
+  --sidebar-accent: var(--field);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
 
   --pad: max(
     --spacing(4),
@@ -1615,20 +1618,71 @@
   clip-path: inherit;
 }
 
-/* The ring on ink is white: `--ring` is the color of ink. */
+/* The ring on ink is white: blue on ink is too dark to see. */
 @utility surface-inverse {
   --ring: var(--inverse-foreground);
   background-color: var(--inverse);
   color: var(--inverse-foreground);
 }
 
-/* A row that answers the mouse, tinted a little past its text, which keeps the edge of the page. */
-@utility row-tint {
-  --row-tint: --alpha(var(--muted) / 60%);
-  background-color: var(--row-tint);
-  box-shadow:
-    --spacing(-3) 0 0 var(--row-tint),
-    --spacing(3) 0 0 var(--row-tint);
+/* The states of every field, plain or a group with a button in it. The line of the focus lies inside the edge, so nothing moves. The edge itself shows only in forced colors. */
+@utility field-box {
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background-color: var(--field);
+  transition: background-color 150ms var(--ease-out);
+  &::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--field-hover);
+    }
+  }
+  &:is([aria-invalid="true"], :has(> [aria-invalid="true"])) {
+    background-color: --alpha(var(--destructive) / 8%);
+    @media (hover: hover) {
+      &:hover {
+        background-color: --alpha(var(--destructive) / 13%);
+      }
+    }
+  }
+  &:is(:focus-visible, [data-popup-open], :has(> input:focus-visible)),
+  &:is(:focus-visible, [data-popup-open], :has(> input:focus-visible)):hover {
+    background-color: var(--background);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  &:is([aria-invalid="true"], :has(> [aria-invalid="true"])):is(
+      :focus-visible,
+      [data-popup-open],
+      :has(> input:focus-visible)
+    ) {
+    outline-color: var(--destructive);
+  }
+  &:autofill {
+    border-color: var(--autofill, var(--field));
+  }
+  &:is(:disabled, :has(> input:disabled)) {
+    cursor: not-allowed;
+    background-color: --alpha(var(--field) / 50%);
+    color: var(--muted-foreground);
+  }
+}
+
+/* The mark of what is chosen, drawn in the color of the text. */
+@utility tick {
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: --spacing(1.5);
+    height: --spacing(2.75);
+    margin: --spacing(-0.5) --spacing(1) 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
 }
 
 /* A line from corner to corner for what cannot be chosen, with a light edge so that it shows on a dark color too. */
@@ -1668,29 +1722,17 @@
 @media (forced-colors: active) {
   :is(
     [data-slot="card"],
-    [data-slot="item"][data-variant="panel"],
     [data-slot$="dialog-content"],
     [data-slot="sheet-content"],
     [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],
     [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="toast"],
     [data-slot="tooltip-content"]
   ) {
     outline: 1px solid;
-  }
-  [data-slot="input-group-control"] {
-    outline: none;
-  }
-  [data-slot="input-group"]:has(
-    > [data-slot="input-group-control"]:focus-visible
-  ) {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
-  }
-  [role="separator"] {
-    background: CanvasText;
-    forced-color-adjust: none;
   }
 }
 
@@ -1700,8 +1742,33 @@
     --inverse-muted: var(--inverse-foreground);
     --border: var(--input);
     --input: var(--foreground);
-    --field-ring: 100%;
     --outline-image: var(--foreground);
+  }
+  /* why: a button that opens or closes something has the name of that in data-slot, so its class says that it is one */
+  :is(
+    [class~="group/button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="input"],
+    [data-slot="input-group"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    [data-slot="combobox-chips"]
+  ):not([data-slot="input-group"] *) {
+    border-color: var(--border);
+  }
+  :is(
+    [data-slot="card"],
+    [data-slot$="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="sidebar"][data-mobile],
+    [data-slot$="menu-content"],
+    [data-slot$="menu-sub-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="toast"]
+  ):not(:focus-visible) {
+    outline: 1px solid var(--border);
   }
 }
 
@@ -1726,6 +1793,25 @@
   }
   body {
     @apply bg-background text-base wrap-break-word text-foreground antialiased;
+    /* why: a white card shows only on the canvas, so the page around it changes with it */
+    &:has([data-slot="card"], [data-slot="sidebar-wrapper"]) {
+      @apply bg-canvas;
+    }
+  }
+  /* why: the browser paints a field that it filled in yellow and lets no rule change that color. Cut to the text, the color is gone, and a shadow inside stands in for the fill, https://developer.mozilla.org/en-US/docs/Web/CSS/:autofill */
+  input:autofill {
+    background-clip: text;
+    box-shadow: inset 0 0 0 100vmax var(--autofill, var(--field));
+    -webkit-text-fill-color: var(--foreground);
+    &:hover {
+      --autofill: var(--field-hover);
+    }
+    &:focus-visible {
+      --autofill: var(--background);
+    }
+    &:is([data-slot="input-group-control"]) {
+      --autofill: transparent;
+    }
   }
   p,
   dd {

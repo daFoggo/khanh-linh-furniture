@@ -11,6 +11,16 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+} from "@workspace/ui/components/combobox"
+import {
   Dialog,
   DialogBody,
   DialogClose,
@@ -33,6 +43,14 @@ import {
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
+import {
   Sheet,
   SheetBody,
   SheetContent,
@@ -42,6 +60,13 @@ import {
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
 import { Toaster, toast } from "@workspace/ui/components/toast"
+
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
+import { useState } from "react"
 
 import { Block } from "./block"
 
@@ -60,7 +85,9 @@ function LayerDialog({
   const id = isLong ? "mon-dai" : "mon-ngan"
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" data-opens="dialog" />}>
+      <DialogTrigger
+        render={<Button variant="secondary" data-opens="dialog-content" />}
+      >
         {name}
       </DialogTrigger>
       <DialogContent closeLabel={isLong ? "Đóng" : undefined}>
@@ -83,7 +110,9 @@ function LayerDialog({
             {isLong && lines.map((line) => <p key={line}>{line}</p>)}
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Hủy</DialogClose>
+            <DialogClose render={<Button variant="secondary" />}>
+              Hủy
+            </DialogClose>
             <Button type="submit">Lưu</Button>
           </DialogFooter>
         </form>
@@ -96,7 +125,9 @@ function LayerConfirm() {
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="outline" data-opens="alertdialog" />}
+        render={
+          <Button variant="secondary" data-opens="alert-dialog-content" />
+        }
       >
         Mở hộp xác nhận
       </AlertDialogTrigger>
@@ -119,7 +150,9 @@ function LayerConfirm() {
 function LayerSheet() {
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="outline" data-opens="dialog" />}>
+      <SheetTrigger
+        render={<Button variant="secondary" data-opens="sheet-content" />}
+      >
         Mở bảng trượt
       </SheetTrigger>
       <SheetContent closeLabel="Đóng">
@@ -141,7 +174,9 @@ function LayerMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" data-opens="menu" />}
+        render={
+          <Button variant="secondary" data-opens="dropdown-menu-content" />
+        }
       >
         Mở trình đơn
       </DropdownMenuTrigger>
@@ -160,11 +195,87 @@ function LayerMenu() {
   )
 }
 
+const rooms = ["Phòng khách", "Phòng ngủ", "Phòng ăn"]
+
+function LayerSelect() {
+  return (
+    <Select defaultValue="Phòng khách">
+      <SelectTrigger
+        aria-label="Mở danh sách chọn"
+        data-opens="select-content"
+        className="w-52"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {rooms.map((room, index) => (
+            <SelectItem key={room} value={room} disabled={index === 2}>
+              {room}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+}
+
+function LayerCombobox() {
+  return (
+    <Combobox items={rooms} defaultValue="Phòng khách">
+      <ComboboxTrigger
+        aria-label="Mở danh sách tìm"
+        data-opens="combobox-content"
+        render={<Button variant="secondary" />}
+      >
+        <ComboboxValue />
+      </ComboboxTrigger>
+      <ComboboxContent>
+        <ComboboxInput
+          placeholder="Tìm phòng"
+          aria-label="Tìm phòng"
+          showTrigger={false}
+        />
+        <ComboboxEmpty>Không có phòng này.</ComboboxEmpty>
+        <ComboboxList>
+          {(room: string) => (
+            <ComboboxItem key={room} value={room}>
+              {room}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+}
+
+function LayerTooltip() {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <Tooltip open={isOpen}>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="secondary"
+            data-opens="tooltip-content"
+            onClick={() => {
+              setIsOpen(!isOpen)
+            }}
+          />
+        }
+      >
+        Mở chú thích
+      </TooltipTrigger>
+      <TooltipContent>Tổng quan</TooltipContent>
+    </Tooltip>
+  )
+}
+
 function LayerToast() {
   return (
     <Toaster label="Thông báo" closeLabel="Đóng thông báo">
       <Button
-        variant="outline"
+        variant="secondary"
         data-opens="toast"
         onClick={() => {
           toast.add({ type: "success", title: "Đã lưu thay đổi", timeout: 0 })
@@ -185,6 +296,9 @@ export function Overlays() {
         <LayerConfirm />
         <LayerSheet />
         <LayerMenu />
+        <LayerSelect />
+        <LayerCombobox />
+        <LayerTooltip />
         <LayerToast />
       </div>
     </Block>
