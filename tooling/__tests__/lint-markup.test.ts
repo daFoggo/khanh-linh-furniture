@@ -4,7 +4,7 @@ import { matchesGlob } from "node:path"
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, expect, it, test } from "vite-plus/test"
 
-import { componentsOnly, layoutOnly } from "../lint-markup"
+import { componentsOnly, confirmAfterAnswer, layoutOnly } from "../lint-markup"
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -40,6 +40,32 @@ tester.run("components-only", componentsOnly, {
     {
       code: "const a = <button />",
       errors: [{ messageId: "raw", data: { tag: "button", use: "Button" } }],
+    },
+  ],
+})
+
+const saved = "toast.add({ type: 'success', title: m.saved() })"
+tester.run("confirm-after-answer", confirmAfterAnswer, {
+  valid: [
+    `useAppForm({ onSubmit: async () => { await save.mutateAsync(); ${saved} } })`,
+    `useAppForm({ validators: { onSubmitAsync: async () => { await send(); ${saved} } }, onSubmit: close })`,
+    `useAppForm({ validators: { onSubmitAsync: send }, onSubmit: () => { toast.add({ title }) } })`,
+    "useAppForm({ validators: { onSubmitAsync: async () => { await send(); finish(m.saved(), onClose) } } })",
+    `save.mutate(value, { onSuccess: () => { ${saved} } })`,
+    `useAppForm({ validators: { onSubmitAsync: check }, onSubmit: () => { save.mutate(v, { onSuccess: () => { ${saved} } }) } })`,
+  ],
+  invalid: [
+    {
+      code: `useAppForm({ validators: { onSubmitAsync: send }, onSubmit: () => { ${saved} } })`,
+      errors: [{ messageId: "early" }],
+    },
+    {
+      code: "useAppForm({ validators: { onSubmitAsync: send }, onSubmit: () => { finish(m.saved(), onClose) } })",
+      errors: [{ messageId: "early" }],
+    },
+    {
+      code: `useAppForm({ validators: { onSubmitAsync: send }, onSubmit() { if (done) { ${saved} } } })`,
+      errors: [{ messageId: "early" }],
     },
   ],
 })
@@ -144,6 +170,7 @@ test("the rules are on for every app and the shared code", async () => {
     ({ rules }) => rules?.["markup/components-only"] === "error"
   )
   expect(on?.rules?.["markup/layout-only"]).toBe("error")
+  expect(on?.rules?.["markup/confirm-after-answer"]).toBe("error")
   const isOn = (file: string) =>
     on?.files.some((glob) => matchesGlob(file, glob))
   for (const place of ["apps/web", "apps/a-third-app", "packages/core"])
