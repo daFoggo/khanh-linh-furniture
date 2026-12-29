@@ -2,7 +2,7 @@
 
 ## Phần B, đọc dữ liệu cho khách
 
-Status: open. Base: `dc69bf2`. Nhánh `shop-doc`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
+Status: closed 2026-12-29, ba trong ba vòng. Base: `dc69bf2`. Nhánh `shop-doc`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
 
 ### Vòng 1, trọn phần B
 
@@ -56,7 +56,7 @@ Tính từ `438c5ea` tới `352a677`. Bốn điểm của vòng 2 đều đã s�
 
 Đã đỏ trước, xanh sau: sáu câu mới và test sinh câu trong `packages/db/src/__tests__/search.test.ts`. Sau khi sửa, bản ở `438c5ea` và bản mới chạy cạnh nhau trên 206.948 câu (35 cách viết tiền, 26 cách nói hướng, 7 đuôi "trở lên", 6 từ nối, 5 đuôi câu). Chỉ còn hai kiểu khác: "5 củ" (cả hai bản đều không hiểu "củ"), và "2,5 đến 5 triệu", nơi bản cũ làm tròn thành 3 triệu.
 
-**Chờ chủ dự án:** vòng 3 là lượt cuối và có Must, nên hai Must trên đã sửa mà chưa ai soát lại. Theo quy trình, chủ dự án quyết: cho merge, hay cho thêm một lượt soát.
+**Chủ dự án quyết ngày 29/12/2026: merge.** Vòng 3 là lượt cuối và có hai Must; cả hai đã sửa, có test đỏ trước, nhưng chưa ai soát lại phần sửa đó. Các phần D, E, F dùng tới câu tìm sẽ gặp lại nó.
 
 ## Broken once
 
