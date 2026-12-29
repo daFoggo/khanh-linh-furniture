@@ -131,6 +131,8 @@ Trong menu, hai tên một dòng đứng cạnh nhau mà cùng dài hết cột 
 
 Chạy trên `567673e`, sau khi rebase lên `6f33404`: bản dựng thật, Postgres thật, cổng 5273, 3 worker. `pnpm check`, `pnpm knip`, `pnpm test` đều thoát 0. Trọn bộ của trang mẫu `packages/ui`, Chromium và WebKit: 386 bài qua, 0 đỏ; bài về bảng trượt từng đỏ ở lần trước nay xanh. Trọn bộ e2e của web, Chromium và WebKit: 282 bài qua, 0 đỏ.
 
+Phần sửa sau vòng 3, trên `c40f0e8` (đã rebase lên `8e1f0fa`): trọn bộ e2e của web, Chromium và WebKit, trên Windows: 289 bài qua, 0 đỏ. `shell.spec.ts` và `layout-shift.spec.ts` với Chromium trong container Linux, có cờ, mỗi bài ba lần: 69 lượt qua, 0 đỏ; trình duyệt chạy trong container, web và bộ chạy test ở Windows. Trang mẫu: 386 bài qua, `pnpm knip` và `pnpm test` thoát 0, chạy trên cùng nội dung mã trước khi rebase. Chưa thử trên điện thoại Android thật.
+
 `tooling/check-image.sh` đã sửa nhưng chưa chạy với Docker ở đây; CI chạy.
 
 | Yêu cầu                        | Kết quả       | Bằng chứng                                                                                                                                                                                                                                                                                                                             |
