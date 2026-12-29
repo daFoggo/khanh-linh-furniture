@@ -330,8 +330,8 @@ test("a chosen link or button of the quiet kind is ink, and a locked one is not"
     "background-color"
   )
   for (const chosen of [
-    page.getByRole("link", { name: "Ghế", exact: true }),
-    page.getByRole("link", { name: "Sofa", exact: true }),
+    page.locator("#nut").getByRole("link", { name: "Ghế", exact: true }),
+    page.locator("#nut").getByRole("link", { name: "Sofa", exact: true }),
     page.getByRole("button", { name: "Phòng khách" }),
   ]) {
     // oxlint-disable-next-line no-await-in-loop -- one page, one look after the other
@@ -340,7 +340,7 @@ test("a chosen link or button of the quiet kind is ink, and a locked one is not"
     await expect.soft(chosen).toHaveCSS("color", white)
   }
   for (const other of [
-    page.getByRole("link", { name: "Bàn", exact: true }),
+    page.locator("#nut").getByRole("link", { name: "Bàn", exact: true }),
     page.getByRole("button", { name: "Phòng ngủ" }),
     page.getByRole("link", { name: "Đèn, không có món" }),
   ]) {
@@ -420,20 +420,22 @@ test("with forced colors a swatch keeps its color and its line, and a shape has 
     "background-image",
     /^linear-gradient/
   )
-  const edges = await page.locator("[data-slot=shape]").evaluateAll((shapes) =>
-    shapes.map((shape) => {
-      const inside =
-        shape.firstElementChild === null
-          ? getComputedStyle(shape, "::after")
-          : getComputedStyle(shape.firstElementChild)
-      return {
-        edge:
-          getComputedStyle(shape).backgroundColor !== inside.backgroundColor,
-        cut: inside.clipPath === getComputedStyle(shape).clipPath,
-        width: shape.clientWidth - Number.parseFloat(inside.width),
-      }
-    })
-  )
+  const edges = await page
+    .locator("[data-slot=shape]:visible")
+    .evaluateAll((shapes) =>
+      shapes.map((shape) => {
+        const inside =
+          shape.firstElementChild === null
+            ? getComputedStyle(shape, "::after")
+            : getComputedStyle(shape.firstElementChild)
+        return {
+          edge:
+            getComputedStyle(shape).backgroundColor !== inside.backgroundColor,
+          cut: inside.clipPath === getComputedStyle(shape).clipPath,
+          width: shape.clientWidth - Number.parseFloat(inside.width),
+        }
+      })
+    )
   expect(edges.length).toBeGreaterThanOrEqual(6)
   for (const edge of edges)
     expect(edge).toEqual({ edge: true, cut: true, width: 4 })
@@ -569,7 +571,7 @@ test("with forced colors the focus shows on what is chosen, and what is locked l
     }, name)
   const highlight = await system("Highlight")
   for (const chosen of [
-    page.getByRole("link", { name: "Ghế", exact: true }),
+    page.locator("#nut").getByRole("link", { name: "Ghế", exact: true }),
     page.getByRole("button", { name: "Phòng khách" }),
     page.getByRole("button", { name: "Vàng, cam" }),
   ]) {

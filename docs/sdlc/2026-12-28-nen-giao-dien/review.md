@@ -15,6 +15,7 @@ JavaScript và CSS của lần tải đầu, gzip mức 9, đo bằng `tooling/p
 | sau rebase        | 165.352 + 14.690 = 180.042 | 185.013 + 14.690 = 199.703 |
 | sau phần 3b       | 165.396 + 18.319 = 183.715 | 185.058 + 18.319 = 203.377 |
 | sau phần 4        | 165.399 + 19.568 = 184.967 | 185.061 + 19.568 = 204.629 |
+| sau phần 7a       | 165.390 + 21.131 = 186.521 | 184.482 + 21.131 = 205.613 |
 
 Phần 1 không đổi vẻ ngoài: 20 ảnh trang chủ, đăng nhập và ba trang dashboard ở 1440, 820, 390, 320px trùng từng pixel với bản trước, trừ chữ tên app vì hai bản dựng khác `VITE_APP_TITLE`.
 
@@ -61,7 +62,7 @@ Giữ cách không tải trước: chữ đọc được sớm hơn, và lúc đ
 | `packages/ui/gallery/products.spec.ts`, sau R1 của phần 4                                           | chạy trước khi sửa `price.tsx`; rồi đổi `after:absolute` của ảnh thành `after:static`                                                                                                                                                                                                                                        | dòng của giá cao 1,5 và 1,56 lần cỡ chữ thay vì 1,375; "a photo that does not load leaves a plain tile"                                                                                                                                                                                                         |
 | `packages/ui/gallery/measure.ts`, `openAt`                                                          | đổi cỡ màn sau khi trang đã mở, như cũ                                                                                                                                                                                                                                                                                       | khoảng 1 trong 110 lượt trên WebKit khi máy tải nặng, trang rộng 335px                                                                                                                                                                                                                                          |
 | `packages/ui/src/__tests__/gallery.test.ts`                                                         | chạy với README và hai tệp test của `81a52c8`                                                                                                                                                                                                                                                                                | sáu ảnh không có nguồn; hai tệp test gọi `setViewportSize`                                                                                                                                                                                                                                                      |
-| `packages/ui/gallery/site.spec.ts`                                                                  | chạy trên mục mẫu còn trống; rồi 41 lần hỏng riêng từng chỗ, liệt kê ở [phần 7a](#phần-7a-29122026)                                                                                                                                                                                                                          | 33 test đỏ; rồi mỗi lần đúng test của chỗ đó                                                                                                                                                                                                                                                                    |
+| `packages/ui/gallery/site.spec.ts`                                                                  | chạy trên mục mẫu còn trống; rồi hỏng riêng từng chỗ, liệt kê ở [phần 7a](#phần-7a-29122026)                                                                                                                                                                                                                                 | 33 test đỏ; rồi mỗi lần đúng test của chỗ đó                                                                                                                                                                                                                                                                    |
 
 ## R1
 
@@ -288,10 +289,30 @@ Look chosen: existing pattern, prototype.
 
 Chromium, mỗi dòng một lần sửa hỏng rồi trả lại; bản tốt không đỏ test nào.
 
-- Bảng Sản phẩm: bỏ `popoverTarget`; `popover="manual"`; bỏ `justify-self-stretch`; bỏ giới hạn cao; đẩy bảng xuống 64px; bỏ đóng khi bấm liên kết; bỏ đóng khi focus rời; nút không đổi nền; mũi tên không quay; viền đen 2px; không viền.
-- Hàng loại: vòng focus ra ngoài; vừa khít bốn món; `overflow-x-hidden`; không cuộn tới mục đang chọn; hàng rỗng vẫn đứng đó; hình lệch lề; món hẹp hơn chữ; nhãn không có nền mực, và không có màu ở forced colors; món không tông không thành mực; ảnh món cũng thành mực.
+- Bảng Sản phẩm: bỏ `popoverTarget`; `popover="manual"`; bỏ `justify-self-stretch`; bỏ giới hạn cao; đẩy bảng xuống 64px; bỏ đóng khi bấm liên kết; bỏ đóng khi focus rời; lưới lệch; cuộn hết bảng thì trang cuộn theo; chữ ngắn gãy đôi; nút không đổi nền; mũi tên không quay; viền đen 2px; không viền.
+- Hàng loại: vòng focus ra ngoài; vừa khít bốn món; chia cột như cũ ở máy tính bảng; `overflow-x-hidden`; không cuộn tới mục đang chọn; hàng rỗng vẫn đứng đó; hình lệch lề; món hẹp hơn chữ; nhãn không có nền mực, và không có màu ở forced colors; món không tông không thành mực; ảnh món cũng thành mực.
 - Header: không dính; vẫn dính ở màn thấp; tên shop không xuống dòng, hoặc chiếm cả hàng; trang đang mở không có nền, và không có màu ở forced colors.
 - Chân trang: liên kết thấp hơn 44px; cột co lại; không viền; liên kết màu mực.
-- Còn lại: `Section` không tên, hoặc trùng `id`; `SkipLink` khóa `href`, hoặc bỏ props; `notice` có liên kết màu mực, hoặc góc bo; câu hỏi vẫn chuyển động khi đã tắt, dấu không quay, không bấm được.
+- Còn lại: `Section` không tên, hoặc trùng `id`; `SkipLink` khóa `href`, bỏ props, bỏ `onClick` của app, để trình duyệt tự nhảy, hoặc có viền dày; `notice` có liên kết màu mực, hoặc góc bo; câu hỏi vẫn chuyển động khi đã tắt, dấu không quay, không bấm được.
 
 Bốn lần lúc đầu không đỏ, nên đã sửa test, không sửa code: lộ món kế nay đo từ đầu hàng, hàng rỗng nay đo `display`, và màu ở forced colors nay so với nền trang. Nền của trang đang mở nay đo bằng nền của nút đang mở bảng, vì `Button` tự có một nền đậm hơn khi được chọn.
+
+### Audit của phần 7a
+
+Một agent mới, một lượt `better-interface`, trên trang mẫu đang chạy. 5 điểm, đã sửa cả năm, mỗi điểm có test đỏ trên bản cũ:
+
+1. Ở 684 đến 736px và 816 đến 852px, hàng loại giấu hẳn món cuối mà không lộ phần nào: nay mỗi cỡ màn dưới 1024px đều lộ nửa món kế. Từ 1024px món rộng cố định 112px; shop có hơn 8 loại thì cần đo lại.
+2. Bảng Sản phẩm ở 1280px xuống hàng 7 và 1, ở 1440px trống lệch bên phải: nay một hàng đều từ 1280px.
+3. Màn thấp, cuộn hết bảng thì trang cuộn theo và mang bảng đi: đã sửa ở Chromium. WebKit trên Windows vẫn cuộn theo, chưa thử iPhone thật.
+4. `SkipLink` khi focus có hai viền chồng thành 4px: bỏ một.
+5. "Bán chạy" gãy hai dòng trên điện thoại: thu lề của nhãn chưa chọn.
+
+`SkipLink` nay cuộn và đưa focus tới đích mà không thêm mục vào lịch sử, bằng đoạn mã có từ PR 13, và vẫn gọi `onClick` của app. Không component nào khác của phần này tự đặt liên kết trong trang.
+
+### Kiểm của phần 7a
+
+`pnpm check` 0, `pnpm knip` 0, test của `ui` 84 qua, tooling 364 qua, 25 bỏ qua; với `E2E_PORT=4273`: trang mẫu 302 qua, 24 bỏ qua ở WebKit vì chỉ Chromium giả được chữ 200%, forced colors và Tab qua liên kết; e2e của web 235 qua. Trang chủ còn 13.479 byte tới mức 200.000.
+
+`gallery.spec.ts` tìm "Ghế", "Sofa", "Bàn" trong cả trang và đo cả hình đang ẩn, nên đỏ khi mục mới vào trang mẫu: nay tìm trong mục Nút và chỉ đo hình đang thấy, phép đo giữ nguyên.
+
+Không thử: điện thoại thật, trình đọc màn hình thật, Firefox, trình duyệt chưa có anchor positioning.

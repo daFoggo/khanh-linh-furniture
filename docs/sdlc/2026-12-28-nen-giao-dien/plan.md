@@ -128,7 +128,7 @@ Giữ mọi tệp mà nhiều phần cùng cần, để ba phần sau không tra
   - `ShapeNav` mặc định là một hàng cuộn, mở ra đã thấy mục đang chọn; `size="lg"` xuống hàng, để chọn lần đầu. `ShapeNavFigure` có thêm `variant="clip"` cho ảnh phòng
   - `SiteFooterGroup` nhận `label`
   - `stopMotion` chuyển từ `gallery/gallery.spec.ts` sang `gallery/measure.ts` để hai tệp test dùng chung
-- Để lại cho chặng 3: app đặt `scroll-pt-head` lên `<html>`; không có loại nào thì app không vẽ `NavPanel`; menu điện thoại của prototype là `Sheet side="left"` do app ghép, còn bảng Sản phẩm mở được ở mọi cỡ màn khi tắt JavaScript.
+- Để lại cho chặng 3: app đặt `scroll-pt-head` lên `<html>`; đích của `SkipLink` có `tabIndex={-1}`; không có loại nào thì app không vẽ `NavPanel`; menu điện thoại của prototype là `Sheet side="left"` do app ghép, còn bảng Sản phẩm mở được ở mọi cỡ màn khi tắt JavaScript.
 
 ### 7b. Ô nhập và dashboard
 

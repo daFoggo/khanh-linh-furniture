@@ -270,7 +270,13 @@ export function Site() {
     <Block id="khung-trang" title="Khung trang">
       <h3 className="text-title">Đầu trang</h3>
       <div data-testid="khung" className="-mx-pad">
-        <SkipLink href="#danh-sach-mon" data-testid="bo-qua">
+        <SkipLink
+          href="#danh-sach-mon"
+          data-testid="bo-qua"
+          onClick={({ currentTarget }) => {
+            currentTarget.dataset.pressed = ""
+          }}
+        >
           Tới danh sách món
         </SkipLink>
         <Alert variant="notice" role="note">
@@ -315,7 +321,7 @@ export function Site() {
             items={[everything, ...kinds]}
             chosen="Sofa"
           />
-          <Section id="danh-sach-mon">
+          <Section id="danh-sach-mon" tabIndex={-1}>
             <SectionHeader>
               <SectionTitle>Bán chạy tuần này</SectionTitle>
               <SectionActions>
