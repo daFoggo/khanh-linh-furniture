@@ -33,6 +33,7 @@ export function HistoryDialog({
   title,
   revisions,
   isBusy,
+  failure,
   error,
   renderRestoreError,
   renderContent,
@@ -42,6 +43,7 @@ export function HistoryDialog({
   title: string
   revisions: Revision[] | undefined
   isBusy: boolean
+  failure: unknown
   error: ReactNode
   renderRestoreError: (version: number) => ReactNode
   renderContent: (version: number, actions: ReactNode) => ReactNode
@@ -52,7 +54,13 @@ export function HistoryDialog({
   const current = revisions?.[0]?.version
 
   return (
-    <WorkDialog title={title} size="lg" isBusy={isBusy} onClose={onClose}>
+    <WorkDialog
+      title={title}
+      size="lg"
+      isBusy={isBusy}
+      failure={failure}
+      onClose={onClose}
+    >
       <DialogBody>
         {error}
         {!revisions && !error && <SkeletonText label={m.loading()} />}

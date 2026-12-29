@@ -73,6 +73,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
       title={m.accounts_add()}
       isBusy={create.isPending}
       isDirty={isDirty}
+      failure={create.error}
       onClose={onClose}
     >
       <form.AppForm>
@@ -164,6 +165,7 @@ export function EditAccountDialog({
       title={m.accounts_edit_title({ name })}
       isBusy={update.isPending}
       isDirty={isDirty}
+      failure={update.error}
       onClose={onClose}
     >
       <form.AppForm>
@@ -234,6 +236,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
       text={m.accounts_reset_text({ name })}
       isBusy={reset.isPending}
       isDirty={isDirty}
+      failure={reset.error}
       onClose={onClose}
     >
       <form.AppForm>
@@ -256,7 +259,12 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
                   />
                 )}
               </form.AppField>
-              {reset.isError && <AccountError error={reset.error} />}
+              {reset.isError && (
+                <AccountError
+                  error={reset.error}
+                  unanswered={m.accounts_reset_unanswered()}
+                />
+              )}
             </FieldGroup>
           </DialogBody>
           <WorkDialogFooter isBusy={reset.isPending}>
@@ -296,6 +304,7 @@ export function LockAccountDialog({ account, onClose }: Props) {
       text={texts.text({ name })}
       action={texts.action()}
       isBusy={lock.isPending}
+      failure={lock.error}
       error={lock.isError && <AccountError error={lock.error} />}
       onConfirm={() => {
         lock.mutate(

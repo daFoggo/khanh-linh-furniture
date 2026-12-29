@@ -8,6 +8,7 @@ export function ConfirmDialog({
   text,
   action,
   isBusy,
+  failure,
   error,
   onConfirm,
   onClose,
@@ -16,6 +17,7 @@ export function ConfirmDialog({
   text: string
   action: string
   isBusy: boolean
+  failure: unknown
   error: ReactNode
   onConfirm: () => void
   onClose: () => void
@@ -23,7 +25,13 @@ export function ConfirmDialog({
   const form = useAppForm({ onSubmit: onConfirm })
 
   return (
-    <WorkDialog title={title} text={text} isBusy={isBusy} onClose={onClose}>
+    <WorkDialog
+      title={title}
+      text={text}
+      isBusy={isBusy}
+      failure={failure}
+      onClose={onClose}
+    >
       <form.AppForm>
         <form.Form>
           {error}

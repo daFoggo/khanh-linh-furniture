@@ -281,3 +281,61 @@ for (const { name, act } of [
     await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(1)
   })
 }
+
+const loseAnswers = (page: Page) =>
+  page.route(/_serverFn/, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.fetch()
+      await route.abort()
+    } else {
+      await route.continue()
+    }
+  })
+
+test("a save without an answer is not called unsaved", async ({ page }) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  await type(page, question)
+  await page.keyboard.press("Escape")
+  await expect(ask(page)).toContainText("is not saved")
+  await keepTyping(page)
+
+  await loseAnswers(page)
+  await save(page).click()
+  const alert = edit(page).getByRole("alert")
+  await expect(alert).toContainText("check the history of this question")
+  await edit(page).getByRole("button", { name: "Cancel" }).click()
+  await expect(ask(page)).toContainText("may not be saved")
+  await keepTyping(page)
+
+  await page.unroute(/_serverFn/)
+  await save(page).click()
+  await expect(alert).toContainText("Someone else has just changed this.")
+  await expect(alert).toContainText("may be your own last save")
+  await edit(page).getByRole("button", { name: "Cancel" }).click()
+  await expect(ask(page)).toContainText("may not be saved")
+  await ask(page).getByRole("button", { name: "Discard" }).click()
+
+  await open(page, question, "Edit")
+  await expect(answer(page)).toHaveValue("Five days.")
+})
+
+test("an account without an answer is not called unsaved either", async ({
+  page,
+}) => {
+  const name = await newPerson()
+  await openAs(page, "chu", "/dashboard/accounts")
+  await page.getByRole("button", { name: `Actions for ${name}` }).click()
+  await page.getByRole("menuitem", { name: "Edit", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name })
+  await dialog.getByLabel("Name").fill(`${name}-new`)
+  await loseAnswers(page)
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(dialog.getByRole("alert")).toContainText("check the list")
+  await page.keyboard.press("Escape")
+  await expect(ask(page)).toContainText("may not be saved")
+  await ask(page).getByRole("button", { name: "Discard" }).click()
+  await expect(
+    page.getByRole("button", { name: `Actions for ${name}-new` })
+  ).toBeVisible()
+})

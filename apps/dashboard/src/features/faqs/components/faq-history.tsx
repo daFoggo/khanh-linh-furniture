@@ -75,6 +75,7 @@ export function FaqHistoryDialog({
       title={m.history_title({ name: question })}
       revisions={history.data}
       isBusy={restore.isPending}
+      failure={restore.error}
       error={
         history.isError && (
           <ReadFailure
@@ -88,7 +89,9 @@ export function FaqHistoryDialog({
       }
       renderRestoreError={(version) =>
         restore.isError &&
-        restore.variables.from === version && <FaqError error={restore.error} />
+        restore.variables.from === version && (
+          <FaqError error={restore.error} unanswered={m.history_unanswered()} />
+        )
       }
       renderContent={(version, actions) => (
         <OldFaq id={id} version={version}>

@@ -49,6 +49,7 @@ function FaqForm({
   values,
   isBusy,
   newer,
+  failure,
   error,
   onStart,
   onSave,
@@ -59,6 +60,7 @@ function FaqForm({
   values: Faq
   isBusy: boolean
   newer?: ReactNode
+  failure: unknown
   error: ReactNode
   onStart: () => void
   onSave: (values: Faq) => void
@@ -82,6 +84,7 @@ function FaqForm({
       size="lg"
       isBusy={isBusy}
       isDirty={isDirty}
+      failure={failure}
       onClose={onClose}
     >
       <form.AppForm>
@@ -133,6 +136,7 @@ export function NewFaqDialog({ onClose }: Pick<Props, "onClose">) {
       action={m.faqs_add()}
       values={noFaq}
       isBusy={create.isPending}
+      failure={create.error}
       error={create.isError && <FaqError error={create.error} />}
       onStart={create.reset}
       onSave={(values) => {
@@ -181,6 +185,7 @@ export function EditFaqDialog({ faq, onClose }: Props) {
           </NewerVersion>
         )
       }
+      failure={update.error}
       error={
         update.isError &&
         (isStale(update.error) ? (
@@ -191,7 +196,7 @@ export function EditFaqDialog({ faq, onClose }: Props) {
             }}
           />
         ) : (
-          <FaqError error={update.error} />
+          <FaqError error={update.error} unanswered={m.save_unanswered_faq()} />
         ))
       }
       onStart={update.reset}
@@ -238,6 +243,7 @@ export function HideFaqDialog({ faq, onClose }: Props) {
       text={texts.text({ question })}
       action={texts.action()}
       isBusy={hide.isPending}
+      failure={hide.error}
       error={hide.isError && <FaqError error={hide.error} />}
       onConfirm={() => {
         hide.mutate(

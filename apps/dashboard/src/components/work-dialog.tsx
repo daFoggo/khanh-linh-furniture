@@ -1,4 +1,5 @@
 import { useBlocker } from "@tanstack/react-router"
+import { isUnanswered } from "@workspace/core/form/failure-text"
 import { isLoadingForOther } from "@workspace/core/request/load-for-other"
 import {
   AlertDialog,
@@ -25,11 +26,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
-import { useState } from "react"
+import { createContext, useState } from "react"
 import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
 import { localizeHref } from "@/paraglide/runtime"
+
+export const UnsureContext = createContext(false)
 
 function EndedNotice() {
   return (
@@ -55,6 +58,7 @@ export function WorkDialog({
   size,
   isBusy,
   isDirty = false,
+  failure,
   onClose,
   children,
 }: {
@@ -63,10 +67,13 @@ export function WorkDialog({
   size?: "default" | "lg"
   isBusy: boolean
   isDirty?: boolean
+  failure: unknown
   onClose: () => void
   children: ReactNode
 }) {
   const [isAsking, setIsAsking] = useState(false)
+  const [isUnsure, setIsUnsure] = useState(false)
+  if (!isUnsure && isUnanswered(failure)) setIsUnsure(true)
   const [hasEnded, setHasEnded] = useState(false)
   const [wasBusy, setWasBusy] = useState(isBusy)
   if (isBusy !== wasBusy) {
@@ -102,13 +109,13 @@ export function WorkDialog({
           {text && <DialogDescription>{text}</DialogDescription>}
         </DialogHeader>
         {hasEnded && <EndedNotice />}
-        {children}
+        <UnsureContext value={isUnsure}>{children}</UnsureContext>
         <AlertDialog open={isAsking} onOpenChange={setIsAsking}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>{m.discard_title()}</AlertDialogTitle>
               <AlertDialogDescription>
-                {m.discard_text()}
+                {isUnsure ? m.discard_text_unsure() : m.discard_text()}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
