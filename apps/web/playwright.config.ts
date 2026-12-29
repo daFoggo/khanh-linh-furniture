@@ -67,10 +67,14 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL, locale: "vi-VN", trace: "on-first-retry" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium",
+      testIgnore: "leave-early.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
     {
       name: "webkit",
-      testMatch: "unsaved.spec.ts",
+      testMatch: ["unsaved.spec.ts", "leave-early.spec.ts"],
       timeout: 60_000,
       expect: { timeout: 15_000 },
       use: { ...devices["Desktop Safari"] },
