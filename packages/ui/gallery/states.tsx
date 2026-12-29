@@ -50,7 +50,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowButton,
 } from "@workspace/ui/components/table"
+import { Toggle } from "@workspace/ui/components/toggle"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -100,7 +102,7 @@ function ButtonStates() {
       <Kind title="Nút">
         <Button data-testid="tt-nut">Lưu</Button>
         <Button data-testid="tt-nut-ban" disabled focusableWhenDisabled>
-          <Spinner variant="shapes" />
+          <Spinner />
           Lưu
         </Button>
         <Button data-testid="tt-nut-khoa" disabled>
@@ -108,7 +110,7 @@ function ButtonStates() {
         </Button>
         <Button variant="secondary">Hủy</Button>
         <Button>
-          <IconPlus aria-hidden="true" />
+          <IconPlus aria-hidden="true" data-icon="inline-start" />
           Thêm câu hỏi
         </Button>
         <Button
@@ -128,6 +130,12 @@ function ButtonStates() {
         >
           <IconPencil aria-hidden="true" />
         </Button>
+      </Kind>
+      <Kind title="Bật tắt">
+        <Toggle data-testid="tt-bat">Đậm</Toggle>
+        <Toggle data-testid="tt-bat-chon" defaultPressed>
+          Đậm
+        </Toggle>
       </Kind>
       <Kind title="Chip">
         <ToggleGroup multiple defaultValue={["chon"]} aria-label="Loại">
@@ -203,7 +211,7 @@ function RowStates() {
               (name, index) => (
                 <TableRow key={name}>
                   <TableHead scope="row" wrap>
-                    {name}
+                    <TableRowButton>{name}</TableRowButton>
                   </TableHead>
                   <TableCell>
                     <Status variant={index ? "off" : "on"}>

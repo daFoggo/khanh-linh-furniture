@@ -42,6 +42,7 @@ type PaginationLinkProps = {
 } & Omit<React.ComponentProps<typeof ButtonLink>, "variant">
 
 function PaginationLink({
+  className,
   isActive,
   size = "icon",
   ...props
@@ -53,6 +54,7 @@ function PaginationLink({
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={isActive}
+      className={cn("font-normal chosen:font-bold", className)}
       {...props}
     />
   )

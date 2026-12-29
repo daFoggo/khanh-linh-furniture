@@ -351,6 +351,21 @@ test("a chosen link or button of the quiet kind is ink, and a locked one is not"
   }
 })
 
+test("on ink the second button can be read, and answers the mouse", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  const button = page
+    .getByTestId("ink")
+    .getByRole("button", { name: "Xem giỏ" })
+  await expect(button).toHaveCSS("color", white)
+  const rest = await style(button, "background-color")
+  expect(rest).toMatch(/^(oklab|rgba)\((0\.99|1|255)/)
+  await button.hover()
+  await expect(button).not.toHaveCSS("background-color", rest)
+  await expect(button).toHaveCSS("color", white)
+})
+
 test("on ink the focus ring of a button is white", async ({ page }) => {
   const buttons = page.getByTestId("ink").getByRole("button")
   await expect(page.getByTestId("ink")).toHaveCSS("color", white)
@@ -669,6 +684,42 @@ for (const name of layers) {
   })
 }
 
+test("with forced colors the focus shows on a toast, and another layer in focus keeps its edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium emulates forced colors")
+  await page.emulateMedia({ forcedColors: "active" })
+  await stopMotion(page)
+  for (const [name, width] of [
+    ["Mở hộp ngắn", "1px"],
+    ["Mở hộp xác nhận", "1px"],
+    ["Mở bảng trượt", "1px"],
+    ["Mở trình đơn", "1px"],
+    ["Mở danh sách chọn", "1px"],
+    ["Mở thông báo", "2px"],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    const layer = await openLayer(page, name)
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await page.keyboard.press("Shift")
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await layer.evaluate((node) => {
+      if (node instanceof HTMLElement) node.focus()
+    })
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await expect.soft(layer, name).toBeFocused()
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await expect.soft(layer, name).toHaveCSS("outline-style", "solid")
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await expect.soft(layer, name).toHaveCSS("outline-width", width)
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await page.keyboard.press("Escape")
+    // oxlint-disable-next-line no-await-in-loop -- one layer at a time
+    await expect(layer).toBeHidden()
+  }
+})
+
 test("with forced colors a field with a button is ringed as one", async ({
   page,
   browserName,
@@ -744,51 +795,55 @@ for (const [id, field] of Object.entries(fields)) {
   })
 }
 
-test("a field that the browser filled in keeps its color", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "Only Chromium forces a state")
-  await stopMotion(page)
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send("DOM.enable")
-  await devtools.send("CSS.enable")
-  const { root } = await devtools.send("DOM.getDocument")
-  const { nodeId } = await devtools.send("DOM.querySelector", {
-    nodeId: root.nodeId,
-    selector: "#o-thuong-ten",
+for (const [id, state] of [
+  ["#o-thuong-ten", "plain"],
+  ["#o-sai-ten", "wrong"],
+] as const)
+  test(`a field that the browser filled in keeps its color: ${state}`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Only Chromium forces a state")
+    await stopMotion(page)
+    const devtools = await page.context().newCDPSession(page)
+    await devtools.send("DOM.enable")
+    await devtools.send("CSS.enable")
+    const { root } = await devtools.send("DOM.getDocument")
+    const { nodeId } = await devtools.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: id,
+    })
+    const field = page.locator(id)
+    await field.fill("Ghế gỗ sồi")
+    await field.blur()
+    const rest = await field.screenshot()
+    const mostApart = (now: Buffer) =>
+      page.evaluate(
+        async (shots) => {
+          const [one = [], other = []] = await Promise.all(
+            shots.map(async (shot) => {
+              const picture = new Image()
+              picture.src = `data:image/png;base64,${shot}`
+              await picture.decode()
+              const { width, height } = picture
+              const canvas = new OffscreenCanvas(width, height).getContext("2d")
+              canvas?.drawImage(picture, 0, 0)
+              return [...(canvas?.getImageData(0, 0, width, height).data ?? [])]
+            })
+          )
+          return Math.max(
+            ...one.map((value, index) => Math.abs(value - (other[index] ?? 0)))
+          )
+        },
+        [rest, now].map((shot) => shot.toString("base64"))
+      )
+    await devtools.send("CSS.forcePseudoState", {
+      nodeId,
+      forcedPseudoClasses: ["autofill"],
+    })
+    await expect(field).toHaveCSS("background-clip", "text")
+    expect(await mostApart(await field.screenshot())).toBeLessThan(10)
   })
-  const field = page.locator("#o-thuong-ten")
-  await field.fill("Ghế gỗ sồi")
-  await field.blur()
-  const rest = await field.screenshot()
-  const mostApart = (now: Buffer) =>
-    page.evaluate(
-      async (shots) => {
-        const [one = [], other = []] = await Promise.all(
-          shots.map(async (shot) => {
-            const picture = new Image()
-            picture.src = `data:image/png;base64,${shot}`
-            await picture.decode()
-            const { width, height } = picture
-            const canvas = new OffscreenCanvas(width, height).getContext("2d")
-            canvas?.drawImage(picture, 0, 0)
-            return [...(canvas?.getImageData(0, 0, width, height).data ?? [])]
-          })
-        )
-        return Math.max(
-          ...one.map((value, index) => Math.abs(value - (other[index] ?? 0)))
-        )
-      },
-      [rest, now].map((shot) => shot.toString("base64"))
-    )
-  await devtools.send("CSS.forcePseudoState", {
-    nodeId,
-    forcedPseudoClasses: ["autofill"],
-  })
-  await expect(field).toHaveCSS("background-clip", "text")
-  expect(await mostApart(await field.screenshot())).toBeLessThan(10)
-})
 
 const traitsOf = (part: Locator) =>
   part.evaluate((node) => {
@@ -841,9 +896,16 @@ test("each state of a field, a button and a chip differs from rest in two ways, 
       rest: page.locator("#tt-nghi"),
       states: { wrong: page.locator("#tt-sai") },
     },
+    { rest: page.getByTestId("tt-nut"), states: {} },
     {
-      rest: page.getByTestId("tt-nut"),
-      states: { busy: page.getByTestId("tt-nut-ban") },
+      rest: page.getByTestId("tt-bat"),
+      states: { pressed: page.getByTestId("tt-bat-chon") },
+    },
+    {
+      rest: page.locator("[data-slot=pagination-link]").first(),
+      states: {
+        open: page.locator("[data-slot=pagination-link][aria-current]"),
+      },
     },
     {
       rest: page.getByTestId("tt-icon"),
@@ -888,6 +950,37 @@ test("each state of a field, a button and a chip differs from rest in two ways, 
   }
 })
 
+test("a button that sends keeps its color and answers neither the mouse nor a press", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  for (const id of ["send", "send-icon", "send-sm"]) {
+    const button = page.getByTestId(id)
+    const look = async () => {
+      const { fill, color, corner } = await traitsOf(button)
+      return { fill, color, corner }
+    }
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    const rest = await look()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await button.click()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await expect(button).toHaveAttribute("aria-disabled", "true")
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    expect.soft(await look(), `${id}, hover`).toEqual(rest)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await expect.soft(button).toHaveCSS("cursor", "progress")
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await page.mouse.down()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    expect.soft(await look(), `${id}, press`).toEqual(rest)
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await page.mouse.up()
+    // oxlint-disable-next-line no-await-in-loop -- one mouse
+    await page.getByRole("button", { name: "Dừng" }).click()
+  }
+})
+
 const startOf = (cell: Locator) =>
   cell.evaluate((node) => {
     const range = document.createRange()
@@ -916,7 +1009,14 @@ test("a row answers with a round shape and never with a line", async ({
     )
   ).toBe("12px")
   expect(await linesIn(page, "[data-testid=tt-bang]")).toEqual([])
-  await row.getByRole("button").focus()
+  await page.mouse.move(0, 0)
+  await page.keyboard.press("Shift")
+  for (const button of await row.getByRole("button").all()) {
+    // oxlint-disable-next-line no-await-in-loop -- one focus
+    await button.focus()
+    // oxlint-disable-next-line no-await-in-loop -- one focus
+    expect((await traitsOf(row)).fill).toBe(hovered.fill)
+  }
   await page.keyboard.press("Enter")
   await expect(page.getByRole("menu")).toBeVisible()
   await page.mouse.move(0, 0)
@@ -925,11 +1025,22 @@ test("a row answers with a round shape and never with a line", async ({
   expect(await linesIn(page, "[data-testid=tt-bang]")).toEqual([])
 })
 
+test("a row that does nothing does not answer the mouse", async ({ page }) => {
+  await stopMotion(page)
+  const row = page.locator("#dashboard").getByRole("row").nth(1)
+  await expect(row.locator("[data-slot=table-row-button]")).toHaveCount(0)
+  await row.hover()
+  expect((await traitsOf(row)).fill).toBe(see)
+})
+
 test("an item of a menu shows the mouse, the keyboard, a choice and a lock", async ({
   page,
 }) => {
   await stopMotion(page)
-  const open = page.getByTestId("tt-bang").getByRole("button").first()
+  const open = page
+    .getByTestId("tt-bang")
+    .getByRole("button", { name: /^Việc với/ })
+    .first()
   await open.click()
   const [first, second] = [
     page.getByRole("menuitem", { name: "Sửa" }),
@@ -988,6 +1099,27 @@ for (const [name, role] of [
     await expect(now).toHaveCSS("outline-style", "solid")
   })
 }
+
+test("in a list with a search field only the item that Enter takes has a line", async ({
+  page,
+}) => {
+  await stopMotion(page)
+  await openLayer(page, "Mở danh sách tìm")
+  const search = page.locator("[data-slot=combobox-content] input")
+  await expect(search).toBeFocused()
+  await page.mouse.move(0, 0)
+  await page.keyboard.press("ArrowDown")
+  const group = page.locator(
+    "[data-slot=combobox-content] [data-slot=input-group]"
+  )
+  await expect(group).toHaveCSS("outline-style", "none")
+  await expect(group).not.toHaveCSS("background-color", white)
+  await expect(search).toHaveCSS("outline-style", "none")
+  await expect(page.locator("[role=option][data-highlighted]")).toHaveCSS(
+    "outline-width",
+    "2px"
+  )
+})
 
 test("a dialog and a sheet hardly dim the page behind them", async ({
   page,

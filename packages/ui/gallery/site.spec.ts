@@ -515,15 +515,41 @@ test("the strip follows the chosen kind on the open page, and leaves the focus",
   await expect(links.first()).toBeFocused()
 })
 
-test("the header marks the page that is open like an open button", async ({
+test("the open page is ink and bold in the header, and its neighbours stand where they stood", async ({
   page,
 }) => {
-  await openPanel(page, 1440, 800)
-  await page.mouse.move(0, 700)
-  const open = await style(triggerOf(page), "background-color")
-  const link = (name: string) => headerOf(page).getByRole("link", { name })
-  await expect(link("Hỗ trợ")).toHaveCSS("background-color", open)
-  await expect(link("Theo phòng")).toHaveCSS("background-color", clear)
+  await openAt(page, 1440, 800)
+  await stopMotion(page)
+  const link = (name: string) =>
+    headerOf(page).getByRole("link", { name, exact: true })
+  const [open, other] = [link("Hỗ trợ"), link("Theo phòng")]
+  const ink = await style(
+    page.locator("[data-slot=site-footer]"),
+    "background-color"
+  )
+  await expect(open).toHaveCSS("background-color", ink)
+  await expect(open).toHaveCSS("color", white)
+  await expect(open).toHaveCSS("font-weight", "600")
+  await expect(other).toHaveCSS("background-color", clear)
+  await expect(other).toHaveCSS("font-weight", "500")
+  const places = () =>
+    headerOf(page)
+      .locator("[data-slot=site-nav] :is(a, button)")
+      .evaluateAll((parts) =>
+        parts.map((part) => {
+          const { left, width } = part.getBoundingClientRect()
+          return [left, width]
+        })
+      )
+  const before = await places()
+  await open.evaluate((node) => {
+    node.removeAttribute("aria-current")
+  })
+  await other.evaluate((node) => {
+    node.setAttribute("aria-current", "page")
+  })
+  await expect(other).toHaveCSS("background-color", ink)
+  expect(await places()).toEqual(before)
 })
 
 test("a long shop name breaks into lines beside its buttons", async ({

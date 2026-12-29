@@ -30,7 +30,7 @@ type TextProps = { label: string; hint?: string; placeholder: string } & Pick<
 
 export function useFieldControl<
   Element extends FieldElement = HTMLInputElement,
->(fullHint: string | undefined, hintIsTheRule = false) {
+>(fullHint: ReactNode, hintIsTheRule = false) {
   const field = useFieldContext<string>()
   const id = useId()
   const { errors, isValid } = field.state.meta
@@ -57,7 +57,7 @@ export function useFieldControl<
       value: field.state.value,
       "aria-invalid": isWrong,
       "aria-describedby":
-        [isWrong && `${id}-error`, hint && `${id}-hint`]
+        [isWrong && `${id}-error`, hint ? `${id}-hint` : undefined]
           .filter(Boolean)
           .join(" ") || undefined,
       onBlur: () => {
@@ -80,7 +80,7 @@ export function LabelledField({
 }: {
   id: string
   label: string
-  hint: string | undefined
+  hint: ReactNode
   errors: ({ message?: string } | undefined)[]
   children: ReactNode
 }) {

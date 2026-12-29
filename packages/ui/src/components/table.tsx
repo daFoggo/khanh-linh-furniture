@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
@@ -50,7 +51,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "relative isolate before:absolute before:inset-0 before:-z-1 before:rounded-xl before:transition-colors in-data-[slot=table-body]:hover:before:bg-field has-aria-expanded:before:bg-field data-[state=selected]:before:bg-field",
+        "relative isolate before:absolute before:inset-0 before:-z-1 before:rounded-xl before:transition-colors has-focus-visible:before:bg-field has-aria-expanded:before:bg-field has-[[data-slot=table-row-button]:enabled]:hover:before:bg-field data-[state=selected]:before:bg-field",
         className
       )}
       {...props}
@@ -94,6 +95,20 @@ function TableCell({
   )
 }
 
+/* The name of a row as a button that covers the whole row. Another button in the row stands above it when it is `relative`, as Button is. */
+function TableRowButton({ className, ...props }: ButtonPrimitive.Props) {
+  return (
+    <ButtonPrimitive
+      data-slot="table-row-button"
+      className={cn(
+        "max-w-full text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function TableNote({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -124,6 +139,7 @@ export {
   TableFooter,
   TableHead,
   TableRow,
+  TableRowButton,
   TableCell,
   TableNote,
   TableCaption,

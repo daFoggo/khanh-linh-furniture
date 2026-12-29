@@ -20,9 +20,11 @@ function Gallery() {
       <Buttons />
       <Fields />
       <States />
-      <Choices />
-      <Products />
-      <Site />
+      <div className="-mx-pad flex flex-col gap-sec bg-background px-pad py-sec">
+        <Choices />
+        <Products />
+        <Site />
+      </div>
       <Overlays />
       <Dashboard />
     </div>

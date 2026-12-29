@@ -51,7 +51,7 @@ function SiteNav({ className, ...props }: React.ComponentProps<"nav">) {
 }
 
 const siteNavLinkVariants = cva(
-  "px-3 text-base/snug font-medium md:px-4 chosen:bg-muted",
+  "px-3 text-base/snug font-medium md:px-4 chosen:rounded-control chosen:bg-inverse chosen:font-semibold chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
   {
     variants: {
       emphasis: {
@@ -64,11 +64,12 @@ const siteNavLinkVariants = cva(
   }
 )
 
-/* `aria-current` marks the page that is open. */
+/* `aria-current` marks the page that is open. Its text is heavier, and the unseen copy under it keeps that width for every link, so the row stands still from page to page. */
 function SiteNavLink({
   className,
   emphasis,
   render,
+  children,
   ...props
 }: useRender.ComponentProps<"a"> & VariantProps<typeof siteNavLinkVariants>) {
   return useRender({
@@ -78,13 +79,18 @@ function SiteNavLink({
         className: cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
           siteNavLinkVariants({ emphasis }),
+          "flex-col gap-0 after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]",
           className
         ),
+        children,
       },
       props
     ),
     render,
-    state: { slot: "site-nav-link" },
+    state: {
+      slot: "site-nav-link",
+      label: typeof children === "string" && children,
+    },
   })
 }
 

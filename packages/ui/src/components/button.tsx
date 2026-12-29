@@ -6,21 +6,21 @@ import { cn } from "@workspace/ui/lib/utils"
 
 /* why: a spinner takes the place of the icon beside it. Without an icon it takes its room from both paddings, so the button keeps its width and its lines. A link has no padding to give: it takes no spinner */
 const buttonVariants = cva(
-  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:focus-visible:outline-[Highlight] data-disabled:border-transparent data-disabled:bg-field/50 data-disabled:text-muted-foreground data-disabled:not-has-data-[slot=spinner]:cursor-not-allowed data-disabled:has-data-[slot=spinner]:cursor-progress forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:chosen:bg-[SelectedItem]! forced-colors:chosen:text-[SelectedItemText]! forced-colors:chosen:forced-color-adjust-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
+  "group/button relative inline-flex max-w-full items-center justify-center rounded-control border border-transparent text-center font-semibold text-balance outline-offset-2 select-none transition-control focus-visible:outline-2 focus-visible:outline-ring not-data-disabled:active:rounded-lg forced-colors:focus-visible:outline-[Highlight] locked:cursor-not-allowed locked:border-transparent locked:bg-field/50 locked:text-muted-foreground forced-colors:locked:border-[GrayText] forced-colors:locked:text-[GrayText] busy:cursor-progress forced-colors:chosen:bg-[SelectedItem]! forced-colors:chosen:text-[SelectedItemText]! forced-colors:chosen:forced-color-adjust-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>[data-slot=spinner]+svg]:hidden",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active busy:bg-primary",
         inverse:
-          "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover",
+          "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover busy:bg-inverse",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
+          "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover busy:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
         ghost:
-          "hover:bg-field active:bg-field-hover aria-expanded:rounded-lg aria-expanded:bg-field-hover data-disabled:bg-transparent chosen:bg-field-hover chosen:has-data-[slot=swatch]:bg-transparent",
+          "hover:bg-field active:bg-field-hover aria-expanded:rounded-lg aria-expanded:bg-field-hover locked:bg-transparent busy:bg-transparent chosen:rounded-lg chosen:bg-field-hover chosen:has-data-[slot=swatch]:bg-transparent",
         destructive:
-          "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13",
-        link: "border-0 underline underline-offset-2 hover:underline-offset-4 data-disabled:bg-transparent data-disabled:underline-offset-2",
+          "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13 busy:bg-destructive/8",
+        link: "border-0 underline underline-offset-2 hover:underline-offset-4 locked:bg-transparent locked:underline-offset-2",
       },
       size: {
         default:

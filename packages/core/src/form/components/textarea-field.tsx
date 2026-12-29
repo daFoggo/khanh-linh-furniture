@@ -1,5 +1,5 @@
 import { Textarea } from "@workspace/ui/components/textarea"
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { LabelledField, useFieldControl } from "./fields"
 
@@ -7,7 +7,7 @@ export function TextareaField({
   label,
   hint: fullHint,
   ...props
-}: { label: string; hint?: string; placeholder: string } & Pick<
+}: { label: string; hint?: ReactNode; placeholder: string } & Pick<
   ComponentProps<"textarea">,
   "maxLength"
 >) {

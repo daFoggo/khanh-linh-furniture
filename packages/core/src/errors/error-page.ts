@@ -18,6 +18,7 @@ main {
 h1 {
   margin: 0;
   font-size: 1.5rem;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
@@ -46,7 +47,7 @@ a {
   line-height: 1.5rem;
   text-decoration: none;
 }
-a:hover { background: oklch(21% 0.006 285.885 / 14%) }
+a:hover { background: oklch(21% 0.006 285.885 / 11%) }
 a:first-child {
   background: oklch(48.8% 0.243 264.376);
   color: #fff;

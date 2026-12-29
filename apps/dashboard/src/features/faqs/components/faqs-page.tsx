@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableNote,
   TableRow,
+  TableRowButton,
 } from "@workspace/ui/components/table"
 import {
   SpokenStatus,
@@ -88,11 +89,13 @@ export function FaqsPage() {
             <Table aria-label={m.faqs_title()}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{m.faqs_question()}</TableHead>
+                  <TableHead className="max-md:sr-only">
+                    {m.faqs_question()}
+                  </TableHead>
                   <TableHead className="max-md:hidden">
                     {m.faqs_status()}
                   </TableHead>
-                  <TableHead>
+                  <TableHead className="max-md:sr-only">
                     <VisuallyHidden>{m.faqs_edit()}</VisuallyHidden>
                   </TableHead>
                 </TableRow>
@@ -145,7 +148,15 @@ function FaqRow({
   return (
     <TableRow>
       <TableHead scope="row" wrap>
-        {question}
+        <TableRowButton
+          aria-haspopup="dialog"
+          disabled={!hydrated}
+          onClick={() => {
+            onAction("edit")
+          }}
+        >
+          {question}
+        </TableRowButton>
         <TableNote className="md:hidden">
           <FaqStatus isHidden={isHidden} />
         </TableNote>

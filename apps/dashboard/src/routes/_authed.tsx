@@ -68,7 +68,7 @@ function Shell() {
         <UserMenu />
       </AppSidebar>
       <SidebarInset data-user={user.id}>
-        <div className="flex p-2 pb-0 md:hidden">
+        <div className="flex px-4 pt-2 md:hidden">
           <SidebarTrigger label={m.nav_toggle()} disabled={!hydrated} />
         </div>
         <Outlet />

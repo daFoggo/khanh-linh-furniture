@@ -1,3 +1,4 @@
+import * as React from "react"
 import { useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
@@ -140,6 +141,23 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/* Signs that a person may type into the field, inside a FieldDescription. */
+function FieldMarks({ marks }: { marks: [mark: string, meaning: string][] }) {
+  return (
+    <span
+      data-slot="field-marks"
+      className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 sm:grid-cols-[auto_1fr_auto_1fr]"
+    >
+      {marks.map(([mark, meaning]) => (
+        <React.Fragment key={mark}>
+          <span className="font-medium text-foreground">{mark}</span>
+          <span>{meaning}</span>
+        </React.Fragment>
+      ))}
+    </span>
+  )
+}
+
 function FieldError({
   className,
   children,
@@ -202,6 +220,7 @@ export {
   FieldError,
   FieldGroup,
   FieldLegend,
+  FieldMarks,
   FieldSet,
   FieldContent,
   FieldTitle,

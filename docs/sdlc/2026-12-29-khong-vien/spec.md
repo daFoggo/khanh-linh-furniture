@@ -22,25 +22,25 @@ Ngoài phạm vi: tính năng mới. Bản dựng thử có tìm kiếm, tab và
 4. **Ô nhập** (một dòng, nhiều dòng, chọn, nhóm ô) theo bảng trạng thái ở dưới. Proved by: `gallery.spec.ts`, một mẫu cho mỗi trạng thái.
 5. **Ô không bao giờ trống trơn:** luôn có chữ gợi ý, biểu tượng, đơn vị hay giá trị ở bên trong, vì WCAG 1.4.11 chỉ cho bỏ viền khi nội dung bên trong cho biết đó là ô. Field dùng chung bắt buộc nhận `placeholder` theo kiểu dữ liệu. Chữ gợi ý dạng "Ví dụ: …" và không thay cho nhãn. Ô mật khẩu ghi việc cần làm ("Nhập mật khẩu"), không ghi mật khẩu mẫu. Ô chọn luôn có giá trị nên không cần. Proved by: `pnpm check` đỏ khi thiếu; e2e đi qua mọi form của hai app.
 6. **Mỗi trạng thái khác lúc nghỉ ở ít nhất hai điểm, một điểm không phải là màu** (nền đậm nhạt, góc, dấu, độ đậm chữ, vị trí, lời). Hai ngoại lệ: rê chuột chỉ cần nền đổi một nấc, vì con trỏ đã ở đó; thứ bị khóa chỉ cần mờ, và app nói lý do ở gần đó khi biết. Proved by: bảng trong `docs/ui.md`; trang mẫu bày đủ; `gallery.spec.ts` đo hai điểm của từng trạng thái ở ô, nút, chip, hàng, mục menu.
-7. **Hình khối theo thang góc của Material 3.** Góc theo vai đang có, không thêm thang mới: thẻ `rounded-card`, hộp thoại và bảng trượt `rounded-panel`, menu 16, ô và hàng 12, hành động và thứ được chọn thì tròn hẳn. Đang nhấn thì góc vuông lại như hôm nay (8, nút lớn 12). Nhóm liền nhau có góc ngoài lớn, góc trong 4 và khe 2. Hình có tên (`--shape-*`) không dùng để trang trí nền; chỗ đang dùng (vòng quay, tim, ảnh đại diện, trang trống) giữ nguyên. Proved by: `tokens.test.ts`; `gallery.spec.ts`.
+7. **Hình khối theo thang góc của Material 3.** Góc theo vai đang có, không thêm thang mới: thẻ `rounded-card`, hộp thoại và bảng trượt `rounded-panel`, menu 16, ô và hàng 12, hành động và thứ được chọn thì tròn hẳn. Đang nhấn thì góc vuông lại như hôm nay (8, nút lớn 12). Nhóm liền nhau không có dạng riêng: chưa nơi nào dùng nên `ButtonGroup joined` đã bỏ, nút trong nhóm cách nhau bằng khe 8 hoặc 12. Hình có tên (`--shape-*`) không dùng để trang trí nền; chỗ đang dùng (vòng quay, tim, ảnh đại diện, trang trống) giữ nguyên. Proved by: `tokens.test.ts`; `gallery.spec.ts`.
 8. **Nút:** đệm theo cỡ 16, 24, 32 px; bên có biểu tượng còn hai phần ba: 12, 16, 24. Nút ở chân hộp thoại trên điện thoại giữ đệm hẹp để hai nút vừa một dòng. Viền (chỉ ở màu bắt buộc) trừ khỏi đệm; hai nút cạnh nhau cùng cao. "Hủy" có mảng nhạt nhìn thấy được. Biến thể `outline` thành mảng nhạt như `secondary`, gộp làm một nếu không còn khác nhau. Proved by: `gallery.spec.ts`.
 9. **Bảng:** không kẻ. Hàng cách nhau bằng khoảng trống, hàng trả lời chuột hay bàn phím hiện hình bo 12. Các hàng thẳng cột với tiêu đề. Dưới 768 px đọc như danh sách. Proved by: `apps/web/e2e/faqs.spec.ts`, `accounts.spec.ts`, `layout.spec.ts`; ảnh.
-10. **Tương phản cao và màu bắt buộc:** `prefers-contrast: more` trả lại viền 1 px cho thẻ, ô, nút, chip, lớp nổi; màu bắt buộc thì mọi thứ bấm được và mọi lớp nổi có viền của hệ thống. Proved by: `access.spec.ts`, `gallery.spec.ts`.
+10. **Tương phản cao và màu bắt buộc:** `prefers-contrast: more` trả lại viền 1 px cho thẻ, ô, nút, chip, lớp nổi; màu bắt buộc thì nút, ô, chip và lớp nổi có viền của hệ thống; đường dẫn trong menu, hàng và mục menu không cần, vì chữ của chúng và màu Highlight khi focus đã nói (câu trước đây ghi "mọi thứ bấm được", rộng quá). Ở tương phản cao, nút con mắt nằm trong ô không cần mép riêng. Proved by: `access.spec.ts`, `gallery.spec.ts`.
 11. **Không mất gì đang có:** vòng focus từ 3:1 ở mọi thứ (mục menu và mục của danh sách chọn hôm nay chưa có, nay có nét 2 px trong mép khi dùng bàn phím), chữ từ 4,5:1 cả trên nền khi rê chuột và nền đỏ nhạt, chữ 200%, 320 px, vùng bấm 40 và 44 px, dung lượng trang mở đầu dưới 200 KB, chữ đang gõ không mất. Proved by: các bộ test đang có; `tokens.test.ts`.
 
 ## Design
 
 ### Bảng trạng thái của ô nhập
 
-| Trạng thái           | Nền                                                          | Khác nữa                                            |
-| -------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
-| Nghỉ                 | `field`                                                      | chữ gợi ý, biểu tượng, đơn vị hay giá trị           |
-| Rê chuột             | `field-hover` (thêm 8% mực, như lớp trạng thái của Material) | con trỏ gõ chữ                                      |
-| Đang gõ              | trắng                                                        | nét 2 px màu `ring` nằm trong mép, không gì xê dịch |
-| Sai                  | đỏ rất nhạt                                                  | lời báo có biểu tượng ở dưới ô                      |
-| Sai, đang gõ         | trắng                                                        | nét 2 px màu đỏ, lời báo còn nguyên                 |
-| Khóa                 | rất mờ                                                       | chữ phụ                                             |
-| Trình duyệt điền sẵn | `field`                                                      | không đổi sang vàng                                 |
+| Trạng thái           | Nền                         | Khác nữa                                            |
+| -------------------- | --------------------------- | --------------------------------------------------- |
+| Nghỉ                 | `field`                     | chữ gợi ý, biểu tượng, đơn vị hay giá trị           |
+| Rê chuột             | `field-hover` (thêm 4% mực) | con trỏ gõ chữ                                      |
+| Đang gõ              | trắng                       | nét 2 px màu `ring` nằm trong mép, không gì xê dịch |
+| Sai                  | đỏ rất nhạt                 | lời báo có biểu tượng ở dưới ô                      |
+| Sai, đang gõ         | trắng                       | nét 2 px màu đỏ, lời báo còn nguyên                 |
+| Khóa                 | rất mờ                      | chữ phụ                                             |
+| Trình duyệt điền sẵn | `field`                     | không đổi sang vàng                                 |
 
 Không có ô "chỉ đọc" hay "đang lưu": chưa form nào có, và lúc lưu thì nút bấm đã nói. Không có biểu tượng trong ô khi sai hay khóa: lời báo ở dưới đã có, và ô giữ nguyên là một phần tử.
 
@@ -48,21 +48,21 @@ Không có ô "chỉ đọc" hay "đang lưu": chưa form nào có, và lúc lư
 
 ### Token
 
-Đổi trong `packages/ui/src/styles/globals.css`: `--canvas` là `zinc-100`; `--field` là mực 7%, `--field-hover` mực 14%, trong suốt nên thấy được cả trên thẻ trắng lẫn trên `canvas`; thẻ trắng; `--ring` là xanh `primary` (trên nền mực thì trắng như hôm nay); `--overlay` là đen 10%. Không có token bóng. `--input` giữ cho các ngoại lệ cần 3:1; `--border` chỉ còn cho `prefers-contrast: more` và nét quanh chấm màu; `--field-ring` bỏ.
+Đổi trong `packages/ui/src/styles/globals.css`: `--canvas` là `zinc-100`; `--field` là mực 7%, `--field-hover` mực 11%, trong suốt nên thấy được cả trên thẻ trắng lẫn trên `canvas`; thẻ trắng; `--ring` là xanh `primary` (trên nền mực thì trắng như hôm nay); `--overlay` là đen 10%. Không có token bóng. `--input` giữ cho các ngoại lệ cần 3:1; `--border` chỉ còn cho `prefers-contrast: more` và nét quanh chấm màu; `--field-ring` bỏ.
 
 ### Component khác
 
-| Component               | Trạng thái                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| Nút                     | rê: đậm hơn; nhấn: góc 8; khóa: mờ và con trỏ cấm; bận: vòng quay                   |
-| Nút biểu tượng          | rê: nền tròn; nhấn và đang mở: góc 8                                                |
-| Chip, bộ lọc            | chọn: nền mực như hôm nay, thêm dấu tích                                            |
-| Tab, nhóm chọn một      | nhóm nền `field`, mục chọn nền trắng tròn hẳn, không bóng                           |
-| Mục thanh bên           | rê: `field`, chữ mực; đang mở: mực đặc, tròn hẳn                                    |
-| Mục menu, mục danh sách | rê: `field`; bàn phím: thêm nét 2 px trong mép; chọn: đậm chữ và dấu tích; khóa: mờ |
-| Hàng                    | rê: `field`, góc 12; chọn: chưa có nơi dùng, chỉ bảo đảm không vạch                 |
-| Lời báo, thông báo nổi  | biểu tượng khác hình cho từng loại, dòng đầu nói chuyện gì                          |
-| Trạng thái              | chấm đặc, vòng rỗng, ổ khóa, luôn kèm chữ                                           |
+| Component               | Trạng thái                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Nút                     | rê: đậm hơn; nhấn: góc 8; khóa: mờ và con trỏ cấm; bận: giữ màu, vòng quay                                                          |
+| Nút biểu tượng          | rê: nền tròn; nhấn và đang mở: góc 8                                                                                                |
+| Chip, bộ lọc            | chọn: nền mực như hôm nay, thêm dấu tích                                                                                            |
+| Tab, nhóm chọn một      | nhóm nền `field`, mục chọn nền trắng tròn hẳn, không bóng                                                                           |
+| Mục thanh bên           | rê: `field`, chữ mực; đang mở: mực đặc, tròn hẳn                                                                                    |
+| Mục menu, mục danh sách | rê: `field`; bàn phím: thêm nét 2 px trong mép; chọn: đậm chữ và dấu tích; khóa: mờ                                                 |
+| Hàng                    | rê (chỉ khi bấm vào hàng thì mở việc) và nút trong hàng đang focus: `field`, góc 12; chọn: chưa có nơi dùng, chỉ bảo đảm không vạch |
+| Lời báo, thông báo nổi  | biểu tượng khác hình cho từng loại, dòng đầu nói chuyện gì                                                                          |
+| Trạng thái              | chấm đặc, vòng rỗng, ổ khóa, luôn kèm chữ                                                                                           |
 
 Thành phần nào chưa có nơi dùng (hàng chọn, tab, ô ảnh) thì chỉ sửa cái đang có trong `packages/ui`; dạng mới chờ tính năng cần nó.
 

@@ -154,6 +154,43 @@ test("on your own row only the name can change", async ({ page }) => {
   ).toBeFocused()
 })
 
+test("a row opens its person with the mouse and the keyboard, and takes the focus back", async ({
+  page,
+}) => {
+  const name = await newPerson()
+  await openAs(page, "chu", "/dashboard/accounts")
+  const open = page.getByRole("button", { name, exact: true })
+  await expect(open).toBeEnabled()
+  const dialog = page.getByRole("dialog", { name })
+  await row(page, name).getByText("Nhân viên").last().click({ force: true })
+  await expect(dialog.getByLabel("Tên")).toHaveValue(name)
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+})
+
+test("Escape closes the open list of roles and not the dialog around it", async ({
+  page,
+}) => {
+  await openAs(page, "chu", "/dashboard/accounts")
+  await page.getByRole("button", { name: "Thêm người" }).click()
+  const dialog = page.getByRole("dialog", { name: "Thêm người", exact: true })
+  const role = dialog.getByLabel("Vai trò")
+  await role.click()
+  await expect(page.getByRole("listbox")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox")).toBeHidden()
+  await expect(dialog).toBeVisible()
+  await expect(role).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+})
+
 test("a dialog that is closed keeps nothing", async ({ page }) => {
   await openAs(page, "chu", "/dashboard/accounts")
   const add = page.getByRole("button", { name: "Thêm người" })

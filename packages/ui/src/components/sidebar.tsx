@@ -253,6 +253,8 @@ function SidebarTrigger({
       aria-expanded={isMobile ? openMobile : open}
       className={cn(
         "aria-expanded:rounded-control aria-expanded:not-hover:bg-transparent",
+        /* On a phone it stands above the page: its drawing begins where the title and the card do. */
+        "focus-visible:-outline-offset-2 in-data-[slot=sidebar-inset]:-ml-[calc((var(--control-sm)-(--spacing(3.75)))/2)]",
         className
       )}
       onClick={(event) => {

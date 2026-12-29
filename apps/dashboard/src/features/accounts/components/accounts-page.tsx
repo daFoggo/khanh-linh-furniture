@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableNote,
   TableRow,
+  TableRowButton,
 } from "@workspace/ui/components/table"
 import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
 import { useState } from "react"
@@ -63,14 +64,16 @@ export function AccountsPage({ ownId }: { ownId: number }) {
           <Table aria-label={m.accounts_title()}>
             <TableHeader>
               <TableRow>
-                <TableHead>{m.accounts_name()}</TableHead>
+                <TableHead className="max-md:sr-only">
+                  {m.accounts_name()}
+                </TableHead>
                 <TableHead className="max-md:hidden">
                   {m.accounts_role()}
                 </TableHead>
                 <TableHead className="max-md:hidden">
                   {m.accounts_status()}
                 </TableHead>
-                <TableHead>
+                <TableHead className="max-md:sr-only">
                   <VisuallyHidden>{m.accounts_edit()}</VisuallyHidden>
                 </TableHead>
               </TableRow>
@@ -122,7 +125,15 @@ function AccountRow({
     <TableRow>
       <TableHead scope="row" wrap>
         <div className="flex flex-wrap items-center gap-2">
-          {name}
+          <TableRowButton
+            aria-haspopup="dialog"
+            disabled={!hydrated}
+            onClick={() => {
+              onAction("edit")
+            }}
+          >
+            {name}
+          </TableRowButton>
           {isOwn && <Badge variant="secondary">{m.accounts_you()}</Badge>}
         </div>
         <TableNote>

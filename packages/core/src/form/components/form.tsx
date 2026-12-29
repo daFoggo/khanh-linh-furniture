@@ -56,7 +56,7 @@ export function SubmitButton({
       focusableWhenDisabled={pending}
       onMouseDown={keepFocusInField}
     >
-      {pending && <Spinner variant="shapes" />}
+      {pending && <Spinner />}
       {children}
     </Button>
   )
