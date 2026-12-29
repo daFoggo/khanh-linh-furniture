@@ -6,6 +6,20 @@ Status: open. Base: `54a4e24`. Nhiều nhất ba vòng: R1 đọc cả thay đ�
 
 Chưa có vòng nào.
 
+## Proof
+
+Chạy trên `4caae89`: `pnpm check`, `pnpm knip`, `pnpm test` đều trả 0. E2e chỉ chạy các tệp bị đụng, `E2E_PORT=5373`, hai worker: `connection`, `log`, `leave-early`, `dashboard`, `layout` 72 trên 72; sau đó `log` thêm một bước, 5 trên 5. Trọn bộ e2e: NOT RUN ở máy này, CI chạy.
+
+| Yêu cầu | Kết quả | Bằng chứng                                                                                                                                    |
+| ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | PASS    | `apps/web/e2e/leave-early.spec.ts` trong WebKit: 60 trên 60 với hai bản vá, 18 trên 30 đỏ khi không có                                        |
+| 2       | PASS    | `pnpm-workspace.yaml`, `docs/operations.md`                                                                                                   |
+| 3       | PASS    | `apps/web/e2e/connection.spec.ts`, `apps/web/e2e/dashboard.spec.ts`, `apps/web/e2e/layout.spec.ts`                                            |
+| 4       | PASS    | `tooling/__tests__/lint-markup.test.ts`                                                                                                       |
+| 5       | PASS    | `tooling/__tests__/e2e-clock.test.ts`                                                                                                         |
+| 6       | PASS    | `apps/web/e2e/log.spec.ts`. Đo riêng: báo lỗi quá lớn được 413 trong khoảng 10 ms, hoặc bị đóng kết nối sau khoảng 6 giây; không lần nào treo |
+| 7       | PASS    | `CLAUDE.md` nêu `010fb34`                                                                                                                     |
+
 ## Broken once
 
 | Test                                                                                         | Đã phá                                                                     | Đỏ                                                                                                                                                                                                          |
