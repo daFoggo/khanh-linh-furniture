@@ -1,7 +1,10 @@
 import { IconChevronDown } from "@tabler/icons-react"
 import * as React from "react"
 import { Button } from "@workspace/ui/components/button"
-import { siteNavLinkVariants } from "@workspace/ui/components/site-header"
+import {
+  boldWidth,
+  siteNavLinkVariants,
+} from "@workspace/ui/components/site-header"
 import { cn } from "@workspace/ui/lib/utils"
 
 const NavPanelId = React.createContext<string | undefined>(undefined)
@@ -60,7 +63,12 @@ function NavPanelTrigger({
       )}
       {...props}
     >
-      {children}
+      <span
+        className={cn("inline-flex", boldWidth)}
+        data-label={typeof children === "string" ? children : undefined}
+      >
+        {children}
+      </span>
       <IconChevronDown
         aria-hidden="true"
         className="transition-[rotate] duration-200 group-has-[:popover-open]/nav-panel:rotate-180"
