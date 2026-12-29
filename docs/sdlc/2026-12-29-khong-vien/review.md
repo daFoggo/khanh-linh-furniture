@@ -55,3 +55,7 @@ Vẻ cũ, trước khi đổi component nào (`playwright test --project chromiu
 - `Select` khóa cho tới khi trang sẵn sàng, vì không có JavaScript thì không mở được.
 - Danh sách của ô tìm giữ một nét ở mục hiện tại: con trỏ bàn phím ở ô tìm phía trên, nét này nói Enter sẽ chọn mục nào. Chưa app nào dùng.
 - Trang mẫu nền `canvas`; khung trang cho khách đứng trên nền trắng như ở `web`. Phép đo nét chạy trên khung đó nữa.
+
+## Lệnh đã chạy
+
+Trên cây cuối, 29/12/2026: `pnpm check`, `pnpm knip`, `pnpm test` đều thoát 0. Chromium: e2e 229 qua, trang mẫu 202 qua. WebKit chạy chung với Chromium thì hết giờ ở 8 test e2e và 4 test trang mẫu, lúc máy còn 1,6 GB RAM trống trên 31; chạy riêng một luồng thì qua hết, e2e 15 và trang mẫu 174 (28 bài chỉ dành cho Chromium).
