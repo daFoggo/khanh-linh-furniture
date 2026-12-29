@@ -724,6 +724,7 @@ test("two buttons at the foot of a dialog share a line, or stand on two when a w
   browserName,
 }) => {
   await openAt(page, 390, 700)
+  await stopMotion(page)
   const footer = (await openLayer(page, "Mở hộp ngắn")).locator(
     "[data-slot=dialog-footer]"
   )
@@ -737,6 +738,7 @@ test("two buttons at the foot of a dialog share a line, or stand on two when a w
   if (browserName !== "chromium") return
   await setLargeText(page)
   await openAt(page, 320, 568)
+  await stopMotion(page)
   const low = await openLayer(page, "Mở hộp ngắn")
   await low
     .getByRole("button", { name: "Lưu" })
