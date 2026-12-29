@@ -4,14 +4,17 @@ import {
   validationLogic,
 } from "@workspace/core/form/create-app-form"
 import { newAccountSchema, newPasswordSchema } from "@workspace/db/user"
-import { DialogBody } from "@workspace/ui/components/dialog"
 import { FieldGroup } from "@workspace/ui/components/field"
 import { useRef } from "react"
 import { z } from "zod/mini"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { fieldErrors, useAppForm } from "@/components/form"
-import { WorkDialog, WorkDialogFooter } from "@/components/work-dialog"
+import {
+  WorkDrawer,
+  WorkDrawerBody,
+  WorkDrawerFooter,
+} from "@/components/work-drawer"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
 import {
@@ -69,7 +72,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
   const isDirty = useIsDirty(form)
 
   return (
-    <WorkDialog
+    <WorkDrawer
       title={m.accounts_add()}
       isBusy={create.isPending}
       isDirty={isDirty}
@@ -83,7 +86,7 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
             submitted.current = form.state.values
           }}
         >
-          <DialogBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="name">
                 {(field) => (
@@ -128,15 +131,15 @@ export function NewAccountDialog({ onClose }: Pick<Props, "onClose">) {
                 <AccountError error={create.error} />
               )}
             </FieldGroup>
-          </DialogBody>
-          <WorkDialogFooter isBusy={create.isPending}>
+          </WorkDrawerBody>
+          <WorkDrawerFooter isBusy={create.isPending}>
             <form.SubmitButton pending={create.isPending}>
               {m.accounts_add()}
             </form.SubmitButton>
-          </WorkDialogFooter>
+          </WorkDrawerFooter>
         </form.Form>
       </form.AppForm>
-    </WorkDialog>
+    </WorkDrawer>
   )
 }
 
@@ -164,7 +167,7 @@ export function EditAccountDialog({
   const isDirty = useIsDirty(form)
 
   return (
-    <WorkDialog
+    <WorkDrawer
       title={m.accounts_edit_title({ name })}
       isBusy={update.isPending}
       isDirty={isDirty}
@@ -178,7 +181,7 @@ export function EditAccountDialog({
             submitted.current = form.state.values
           }}
         >
-          <DialogBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="name">
                 {(field) => (
@@ -201,15 +204,15 @@ export function EditAccountDialog({
               )}
               {update.isError && <AccountError error={update.error} />}
             </FieldGroup>
-          </DialogBody>
-          <WorkDialogFooter isBusy={update.isPending}>
+          </WorkDrawerBody>
+          <WorkDrawerFooter isBusy={update.isPending}>
             <form.SubmitButton pending={update.isPending}>
               {m.save()}
             </form.SubmitButton>
-          </WorkDialogFooter>
+          </WorkDrawerFooter>
         </form.Form>
       </form.AppForm>
-    </WorkDialog>
+    </WorkDrawer>
   )
 }
 
@@ -235,7 +238,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
   const isDirty = useIsDirty(form)
 
   return (
-    <WorkDialog
+    <WorkDrawer
       title={m.accounts_reset_title({ name })}
       text={m.accounts_reset_text({ name })}
       isBusy={reset.isPending}
@@ -250,7 +253,7 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
             submitted.current = form.state.values
           }}
         >
-          <DialogBody>
+          <WorkDrawerBody>
             <FieldGroup>
               <form.AppField name="password">
                 {(field) => (
@@ -271,15 +274,15 @@ export function ResetPasswordDialog({ account, onClose }: Props) {
                 />
               )}
             </FieldGroup>
-          </DialogBody>
-          <WorkDialogFooter isBusy={reset.isPending}>
+          </WorkDrawerBody>
+          <WorkDrawerFooter isBusy={reset.isPending}>
             <form.SubmitButton pending={reset.isPending}>
               {m.accounts_reset()}
             </form.SubmitButton>
-          </WorkDialogFooter>
+          </WorkDrawerFooter>
         </form.Form>
       </form.AppForm>
-    </WorkDialog>
+    </WorkDrawer>
   )
 }
 

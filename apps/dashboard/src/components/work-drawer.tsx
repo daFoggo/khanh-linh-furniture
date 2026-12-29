@@ -19,20 +19,54 @@ import {
 } from "@workspace/ui/components/alert"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
-import { createContext, useState } from "react"
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  ResponsiveDrawer,
+} from "@workspace/ui/components/drawer"
+import { createContext, use, useState } from "react"
 import type { ReactNode } from "react"
 
 import { m } from "@/paraglide/messages"
 
 export const UnsureContext = createContext(false)
+const EndedContext = createContext(false)
+
+export function useUnsure(failure: unknown) {
+  const [isUnsure, setIsUnsure] = useState(false)
+  if (!isUnsure && isUnanswered(failure)) setIsUnsure(true)
+  return isUnsure
+}
+
+export function useOpenUntil({
+  isHeld,
+  onHeld,
+  onClose,
+}: {
+  isHeld: boolean
+  onHeld?: () => void
+  onClose: () => void
+}) {
+  const [open, setOpen] = useState(true)
+  return {
+    open,
+    onOpenChange: (isOpen: boolean, { cancel }: { cancel: () => void }) => {
+      if (isOpen || !isHeld) {
+        setOpen(isOpen)
+        return
+      }
+      cancel()
+      onHeld?.()
+    },
+    onOpenChangeComplete: (isOpen: boolean) => {
+      if (!isOpen) onClose()
+    },
+  }
+}
 
 function EndedNotice() {
   return (
@@ -49,7 +83,7 @@ function EndedNotice() {
   )
 }
 
-export function WorkDialog({
+export function WorkDrawer({
   title,
   text,
   size,
@@ -69,8 +103,7 @@ export function WorkDialog({
   children: ReactNode
 }) {
   const [isAsking, setIsAsking] = useState(false)
-  const [isUnsure, setIsUnsure] = useState(false)
-  if (!isUnsure && isUnanswered(failure)) setIsUnsure(true)
+  const isUnsure = useUnsure(failure)
   const [hasEnded, setHasEnded] = useState(false)
   const [wasBusy, setWasBusy] = useState(isBusy)
   if (isBusy !== wasBusy) {
@@ -88,25 +121,24 @@ export function WorkDialog({
     },
   })
 
+  const drawer = useOpenUntil({
+    isHeld: isBusy || isDirty,
+    onHeld: () => {
+      setIsAsking(!isBusy)
+    },
+    onClose,
+  })
+
   return (
-    <Dialog
-      defaultOpen
-      onOpenChange={(isOpen, { cancel }) => {
-        if (isOpen || !(isBusy || isDirty)) return
-        cancel()
-        setIsAsking(!isBusy)
-      }}
-      onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) onClose()
-      }}
-    >
-      <DialogContent size={size}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {text && <DialogDescription>{text}</DialogDescription>}
-        </DialogHeader>
-        {hasEnded && <EndedNotice />}
-        <UnsureContext value={isUnsure}>{children}</UnsureContext>
+    <ResponsiveDrawer {...drawer}>
+      <DrawerContent size={size}>
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+          {text && <DrawerDescription>{text}</DrawerDescription>}
+        </DrawerHeader>
+        <EndedContext value={hasEnded}>
+          <UnsureContext value={isUnsure}>{children}</UnsureContext>
+        </EndedContext>
         <AlertDialog open={isAsking} onOpenChange={setIsAsking}>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -123,12 +155,21 @@ export function WorkDialog({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </ResponsiveDrawer>
   )
 }
 
-export function WorkDialogFooter({
+export function WorkDrawerBody({ children }: { children: ReactNode }) {
+  return (
+    <DrawerBody>
+      {use(EndedContext) && <EndedNotice />}
+      {children}
+    </DrawerBody>
+  )
+}
+
+export function WorkDrawerFooter({
   isBusy,
   closeLabel = m.dialog_cancel(),
   children,
@@ -138,11 +179,11 @@ export function WorkDialogFooter({
   children?: ReactNode
 }) {
   return (
-    <DialogFooter>
-      <DialogClose disabled={isBusy} render={<Button variant="secondary" />}>
+    <DrawerFooter>
+      <DrawerClose disabled={isBusy} render={<Button variant="secondary" />}>
         {closeLabel}
-      </DialogClose>
+      </DrawerClose>
       {children}
-    </DialogFooter>
+    </DrawerFooter>
   )
 }

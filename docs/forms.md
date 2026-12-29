@@ -99,29 +99,34 @@ The field gets the message and the focus, and the user can correct it and send a
 
 Where nothing can be saved twice, such as sign-in, pass the form's own text as `unanswered` too.
 
-### In a dialog
+### In a drawer
 
-The dialog stays open while it sends, because closing it would hide a failure. After a write without an answer its text says to close it and look at the list, which has been read again. `WorkDialog` in `src/components/work-dialog.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. The parent renders them only while they are open, so that nothing typed stays for the next time.
+A form opens in `ResponsiveDrawer`, and a question with two answers in `AlertDialog`: [open something over the page](ui.md#open-something-over-the-page). Both stay open while they send, because closing it would hide a failure. After a write without an answer the text says to close it and look at the list, which has been read again. `WorkDrawer` in `src/components/work-drawer.tsx` is the frame for this, and `ConfirmDialog` beside it asks before an action without fields. `WorkDrawerBody` holds the fields; the notice of an ended session scrolls with them, so that the keyboard of a phone leaves room to type.
 
-Give `WorkDialog` `isDirty={useIsDirty(form)}` when it holds a form, and always `failure={save.error}`. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
+A page opens them with `useWork` from `src/components/use-work.tsx`. It renders a window only while there is work, and gives each opening a window of its own: nothing typed stays for the next time, and a click that comes while the last window slides away is not lost. `AccountsPage` is the example.
+
+Give `WorkDrawer` `isDirty={useIsDirty(form)}` when it holds a form, and always `failure={save.error}`. `useIsDirty` comes from `@workspace/core/form/create-app-form` and is `false` again when the person puts the old text back.
 
 #### What keeps typed text
 
-While `isDirty` is true, `WorkDialog` protects the text:
+While `isDirty` is true, `WorkDrawer` protects the text:
 
-| What happens                                   | What the person sees                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| Escape, Cancel, a click outside, Back, Forward | the question whether to discard it; the page and the address stay               |
-| any of these while a save is on its way        | nothing                                                                         |
-| a reload, a closed tab, Back out of the app    | the question of the browser                                                     |
-| the session ends                               | a notice with a link to the sign-in in a new window; after that they save again |
-| another person signs in                        | the page loads for that person, without a question, and the text is gone        |
+| What happens                                            | What the person sees                                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| a swipe, Escape, Cancel, a click outside, Back, Forward | the drawer goes back to its place and asks whether to discard it; the page and the address stay |
+| any of these while a save is on its way                 | the drawer stays, and asks nothing                                                              |
+| the phone turns, or the window gets wider               | the drawer moves to the other side with the text and the focus                                  |
+| a reload, a closed tab, Back out of the app             | the question of the browser                                                                     |
+| the session ends                                        | a notice with a link to the sign-in in a new window; after that they save again                 |
+| another person signs in                                 | the page loads for that person, without a question, and the text is gone                        |
 
-After a save without an answer it remembers that the text may be saved, until the dialog closes. The question to discard then says "may not be saved", and `StaleNotice` adds that the newer version may be their own. Anything else inside the dialog reads this from `UnsureContext`. Where the list does not show whether the change was saved, pass a text for `unanswered` that names the right place, as `EditFaqDialog` does with the history.
+After a save without an answer it remembers that the text may be saved, until the drawer closes. The question to discard then says "may not be saved", and `StaleNotice` adds that the newer version may be their own. Anything else inside it reads this from `UnsureContext`. Where the list does not show whether the change was saved, pass a text for `unanswered` that names the right place, as `EditFaqDialog` does with the history.
+
+The second Back on Android cannot be cancelled. That is why `useOpenUntil` keeps `open` itself: with `defaultOpen` the drawer would close during a save.
 
 `src/router.tsx` of the dashboard holds two parts of this: a save does not wait for the way to the sign-in, and a Back that was held back does not load the page again.
 
-A failure scrolls into view by itself, because in a long dialog it may be below the fold. A failed read is not a failed save: give it its own text and a button that tries again, as `FaqHistoryDialog` does.
+A failure scrolls into view by itself, because in a long drawer it may be below the fold. A failed read is not a failed save: give it its own text and a button that tries again, as `FaqHistoryDialog` does.
 
 ### When somebody else saved first
 

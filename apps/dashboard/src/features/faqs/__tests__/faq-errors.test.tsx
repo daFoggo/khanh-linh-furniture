@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vite-plus/test"
 
-import { UnsureContext } from "@/components/work-dialog"
+import { UnsureContext } from "@/components/work-drawer"
 import { m } from "@/paraglide/messages"
 import { FaqError } from "../components/faq-error"
 import {
@@ -24,10 +24,16 @@ vi.mock("@tanstack/react-query", async (load) => ({
   useQuery: () => ({ data: [], isError: false }),
   useSuspenseQuery: () => ({ data: [] }),
 }))
-vi.mock("@/components/work-dialog", async (load) => ({
+vi.mock("@/components/confirm-dialog", () => ({
+  ConfirmDialog: ({ error }: { error: ReactNode }) => <div>{error}</div>,
+}))
+vi.mock("@/components/work-drawer", async (load) => ({
   ...(await load<object>()),
-  WorkDialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  WorkDialogFooter: ({ children }: { children: ReactNode }) => (
+  WorkDrawer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  WorkDrawerBody: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
+  WorkDrawerFooter: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
 }))

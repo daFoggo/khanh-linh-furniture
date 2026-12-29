@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  actions: read # ci-scope reads which commits were green
+  pull-requests: read
 
 concurrency:
   # One group per push to main, so check-sdlc sees every push
@@ -14,42 +16,126 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  scope:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.left.outputs.scope }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # check-sdlc reads the pushed commits
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
       - run: node tooling/check-sdlc.ts range "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: node tooling/ci-scope.ts "$EVENT" "$BASE" # nothing after a merge that was tested, guides, or all
+        id: left
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+
+  checks:
+    needs: scope
+    if: needs.scope.outputs.scope != 'nothing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm audit --prod
       - run: pnpm check
       - run: pnpm knip
-      - run: docker compose up -d --wait # the tests write to a real Postgres
+      - &postgres
+        run: docker compose up -d --wait # the tests write to a real Postgres
       - run: pnpm test
+
+  images:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
       - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
         env: # Vercel forwards /dashboard with its own routes, which no other check sees
           NITRO_PRESET: vercel
           DASHBOARD_ORIGIN: https://dashboard.test
+      - *postgres
       - run: docker build -t web . && bash tooling/check-image.sh web
       - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
       - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
       - run: bash tooling/check-image.sh photos web dashboard ops
-      - run: pnpm --filter web exec playwright install --with-deps chromium webkit # webkit is for the gallery, unsaved.spec.ts and leave-early.spec.ts
-      - run: pnpm test:e2e # builds the apps first
+
+  gallery:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: &playwright
+      image: mcr.microsoft.com/playwright:v1.66.1-noble # the version of @playwright/test
+      options: --user 1001 --init --ipc=host # the user who owns the files of a runner
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm --filter ui test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces
-          path: |
-            apps/web/test-results
-            packages/ui/test-results
+          name: playwright-traces-gallery
+          path: packages/ui/test-results
           retention-days: 7
+
+  browsers:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: *playwright
+    services:
+      postgres: # as in compose.yaml, which a job in a container cannot start
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: development-only
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm --filter './apps/*' test:e2e # builds the apps first
+        env:
+          E2E_DATABASE_HOST: postgres
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces-apps
+          path: apps/web/test-results
+          retention-days: 7
+
+  # Vercel waits for this name before it releases
+  check:
+    needs: [scope, checks, images, gallery, browsers]
+    if: always() # a skipped check would pass for a green one
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: exit 1
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

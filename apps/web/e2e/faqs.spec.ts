@@ -20,12 +20,14 @@ const choose = async (page: Page, question: string, item: string) => {
 
 async function act(page: Page, question: string, item: string) {
   await choose(page, question, item)
-  const dialog = page.getByRole("dialog").filter({ hasText: item })
+  const role = /^(Ẩn|Hiện lại)$/.test(item) ? "alertdialog" : "dialog"
+  const dialog = page.getByRole(role).filter({ hasText: item })
   await expect(dialog).toBeVisible()
   return dialog
 }
 
-const openDialog = (page: Page) => page.locator("[data-slot=dialog-content]")
+const openDialog = (page: Page) =>
+  page.locator("[data-slot=drawer-popup], [data-slot=alert-dialog-content]")
 
 const versions = (page: Page) => openDialog(page).getByRole("listitem")
 

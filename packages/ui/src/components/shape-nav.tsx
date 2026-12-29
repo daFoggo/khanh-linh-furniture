@@ -138,7 +138,7 @@ function ShapeNavLabel({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="shape-nav-label"
       className={cn(
-        "-mx-1 rounded-control px-1 py-1 text-sm leading-snug font-semibold in-chosen:-mx-2 in-chosen:bg-inverse in-chosen:px-2 in-chosen:text-inverse-foreground md:text-base md:in-chosen:-mx-3 md:in-chosen:px-3 forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
+        "-mx-2 rounded-control px-2 py-1 text-sm leading-snug font-semibold in-chosen:bg-inverse in-chosen:text-inverse-foreground md:text-base forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
         className
       )}
       {...props}

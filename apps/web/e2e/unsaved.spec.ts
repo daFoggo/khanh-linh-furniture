@@ -4,7 +4,13 @@ import type { BrowserContext, Page } from "@playwright/test"
 import { newFaq } from "./helpers/faqs"
 import { holdRequests } from "./helpers/hold-requests"
 import { newPerson } from "./helpers/people"
-import { accountMenu, openAs, signIn, signOut } from "./helpers/sign-in"
+import {
+  accountMenu,
+  openAs,
+  signIn,
+  signOut,
+  withMenu,
+} from "./helpers/sign-in"
 
 const path = "/dashboard/faqs"
 
@@ -41,6 +47,11 @@ const goBackAndReturn = (page: Page) =>
         })
         history.back()
       })
+  )
+
+const expectSignedIn = (page: Page, name?: string) =>
+  withMenu(page, () =>
+    expect(accountMenu(page, name ? new RegExp(name) : undefined)).toBeEnabled()
   )
 
 const keepTyping = (page: Page) =>
@@ -114,10 +125,9 @@ test("Back asks after the skip link too, and the address stays", async ({
 test("Forward asks too", async ({ page }) => {
   const question = await newFaq()
   await openAs(page, "lan", path)
-  await page
-    .getByRole("navigation")
-    .getByRole("link", { name: "Mật khẩu" })
-    .click()
+  await withMenu(page, () =>
+    page.getByRole("navigation").getByRole("link", { name: "Mật khẩu" }).click()
+  )
   await expect(page).toHaveURL("/dashboard/password")
   await goBack(page)
   await type(page, question)
@@ -195,7 +205,7 @@ test("typed text outlives an ended session and is saved after the sign-in", asyn
   await ended(page).getByRole("link").click()
   const other = await opened
   await signIn(other, "lan")
-  await expect(accountMenu(other)).toBeVisible()
+  await expectSignedIn(other)
   await save(page).click()
   await expect(edit(page)).toBeHidden()
   await open(page, question, "Sửa")
@@ -260,7 +270,7 @@ test("an ended session leads to the sign-in when nothing was typed", async ({
   await open(page, question, "Ẩn")
   await context.clearCookies()
   await page
-    .getByRole("dialog")
+    .getByRole("alertdialog")
     .getByRole("button", { name: "Ẩn", exact: true })
     .click()
   await expect(page).toHaveURL(/\/login\?/)
@@ -270,12 +280,12 @@ test("an ended session leads to the sign-in when nothing was typed", async ({
 async function replacePerson(context: BrowserContext, name: string) {
   const other = await context.newPage()
   await other.goto("/dashboard/")
-  await signOut(other)
+  await withMenu(other, () => signOut(other))
   await expect(other).toHaveURL("/login")
   await expect(other.getByRole("button", { name: "Đăng nhập" })).toBeEnabled()
   await other.goto("/login?redirect=/dashboard/")
   await signIn(other, name)
-  await expect(accountMenu(other, new RegExp(name))).toBeVisible()
+  await expectSignedIn(other, name)
 }
 
 for (const { name, act } of [
@@ -293,10 +303,9 @@ for (const { name, act } of [
     await type(page, question)
     await replacePerson(context, next)
     await act(page)
-    await expect(accountMenu(page, new RegExp(next))).toBeVisible()
     await expect(edit(page)).toBeHidden()
+    await expectSignedIn(page, next)
     expect(asked).toEqual([])
-    await expect(accountMenu(page)).toBeEnabled()
     await open(page, question, "Lịch sử")
     await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(1)
   })

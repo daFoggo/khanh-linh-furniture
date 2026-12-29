@@ -32,8 +32,8 @@ import {
   SpokenStatus,
   VisuallyHidden,
 } from "@workspace/ui/components/visually-hidden"
-import { useState } from "react"
 
+import { useWork } from "@/components/use-work"
 import { m } from "@/paraglide/messages"
 import { faqsQuery, moveFaqMutation } from "../queries"
 import type { FaqMove, SavedFaq } from "../schemas"
@@ -43,11 +43,13 @@ import { FaqHistoryDialog } from "./faq-history"
 import { FaqStatus } from "./faq-status"
 
 type Action = "edit" | "hide" | "history"
-type Work = "new" | { action: Action; faq: SavedFaq } | null
+type Work = "new" | { action: Action; faq: SavedFaq }
 
 export function FaqsPage() {
   const { data: faqs } = useSuspenseQuery(faqsQuery)
-  const [work, setWork] = useState<Work>(null)
+  const [workWindow, open] = useWork((work: Work, onClose) => (
+    <FaqWork work={work} onClose={onClose} />
+  ))
   const move = useMutation(moveFaqMutation)
   const hydrated = useHydrated()
   const movedTo = faqs.findIndex(({ id }) => id === move.variables?.id)
@@ -59,7 +61,7 @@ export function FaqsPage() {
         <Button
           disabled={!hydrated}
           onClick={() => {
-            setWork("new")
+            open("new")
           }}
         >
           <IconPlus aria-hidden="true" data-icon="inline-start" />
@@ -108,7 +110,7 @@ export function FaqsPage() {
                     isFirst={place === 0}
                     isLast={place === faqs.length - 1}
                     onAction={(action) => {
-                      setWork({ action, faq })
+                      open({ action, faq })
                     }}
                     onMove={(direction) => {
                       move.mutate({ id: faq.id, direction })
@@ -120,12 +122,7 @@ export function FaqsPage() {
           )}
         </CardContent>
       </Card>
-      <FaqWork
-        work={work}
-        onClose={() => {
-          setWork(null)
-        }}
-      />
+      {workWindow}
     </Page>
   )
 }
@@ -226,7 +223,6 @@ function FaqRow({
 }
 
 function FaqWork({ work, onClose }: { work: Work; onClose: () => void }) {
-  if (!work) return null
   if (work === "new") return <NewFaqDialog onClose={onClose} />
   const { action, faq } = work
   if (action === "history") {

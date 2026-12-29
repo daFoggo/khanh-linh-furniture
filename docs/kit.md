@@ -23,14 +23,6 @@ node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI doe
 
 `CLAUDE.md` names `309225e`, but these parts of the commits before it are not here yet, and the command above no longer lists them. They touch `packages/ui`, whose look is our own, so each comes as a change of its own. Read each with `git show <commit> -- <file>`, and remove its line when it is in.
 
-From `8358acb`, forms that create or change something open in a drawer:
-
-- `drawer.tsx` in `packages/ui/src/components`, the forms of the dashboard, and the test `drawer.spec.ts`.
-- The lint rule against `Dialog` and `Sheet` in an app, in `tooling/lint-boundaries.ts`, with its test.
-- `docs/ui.md`: the section "Open something over the page". The skill `ui-flow` links to it in stage 2, "windows".
-- `docs/forms.md`: the drawer in place of the dialog. `docs/product/design-system.md`: the row "Windows".
-- `docs/sdlc/lessons.md`: two lessons, on forms that still opened in a plain dialog and on the ways a phone closes a window.
-
 From `ffa96a2`, the boxes that show only in a state:
 
 - `state-boxes.spec.ts` with its helper and `x-ray.css`, in `apps/web/e2e`.

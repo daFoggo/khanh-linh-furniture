@@ -1755,7 +1755,7 @@
   :is(
     [data-slot="card"],
     [data-slot$="dialog-content"],
-    [data-slot="sheet-content"],
+    [data-slot="drawer-popup"],
     [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],
@@ -1792,7 +1792,7 @@
   :is(
     [data-slot="card"],
     [data-slot$="dialog-content"],
-    [data-slot="sheet-content"],
+    [data-slot="drawer-popup"],
     [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],

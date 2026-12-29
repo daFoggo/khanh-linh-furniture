@@ -51,7 +51,7 @@ A session ends 7 days after the sign-in, at the sign-out, when the account is lo
 
 Sign-in and sign-out load a new page instead of navigating in the browser. That drops everything cached for the previous user. The dashboard also reads the user again each time its tab gets the focus. When a session ended by itself, `signInAgain` adds `error=ended` to the address of the sign-in, which then says so. When it ends during a call from the browser, sign-in returns to the page in the address bar: `packages/core/src/request/server-fn-fetch.ts` sends its address in the header `X-Return-To`, and `safeReturnTo` checks it.
 
-A dialog of the dashboard that holds typed text stays when the session ends, after a save or after a read in the background. It asks the person to sign in in a new window and then to save again: [typed text](forms.md#what-keeps-typed-text).
+A drawer of the dashboard that holds typed text stays when the session ends, after a save or after a read in the background. It asks the person to sign in in a new window and then to save again: [typed text](forms.md#what-keeps-typed-text).
 
 While the database is down, pages that do not read it still open, pages that read it and the dashboard answer 503, and nobody loses the session. Sign-out shows an error then, because the session would live on.
 

@@ -83,8 +83,16 @@ export default defineConfig({
       },
     },
     {
+      name: "phone",
+      testMatch: "unsaved.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 390, height: 844 },
+      },
+    },
+    {
       name: "webkit",
-      testMatch: ["unsaved.spec.ts", "leave-early.spec.ts"],
+      testMatch: ["unsaved.spec.ts", "leave-early.spec.ts", "drawer.spec.ts"],
       timeout: 60_000,
       expect: { timeout: 15_000 },
       use: { ...devices["Desktop Safari"] },

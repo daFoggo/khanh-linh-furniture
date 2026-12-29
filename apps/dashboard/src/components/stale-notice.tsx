@@ -10,7 +10,7 @@ import { Button } from "@workspace/ui/components/button"
 import { use } from "react"
 import type { ReactNode } from "react"
 
-import { UnsureContext } from "@/components/work-dialog"
+import { UnsureContext } from "@/components/work-drawer"
 import { m } from "@/paraglide/messages"
 
 export const isStale = (error: unknown) =>

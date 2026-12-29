@@ -10,7 +10,8 @@ const row = (page: Page, name: string) =>
 async function act(page: Page, name: string, item: string) {
   await page.getByRole("button", { name: `Việc với ${name}` }).click()
   await page.getByRole("menuitem", { name: item, exact: true }).click()
-  return page.getByRole("dialog", { name })
+  const role = /^(Khóa|Mở khóa)$/.test(item) ? "alertdialog" : "dialog"
+  return page.getByRole(role, { name })
 }
 
 async function openOwner(browser: Browser, name = "chu") {
@@ -239,4 +240,58 @@ test("the functions of the page answer owners only", async ({
   expect(await allowed.text()).not.toContain("error")
   await page.context().clearCookies()
   expect(await (await send(page)).text()).toContain("/login")
+})
+
+test("the email of a person can be selected with the mouse, and the rest of the row opens them", async ({
+  page,
+}) => {
+  const name = await newPerson("staff", "00")
+  const email = `${name}@example.test`
+  await openAs(page, "chu", "/dashboard/accounts")
+  await expect(
+    row(page, name).getByRole("button", { name, exact: true })
+  ).toBeEnabled()
+  await page.evaluate(() => document.fonts.ready)
+  const text = row(page, name)
+    .locator("[data-slot=table-note]")
+    .filter({ hasText: email })
+  await text.scrollIntoViewIfNeeded()
+  const box = await text.boundingBox()
+  if (!box) throw new Error("No email")
+  await page.mouse.move(box.x + 1, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, {
+    steps: 8,
+  })
+  await page.mouse.up()
+  expect(await page.evaluate(() => String(getSelection()))).toBe(email)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+
+  await page.mouse.click(box.x + box.width + 40, box.y + box.height / 2)
+  await expect(page.getByRole("dialog", { name })).toBeVisible()
+})
+
+test.describe("on a phone", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  })
+
+  test("a tap on the email opens the person, as on the rest of the row", async ({
+    page,
+  }) => {
+    const name = await newPerson("staff", "00")
+    await openAs(page, "chu", "/dashboard/accounts")
+    await expect(
+      row(page, name).getByRole("button", { name, exact: true })
+    ).toBeEnabled()
+    await page.evaluate(() => document.fonts.ready)
+    const text = row(page, name).locator("[data-slot=table-note]").first()
+    await text.scrollIntoViewIfNeeded()
+    const box = await text.boundingBox()
+    if (!box) throw new Error("No email")
+    await page.touchscreen.tap(box.x + 20, box.y + box.height / 2)
+    await expect(page.getByRole("dialog", { name })).toBeVisible()
+  })
 })

@@ -106,7 +106,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 basis-48 flex-col gap-1 wrap-anywhere [&+[data-slot=item-content]]:flex-none",
+        "flex flex-1 basis-40 flex-col gap-1 wrap-anywhere [&+[data-slot=item-content]]:flex-none",
         className
       )}
       {...props}

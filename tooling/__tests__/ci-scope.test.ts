@@ -1,0 +1,177 @@
+import { readFileSync } from "node:fs"
+
+import { expect, test } from "vite-plus/test"
+
+import { scopeOf } from "../ci-scope"
+
+const code = ["docs/ui.md", "apps/web/src/router.tsx"]
+const guides = ["docs/ui.md", "CLAUDE.md"]
+
+function scope({
+  event = "push",
+  changed = code,
+  pullRequest = "",
+  headTree = "tree",
+  green = [],
+  lastGreen = "",
+  since = [],
+}: {
+  event?: string
+  changed?: string[]
+  pullRequest?: string
+  headTree?: string
+  green?: string[]
+  lastGreen?: string
+  since?: string[]
+}) {
+  const answers: Record<string, string> = {
+    "commits/new/pulls": pullRequest,
+    "git/commits/head": headTree,
+    "actions/workflows/ci.yml/runs?branch=a%2Fb&event=pull_request&status=success&per_page=1":
+      lastGreen,
+  }
+  return scopeOf(
+    (path) => {
+      const [, commit = "", kind = ""] =
+        /head_sha=(\w+)&status=success(?:&event=(\w+))?$/.exec(path) ?? []
+      return commit
+        ? String(
+            green.filter((run) => `${run} `.startsWith(`${commit} ${kind}`))
+              .length
+          )
+        : (answers[path] ?? "unknown path")
+    },
+    {
+      event,
+      base: "base",
+      commit: "new",
+      tree: "tree",
+      branch: "a/b",
+      changed,
+      changedSince: (commit) => (commit === lastGreen ? since : code),
+    }
+  )
+}
+
+test.each([
+  [
+    "a green pull request had the same files",
+    { green: ["head pull_request"], pullRequest: "head" },
+    "nothing",
+  ],
+  [
+    "a green pull request had other files",
+    { green: ["head pull_request"], pullRequest: "head", headTree: "other" },
+    "all",
+  ],
+  ["the pull request was not green", { pullRequest: "head" }, "all"],
+  [
+    "only another run of its commit was green",
+    { green: ["head push"], pullRequest: "head" },
+    "all",
+  ],
+  ["a push without a pull request", { green: ["base push"] }, "all"],
+  [
+    "a pull request is never a merge",
+    {
+      event: "pull_request",
+      green: ["head pull_request"],
+      pullRequest: "head",
+    },
+    "all",
+  ],
+  [
+    "guides on a green commit",
+    { changed: guides, green: ["base push"] },
+    "guides",
+  ],
+  ["guides on a commit that is red or still runs", { changed: guides }, "all"],
+  [
+    "a file that only looks like a guide",
+    { changed: ["docs/ui.mdx"], green: ["base push"] },
+    "all",
+  ],
+  ["no change that git can name", { changed: [], green: ["base push"] }, "all"],
+  [
+    "guides and records on top of code that was green in the pull request",
+    {
+      event: "pull_request",
+      lastGreen: "green",
+      since: [...guides, "docs/sdlc/process.svg"],
+    },
+    "guides",
+  ],
+  [
+    "code since the pull request was last green",
+    { event: "pull_request", lastGreen: "green", since: code },
+    "all",
+  ],
+  [
+    "nothing new since the pull request was last green, so somebody asked again",
+    { event: "pull_request", lastGreen: "green" },
+    "all",
+  ],
+  [
+    "guides in a pull request that never was green",
+    { event: "pull_request", since: guides },
+    "all",
+  ],
+  [
+    "a push to main never looks at a branch",
+    { lastGreen: "green", since: guides },
+    "all",
+  ],
+])("CI tests what is left: %s", (_, push, left) => {
+  expect(scope(push)).toBe(left)
+})
+
+const read = (path: string) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
+const workflow = read(".github/workflows/ci.yml")
+const jobs = new Map(
+  workflow
+    .slice(workflow.indexOf("\njobs:\n"))
+    .split(/\n {2}(?=[\w-]+:\n)/)
+    .slice(1)
+    .map((job) => [job.slice(0, job.indexOf(":")), job])
+)
+const job = (name: string) => jobs.get(name) ?? ""
+const imagesOf = (text: string) =>
+  [...text.matchAll(/^\s+image: (\S+)/gm)].map(([, image]) => image)
+
+test("the slow jobs of CI ask for the scope, and the records are always read", () => {
+  const slow = [...jobs].filter(([, text]) =>
+    /docker build|playwright|test:e2e|web build/.test(text)
+  )
+  expect(slow.map(([name]) => name)).toEqual(["images", "gallery", "browsers"])
+  for (const [, text] of slow)
+    expect(text).toMatch(/^ {4}if: needs\.scope\.outputs\.scope == 'all'$/m)
+  expect(job("checks")).toMatch(
+    /^ {4}if: needs\.scope\.outputs\.scope != 'nothing'$/m
+  )
+  expect(job("scope")).toContain("check-sdlc.ts range")
+  expect(job("scope")).not.toContain("if:")
+})
+
+test("the job check waits for every other job, and is red when one failed or was cancelled", () => {
+  const others = [...jobs.keys()].filter((name) => name !== "check")
+  expect(job("check")).toContain(`needs: [${others.join(", ")}]\n`)
+  expect(job("check")).toMatch(/^ {4}if: always\(\)/m)
+  expect(job("check")).toContain(
+    "- run: exit 1\n        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')\n"
+  )
+})
+
+test("CI uses the browsers of the installed Playwright and the Postgres of compose.yaml", () => {
+  const [, version] =
+    /"version": "(.+)"/.exec(
+      read("node_modules/@playwright/test/package.json")
+    ) ?? []
+  const postgres = imagesOf(read("compose.yaml"))
+  expect(postgres).toHaveLength(1)
+  expect(imagesOf(job("gallery"))).toEqual([
+    `mcr.microsoft.com/playwright:v${version}-noble`,
+  ])
+  expect(imagesOf(job("browsers"))).toEqual(postgres)
+  expect(job("browsers")).toContain("container: *playwright\n")
+})

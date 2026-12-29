@@ -3,10 +3,12 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { count, eq } from "drizzle-orm"
-import { afterAll, beforeAll, expect, test } from "vite-plus/test"
+import { afterAll, beforeAll, expect, test, vi } from "vite-plus/test"
 
 import { createTestDb } from "../../src/__tests__/test-db.ts"
 import type { Db } from "../../src/client.server.ts"
+import type * as PhotoSizes from "../../src/photo-sizes.ts"
+import { photoFile } from "../../src/photo-sizes.ts"
 import { readProduct } from "../../src/products.server.ts"
 import { discounts, salePrice } from "../../src/sale-price.server.ts"
 import * as tables from "../../src/schema.server.ts"
@@ -14,6 +16,21 @@ import { readSettings } from "../../src/settings.server.ts"
 import { settingSchemas } from "../../src/settings.ts"
 import { importSample } from "../import-sample.ts"
 import { readPrototype } from "../prototype.ts"
+
+const resized = vi.hoisted<{ width: number; widths: number[] }[]>(() => [])
+
+vi.mock("../../src/photo-sizes.ts", async (importOriginal) => {
+  const sizes = await importOriginal<typeof PhotoSizes>()
+  return {
+    ...sizes,
+    photoWidths: (width: number) => {
+      if (resized.length > 0) return []
+      const widths = sizes.photoWidths(width)
+      resized.push({ width, widths })
+      return widths
+    },
+  }
+})
 
 let db: Db
 let dataDir: string
@@ -159,6 +176,22 @@ test("an extra photo on a clear ground is drawn as a cut-out, whole", async () =
   expect(
     extras.filter(({ transparent, box }) => !transparent && box !== null)
   ).toEqual([])
+})
+
+test("every photo keeps its original, and is served in the sizes it was given", async () => {
+  const photos = await db.select().from(tables.photo)
+  const originals = await readdir(join(dataDir, "originals"))
+  expect(photos.length).toBeGreaterThan(190)
+  expect(originals.toSorted()).toEqual(photos.map(({ id }) => id).toSorted())
+
+  const served = await readdir(join(dataDir, "photos"))
+  const id = served[0]?.split("-")[0] ?? ""
+  const [first] = resized
+  expect(first?.widths.length).toBeGreaterThan(0)
+  expect(photos.find((photo) => photo.id === id)?.width).toBe(first?.width)
+  expect(served.toSorted()).toEqual(
+    first?.widths.map((width) => photoFile(id, width)).toSorted()
+  )
 })
 
 test("a room lists what is in its photo first", async () => {

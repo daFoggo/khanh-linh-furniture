@@ -2,7 +2,7 @@ import { ApiError } from "@workspace/core/errors/api-error"
 import { use } from "react"
 
 import { FormError } from "@/components/form-error"
-import { UnsureContext } from "@/components/work-dialog"
+import { UnsureContext } from "@/components/work-drawer"
 import { m } from "@/paraglide/messages"
 
 function fallback(error: unknown, isUnsure: boolean) {

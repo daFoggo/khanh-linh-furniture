@@ -16,7 +16,9 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 | Tokens and shared components, on their own   | `packages/ui/gallery/`               | `pnpm test:e2e` |
 | Lint rules, links in these guides            | `tooling/__tests__/`                 | `pnpm test`     |
 
-E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`. The gallery uses 5650, or 90 above `E2E_PORT`. It also runs in WebKit: `pnpm --filter ui exec playwright install chromium webkit` once. So does `apps/web/e2e/unsaved.spec.ts`. `leave-early.spec.ts` runs in WebKit only, for a [fault that only WebKit has](operations.md#router-patch); every other file there runs in Chromium only.
+E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`. The gallery uses 5650, or 90 above `E2E_PORT`. It also runs in WebKit: `pnpm --filter ui exec playwright install chromium webkit` once. So do `unsaved.spec.ts` and `drawer.spec.ts` of `apps/web/e2e`. `leave-early.spec.ts` runs in WebKit only, for a [fault that only WebKit has](operations.md#router-patch); every other file there runs in Chromium only. `unsaved.spec.ts` runs a third time at 390 px, in the project `phone`: wrap what needs the side menu in `withMenu` from `e2e/helpers/sign-in.ts`, which opens the menu on a phone.
+
+Playwright can tap but not swipe. `tooling/swipe.ts` moves a finger, in Chromium only, and `edges` there measures a box once nothing moves any more.
 
 Each run makes the database `e2e_<port>` again, with three people and a small shop from `e2e/helpers/shop.ts`: `chu` is an owner, `lan` and `minh` are staff, all with the password `password` and an address at `example.test`. A test that changes an account makes its own person with `newPerson()` from `e2e/helpers/people.ts`, because all tests run at once on one database.
 
@@ -33,6 +35,22 @@ Wait for something visible, never for a fixed time. A page is ready for input wh
 More servers only fail. Ports 4174 and 4184 run a second build of each app, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Their logs are `.output/broken/error.log` in each app. The apps themselves have no such switch. Port 4175 runs web without `DATABASE_URL`, and 4176 and 4186 run both apps with a database that does not answer. Ports 4177 and 4187 run them on `e2e_<port>_empty`, which has the people but no settings. Port 4178 runs web on a database behind port 4179, where `down.spec.ts` lays a line and cuts it.
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
+
+## Before you push
+
+CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`. The job `check` is red when one of them failed or was cancelled. It still comes last, because each push takes minutes.
+
+`tooling/ci-scope.ts` decides once for all of them what they need not test:
+
+- Nothing runs again after a merge whose files a green pull request already had.
+- Only `checks` runs when Markdown files and records in `docs/sdlc/` are all that changed on top of a green commit: the one below the change, or the last green one of the same pull request.
+
+Before each push:
+
+- Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
+- After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
+- Several branches that belong together: join them here, run their tests, then open one pull request.
+- An agent that builds one part of a change runs the tests of that part and does not push.
 
 ## The weight of a page
 

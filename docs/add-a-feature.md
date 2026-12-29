@@ -1,6 +1,6 @@
 # Add a feature
 
-Pages for signed-in people live in `apps/dashboard`, public ones in `apps/web`. In the dashboard, `features/password` is the smallest complete example, and `features/accounts` shows a list, dialogs and a form whose [fields the server can reject](forms.md#show-what-the-server-rejects). `features/faqs` is the one to copy for content that keeps a history: it saves by version, says when [somebody else saved first](forms.md#when-somebody-else-saved-first), and restores through `HistoryDialog`. Create only the files you need, in this order.
+Pages for signed-in people live in `apps/dashboard`, public ones in `apps/web`. In the dashboard, `features/password` is the smallest complete example, and `features/accounts` shows a list, drawers and a form whose [fields the server can reject](forms.md#show-what-the-server-rejects). `features/faqs` is the one to copy for content that keeps a history: it saves by version, says when [somebody else saved first](forms.md#when-somebody-else-saved-first), and restores through `HistoryDialog`. Create only the files you need, in this order.
 
 1. **`schemas.ts`**: a `zod/mini` schema for every input, or the one of `packages/db` when it has it.
 2. **`server.ts`**: read and write the data, through `db` from `@workspace/db/instance`. Wrap each call in `orUnavailable` from `@workspace/auth/unavailable`: a database that does not answer then gives 503 and not a fault of ours.
@@ -44,5 +44,5 @@ export const getTask = createServerFn({ method: "GET" })
 ## Check it
 
 1. `pnpm check && pnpm knip && pnpm test`
-2. `pnpm test:e2e`, because a route or a server function changed.
+2. The e2e files that open the new page or call the new function: `pnpm --filter web exec playwright test <file>`.
 3. Open the page by its URL and by a link, then try one wrong input. The `verify-web` skill has the steps.
