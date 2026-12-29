@@ -24,7 +24,6 @@ import {
 } from "@workspace/ui/components/sidebar"
 import type { ReactElement, ReactNode } from "react"
 
-import { LanguageSwitch } from "@/components/language-switch"
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
 
@@ -107,12 +106,7 @@ export function AppSidebar({
           </SidebarGroup>
         </SidebarNav>
       </SidebarContent>
-      <SidebarFooter>
-        <div className="flex flex-wrap-reverse justify-between gap-2 px-2 group-data-[collapsible=icon]:hidden">
-          <LanguageSwitch />
-        </div>
-        {children}
-      </SidebarFooter>
+      <SidebarFooter>{children}</SidebarFooter>
     </Sidebar>
   )
 }

@@ -33,7 +33,7 @@ const head = async (page: Page) => ({
   og: await pairs(page, 'meta[property^="og:"]', "property", "content"),
 })
 
-for (const path of ["/login", "/vi/login", "/missing"]) {
+for (const path of ["/login", "/missing"]) {
   test(`${path} is not indexed`, async ({ page }) => {
     await page.goto(path)
     expect(await head(page)).toMatchObject({
@@ -44,35 +44,26 @@ for (const path of ["/login", "/vi/login", "/missing"]) {
   })
 }
 
-const languages = {
-  en: `${site}/`,
-  vi: `${site}/vi/`,
-  "x-default": `${site}/`,
-}
+const home = `${site}/`
 
-for (const [path, locale, title] of [
-  ["/?utm_source=x", "en", "Khánh Linh"],
-  ["/vi/?utm_source=x", "vi", "Khánh Linh"],
-] as const) {
-  test(`${path} describes itself in both languages`, async ({ page }) => {
-    await page.goto(path, { waitUntil: "networkidle" })
-    const found = await head(page)
-    expect(found).toMatchObject({
-      title,
-      robots: ["index, follow"],
-      canonical: [languages[locale]],
-      languages,
-      og: {
-        "og:title": title,
-        "og:description": found.description[0],
-        "og:url": languages[locale],
-        "og:locale": locale,
-        "og:type": "website",
-      },
-    })
-    expect(found.description).toHaveLength(1)
+test("the home page describes itself, without its query", async ({ page }) => {
+  await page.goto("/?utm_source=x", { waitUntil: "networkidle" })
+  const found = await head(page)
+  expect(found).toMatchObject({
+    title: "Khánh Linh",
+    robots: ["index, follow"],
+    canonical: [home],
+    languages: {},
+    og: {
+      "og:title": "Khánh Linh",
+      "og:description": found.description[0],
+      "og:url": home,
+      "og:locale": "vi_VN",
+      "og:type": "website",
+    },
   })
-}
+  expect(found.description).toHaveLength(1)
+})
 
 for (const path of ["/", "/sitemap.xml", "/robots.txt"]) {
   test(`a forged host changes no address in ${path}`, async ({ request }) => {
@@ -93,17 +84,15 @@ test("robots.txt leads to the sitemap", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.headers()["content-type"]).toContain("application/xml")
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
-  expect(urls.map(([, url]) => url)).toEqual([languages.en, languages.vi])
+  expect(urls.map(([, url]) => url)).toEqual([home])
 })
 
-for (const url of [languages.en, languages.vi]) {
-  test(`${url} from the sitemap can be indexed`, async ({ page }) => {
-    const response = await page.goto(url)
-    expect(response?.status()).toBe(200)
-    expect(response?.request().redirectedFrom()).toBeNull()
-    expect(await head(page)).toMatchObject({
-      robots: ["index, follow"],
-      canonical: [url],
-    })
+test("the address in the sitemap can be indexed", async ({ page }) => {
+  const response = await page.goto(home)
+  expect(response?.status()).toBe(200)
+  expect(response?.request().redirectedFrom()).toBeNull()
+  expect(await head(page)).toMatchObject({
+    robots: ["index, follow"],
+    canonical: [home],
   })
-}
+})

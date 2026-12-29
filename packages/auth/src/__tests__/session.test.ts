@@ -49,7 +49,7 @@ test("answers 503, not a sign-in, while sessions cannot be read", async () => {
 })
 
 test.each([
-  [{ "X-Return-To": "/vi/projects?page=2" }, "/vi/projects?page=2"],
+  [{ "X-Return-To": "/faqs?page=2" }, "/faqs?page=2"],
   [{ "X-Return-To": "//evil.test" }, "/"],
   [{ "X-Return-To": "https://evil.test" }, "/"],
   [{ Accept: "text/html" }, "/projects?page=2"],

@@ -8,7 +8,7 @@ const row = (page: Page, name: string) =>
   page.getByRole("row", { name: new RegExp(`^${name} `) })
 
 async function act(page: Page, name: string, item: string) {
-  await page.getByRole("button", { name: `Actions for ${name}` }).click()
+  await page.getByRole("button", { name: `Việc với ${name}` }).click()
   await page.getByRole("menuitem", { name: item, exact: true }).click()
   return page.getByRole("dialog", { name })
 }
@@ -26,29 +26,29 @@ test("an owner adds a person, who signs in", async ({ page, browser }) => {
   const owner = await openOwner(browser)
   const taken = await newPerson()
   const name = `bay-${taken}`
-  await owner.getByRole("button", { name: "Add account" }).click()
-  const dialog = owner.getByRole("dialog", { name: "Add account" })
-  await dialog.getByLabel("Name").fill(name)
+  await owner.getByRole("button", { name: "Thêm người" }).click()
+  const dialog = owner.getByRole("dialog", { name: "Thêm người", exact: true })
+  await dialog.getByLabel("Tên").fill(name)
   await dialog.getByLabel("Email").fill(` ${taken.toUpperCase()}@Example.test `)
   await dialog
-    .getByLabel("Password", { exact: true })
+    .getByLabel("Mật khẩu", { exact: true })
     .fill("long enough for it")
-  const add = dialog.getByRole("button", { name: "Add account" })
+  const add = dialog.getByRole("button", { name: "Thêm người" })
   await add.click()
   await expect(dialog.getByRole("alert")).toHaveText(
-    "Another account uses this email."
+    "Email này đã có tài khoản."
   )
   await expect(dialog.getByLabel("Email")).toBeFocused()
   await dialog.getByLabel("Email").fill(`${name}@example.test`)
   await add.click()
   await expect(dialog).toBeHidden()
-  await expect(row(owner, name)).toContainText("Staff")
-  await expect(owner.getByRole("button", { name: "Add account" })).toBeFocused()
+  await expect(row(owner, name)).toContainText("Nhân viên")
+  await expect(owner.getByRole("button", { name: "Thêm người" })).toBeFocused()
 
   await page.goto("/login")
   await signIn(page, name, "long enough for it")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    `Hello, ${name}`
+    `Chào ${name}`
   )
 })
 
@@ -59,11 +59,11 @@ test("on a phone the role and the lock stand under the name", async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await openAs(page, "chu", "/dashboard/accounts")
   const head = page.getByRole("rowheader").filter({ hasText: name })
-  await expect(head.getByText("Staff")).toBeVisible()
-  await expect(head.getByText("Active", { exact: true })).toBeVisible()
-  const lock = await act(page, name, "Lock")
-  await lock.getByRole("button", { name: "Lock" }).click()
-  await expect(head.getByText("Locked", { exact: true })).toBeVisible()
+  await expect(head.getByText("Nhân viên")).toBeVisible()
+  await expect(head.getByText("Đang dùng", { exact: true })).toBeVisible()
+  const lock = await act(page, name, "Khóa")
+  await lock.getByRole("button", { name: "Khóa" }).click()
+  await expect(head.getByText("Đã khóa", { exact: true })).toBeVisible()
 })
 
 test("a locked person leaves at once, and comes back after the unlock", async ({
@@ -73,22 +73,22 @@ test("a locked person leaves at once, and comes back after the unlock", async ({
   const name = await newPerson()
   await openAs(page, name, "/dashboard/password")
   const owner = await openOwner(browser)
-  const lock = await act(owner, name, "Lock")
-  await lock.getByRole("button", { name: "Lock" }).click()
-  await expect(row(owner, name)).toContainText("Locked")
+  const lock = await act(owner, name, "Khóa")
+  await lock.getByRole("button", { name: "Khóa" }).click()
+  await expect(row(owner, name)).toContainText("Đã khóa")
 
   await page.reload()
   await expect(page).toHaveURL(ended)
-  await expect(page.getByText("Your session has ended")).toBeVisible()
+  await expect(page.getByText("Phiên đã kết thúc")).toBeVisible()
   await signIn(page, name)
   await expect(page.getByRole("alert")).toHaveText(
-    "The email or password is wrong."
+    "Email hoặc mật khẩu không đúng."
   )
 
-  const unlock = await act(owner, name, "Unlock")
-  await unlock.getByRole("button", { name: "Unlock" }).click()
-  await expect(row(owner, name)).toContainText("Active")
-  await page.getByRole("button", { name: "Sign in" }).click()
+  const unlock = await act(owner, name, "Mở khóa")
+  await unlock.getByRole("button", { name: "Mở khóa" }).click()
+  await expect(row(owner, name)).toContainText("Đang dùng")
+  await page.getByRole("button", { name: "Đăng nhập" }).click()
   await expect(page).toHaveURL("/dashboard/password")
 })
 
@@ -99,14 +99,14 @@ test("a reset ends the open pages and the old password", async ({
   const name = await newPerson()
   await openAs(page, name, "/dashboard/password")
   const owner = await openOwner(browser)
-  const dialog = await act(owner, name, "Reset password")
-  await dialog.getByLabel("New password").fill("a brand new one")
-  await dialog.getByRole("button", { name: "Reset password" }).click()
-  await expect(owner.getByText("Password reset")).toBeVisible()
+  const dialog = await act(owner, name, "Đặt lại mật khẩu")
+  await dialog.getByLabel("Mật khẩu mới").fill("a brand new one")
+  await dialog.getByRole("button", { name: "Đặt lại mật khẩu" }).click()
+  await expect(owner.getByText("Đã đặt lại mật khẩu")).toBeVisible()
 
-  await page.getByLabel("Current password").fill("password")
-  await page.getByLabel("New password").fill("long enough for it")
-  await page.getByRole("button", { name: "Change password" }).click()
+  await page.getByLabel("Mật khẩu hiện tại").fill("password")
+  await page.getByLabel("Mật khẩu mới").fill("long enough for it")
+  await page.getByRole("button", { name: "Đổi mật khẩu" }).click()
   await expect(page).toHaveURL(ended)
   await signIn(page, name)
   await expect(page.getByRole("alert")).toBeVisible()
@@ -121,50 +121,50 @@ test("a person who is no longer an owner loses the page and the menu", async ({
   const name = await newPerson("owner")
   await openAs(page, name, "/dashboard/accounts")
   const owner = await openOwner(browser)
-  const dialog = await act(owner, name, "Edit")
-  await dialog.getByLabel("Role").selectOption("Staff")
-  await dialog.getByRole("button", { name: "Save" }).click()
-  await expect(row(owner, name)).toContainText("Staff")
+  const dialog = await act(owner, name, "Sửa")
+  await dialog.getByLabel("Vai trò").selectOption("Nhân viên")
+  await dialog.getByRole("button", { name: "Lưu" }).click()
+  await expect(row(owner, name)).toContainText("Nhân viên")
 
   const response = await page.reload()
   expect(response?.status()).toBe(403)
   await expect(accountMenu(page)).toBeVisible()
   await expect(
-    page.getByRole("navigation").getByRole("link", { name: "Accounts" })
+    page.getByRole("navigation").getByRole("link", { name: "Tài khoản" })
   ).toHaveCount(0)
 })
 
 test("on your own row only the name can change", async ({ page }) => {
   const name = await newPerson("owner")
   await openAs(page, name, "/dashboard/accounts")
-  await expect(row(page, name)).toContainText("You")
-  await page.getByRole("button", { name: `Actions for ${name}` }).click()
-  await expect(page.getByRole("menuitem")).toHaveText(["Edit"])
-  await page.getByRole("menuitem", { name: "Edit" }).click()
+  await expect(row(page, name)).toContainText("Bạn")
+  await page.getByRole("button", { name: `Việc với ${name}` }).click()
+  await expect(page.getByRole("menuitem")).toHaveText(["Sửa"])
+  await page.getByRole("menuitem", { name: "Sửa" }).click()
   const dialog = page.getByRole("dialog", { name })
-  await expect(dialog.getByLabel("Role")).toHaveCount(0)
-  await dialog.getByLabel("Name").fill(`${name}-new`)
-  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(dialog.getByLabel("Vai trò")).toHaveCount(0)
+  await dialog.getByLabel("Tên").fill(`${name}-new`)
+  await dialog.getByRole("button", { name: "Lưu" }).click()
   await expect(
-    accountMenu(page, new RegExp(`^Account menu of ${name}-new$`))
+    accountMenu(page, new RegExp(`^Menu tài khoản của ${name}-new$`))
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { name: `Actions for ${name}-new` })
+    page.getByRole("button", { name: `Việc với ${name}-new` })
   ).toBeFocused()
 })
 
 test("a dialog that is closed keeps nothing", async ({ page }) => {
   await openAs(page, "chu", "/dashboard/accounts")
-  const add = page.getByRole("button", { name: "Add account" })
+  const add = page.getByRole("button", { name: "Thêm người" })
   await add.click()
-  const dialog = page.getByRole("dialog", { name: "Add account" })
-  await dialog.getByLabel("Name").fill("Draft")
+  const dialog = page.getByRole("dialog", { name: "Thêm người", exact: true })
+  await dialog.getByLabel("Tên").fill("Draft")
   await page.keyboard.press("Escape")
-  await page.getByRole("button", { name: "Discard" }).click()
+  await page.getByRole("button", { name: "Bỏ" }).click()
   await expect(dialog).toBeHidden()
   await expect(add).toBeFocused()
   await add.click()
-  await expect(dialog.getByLabel("Name")).toHaveValue("")
+  await expect(dialog.getByLabel("Tên")).toHaveValue("")
 })
 
 test("the functions of the page answer owners only", async ({
@@ -176,11 +176,11 @@ test("the functions of the page answer owners only", async ({
   const name = await newPerson()
   await owner.reload()
   await expect(accountMenu(owner)).toBeEnabled()
-  const dialog = await act(owner, name, "Lock")
-  await dialog.getByRole("button", { name: "Lock" }).click()
+  const dialog = await act(owner, name, "Khóa")
+  await dialog.getByRole("button", { name: "Khóa" }).click()
   const original = await asked
   expect(new URL(original.url()).pathname).toMatch(/^\/dashboard\/_serverFn\//)
-  await expect(row(owner, name)).toContainText("Locked")
+  await expect(row(owner, name)).toContainText("Đã khóa")
 
   const send = async (from: Page) => {
     const {

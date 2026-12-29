@@ -6,5 +6,5 @@ test("the sign-in says that it needs JavaScript", async ({ page }) => {
   await page.goto("/login")
   const note = page.locator("noscript").getByRole("note")
   await expect(note).toBeVisible()
-  await expect(note).toContainText("Signing in needs JavaScript.")
+  await expect(note).toContainText("Đăng nhập cần JavaScript.")
 })

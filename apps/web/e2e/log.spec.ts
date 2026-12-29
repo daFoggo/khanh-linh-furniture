@@ -46,9 +46,9 @@ test("reports an error that the error page caught, not one of the backend", asyn
   await signIn(page, "chu")
   await expect(accountMenu(page)).toBeEnabled()
   await failAt(page, "function")
-  const accounts = page.getByRole("link", { name: "Accounts" })
+  const accounts = page.getByRole("link", { name: "Tài khoản" })
   await accounts.click()
-  const again = page.getByRole("button", { name: "Try again" })
+  const again = page.getByRole("button", { name: "Thử lại" })
   await expect(again).toBeEnabled()
   expect(reports).toEqual([])
 
@@ -68,7 +68,7 @@ test("reports an error that a reload in the background causes", async ({
   await page.goto("/login?redirect=/dashboard/accounts")
   await signIn(page, "chu")
   await expect(accountMenu(page)).toBeEnabled()
-  await page.getByRole("link", { name: "Password" }).click()
+  await page.getByRole("link", { name: "Mật khẩu" }).click()
   await expect(page).toHaveURL("/dashboard/password")
 
   await page.clock.setFixedTime(Date.now() + 60_000)

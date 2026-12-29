@@ -3,8 +3,6 @@ import { getSignedInUser, signOut } from "@workspace/auth/functions"
 import { loadForOther } from "@workspace/core/request/load-for-other"
 import type { User } from "@workspace/db/user"
 
-import { localizeHref } from "@/paraglide/runtime"
-
 export const currentUserQuery = queryOptions({
   queryKey: ["auth", "user"],
   queryFn: async ({ client, queryKey }) => {
@@ -22,6 +20,6 @@ export const currentUserQuery = queryOptions({
 export const signOutMutation = mutationOptions({
   mutationFn: () => signOut(),
   onSuccess: () => {
-    window.location.assign(localizeHref("/login"))
+    window.location.assign("/login")
   },
 })

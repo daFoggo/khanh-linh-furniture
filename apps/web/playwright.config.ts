@@ -65,7 +65,7 @@ export default defineConfig({
   failOnFlakyTests: isCI,
   retries: isCI ? 2 : 0,
   reporter: "list",
-  use: { baseURL, trace: "on-first-retry" },
+  use: { baseURL, locale: "vi-VN", trace: "on-first-retry" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     {

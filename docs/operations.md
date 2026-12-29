@@ -49,7 +49,7 @@ The server gives each request an id and ignores one that the visitor sends. The 
 
 A `browser` line has the id of the request that delivered it, not of the page. Match it by `path` and `time`.
 
-A page that says "Something went wrong" shows this id as its reference when a line of the log has it: ask the visitor for it. A crash in the browser and a failure that only Nitro sees have none.
+A page that says "Đã có lỗi xảy ra" shows this id as its reference when a line of the log has it: ask the visitor for it. A crash in the browser and a failure that only Nitro sees have none.
 
 ### Errors in the browser
 
@@ -59,7 +59,7 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 ## The static error page
 
-`src/lib/error-page.ts` writes a page without scripts for failures that the router cannot show. It takes the language from the URL. Two places use it, because each sees failures that the other does not. Both are small files over `@workspace/core/request/server-entry` and `@workspace/core/request/error-handler`:
+`src/lib/error-page.ts` writes a page without scripts for failures that the router cannot show. Two places use it, because each sees failures that the other does not. Both are small files over `@workspace/core/request/server-entry` and `@workspace/core/request/error-handler`:
 
 | Place                  | Catches                                                               | Reference |
 | ---------------------- | --------------------------------------------------------------------- | --------- |

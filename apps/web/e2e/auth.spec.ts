@@ -8,7 +8,7 @@ import { endSessionToken, newPerson } from "./helpers/people"
 import { accountMenu, signIn, signOut } from "./helpers/sign-in"
 
 const menuOf = (page: Page, name: string) =>
-  accountMenu(page, new RegExp(`^Account menu of ${name}$`))
+  accountMenu(page, new RegExp(`^Menu tài khoản của ${name}$`))
 
 const passwordUrl = (url: URL) => url.pathname === "/dashboard/password"
 
@@ -26,7 +26,7 @@ test("a guest signs in, returns to the page, and signs out", async ({
 
   await signIn(page, "lan", "wrong")
   await expect(page.getByRole("alert")).toHaveText(
-    "The email or password is wrong."
+    "Email hoặc mật khẩu không đúng."
   )
 
   await signIn(page, "lan")
@@ -119,12 +119,12 @@ test("an ended session keeps its cookie on / and photo upload, then deletes it a
   await expect(page).toHaveURL(
     "/login?redirect=%2Fdashboard%2Fpassword&error=ended"
   )
-  await expect(page.getByText("Your session has ended")).toBeVisible()
+  await expect(page.getByText("Phiên đã kết thúc")).toBeVisible()
   expect(await context.cookies()).toEqual([])
 
   await page.goto("/dashboard/password")
   await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
-  await expect(page.getByText("Your session has ended")).toHaveCount(0)
+  await expect(page.getByText("Phiên đã kết thúc")).toHaveCount(0)
 })
 
 test("a late response for an ended session never deletes a parallel sign-in cookie", async ({
@@ -207,7 +207,7 @@ test("refuses a sign-in posted by another site", async ({ page, request }) => {
 
 test("Back after a sign-in does not show an empty form", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("link", { name: "Sign in" }).click()
+  await page.getByRole("link", { name: "Đăng nhập" }).click()
   await expect(page).toHaveURL("/login")
   await signIn(page, "lan")
   await expect(page).toHaveURL(/\/dashboard\/?$/)
@@ -219,7 +219,6 @@ for (const [address, target] of [
   ["/login", /\/dashboard\/?$/],
   ["/login?redirect=/dashboard/password?a=2", "/dashboard/password?a=2"],
   ["/login?redirect=/login", /\/dashboard\/?$/],
-  ["/vi/login", /\/dashboard\/vi\/?$/],
 ] as const) {
   test(`a signed-in visitor of ${address} goes on`, async ({ page }) => {
     await page.goto("/login?redirect=/")

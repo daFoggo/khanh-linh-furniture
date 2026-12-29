@@ -14,18 +14,18 @@ test("every control shows its focus in forced colors", async ({ page }) => {
     })
   await page.getByLabel("Email").focus()
   expect(await outline()).toBe("INPUT solid")
-  await page.getByRole("button", { name: "Sign in" }).focus()
+  await page.getByRole("button", { name: "Đăng nhập" }).focus()
   expect(await outline()).toBe("BUTTON solid")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
-  for (const name of ["Overview", "Password"]) {
+  for (const name of ["Tổng quan", "Mật khẩu"]) {
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
     await page.getByRole("link", { name, exact: true }).focus()
     // oxlint-disable-next-line no-await-in-loop -- one element has the focus at a time
     expect(await outline()).toBe("A solid")
   }
   await accountMenu(page).focus()
-  await expect(page.getByRole("link", { name: "Password" })).toHaveCSS(
+  await expect(page.getByRole("link", { name: "Mật khẩu" })).toHaveCSS(
     "outline-style",
     "none"
   )
@@ -38,9 +38,9 @@ test("a pressed button keeps the focus while it works and after a failure", asyn
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
   const release = await holdRequests(page, /_serverFn/, undefined, "abort")
-  await page.getByLabel("Current password").fill("password")
-  await page.getByLabel("New password").fill("long enough for it")
-  const save = page.getByRole("button", { name: "Change password" })
+  await page.getByLabel("Mật khẩu hiện tại").fill("password")
+  await page.getByLabel("Mật khẩu mới").fill("long enough for it")
+  const save = page.getByRole("button", { name: "Đổi mật khẩu" })
   await save.focus()
   await page.keyboard.press("Enter")
   await expect(save).toBeDisabled()
@@ -54,7 +54,7 @@ test("the menu button says whether the menu is open", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
   await expect(accountMenu(page)).toBeEnabled()
-  const button = page.getByRole("button", { name: "Show or hide the menu" })
+  const button = page.getByRole("button", { name: "Ẩn hoặc hiện menu" })
   await expect(button).toHaveAttribute("aria-expanded", "true")
   await button.click()
   await expect(button).toHaveAttribute("aria-expanded", "false")
@@ -65,20 +65,20 @@ test("the dialog fits a short window and scrolls", async ({ page }) => {
   await page.goto("/login?redirect=/dashboard/accounts")
   await signIn(page, "chu")
   await page.waitForURL("/dashboard/accounts")
-  await page.getByRole("button", { name: "Add account" }).click()
+  await page.getByRole("button", { name: "Thêm người" }).click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByLabel("Name").fill("Never saved")
+  await dialog.getByLabel("Tên").fill("Never saved")
   await dialog.getByLabel("Email").fill("never@example.test")
   await dialog
-    .getByLabel("Password", { exact: true })
+    .getByLabel("Mật khẩu", { exact: true })
     .fill("long enough for it")
   await page.route(/_serverFn/, (route) => route.abort())
-  await dialog.getByRole("button", { name: "Add account" }).click()
+  await dialog.getByRole("button", { name: "Thêm người" }).click()
   await expect(dialog.getByRole("alert")).toBeVisible()
   const box = await dialog.boundingBox()
   expect(box?.y).toBeGreaterThanOrEqual(0)
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(256)
-  await dialog.getByRole("button", { name: "Cancel" }).click()
+  await dialog.getByRole("button", { name: "Hủy" }).click()
   await expect(dialog).toBeHidden()
 })
 
@@ -90,42 +90,37 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/login?redirect=/dashboard/password")
     await signIn(page, "lan")
     await expect(accountMenu(page)).toBeEnabled()
-    for (const chosen of [
-      page.getByRole("link", { name: "Password", exact: true }),
-      page.getByRole("link", { name: "English" }),
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- one control after the other
-      const colors = await chosen.evaluate((element) => {
-        const style = getComputedStyle(element)
-        const probe = document.createElement("div")
-        probe.style.cssText =
-          "forced-color-adjust: none; background: SelectedItem; color: SelectedItemText"
-        document.body.append(probe)
-        const { backgroundColor, color } = getComputedStyle(probe)
-        const icon = getComputedStyle(element.querySelector("svg") ?? element)
-        const result = {
-          isAdjusted: style.forcedColorAdjust,
-          fill: style.backgroundColor === backgroundColor,
-          text: style.color === color,
-          icon: icon.color === color,
-        }
-        probe.remove()
-        return result
-      })
-      expect(colors).toEqual({
-        isAdjusted: "none",
-        fill: true,
-        text: true,
-        icon: true,
-      })
-    }
+    const chosen = page.getByRole("link", { name: "Mật khẩu", exact: true })
+    const colors = await chosen.evaluate((element) => {
+      const style = getComputedStyle(element)
+      const probe = document.createElement("div")
+      probe.style.cssText =
+        "forced-color-adjust: none; background: SelectedItem; color: SelectedItemText"
+      document.body.append(probe)
+      const { backgroundColor, color } = getComputedStyle(probe)
+      const icon = getComputedStyle(element.querySelector("svg") ?? element)
+      const result = {
+        isAdjusted: style.forcedColorAdjust,
+        fill: style.backgroundColor === backgroundColor,
+        text: style.color === color,
+        icon: icon.color === color,
+      }
+      probe.remove()
+      return result
+    })
+    expect(colors).toEqual({
+      isAdjusted: "none",
+      fill: true,
+      text: true,
+      icon: true,
+    })
     const edgeOf = (slot: string) =>
       expect(page.locator(`[data-slot=${slot}]`).first())
     await accountMenu(page).click()
     await edgeOf("dropdown-menu-content").toHaveCSS("outline-style", "solid")
     await page.keyboard.press("Escape")
     await page.goto("/dashboard/faqs")
-    await page.getByRole("button", { name: "Add question" }).click()
+    await page.getByRole("button", { name: "Thêm câu hỏi" }).click()
     await edgeOf("dialog-content").toHaveCSS("outline-style", "solid")
     await edgeOf("dialog-close").toHaveCSS("border-top-width", "1px")
     await edgeOf("dialog-close").not.toHaveCSS(
@@ -139,14 +134,14 @@ test("one Escape closes the menu on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
-  const button = page.getByRole("button", { name: "Show or hide the menu" })
+  const button = page.getByRole("button", { name: "Ẩn hoặc hiện menu" })
   await expect(button).toHaveCount(1)
   await expect(button).toBeEnabled()
   await button.click()
-  const sheet = page.getByRole("dialog", { name: "Main menu" })
+  const sheet = page.getByRole("dialog", { name: "Menu chính" })
   await expect(sheet).toBeVisible()
   expect((await sheet.boundingBox())?.width).toBeCloseTo(288)
-  await sheet.getByRole("link", { name: "Overview" }).focus()
+  await sheet.getByRole("link", { name: "Tổng quan" }).focus()
   await page.keyboard.press("Escape")
   await expect(sheet).toBeHidden()
 })
@@ -206,11 +201,11 @@ test("a corner runs parallel to the corner around it", async ({ page }) => {
   await expect(page.getByRole("menu")).toBeVisible()
   expect.soft(await uneven()).toEqual([])
   await page.goto("/dashboard/accounts")
-  await page.getByRole("button", { name: "Add account" }).click()
+  await page.getByRole("button", { name: "Thêm người" }).click()
   await expect(page.getByRole("dialog")).toBeVisible()
   expect.soft(await uneven()).toEqual([])
   await page.goto("/dashboard/password")
-  await expect(page.getByLabel("New password")).toBeVisible()
+  await expect(page.getByLabel("Mật khẩu mới")).toBeVisible()
   expect(await uneven()).toEqual([])
   expect(missingPairs(nested, matched)).toEqual([])
 })
@@ -222,7 +217,7 @@ test("with reduced motion the menu of a phone does not move", async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/login?redirect=/dashboard/")
   await signIn(page, "lan")
-  const button = page.getByRole("button", { name: "Show or hide the menu" })
+  const button = page.getByRole("button", { name: "Ẩn hoặc hiện menu" })
   await expect(button).toHaveCount(1)
   await expect(button).toBeEnabled()
   await page.evaluate(() => {
@@ -236,7 +231,7 @@ test("with reduced motion the menu of a phone does not move", async ({
     watch()
   })
   await button.click()
-  const sheet = page.getByRole("dialog", { name: "Main menu" })
+  const sheet = page.getByRole("dialog", { name: "Menu chính" })
   await expect(sheet).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(sheet).toBeHidden()

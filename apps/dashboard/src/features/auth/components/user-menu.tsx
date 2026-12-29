@@ -22,7 +22,6 @@ import {
 import { FormError } from "@/components/form-error"
 import { initial } from "@/lib/initial"
 import { m } from "@/paraglide/messages"
-import { localizeHref } from "@/paraglide/runtime"
 import { currentUserQuery, signOutMutation } from "../queries"
 
 export function UserMenu() {
@@ -55,7 +54,7 @@ export function UserMenu() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLinkItem href={localizeHref("/")}>
+              <DropdownMenuLinkItem href="/">
                 <IconWorld aria-hidden="true" />
                 {m.link_web()}
               </DropdownMenuLinkItem>

@@ -6,10 +6,9 @@ import { currentUserQuery } from "@/features/auth/queries"
 import { loginSearchSchema } from "@/features/auth/schemas"
 import { hasDashboard } from "@/lib/dashboard"
 import { m } from "@/paraglide/messages"
-import { localizeHref } from "@/paraglide/runtime"
 
 const returnAddress = (asked = hasDashboard ? "/dashboard" : "/") =>
-  safeReturnTo(localizeHref(asked))
+  safeReturnTo(asked)
 
 export const Route = createFileRoute("/login")({
   validateSearch: loginSearchSchema,

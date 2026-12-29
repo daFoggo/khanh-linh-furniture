@@ -279,7 +279,7 @@ export default defineConfig({
       {
         files: [
           "apps/*/src/server.ts",
-          "packages/core/src/request/middleware.ts",
+          "packages/core/src/request/{middleware,site-origin}.ts",
         ],
         rules: importRules("shared", "server"),
       },

@@ -29,8 +29,8 @@ The other files at the root are there because a tool looks for them there. Put a
 ```text
 apps/web/
   src/             the code, see below
-  messages/        the text, one file for each language
-  project.inlang/  settings of the translation tool
+  messages/        the text, in vi.json
+  project.inlang/  settings of the tool that compiles the text
   public/          files served as they are
   e2e/             browser tests, one <topic>.spec.ts for each topic
     helpers/       code that several of them share

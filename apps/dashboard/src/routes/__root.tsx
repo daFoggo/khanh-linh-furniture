@@ -12,7 +12,6 @@ import { Toaster } from "@workspace/ui/components/toast"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
-import { getLocale } from "@/paraglide/runtime"
 import appCss from "@/styles.css?url"
 
 export const Route = createRootRouteWithContext<{
@@ -35,7 +34,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce
 
   return (
-    <html lang={getLocale()}>
+    <html lang="vi">
       <head>
         <HeadContent />
       </head>

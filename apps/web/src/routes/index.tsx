@@ -9,7 +9,6 @@ import { currentUserQuery } from "@/features/auth/queries"
 import { hasDashboard } from "@/lib/dashboard"
 import { publicPage } from "@/lib/seo"
 import { m } from "@/paraglide/messages"
-import { localizeHref } from "@/paraglide/runtime"
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -40,9 +39,7 @@ function Landing() {
           </ButtonLink>
         )}
         {user && hasDashboard && (
-          <ButtonLink href={localizeHref("/dashboard")}>
-            {m.home_dashboard()}
-          </ButtonLink>
+          <ButtonLink href="/dashboard">{m.home_dashboard()}</ButtonLink>
         )}
         {user && <SignOutButton variant={hasDashboard ? "ghost" : "default"} />}
       </div>

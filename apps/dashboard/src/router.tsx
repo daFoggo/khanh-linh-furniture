@@ -10,7 +10,6 @@ import { createErrorWatcher } from "@workspace/core/errors/report-error"
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
-import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime"
 import { routeTree } from "./routeTree.gen"
 
 const getNonce = createIsomorphicFn()
@@ -64,10 +63,6 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     ssr: { nonce: getNonce() },
-    rewrite: {
-      input: ({ url }) => deLocalizeUrl(url),
-      output: ({ url }) => localizeUrl(url),
-    },
     scrollRestoration: true,
     // why: a query that meets an ended session leaves the page, and pointing at a link must not do that, https://www.w3.org/WAI/WCAG22/Understanding/on-focus
     defaultPreload: false,

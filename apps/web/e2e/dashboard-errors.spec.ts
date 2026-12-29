@@ -13,91 +13,58 @@ import { signIn } from "./helpers/sign-in"
 const dashboardOrigin = originOf("dashboard")
 const workingLog = "../dashboard/.output/error.log"
 
-const languages = [
-  {
-    path: "",
-    lang: "en",
-    failed: "Something went wrong",
-    invalid: "The web address is not valid",
-    retry: "Try again",
-    home: "Go to the overview",
-    reference: "Reference",
-    hello: "Hello, lan",
-    page: "Password",
-    homeUrl: /\/dashboard\/?$/,
-  },
-  {
-    path: "/vi",
-    lang: "vi",
-    failed: "Đã có lỗi xảy ra",
-    invalid: "Địa chỉ trang không hợp lệ",
-    retry: "Thử lại",
-    home: "Về trang Tổng quan",
-    reference: "Mã tham chiếu",
-    hello: "Chào lan",
-    page: "Mật khẩu",
-    homeUrl: /\/dashboard\/vi\/?$/,
-  },
-]
+test("/dashboard/% is a static page whose home link opens the dashboard", async ({
+  page,
+}) => {
+  await page.goto("/login?redirect=%2Fdashboard%2F")
+  await signIn(page, "lan")
+  await expect(page).toHaveURL(/\/dashboard\/?$/)
 
-for (const text of languages) {
-  const language = text.path || "/"
+  const response = await page.goto(`${dashboardOrigin}/dashboard/%`)
+  expect(response?.status()).toBe(400)
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "default-src 'none'"
+  )
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi")
+  const heading = page.getByRole("heading", { level: 1 })
+  await expect(heading).toHaveText("Địa chỉ trang không hợp lệ")
+  await expect(page).toHaveTitle("Địa chỉ trang không hợp lệ")
+  await expect(page.getByText("Mã tham chiếu")).toHaveCount(0)
 
-  test(`${language}: /dashboard${text.path}/% is a static page whose home link opens the dashboard`, async ({
+  await page.getByRole("link", { name: "Về trang Tổng quan" }).click()
+  await expect(page).toHaveURL(/\/dashboard\/?$/)
+  await expect(heading).toHaveText("Chào lan")
+})
+
+for (const place of ["middleware", "root", "shell"]) {
+  test(`a crash in the dashboard ${place} is a static page with its log line`, async ({
     page,
   }) => {
-    await page.goto("/login?redirect=%2Fdashboard%2F")
+    await page.goto(`${broken}/login?redirect=%2Fdashboard%2F`)
     await signIn(page, "lan")
-    await expect(page).toHaveURL(/\/dashboard\/?$/)
+    await expect(page).toHaveURL(`${broken}/dashboard/`)
 
-    const response = await page.goto(
-      `${dashboardOrigin}/dashboard${text.path}/%`
-    )
-    expect(response?.status()).toBe(400)
+    await failAt(page, place)
+    const address = `${broken}/dashboard/password?a=1`
+    const response = await page.goto(address)
+    expect(response?.status()).toBe(500)
+    expect(await response?.text()).not.toContain("secret of")
     expect(response?.headers()["content-security-policy"]).toContain(
       "default-src 'none'"
     )
-    await expect(page.locator("html")).toHaveAttribute("lang", text.lang)
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi")
     const heading = page.getByRole("heading", { level: 1 })
-    await expect(heading).toHaveText(text.invalid)
-    await expect(page).toHaveTitle(text.invalid)
-    await expect(page.getByText(text.reference)).toHaveCount(0)
+    await expect(heading).toHaveText("Đã có lỗi xảy ra")
+    const id = response?.headers()["x-request-id"] ?? ""
+    expect(id).toBeTruthy()
+    await expect(page.getByText(`Mã tham chiếu: ${id}`)).toBeVisible()
+    await expectLogged(id, `secret of ${place}`, brokenLog)
 
-    await page.getByRole("link", { name: text.home }).click()
-    await expect(page).toHaveURL(text.homeUrl)
-    await expect(heading).toHaveText(text.hello)
+    await page.context().clearCookies({ name: "fail" })
+    await page.getByRole("link", { name: "Thử lại" }).click()
+    await expect(page).toHaveURL(address)
+    await expect(heading).toHaveText("Mật khẩu")
   })
-
-  for (const place of ["middleware", "root", "shell"]) {
-    test(`${language}: a crash in the dashboard ${place} is a static page with its log line`, async ({
-      page,
-    }) => {
-      await page.goto(`${broken}/login?redirect=%2Fdashboard%2F`)
-      await signIn(page, "lan")
-      await expect(page).toHaveURL(`${broken}/dashboard/`)
-
-      await failAt(page, place)
-      const address = `${broken}/dashboard${text.path}/password?a=1`
-      const response = await page.goto(address)
-      expect(response?.status()).toBe(500)
-      expect(await response?.text()).not.toContain("secret of")
-      expect(response?.headers()["content-security-policy"]).toContain(
-        "default-src 'none'"
-      )
-      await expect(page.locator("html")).toHaveAttribute("lang", text.lang)
-      const heading = page.getByRole("heading", { level: 1 })
-      await expect(heading).toHaveText(text.failed)
-      const id = response?.headers()["x-request-id"] ?? ""
-      expect(id).toBeTruthy()
-      await expect(page.getByText(`${text.reference}: ${id}`)).toBeVisible()
-      await expectLogged(id, `secret of ${place}`, brokenLog)
-
-      await page.context().clearCookies({ name: "fail" })
-      await page.getByRole("link", { name: text.retry }).click()
-      await expect(page).toHaveURL(address)
-      await expect(heading).toHaveText(text.page)
-    })
-  }
 }
 
 test("sends a browser error report to the dashboard and writes it to the log", async ({
@@ -105,9 +72,9 @@ test("sends a browser error report to the dashboard and writes it to the log", a
 }) => {
   await page.goto("/login?redirect=%2Fdashboard%2Fpassword%3Fsecret%3D1")
   await signIn(page, "lan")
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Password")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mật khẩu")
   await expect(
-    page.getByRole("button", { name: /^Account menu/ })
+    page.getByRole("button", { name: /^Menu tài khoản/ })
   ).toBeEnabled()
 
   const message = `dashboard-thrown-${Date.now()}`
