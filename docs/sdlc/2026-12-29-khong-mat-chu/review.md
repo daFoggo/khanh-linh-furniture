@@ -18,3 +18,4 @@ Mỗi dòng: phá một mảnh của mã, chạy test, thấy đỏ, rồi trả
 | `apps/web/e2e/unsaved.spec.ts`, "typed text outlives a session that ends before the page reads again" | mã trước thay đổi này                                    | sang trang đăng nhập                                    |
 | `apps/web/e2e/unsaved.spec.ts`, "typed text outlives a session that ends before Back is pressed"      | bỏ `stayOnBlockedBack`                                   | sang trang đăng nhập                                    |
 | `apps/web/e2e/unsaved.spec.ts`, "an ended session leads to the sign-in when nothing was typed"        | chặn cả khi không có chữ gõ dở                           | ở lại trang câu hỏi                                     |
+| `apps/web/e2e/unsaved.spec.ts`, hai test "after another person signed in…"                            | `enableBeforeUnload` luôn bật                            | trình duyệt hỏi trước khi tải lại cho người mới         |
