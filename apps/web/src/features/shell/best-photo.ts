@@ -8,8 +8,15 @@ type BestSeller = {
   > | null
 }
 
-export function pickBestPhoto(best: BestSeller[], firstKind?: string) {
+type ShownKind = { slug: string; photo: { id: string } | null }
+
+export function pickBestPhoto(best: BestSeller[], kinds: ShownKind[]) {
   const cutOut = best.filter(({ photo }) => photo?.box)
-  const other = cutOut.find(({ category }) => category.slug !== firstKind)
-  return (other ?? cutOut[0])?.photo
+  const others = cutOut.filter(
+    ({ category }) => category.slug !== kinds[0]?.slug
+  )
+  const unseen = others.find(
+    (item) => !kinds.some(({ photo }) => photo?.id === item.photo?.id)
+  )
+  return (unseen ?? others[0] ?? cutOut[0])?.photo
 }

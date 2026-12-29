@@ -12,12 +12,22 @@ const uncut = {
   photo: { ...photo, id: "d", box: null },
 }
 
+const sofaFirst = [{ slug: "sofa", photo: null }]
+
 test("the photo of the best sellers is of another kind than the one beside it", () => {
-  expect(pickBestPhoto([sofa, uncut, chair], "sofa")?.id).toBe("c")
-  expect(pickBestPhoto([chair, sofa], "sofa")?.id).toBe("c")
+  expect(pickBestPhoto([sofa, uncut, chair], sofaFirst)?.id).toBe("c")
+  expect(pickBestPhoto([chair, sofa], sofaFirst)?.id).toBe("c")
+})
+
+test("a photo that a kind already shows is taken last", () => {
+  const table = { category: { slug: "ban" }, photo: { ...photo, id: "e" } }
+  const shown = { slug: "ghe", photo: chair.photo }
+  const kinds = [{ slug: "sofa", photo: sofa.photo }, shown]
+  expect(pickBestPhoto([sofa, chair, table], kinds)?.id).toBe("e")
+  expect(pickBestPhoto([sofa, chair], kinds)?.id).toBe("c")
 })
 
 test("with one kind among the best sellers it is the first of them", () => {
-  expect(pickBestPhoto([sofa, otherSofa], "sofa")?.id).toBe("a")
-  expect(pickBestPhoto([uncut], "sofa")).toBeUndefined()
+  expect(pickBestPhoto([sofa, otherSofa], sofaFirst)?.id).toBe("a")
+  expect(pickBestPhoto([uncut], sofaFirst)).toBeUndefined()
 })
