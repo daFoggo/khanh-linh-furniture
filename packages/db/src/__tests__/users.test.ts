@@ -64,6 +64,18 @@ test("the list never carries a password", async () => {
   ])
 })
 
+test("the list follows the Vietnamese alphabet", async () => {
+  const names = ["An", "Ánh", "Ấn", "chu", "Dung", "Đức", "Em"]
+  await Promise.all(
+    names.map(async (name) => {
+      const { id } = await create()
+      await changeUser(db, id, { name })
+    })
+  )
+  const listed = (await listUsers(db)).map(({ name }) => name)
+  expect(listed.filter((name) => names.includes(name))).toEqual(names)
+})
+
 test("signing in needs the right password of an open account", async () => {
   const { id, email } = await create()
   expect(await checkSignIn(db, email, password)).toMatchObject({ id })

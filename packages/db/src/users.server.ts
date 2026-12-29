@@ -19,7 +19,7 @@ export const listUsers = (db: Db) =>
       isLocked: sql<boolean>`${user.disabledAt} is not null`,
     })
     .from(user)
-    .orderBy(user.name, user.id)
+    .orderBy(sql`${user.name} collate "vi-x-icu"`, user.id)
 
 export async function createUser(
   db: Db,

@@ -61,7 +61,7 @@ Không đổi gì ở máy chủ xác thực: phiên vẫn hết như cũ, cooki
 
 ## Areas of concern
 
-- Điều cả thay đổi dựa vào: lần lưu gặp phiên đã hết đi qua `router.navigate`, cái chặn dừng được nó, hộp không bị gỡ, và lưu lại được. Đã chứng minh ngày 29/12/2026 bằng mã thử trong app thật (Chromium): bấm Back; lưu sau khi xóa cookie, đăng nhập ở tab khác, lưu lại thành công; và phiên hết lúc trang tự đọc lại. Lần thử đầu lộ ra nút lưu kẹt mãi ở trạng thái đang gửi, nên có dòng về `mutationCache` ở Design. WebKit: `unproven`, project WebKit mới trong e2e trả lời.
+- Điều cả thay đổi dựa vào: lần lưu gặp phiên đã hết đi qua `router.navigate`, cái chặn dừng được nó, hộp không bị gỡ, và lưu lại được. Đã chứng minh ngày 29/12/2026 bằng mã thử trong app thật (Chromium): bấm Back; lưu sau khi xóa cookie, đăng nhập ở tab khác, lưu lại thành công; và phiên hết lúc trang tự đọc lại. Lần thử đầu lộ ra nút lưu kẹt mãi ở trạng thái đang gửi, nên có dòng về `mutationCache` ở Design. WebKit cũng vậy, đã chạy ngày 29/12/2026: `apps/web/e2e/unsaved.spec.ts`, mỗi test ba lần, đều qua.
 - Trang câu hỏi là trang đầu tiên của lần mở (vào từ dấu trang, hay ngay sau khi đăng nhập) thì Back ra khỏi app, chỉ trình duyệt hỏi được. Safari trên iPhone có thể không hỏi. Chấp nhận: chủ dự án và nhân viên sửa nội dung trên máy tính.
 
 ## Fresh read
