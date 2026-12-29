@@ -1,6 +1,6 @@
 # Chặng 3, phần C, khung, lỗi, máy tìm kiếm: review
 
-Status: open. Base: `5060c63`. Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
+Status: open. Base: `5121eb6` (trước khi rebase: `5060c63`). Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
 
 Look chosen: existing pattern, prototype
 
@@ -31,7 +31,11 @@ Sitemap đã nêu các trang này, nên chưa đưa web lên mạng trước khi
 
 ## Proof
 
-Chạy trên bản chụp `b02aee6`: bản dựng thật, Postgres thật, cổng 5273, 2 worker. Trọn bộ e2e một lần, Chromium và WebKit: 248 bài qua, 2 bài đỏ. `photos.spec.ts` đỏ vì `playwright.config.ts` của nhánh này đặt sai `APP_URL` cho dashboard không có database; đã sửa. `unsaved.spec.ts` ("the browser asks before typed text…", WebKit) đỏ một lần khi máy gần hết RAM, chạy lại thì xanh; phần C không chạm mã của bài đó. Chạy lại `photos unsaved down errors weight shell` sau khi sửa: 68 trên 68 bài qua. `tooling/check-image.sh` đã sửa nhưng chưa chạy với Docker ở đây; CI chạy.
+Chạy trên `9b4c398`, sau khi rebase lên `5121eb6`: bản dựng thật, Postgres thật, cổng 5273, 2 worker. `pnpm check`, `pnpm knip`, `pnpm test` đều thoát 0. Trọn bộ e2e, Chromium và WebKit: 261 bài qua, 2 bài đỏ, cả hai là `unsaved.spec.ts` trong WebKit ("the browser asks before typed text…", "typed text outlives an ended session…"): nút menu của dashboard chưa bật sau 15 giây.
+
+Hai bài đó không do phần C. Chạy lặp riêng hai bài lúc máy thiếu RAM: nhánh này đỏ 1 trên 8, `origin/main` (`5121eb6`) đỏ 1 trên 16 với cùng lỗi nút chưa bật. Lần đỏ của nhánh này trong lượt lặp là một lỗi khác: ô chữ không còn giữ chữ đã gõ. Nguyên nhân gốc chưa tìm ra.
+
+`tooling/check-image.sh` đã sửa nhưng chưa chạy với Docker ở đây; CI chạy.
 
 | Yêu cầu                        | Kết quả       | Bằng chứng                                                                                                                                                                                                                                                                |
 | ------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
