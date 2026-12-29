@@ -225,23 +225,21 @@ test("on a low window every link of the panel is whole when Tab reaches it", asy
   await walkThereAndBack(page, browserName, triggerOf(page), await links.all())
 })
 
-test("only the open panel has a shadow, and a light one", async ({ page }) => {
+test("nothing has a shadow, and the open panel is parted by its tone", async ({
+  page,
+}) => {
   await openPanel(page, 1440, 800)
   const shadows = await page.locator("#khung-trang").evaluate((section) =>
-    [...section.querySelectorAll("*")].flatMap((part) => {
-      const { boxShadow } = getComputedStyle(part)
-      const strengths = [...boxShadow.matchAll(/(?:, |\/ )([\d.]+)\)/g)]
-        .map(([, alpha]) => Number(alpha))
-        .filter((alpha) => alpha > 0)
-      return strengths.length > 0 || /rgb\(/.test(boxShadow)
-        ? [{ part: part.getAttribute("data-slot"), strengths }]
-        : []
-    })
+    [...section.querySelectorAll("*")]
+      .filter((part) => {
+        const { boxShadow } = getComputedStyle(part)
+        return /rgb\(|(?:, |\/ )(?!0\))[\d.]+\)/.test(boxShadow)
+      })
+      .map((part) => part.getAttribute("data-slot"))
   )
-  expect(shadows).toHaveLength(1)
-  expect(shadows[0]?.part).toBe("nav-panel-content")
-  expect(shadows[0]?.strengths).toHaveLength(1)
-  expect(Math.max(...(shadows[0]?.strengths ?? []))).toBeLessThanOrEqual(0.15)
+  expect(shadows).toEqual([])
+  const ground = await style(page.locator("body"), "background-color")
+  expect(await style(panelOf(page), "background-color")).not.toBe(ground)
 })
 
 test("the panel closes when a link in it is pressed", async ({ page }) => {
