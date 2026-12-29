@@ -1,10 +1,10 @@
 # Two apps, one sign-in
 
-`apps/web` is the site and owns sign-in. `apps/dashboard` is a second app under `/dashboard` on the same address. A visitor signs in once, on web, and signing out in either app ends both.
+`apps/web` is the site and owns sign-in. `apps/dashboard` is a second app under `/dashboard` on the same address. A visitor signs in once, on web, and signs out on the dashboard; that ends the session for both.
 
 ## How they fit together
 
-- Web forwards `/dashboard` and everything under it to `DASHBOARD_ORIGIN`. The rules are in `apps/web/vite.config.ts`: `routeRules` for a build, `devProxy` for `pnpm dev`, which also carries hot reload. Web reads the variable when it is built, so build it again after a change. Without it, web has no rule and shows no link.
+- Web forwards `/dashboard` and everything under it to `DASHBOARD_ORIGIN`. The rules are in `apps/web/vite.config.ts`: `routeRules` for a build, `devProxy` for `pnpm dev`, which also carries hot reload. Web reads the variable when it is built, so build it again after a change. Without it, web has no rule, and a sign-in leads to `/`.
 - Keep the last slash in the target of the first rule. Without it `/dashboard/` redirects to itself without end.
 - The dashboard sets `base` in its `vite.config.ts`, and Start gives it to the router. Write its routes and `<Link to>` without `/dashboard`. Where code needs the address of the app itself, use `import.meta.env.BASE_URL`. `apps/web/src/routes/login.tsx`, `packages/core/src/request/old-address.ts` and `src/lib/return-address.ts` of the dashboard still write `/dashboard` out, and `Dockerfile` and `tooling/check-image.sh` ask for it: change them with `base`.
 - Open it through web. Its own port is only the target of the forwarding.

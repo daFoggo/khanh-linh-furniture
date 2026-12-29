@@ -47,7 +47,7 @@ Update a row when a change adds or alters a feature.
 | Database down | `docker compose stop postgres`, then open `/` and `/dashboard` | `/` answers 503 "Web đang tạm nghỉ", `/login` opens; the dashboard answers 503 "Dịch vụ tạm thời không hoạt động"; both work and you are still signed in once it is back |
 | Shop not open | a database without settings | `/` answers 503 "Shop chưa mở web"; `/login` and the dashboard open |
 | Sidebar | any dashboard page | folding survives a reload; a sheet below 768 px, and in wider windows when the text of the browser is larger; the account menu has the way to web and sign-out |
-| Shared sign-in | `/dashboard/password` | signing out in either app ends both |
+| Shared sign-in | `/dashboard/password` | signing out on the dashboard ends the sign-in on web too: `/login` shows its form again |
 | Second tab | sign in as someone else in another tab, then return to the first | the first shows the new person and nothing of the previous one, unsaved text included |
 | Unknown address | `/dashboard/nope` | signed in, a 404 inside the menu; a guest gets a plain 404 |
 | No connection | go offline, open a page you have not opened yet from the sidebar | "Không kết nối được với dịch vụ" has the focus and is the title of the tab; "Thử lại" recovers |

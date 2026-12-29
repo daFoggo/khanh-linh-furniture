@@ -81,7 +81,7 @@ A `ConnectionError` is the `ApiError` of the browser, made in `packages/core/src
 
 Do not give a route its own `errorComponent`: the default already protects every route by itself and keeps the healthy layouts around it.
 
-`DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not.
+`DefaultError` shows "no access" for 403, "could not reach the service" for 0 and "unavailable" for 429, 502, 503 and 504. For everything else it says that the problem is ours and, from status 500 up, shows the `requestId` as a reference. **Thử lại** is a link to the same address: it reloads the page without JavaScript, and tries again in place with it. After a navigation or another try, `ErrorHeading` moves the focus to the heading. On a page load it does not. It also brings the title of the tab; the server leaves out the title of a page that failed.
 
 A failed loader shows the route's `errorComponent` but does not call its `onCatch`, because of our [patch](operations.md#router-patch).
 

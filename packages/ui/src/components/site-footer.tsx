@@ -14,7 +14,7 @@ function SiteFooter({ className, ...props }: React.ComponentProps<"footer">) {
   )
 }
 
-/* A column of links under a quiet `label`. Text that is not a link is quiet too. */
+/* A column of links under a quiet `label`. Each child is one row, all with the same spacing. Text that is not a link is quiet too. */
 function SiteFooterGroup({
   className,
   label,
@@ -28,7 +28,7 @@ function SiteFooterGroup({
       aria-labelledby={id}
       data-slot="site-footer-group"
       className={cn(
-        "flex min-w-0 flex-1 basis-32 flex-col items-start text-sm wrap-break-word text-inverse-muted *:max-w-full [&_a]:inline-flex [&_a]:min-w-11 [&_a]:items-center [&_a]:py-2.5 [&_a]:text-base [&_a]:text-inverse-foreground [&_a]:underline-offset-4 [&_a]:hover:underline",
+        "flex min-w-0 flex-1 basis-32 flex-col items-start text-sm wrap-break-word text-inverse-muted *:max-w-full *:not-first:py-2.5 *:not-first:text-base [&_a]:inline-flex [&_a]:min-w-11 [&_a]:items-center [&_a]:text-inverse-foreground [&_a]:underline-offset-4 [&_a]:hover:underline",
         className
       )}
       {...props}

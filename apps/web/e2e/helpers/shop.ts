@@ -8,7 +8,7 @@ import { category, room, setting } from "@workspace/db/schema"
 import { settingsSchema } from "@workspace/db/settings"
 import type { Settings } from "@workspace/db/settings"
 
-import { appUrl, photoDir } from "./database"
+import { appUrl, emptyAdminUrl, photoDir } from "./database"
 
 const db = createDb(appUrl)
 const photos = join(import.meta.dirname, "../../../../prototype/design/img")
@@ -117,9 +117,23 @@ export async function addShop() {
     focusY: 50,
     position: 0,
   })
-  await db
-    .insert(setting)
-    .values(Object.entries(settings).map(([key, value]) => ({ key, value })))
+  await db.insert(setting).values(rowsOf(settings))
+}
+
+const rowsOf = (values: Record<string, unknown>) =>
+  Object.entries(values).map(([key, value]) => ({ key, value }))
+
+export async function breakSettingOfClosedShop(
+  key: keyof Settings,
+  changes: Record<string, unknown>
+) {
+  const empty = createDb(emptyAdminUrl)
+  const broken = { ...settings, [key]: { ...settings[key], ...changes } }
+  await empty.insert(setting).values(rowsOf(broken))
+  return async () => {
+    await empty.delete(setting)
+    await empty.$client.end()
+  }
 }
 
 export async function changeSeller(changes: Partial<Settings["seller"]>) {

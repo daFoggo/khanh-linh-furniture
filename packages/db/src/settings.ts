@@ -33,12 +33,11 @@ export const settingSchemas = {
     name: text,
     address: later,
     taxCode: later,
-    phone: text,
+    phone: z.string().check(z.trim(), z.regex(/^\d([ .]?\d){7,14}$/)),
     email: z.email(),
     zalo: z.string().check(z.regex(/^\d{9,15}$/)),
   }),
   legal: z.object({ privacy: long, complaints: long }),
 }
 export const settingsSchema = z.object(settingSchemas)
-export const settingKeys = Object.keys(settingSchemas)
 export type Settings = z.infer<typeof settingsSchema>

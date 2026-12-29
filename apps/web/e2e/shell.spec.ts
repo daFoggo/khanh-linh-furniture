@@ -139,7 +139,7 @@ test("the footer follows the settings, and an empty one leaves no line", async (
     "Đổi trả /ho-tro#doi-tra",
     "Câu hỏi thường gặp /ho-tro#hoi-dap",
     "Showroom /ho-tro#showroom",
-    "0900000111 tel:0900000111",
+    "0900 000 111 tel:0900000111",
     "hoi@shop.example mailto:hoi@shop.example",
     `Nhắn Zalo ${zalo}`,
     "Quyền riêng tư /ho-tro#quyen-rieng-tu",
@@ -217,3 +217,81 @@ test("large text in the footer stays in its column on a phone", async ({
     )
   ).toEqual([])
 })
+
+test("the rows of all columns of the footer stand on the same lines", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const columns = await checkElements(
+    page.locator("[data-slot=site-footer-group]"),
+    "columns of the footer",
+    (groups) =>
+      groups.map((group) =>
+        Array.from(group.children, (row) => {
+          const text = document.createRange()
+          const words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+          text.selectNodeContents(words.nextNode() ?? row)
+          const { bottom } = text.getBoundingClientRect()
+          return Math.round(bottom - group.getBoundingClientRect().top)
+        })
+      )
+  )
+  const [longest = []] = columns.toSorted((a, b) => b.length - a.length)
+  expect(columns).toEqual(columns.map((rows) => longest.slice(0, rows.length)))
+})
+
+const widenLetters = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.style.letterSpacing = "0.03em"
+  })
+
+for (const width of [360, 390]) {
+  test(`four kinds stand side by side at ${width} px, each name on one line`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto("/danh-muc/ban-chay")
+    await widenLetters(page)
+    await button(page, "Menu").click()
+    await expect(kinds(page).locator("[aria-current]")).toHaveText("Bán chạy")
+    const names = await checkElements(
+      kinds(page).locator("[data-slot=shape-nav-label]"),
+      "names of the kinds",
+      (labels) =>
+        labels.map((label) => {
+          const text = document.createRange()
+          text.selectNodeContents(label)
+          const lines = Array.from(text.getClientRects(), ({ top }) => top)
+          return { top: Math.min(...lines), lines: new Set(lines).size }
+        })
+    )
+    expect(names.map(({ lines }) => lines)).toEqual(names.map(() => 1))
+    const [top = 0] = names.map((name) => name.top)
+    const first = names.filter((name) => Math.abs(name.top - top) < 8)
+    expect(first).toHaveLength(4)
+  })
+}
+
+for (const { text, width } of [
+  { text: "large", width: 390 },
+  { text: "normal", width: 390 },
+  { text: "normal", width: 1440 },
+]) {
+  test(`the menu opens below the header with ${text} text at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    if (text === "large") await setLargeText(page)
+    await page.goto("/")
+    await button(page, width < 1024 ? "Menu" : "Sản phẩm").click()
+    const [above, panel] = await Promise.all([
+      header(page).boundingBox(),
+      page.locator("[data-slot=nav-panel-content]").boundingBox(),
+    ])
+    if (!above || !panel) throw new Error("the header or the menu has no box")
+    const gap = panel.y - above.y - above.height
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(16)
+  })
+}

@@ -69,6 +69,7 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
   - `/danh-muc` có ngay ở phần C, bản nhỏ nhất: tiêu đề và hàng loại hàng. Phần D thêm món và bộ lọc. Trang chủ cũng là bản nhỏ nhất, phần F thay.
   - Địa chỉ chưa có trang đi qua route `_shop/$.tsx`: trả 404 trong khung. `features/shell/addresses.ts` giữ mọi địa chỉ của khung; phần D, E, F đổi từng dòng sang route thật khi thêm trang.
   - `packages/ui`: `Page` thêm `size="full"`, vì chưa có trang nào rộng bằng đầu trang.
+  - Sitemap chỉ nêu trang đã mở: `/` và `/danh-muc`. Phần D, E, F thêm loại trang của mình vào `apps/web/src/lib/sitemap.server.ts` cùng lúc với trang; `listSitemap` ở `packages/db` đã đọc sẵn loại, phòng và món.
   - Thanh báo đầu trang không nêu tên thành phố: cài đặt chỉ có mức tiền, tên thành phố trong prototype là mẫu.
 
 ### D. Danh mục, tìm kiếm, đã lưu

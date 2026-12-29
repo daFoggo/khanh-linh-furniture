@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { expect, test } from "vite-plus/test"
 
 import { setting } from "../schema.server.ts"
-import { settingsSchema } from "../settings.ts"
+import { settingSchemas, settingsSchema } from "../settings.ts"
 import { readSettings } from "../settings.server.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -32,22 +32,42 @@ const values = {
   legal: { privacy: "Riêng tư.", complaints: "Khiếu nại." },
 }
 
-test("the settings are read whole or not at all", async () => {
+test("the settings are read whole, or say which ones cannot be used", async () => {
   const { db } = await createTestDb()
-  expect(await readSettings(db)).toBeUndefined()
+  expect(await readSettings(db)).toEqual({
+    unusable: ["policy", "seller", "legal"],
+  })
   const { legal, ...others } = values
   await db
     .insert(setting)
     .values(Object.entries(others).map(([key, value]) => ({ key, value })))
-  expect(await readSettings(db)).toBeUndefined()
+  expect(await readSettings(db)).toEqual({ unusable: ["legal"] })
   await db.insert(setting).values({ key: "legal", value: legal })
-  expect(await readSettings(db)).toEqual(values)
+  expect(await readSettings(db)).toEqual({ settings: values })
 
   await db
     .update(setting)
     .set({ value: { privacy: "" } })
     .where(eq(setting.key, "legal"))
-  await expect(readSettings(db)).rejects.toThrow("complaints")
+  expect(await readSettings(db)).toEqual({ unusable: ["legal"] })
+})
+
+const accepts = (phone: string) =>
+  settingSchemas.seller.safeParse({ ...values.seller, phone }).success
+
+test("the phone is one number, with single spaces or dots between its digits", () => {
+  const one = ["0900000111", "0900 000 111", "0900.000.111", "1900 1234"]
+  expect(one.filter((phone) => !accepts(phone))).toEqual([])
+  const others = [
+    "0900 000 111 - 0900 000 222",
+    "0900 000 111 0900 000 222",
+    "0900 000 111 (24/7)",
+    "0900  000 111",
+    "0900 000 111.",
+    "0900",
+    "",
+  ]
+  expect(others.filter(accepts)).toEqual([])
 })
 
 test("settings refuse control characters, keeping newlines and tabs in legal texts", async () => {
@@ -86,7 +106,9 @@ test("settings refuse control characters, keeping newlines and tabs in legal tex
       value,
     }))
   )
-  expect(await readSettings(db)).toEqual({ ...values, legal: legalWithTab })
+  expect(await readSettings(db)).toEqual({
+    settings: { ...values, legal: legalWithTab },
+  })
   expect(
     settingsSchema.safeParse({
       ...values,

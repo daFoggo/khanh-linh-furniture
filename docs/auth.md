@@ -57,7 +57,7 @@ While the database is down, pages that do not read it still open, pages that rea
 
 ## Two people in one browser
 
-All windows of a browser share one cookie. When another person signs in from a second window, the first one still shows the page of the person before. So each call of a server function names the user on the screen (`data-user` in `_authed.tsx` and on the home page, sent as `X-Shown-User`), and every guard refuses a call for anyone else with an `ApiError` 409 before it reads or writes. The browser then loads the page again, now for the person who is signed in. It does so with `loadForOther` from `@workspace/core/request/load-for-other`, which does not ask about typed text: that text belongs to the person before. A layout that shows personal data or a sign-out needs the same `data-user`.
+All windows of a browser share one cookie. When another person signs in from a second window, the first one still shows the page of the person before. So each call of a server function names the user on the screen (`data-user` in `_authed.tsx`, sent as `X-Shown-User`), and every guard refuses a call for anyone else with an `ApiError` 409 before it reads or writes. The browser then loads the page again, now for the person who is signed in. It does so with `loadForOther` from `@workspace/core/request/load-for-other`, which does not ask about typed text: that text belongs to the person before. A layout that shows personal data or a sign-out needs the same `data-user`.
 
 ## Keep the CSRF check
 

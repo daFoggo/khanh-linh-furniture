@@ -38,7 +38,7 @@ async function buildConfig() {
   return { resolved, nitroOptions: nitro.mock.calls[0]?.[0] }
 }
 
-test("without DASHBOARD_ORIGIN, has no forwarding rule and no dashboard link", async () => {
+test("without DASHBOARD_ORIGIN, has no forwarding rule, and the sign-in knows of no dashboard", async () => {
   loadEnv.mockReturnValue({})
   const { resolved, nitroOptions } = await buildConfig()
   expect(resolved.define).toMatchObject({ HAS_DASHBOARD: false })
@@ -47,7 +47,7 @@ test("without DASHBOARD_ORIGIN, has no forwarding rule and no dashboard link", a
   expect(nitroOptions).not.toHaveProperty(["routeRules", "/dashboard/**"])
 })
 
-test("with DASHBOARD_ORIGIN, forwards /dashboard and enables the link", async () => {
+test("with DASHBOARD_ORIGIN, forwards /dashboard, and the sign-in leads there", async () => {
   loadEnv.mockReturnValue({ DASHBOARD_ORIGIN: "http://localhost:3001" })
   const { resolved, nitroOptions } = await buildConfig()
   expect(resolved.define).toMatchObject({ HAS_DASHBOARD: true })

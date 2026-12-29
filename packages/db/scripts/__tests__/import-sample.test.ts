@@ -71,7 +71,7 @@ test("everything that can be edited has its first revision", async () => {
     showroom: 2,
     setting: 3,
   })
-  expect(await readSettings(db)).toBeDefined()
+  expect(await readSettings(db)).toHaveProperty("settings")
 })
 
 test("the categories that every database starts with are those of the prototype", async () => {

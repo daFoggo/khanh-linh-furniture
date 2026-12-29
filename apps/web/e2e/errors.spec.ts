@@ -16,7 +16,7 @@ test("shows a refused permission, and the way home", async ({ page }) => {
   const response = await page.goto("/dashboard/accounts")
   expect(response?.status()).toBe(403)
   expect(await response?.text()).toContain("Bạn không có quyền truy cập")
-  await expect(page.getByRole("button", { name: "Thử lại" })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Thử lại" })).toHaveCount(0)
   await expect(accountMenu(page)).toBeVisible()
 
   await page.getByRole("link", { name: "Về trang Tổng quan" }).click()
@@ -37,7 +37,7 @@ test("an unavailable service works again after another try", async ({
   await expect(heading).toHaveText("Dịch vụ tạm thời không hoạt động")
 
   await page.context().clearCookies({ name: "fail" })
-  await page.getByRole("button", { name: "Thử lại" }).click()
+  await page.getByRole("link", { name: "Thử lại" }).click()
   await expect(page.getByRole("table")).toContainText("chu@example.test")
 })
 
@@ -51,9 +51,9 @@ test("a missing page leads home", async ({ page }) => {
   await expect(page).toHaveURL("/")
 })
 
-for (const [user, role, name] of [
-  ["chu", "button", "Thử lại"],
-  ["lan", "link", "Về trang Tổng quan"],
+for (const [user, name] of [
+  ["chu", "Thử lại"],
+  ["lan", "Về trang Tổng quan"],
 ] as const) {
   test(`the browser keeps the page the server sent to ${user}@`, async ({
     page,
@@ -63,14 +63,13 @@ for (const [user, role, name] of [
     await expect(page).toHaveURL(`${broken}/dashboard/accounts`)
     await failAt(page, "database")
     await page.reload()
-    const control = page.getByRole(role, { name })
+    const control = page.getByRole("link", { name })
     await expect(control).toBeVisible()
 
     const problems = recordProblems(page)
     const release = await holdScripts(page)
     await page.reload({ waitUntil: "commit" })
     const sent = await control.elementHandle()
-    expect(await sent?.isDisabled()).toBe(role === "button")
     release()
     await expect(accountMenu(page)).toBeEnabled()
     expect(await sent?.evaluate((element) => element.isConnected)).toBe(true)
@@ -87,10 +86,10 @@ test("an unexpected failure names its line in the log", async ({ page }) => {
   await failAt(page, "function")
   const response = await page.goto(address)
   const main = page.getByRole("main")
-  const retry = page.getByRole("button", { name: "Thử lại" })
+  const retry = page.getByRole("link", { name: "Thử lại" })
   const readReference = async () =>
     /Mã tham chiếu:\s+([\w-]+)/.exec(await main.innerText())?.[1] ?? ""
-  await expect(retry).toBeEnabled()
+  await expect(accountMenu(page)).toBeEnabled()
   await expect(page).toHaveTitle("Đã có lỗi xảy ra")
   await expect(main).toContainText(
     "Đây là lỗi của hệ thống. Hãy đợi một lát rồi thử lại."
@@ -115,7 +114,7 @@ test("the reference of a loader is in the log", async ({ page }) => {
   const response = await page.goto(broken)
   const id = response?.headers()["x-request-id"] ?? ""
   expect(await response?.text()).toContain(id)
-  await expect(page.getByRole("button", { name: "Thử lại" })).toBeEnabled()
+  await expect(page.getByRole("link", { name: "Thử lại" })).toBeVisible()
   await expect(page.getByText(`Mã tham chiếu: ${id}`)).toBeVisible()
   await expectLogged(id, "secret of loader")
 })
