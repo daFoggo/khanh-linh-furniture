@@ -80,6 +80,17 @@ describe("the rule", () => {
     expect(citing(review, {})).toBeDefined()
     expect(citing("README.md", { "README.md": "" })).toBeDefined()
   })
+
+  test("a part of a change has a review of its own, judged like any other", () => {
+    const part = "docs/sdlc/2027-01-02-page/review-a.md"
+    const of = part.replace("review-a", "spec")
+    expect(citing(part, { [part]: "" })).toBeUndefined()
+    expect(citing(part, { [part]: "", [of]: "It is unproven." })).toContain(
+      "unproven"
+    )
+    expect(citing(part, { [part]: proof("| 1 | PASS | |") })).toContain("PASS")
+    expect(citing(part.replace("-a.", "s."), {})).toBeDefined()
+  })
 })
 
 const screens = (file: string) => `

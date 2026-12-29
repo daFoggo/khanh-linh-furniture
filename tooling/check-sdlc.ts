@@ -13,7 +13,7 @@ const testFile = /\.(test|spec)\.tsx?$/
 const testStart =
   /^\s*(?:test|it)(?:\.(?:each|for|only|concurrent|runIf|skipIf))*\(/gm
 const page = /^apps\/[^/]+\/src\/routes\/(?:.+\/)?[^/_$][^/]*\.tsx$/
-const review = /^docs\/sdlc\/[^/]+\/review\.md$/
+const review = /^docs\/sdlc\/[^/]+\/review(?:-[a-z0-9]+)?\.md$/
 const spec = /^docs\/sdlc\/[^/]+\/spec\.md$/
 
 const thisCheck = "tooling/check-sdlc.ts"
@@ -123,7 +123,7 @@ function recordProblems(file: string, { read }: Commit) {
     problems.push(
       `${file}: \`## Proof\` has to name the commit or snapshot that its evidence was made on, by an id with a letter in it (write more of its characters).`
     )
-  const unproven = (read(file.replace("review.md", "spec.md")) ?? "")
+  const unproven = (read(file.replace(/review[^/]*$/, "spec.md")) ?? "")
     .split("\n")
     .find(
       (line) =>
