@@ -84,3 +84,17 @@ test("after a change without an answer, a newer version may be the person's own"
     renderToStaticMarkup(<UnsureContext value>{error}</UnsureContext>)
   ).toContain(`>${m.stale_again_unsure()}<`)
 })
+
+test("the answer field ties its marks hint to it with aria-describedby", () => {
+  const html = renderToStaticMarkup(<NewFaqDialog onClose={onClose} />)
+  const textarea = /<textarea\b[^>]*>/.exec(html)?.[0] ?? ""
+  const described = /aria-describedby="([^"]+)"/.exec(textarea)?.[1] ?? ""
+  expect(described).toMatch(/-hint$/)
+  const start = html.indexOf(`id="${described}"`)
+  expect(start).toBeGreaterThan(-1)
+  const hint = html.slice(start, html.indexOf("</p>", start))
+  expect(hint).toContain(m.faqs_answer_hint())
+  expect(hint).toContain("{coc}")
+  expect(hint).toContain("{tra}")
+  expect(hint).not.toContain("Cài đặt")
+})

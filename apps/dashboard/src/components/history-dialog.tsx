@@ -84,7 +84,7 @@ export function HistoryDialog({
                 </ItemContent>
                 <ItemActions>
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     aria-expanded={version === opened}
                     aria-label={
@@ -115,7 +115,7 @@ export function HistoryDialog({
                                 onRestore({ from: version, version: current })
                               }}
                             >
-                              {isBusy && <Spinner variant="shapes" />}
+                              {isBusy && <Spinner />}
                               {m.history_restore()}
                             </Button>
                           </>

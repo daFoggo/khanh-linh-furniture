@@ -76,6 +76,43 @@ test("a staff member adds a question, and a wrong mark is refused at the field",
   await expect(row(page, `${question} Again`)).toBeVisible()
 })
 
+const lit = (page: Page, question: string) =>
+  row(page, question).evaluate(
+    (node) =>
+      getComputedStyle(node, "::before").backgroundColor !== "rgba(0, 0, 0, 0)"
+  )
+
+test("a row opens its question with the mouse and the keyboard, and takes the focus back", async ({
+  page,
+}) => {
+  const question = await newFaq()
+  await openAs(page, "lan", path)
+  const open = page.getByRole("button", { name: question, exact: true })
+  await expect(open).toBeEnabled()
+  const dialog = page.getByRole("dialog", { name: "Sửa câu hỏi" })
+  await row(page, question).getByText("Đang hiện").last().click({ force: true })
+  await expect(dialog.getByLabel("Câu hỏi")).toHaveValue(question)
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+
+  await page.mouse.move(0, 0)
+  await page.keyboard.press("Tab")
+  await expect(menuOf(page, question)).toBeFocused()
+  await expect.poll(() => lit(page, question)).toBe(true)
+  await page.keyboard.press("Shift+Tab")
+  await expect(open).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+
+  await menuOf(page, question).click()
+  await expect(page.getByRole("menu")).toBeVisible()
+  await expect(dialog).toBeHidden()
+})
+
 test("a question is hidden and comes back", async ({ page }) => {
   const question = await newFaq()
   await openAs(page, "lan", path)
@@ -134,6 +171,12 @@ test("a save on an old version keeps the text and shows the new one", async ({
   await expect(dialog.getByRole("alert")).toContainText(
     "Người khác vừa sửa mục này."
   )
+  await expect(dialog.getByRole("alert")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)"
+  )
+  await expect(dialog.getByRole("alert")).toHaveCSS("padding-left", "0px")
+  await expect(dialog.getByRole("alert")).toHaveCSS("border-left-width", "0px")
   await expect(dialog.getByLabel("Câu trả lời")).toHaveValue("Five days.")
   await save.click()
   await expect(dialog.getByRole("alert")).toBeVisible()

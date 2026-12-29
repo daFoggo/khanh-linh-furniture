@@ -50,7 +50,7 @@
   "faqs_added": "Đã thêm câu hỏi",
   "faqs_answer": "Câu trả lời",
   "faqs_answer_example": "Ví dụ: Giá trên web đã gồm nệm.",
-  "faqs_answer_hint": "Các dấu này lấy số từ Cài đặt: {marks}.",
+  "faqs_answer_hint": "Gõ các dấu này, web tự điền số:",
   "faqs_down": "Xuống",
   "faqs_edit": "Sửa",
   "faqs_edit_title": "Sửa câu hỏi",

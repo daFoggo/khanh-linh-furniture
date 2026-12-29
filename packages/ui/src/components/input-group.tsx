@@ -81,7 +81,7 @@ function InputGroupButton({
       variant={variant}
       size={size}
       className={cn(
-        "text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent aria-expanded:bg-transparent data-disabled:bg-transparent",
+        "text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent aria-expanded:bg-transparent locked:bg-transparent",
         size === "icon-sm" && "min-w-10 pointer-coarse:min-w-11",
         className
       )}

@@ -8,7 +8,7 @@ import type { Faq } from "@workspace/db/content"
 import { marks } from "@workspace/db/marks"
 import type { Mark } from "@workspace/db/marks"
 import { DialogBody } from "@workspace/ui/components/dialog"
-import { FieldGroup } from "@workspace/ui/components/field"
+import { FieldGroup, FieldMarks } from "@workspace/ui/components/field"
 import { useRef, useState } from "react"
 import type { ReactNode } from "react"
 
@@ -40,8 +40,16 @@ const markNames: Record<Mark, () => string> = {
   tra: m.faqs_mark_return,
 }
 
-const markList = () =>
-  marks.map((mark) => `{${mark}} ${markNames[mark]()}`).join(", ")
+function MarksHint() {
+  return (
+    <>
+      {m.faqs_answer_hint()}
+      <FieldMarks
+        marks={marks.map((mark) => [`{${mark}}`, markNames[mark]()])}
+      />
+    </>
+  )
+}
 
 function FaqForm({
   title,
@@ -111,7 +119,7 @@ function FaqForm({
                   <field.TextareaField
                     label={m.faqs_answer()}
                     placeholder={m.faqs_answer_example()}
-                    hint={m.faqs_answer_hint({ marks: markList() })}
+                    hint={<MarksHint />}
                   />
                 )}
               </form.AppField>

@@ -36,6 +36,10 @@ Standards cho mọi task: `.claude/rules/features.md`, `docs/ui.md`, `docs/testi
 - `docs/product/design-system.md`, `docs/ui.md` ("Trạng thái không cần viền"), hai dòng trong `docs/sdlc/lessons.md` trỏ đúng tên test.
 - Ảnh mọi màn ở 1280 và 390, lúc thường, rê, đang gõ, sai, trống, hộp thoại mở, chữ 200%, 320 px, tương phản cao, màu bắt buộc. Tự nhìn và sửa trước khi báo xong. `review.md` có `## Screens`, `Look chosen: B`, `## Broken once`.
 
+## T6. Sau lượt soát thứ nhất
+
+Một lượt sửa cho R1, người kiểm và bản soát giao diện, xem bảng trong `review.md`. Khác kế hoạch ban đầu: hàng của Câu hỏi và Tài khoản bấm được (`TableRowButton`), nút đang gửi giữ màu, ô tìm trong danh sách không có nét, `ButtonGroup` bỏ dạng liền nhau.
+
 ## Rủi ro
 
 - `khung-khach` sửa cùng `globals.css`, `page.tsx`, `sheet.tsx`: ai vào sau thì rebase; không sửa phần đầu trang và chân trang ở đây.

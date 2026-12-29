@@ -13,6 +13,9 @@
 @custom-variant dark (&:is(.dark, .dark *));
 /* why: shadcn writes this one inside :where(), so any hover or active class beat it and a disabled button lit up under the mouse. It counts aria-disabled too, which the router sets on a link. The id matches nothing: it only lends its weight, so that no pair of states, such as chosen and under the mouse, is stronger than locked */
 @custom-variant data-disabled (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"], #locked-wins));
+/* A button that sends is disabled too, but it keeps its color. Both have the weight of the variant above, so neither answers the mouse. */
+@custom-variant locked (&:is([data-disabled]:not([data-disabled="false"]), [aria-disabled="true"], #locked-wins):not(:has(> [data-slot="spinner"])));
+@custom-variant busy (&:is([data-disabled]:not([data-disabled="false"]), #locked-wins):has(> [data-slot="spinner"]));
 /* why: a filter is a link and a room is a button, so what is chosen comes in three ways */
 @custom-variant chosen (&:is([aria-current="page"], [aria-current="true"], [aria-pressed="true"]));
 /* The link or button around it is under the mouse, pressed, chosen or has the focus. A locked one does not answer the mouse. */
@@ -1480,7 +1483,7 @@
   --canvas: var(--color-zinc-100);
   /* why: see-through ink, so that a field shows on a card and on the canvas */
   --field: --alpha(var(--color-zinc-900) / 7%);
-  --field-hover: --alpha(var(--color-zinc-900) / 14%);
+  --field-hover: --alpha(var(--color-zinc-900) / 11%);
 
   --inverse: var(--foreground);
   --inverse-foreground: var(--color-white);
@@ -1618,9 +1621,13 @@
   clip-path: inherit;
 }
 
-/* The ring on ink is white: blue on ink is too dark to see. */
+/* On ink the ring and the grey of what can be pressed turn white: blue is too dark to see, and grey ink on ink is nothing. */
 @utility surface-inverse {
   --ring: var(--inverse-foreground);
+  --field: --alpha(var(--color-white) / 14%);
+  --field-hover: --alpha(var(--color-white) / 22%);
+  --secondary: var(--field);
+  --secondary-foreground: var(--inverse-foreground);
   background-color: var(--inverse);
   color: var(--inverse-foreground);
 }
@@ -1718,7 +1725,7 @@
   --tone-3: var(--color-green-300);
 }
 
-/* why: forced colors drop shadows, and these edges are drawn as one, https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
+/* why: forced colors drop shadows, and these edges are drawn as one. A toast shows its focus with the same line, so it gives way there; the others draw no focus of their own, https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors */
 @media (forced-colors: active) {
   :is(
     [data-slot="card"],
@@ -1729,7 +1736,7 @@
     [data-slot$="menu-sub-content"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
-    [data-slot="toast"],
+    [data-slot="toast"]:not(:focus-visible),
     [data-slot="tooltip-content"]
   ) {
     outline: 1px solid;
@@ -1766,8 +1773,8 @@
     [data-slot$="menu-sub-content"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
-    [data-slot="toast"]
-  ):not(:focus-visible) {
+    [data-slot="toast"]:not(:focus-visible)
+  ) {
     outline: 1px solid var(--border);
   }
 }
@@ -1806,11 +1813,17 @@
     &:hover {
       --autofill: var(--field-hover);
     }
-    &:focus-visible {
+    &[aria-invalid="true"] {
+      --autofill: --alpha(var(--destructive) / 8%);
+      &:hover {
+        --autofill: --alpha(var(--destructive) / 13%);
+      }
+    }
+    &:is(:focus-visible, :focus-visible[aria-invalid="true"]:hover) {
       --autofill: var(--background);
     }
     &:is([data-slot="input-group-control"]) {
-      --autofill: transparent;
+      --autofill: transparent !important;
     }
   }
   p,

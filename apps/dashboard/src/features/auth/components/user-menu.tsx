@@ -17,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarUser,
+  useSidebar,
 } from "@workspace/ui/components/sidebar"
 
 import { FormError } from "@/components/form-error"
@@ -28,6 +29,7 @@ export function UserMenu() {
   const { data: user } = useSuspenseQuery(currentUserQuery)
   const signOut = useMutation(signOutMutation)
   const hydrated = useHydrated()
+  const { state, isMobile } = useSidebar()
 
   return (
     <SidebarMenu>
@@ -49,10 +51,14 @@ export function UserMenu() {
             <IconSelector aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="md:min-w-56">
-            <DropdownMenuGroup>
-              <DropdownMenuUser name={user.name} detail={user.email} />
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+            {state === "collapsed" && !isMobile && (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuUser name={user.name} detail={user.email} />
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuGroup>
               <DropdownMenuLinkItem href="/">
                 <IconWorld aria-hidden="true" />

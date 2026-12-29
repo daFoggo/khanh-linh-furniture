@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import type { Locator } from "@playwright/test"
 
 import { findTooWide, setLargeText } from "../../../tooling/large-text"
 import { checkElements, requireElements } from "./helpers/elements"
@@ -13,6 +14,9 @@ const sizes = [
 ]
 
 const VISUALLY_HIDDEN = 1
+
+const leftOf = (part: Locator) =>
+  part.evaluate((node) => node.getBoundingClientRect().left)
 
 const findCutContent = (hiddenWidth: number) =>
   [document.documentElement, ...document.body.querySelectorAll("*")]
@@ -90,6 +94,44 @@ for (const width of [768, 1024, 1280, 1440]) {
     await expect(page).toHaveURL("/login")
   })
 }
+
+for (const isTouch of [false, true])
+  test.describe(isTouch ? "a phone" : "a narrow window", () => {
+    test.use({ hasTouch: isTouch, isMobile: isTouch })
+
+    test("the menu icon, the title and the card share their left edge, and no lone heading stands over the rows", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await openAs(page, "chu", "/dashboard/accounts")
+      const card = await leftOf(page.locator("[data-slot=card]"))
+      const icon = page.locator("[data-slot=sidebar-trigger] svg path").first()
+      expect(Math.abs((await leftOf(icon)) - card)).toBeLessThanOrEqual(1.5)
+      expect(await leftOf(page.getByRole("heading", { level: 1 }))).toBe(card)
+      const heads = page.getByRole("columnheader")
+      await expect(heads.first()).toHaveText("Tên")
+      expect(
+        await page
+          .locator("[data-slot=table-header]")
+          .evaluate((head) => head.getBoundingClientRect().height)
+      ).toBeLessThan(2)
+    })
+  })
+
+test("the account menu repeats the name only when the bar is folded", async ({
+  page,
+}) => {
+  await openAs(page, "lan", "/dashboard/")
+  const label = page.locator("[data-slot=dropdown-menu-label]")
+  const item = page.getByRole("menuitem", { name: "Đăng xuất" })
+  await accountMenu(page).click()
+  await expect(item).toBeVisible()
+  await expect(label).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Ẩn hoặc hiện menu" }).click()
+  await accountMenu(page).click()
+  await expect(label).toContainText("lan@example.test")
+})
 
 for (const isTouch of [false, true]) {
   test.describe(isTouch ? "with a finger" : "with a mouse", () => {

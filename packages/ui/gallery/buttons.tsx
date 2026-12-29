@@ -107,7 +107,7 @@ function Sending() {
         focusableWhenDisabled
         onClick={start}
       >
-        {sending && <Spinner variant="shapes" />}
+        {sending && <Spinner />}
         Gửi câu hỏi
       </Button>
       <Button
@@ -118,7 +118,7 @@ function Sending() {
         focusableWhenDisabled
         onClick={start}
       >
-        {sending && <Spinner variant="shapes" />}
+        {sending && <Spinner />}
         <IconShoppingBag aria-hidden="true" data-icon="inline-start" />
         Giữ món này
       </Button>
@@ -130,7 +130,7 @@ function Sending() {
         focusableWhenDisabled
         onClick={start}
       >
-        {sending && <Spinner variant="shapes" />}
+        {sending && <Spinner />}
         Lưu
       </Button>
       <Button
