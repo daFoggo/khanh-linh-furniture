@@ -18,7 +18,7 @@ Write the failing test first for new logic and for every bug. Copy, configuratio
 
 E2E tests build both apps and run them in production mode, web on port 4173 and the dashboard on 4183. Pass a name to run one file: `pnpm --filter web exec playwright test auth`. To run in two worktrees at once, give one of them other ports: `E2E_PORT=5173`; every other port follows from it, in `e2e/helpers/ports.ts`. The gallery uses 5650, or 90 above `E2E_PORT`. It also runs in WebKit: `pnpm --filter ui exec playwright install chromium webkit` once. So does `apps/web/e2e/unsaved.spec.ts`. `leave-early.spec.ts` runs in WebKit only, for a [fault that only WebKit has](operations.md#router-patch); every other file there runs in Chromium only.
 
-Each run makes the database `e2e_<port>` again, with three people: `chu` is an owner, `lan` and `minh` are staff, all with the password `password` and an address at `example.test`. A test that changes an account makes its own person with `newPerson()` from `e2e/helpers/people.ts`, because all tests run at once on one database.
+Each run makes the database `e2e_<port>` again, with three people and a small shop from `e2e/helpers/shop.ts`: `chu` is an owner, `lan` and `minh` are staff, all with the password `password` and an address at `example.test`. A test that changes an account makes its own person with `newPerson()` from `e2e/helpers/people.ts`, because all tests run at once on one database.
 
 Open a page of the dashboard with `openAs(page, name, path)`: it waits until the page answers clicks. A test that needs a retry fails CI.
 
@@ -30,10 +30,10 @@ A toast has the role `dialog` too: ask for a dialog by its name.
 
 Wait for something visible, never for a fixed time. A page is ready for input when its submit button is enabled.
 
-More servers only fail. Ports 4174 and 4184 run a second build of each app, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Their logs are `.output/broken/error.log` in each app. The apps themselves have no such switch. Port 4175 runs web without `DATABASE_URL`, and 4176 and 4186 run both apps with a database that does not answer.
+More servers only fail. Ports 4174 and 4184 run a second build of each app, made with `e2e/broken/vite.config.ts`, in which the cookie `fail=<place>` makes that place throw; `e2e/broken/fail-at.ts` lists the places. Their logs are `.output/broken/error.log` in each app. The apps themselves have no such switch. Port 4175 runs web without `DATABASE_URL`, and 4176 and 4186 run both apps with a database that does not answer. Ports 4177 and 4187 run them on `e2e_<port>_empty`, which has the people but no settings. Port 4178 runs web on a database behind port 4179, where `down.spec.ts` lays a line and cuts it.
 
 Playwright stops when one of these ports is taken, so that it never tests an old build. End the other process first.
 
 ## The weight of a page
 
-`apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. The home page may have 200 KB. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.
+`apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. The home page and the catalogue may have 200 KB each. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.

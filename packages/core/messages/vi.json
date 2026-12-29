@@ -24,5 +24,6 @@
   "form_too_short": "Dùng ít nhất {min} ký tự",
   "form_unanswered": "Dịch vụ không phản hồi. Có thể nội dung đã được lưu, nên hãy kiểm tra trước khi thử lại. Phần bạn nhập vẫn còn nguyên.",
   "logout": "Đăng xuất",
-  "logout_failed": "Không đăng xuất được. Hãy thử lại."
+  "logout_failed": "Không đăng xuất được. Hãy thử lại.",
+  "nav_label": "Menu chính"
 }

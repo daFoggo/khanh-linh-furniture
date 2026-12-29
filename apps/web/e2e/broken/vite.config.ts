@@ -5,17 +5,14 @@ import { addSwitches } from "./add-switches"
 import type { Switches } from "./add-switches"
 
 const switches: Switches = {
-  "src/routes/index.tsx": [
+  "src/routes/_shop/index.tsx": [
     [
-      "  component: Landing,",
-      `  beforeLoad: () => failAt("beforeLoad"),
-  component: Landing,`,
+      '("/_shop/")({',
+      `$&
+  beforeLoad: () => failAt("beforeLoad"),
+  loader: () => failAt("loader"),`,
     ],
-    [
-      "  loader: async ({ context }) => {",
-      `  loader: async ({ context }) => {\n    failAt("loader")`,
-    ],
-    ["function Landing() {", `function Landing() {\n  failAt("render")`],
+    ["function Home() {", `$&\n  failAt("render")`],
   ],
   "src/routes/__root.tsx": [
     [

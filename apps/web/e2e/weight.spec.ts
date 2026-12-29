@@ -6,18 +6,23 @@ import { originOf } from "./helpers/ports"
 const LIMIT = 200_000
 const TOO_SMALL_TO_COMPRESS = 1024
 
-test("the first load of the home page stays within the limit", async ({
-  baseURL,
-}) => {
-  const { js, css, files } = await pageWeight(`${baseURL}/`)
-  test.info().annotations.push({
-    type: "weight",
-    description: `home: ${js} js + ${css} css = ${js + css}`,
+for (const [name, path] of [
+  ["home", "/"],
+  ["catalogue", "/danh-muc"],
+] as const) {
+  test(`the first load of the ${name} page stays within the limit`, async ({
+    baseURL,
+  }) => {
+    const { js, css, files } = await pageWeight(`${baseURL}${path}`)
+    test.info().annotations.push({
+      type: "weight",
+      description: `${name}: ${js} js + ${css} css = ${js + css}`,
+    })
+    expect(js).toBeGreaterThan(0)
+    expect(css).toBeGreaterThan(0)
+    expect(js + css, files.join("\n")).toBeLessThanOrEqual(LIMIT)
   })
-  expect(js).toBeGreaterThan(0)
-  expect(css).toBeGreaterThan(0)
-  expect(js + css, files.join("\n")).toBeLessThanOrEqual(LIMIT)
-})
+}
 
 test("the sign-in page only writes its weight down: customers do not open it", async ({
   baseURL,

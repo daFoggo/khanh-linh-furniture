@@ -41,7 +41,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce
 
   return (
-    <html lang="vi">
+    <html lang="vi" className="scroll-pt-head">
       <head>
         <HeadContent />
       </head>

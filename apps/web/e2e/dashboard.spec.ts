@@ -47,8 +47,7 @@ test("one sign-in on web opens the pages of the dashboard", async ({
   page,
 }) => {
   const problems = recordProblems(page)
-  await openAs(page, "lan", "/")
-  await page.getByRole("link", { name: "Mở bảng điều khiển" }).click()
+  await openAs(page, "lan", "/dashboard/")
   await expect(heading(page)).toHaveText("Chào lan")
   await menu(page, "Mật khẩu").click()
   await expect(page).toHaveURL("/dashboard/password")
@@ -110,15 +109,6 @@ for (const redirect of [
 test("signing out on the dashboard signs web out", async ({ page }) => {
   await openAs(page, "lan", "/dashboard/password")
   await signOut(page)
-  await expect(page).toHaveURL("/login")
-  await page.goto("/dashboard/password")
-  await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
-})
-
-test("signing out on web signs the dashboard out", async ({ page }) => {
-  await openAs(page, "lan", "/dashboard/password")
-  await page.goto("/")
-  await page.getByRole("button", { name: "Đăng xuất" }).click()
   await expect(page).toHaveURL("/login")
   await page.goto("/dashboard/password")
   await expect(page).toHaveURL("/login?redirect=%2Fdashboard%2Fpassword")
@@ -204,27 +194,6 @@ test("nothing that one person typed stays for the next", async ({
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
   await expect(accountMenu(page, /^Menu tài khoản của lan/)).toBeVisible()
   await expect(page.getByLabel("Mật khẩu mới")).toHaveValue("")
-})
-
-test("the landing follows at once when another tab signs in as someone else", async ({
-  page,
-  context,
-}) => {
-  await openAs(page, "chu", "/")
-  await expect(
-    page.getByText("Bạn đang đăng nhập bằng tài khoản chu")
-  ).toBeVisible()
-  const other = await context.newPage()
-  await other.goto("/dashboard/")
-  await signOut(other)
-  await expect(other).toHaveURL("/login")
-  await other.goto("/login?redirect=/dashboard/")
-  await signIn(other, "lan")
-  await expect(heading(other)).toHaveText("Chào lan")
-  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")))
-  await expect(
-    page.getByText("Bạn đang đăng nhập bằng tài khoản lan")
-  ).toBeVisible()
 })
 
 test("a folded sidebar shows a failed sign-out in the menu", async ({
@@ -330,22 +299,6 @@ test("signing out on the page of one person does not sign out the next", async (
   const other = await replacePerson(context)
   await signOut(page)
   await expect(accountMenu(page, /^Menu tài khoản của lan/)).toBeVisible()
-  await other.reload()
-  await expect(heading(other)).toHaveText("Chào lan")
-})
-
-test("the home page of one person does not sign out the next either", async ({
-  page,
-  context,
-}) => {
-  await openAs(page, "chu", "/")
-  const button = page.getByRole("button", { name: "Đăng xuất" })
-  await expect(button).toBeEnabled()
-  const other = await replacePerson(context)
-  await button.click()
-  await expect(
-    page.getByText("Bạn đang đăng nhập bằng tài khoản lan")
-  ).toBeVisible()
   await other.reload()
   await expect(heading(other)).toHaveText("Chào lan")
 })

@@ -32,10 +32,10 @@ Update a row when a change adds or alters a feature.
 
 | Feature | Where | What to check |
 | --- | --- | --- |
-| Landing | `/` | a guest gets "Đăng nhập"; signed in, "Mở bảng điều khiển" and "Đăng xuất" |
+| Shop frame | `/`, `/danh-muc` | the header leads to kinds, rooms, sale, help, search, Zalo and saved; below 1024 px a menu, which also opens without JavaScript; a changed address in the settings shows in the footer, an empty one leaves no line; no sign-in button |
 | Old address | `/vi/login?redirect=/dashboard`, `/dashboard/vi/faqs` | status 308 to the same address without `/vi`, query kept; `/vi//evil.example` stays on the site |
 | Search engines | `/`, `/sitemap.xml`, `/robots.txt` | canonical and the sitemap use `APP_URL`; `/login` is `noindex` |
-| Not found | any unknown URL | status 404, heading "Không tìm thấy trang", link home |
+| Not found | any unknown URL | status 404, heading "Không tìm thấy trang", link home, inside the header and the footer |
 | Sign-in | `/login` | a wrong password, an unknown email and a locked account show one message; the sixth try in 15 minutes says to wait |
 | Protected page | `/dashboard/password` | a guest goes to `/login` and comes back after the sign-in |
 | Overview | `/dashboard`, needs `DASHBOARD_ORIGIN` | a greeting by name; an owner has a way to Accounts, staff have none |
@@ -44,7 +44,8 @@ Update a row when a change adds or alters a feature.
 | Accounts as staff | `/dashboard/accounts` | not in the sidebar, status 403, a way home |
 | Password | `/dashboard/password` | a wrong current password shows an error at its field; after a change this browser stays signed in, another one does not |
 | Locked while working | lock a person who has a page open | the next click goes to `/login`, which says that the session has ended |
-| Database down | `docker compose stop postgres`, then open `/` and `/dashboard` | `/` works; the dashboard answers 503 "Dịch vụ tạm thời không hoạt động"; still signed in once it is back |
+| Database down | `docker compose stop postgres`, then open `/` and `/dashboard` | `/` answers 503 "Web đang tạm nghỉ", `/login` opens; the dashboard answers 503 "Dịch vụ tạm thời không hoạt động"; both work and you are still signed in once it is back |
+| Shop not open | a database without settings | `/` answers 503 "Shop chưa mở web"; `/login` and the dashboard open |
 | Sidebar | any dashboard page | folding survives a reload; a sheet below 768 px, and in wider windows when the text of the browser is larger; the account menu has the way to web and sign-out |
 | Shared sign-in | `/dashboard/password` | signing out in either app ends both |
 | Second tab | sign in as someone else in another tab, then return to the first | the first shows the new person and nothing of the previous one, unsaved text included |

@@ -207,8 +207,7 @@ test("refuses a sign-in posted by another site", async ({ page, request }) => {
 
 test("Back after a sign-in does not show an empty form", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("link", { name: "Đăng nhập" }).click()
-  await expect(page).toHaveURL("/login")
+  await page.goto("/login")
   await signIn(page, "lan")
   await expect(page).toHaveURL(/\/dashboard\/?$/)
   await page.goBack()

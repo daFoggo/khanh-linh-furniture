@@ -64,6 +64,12 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
 - Interfaces: consumes B; produces `ShopShell` (đầu trang, chân trang, menu), `publicPage` nhận thêm ảnh chia sẻ và dữ liệu cấu trúc, `shopErrors` (503 cho database ngừng và cho cài đặt thiếu).
 - Test: `shell.spec.ts` (tắt JavaScript; đổi cài đặt; bàn phím và Escape của menu), `down.spec.ts` (ngắt và nối database), `seo.spec.ts`, `weight.spec.ts` cho trang danh mục.
 - Cần A và phần 7a của nền giao diện. Yêu cầu 2, 4, 6, phần khung của 1 và 7.
+- Khác bản đầu của kế hoạch, sửa khi làm:
+  - Không có `shopErrors`. `readShell` ném `ApiError(503)` khi database ngừng, `ApiError(503, not-open)` khi thiếu cài đặt; màn báo lỗi chung của web chọn câu theo mã. Trang của khách đứng dưới `_shop` nên có sẵn cả hai.
+  - `/danh-muc` có ngay ở phần C, bản nhỏ nhất: tiêu đề và hàng loại hàng. Phần D thêm món và bộ lọc. Trang chủ cũng là bản nhỏ nhất, phần F thay.
+  - Địa chỉ chưa có trang đi qua route `_shop/$.tsx`: trả 404 trong khung. `features/shell/addresses.ts` giữ mọi địa chỉ của khung; phần D, E, F đổi từng dòng sang route thật khi thêm trang.
+  - `packages/ui`: `Page` thêm `size="full"`, vì chưa có trang nào rộng bằng đầu trang.
+  - Thanh báo đầu trang không nêu tên thành phố: cài đặt chỉ có mức tiền, tên thành phố trong prototype là mẫu.
 
 ### D. Danh mục, tìm kiếm, đã lưu
 
