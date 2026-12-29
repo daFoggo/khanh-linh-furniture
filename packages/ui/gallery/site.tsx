@@ -43,12 +43,14 @@ import type { Tone } from "@workspace/ui/lib/tone"
 import type { ReactNode } from "react"
 
 import { Block } from "./block"
+import roundTable from "./img/ban-tron.webp"
 import hangingLamp from "./img/den-treo.webp"
 import tallChair from "./img/ghe-doc.webp"
 import roomChair from "./img/ghe-trong-phong.webp"
 import squareChair from "./img/ghe-vuong.webp"
-import longSofa from "./img/sofa-ngang.webp"
+import woodBed from "./img/giuong-go.webp"
 import squareSofa from "./img/sofa-vuong.webp"
+import longDresser from "./img/tu-dai.webp"
 
 const square = { alt: "", width: 640, height: 640 }
 const whole = { x: 0, y: 0, width: 1000, height: 1000 }
@@ -75,14 +77,28 @@ const photos = {
       frame={{ x: 213, y: 100, width: 574, height: 800 }}
     />
   ),
-  long: (
+  table: (
     <Cutout
-      src={longSofa}
-      alt=""
-      width={560}
-      height={217}
-      frame={whole}
-      scale={82}
+      {...square}
+      src={roundTable}
+      frame={{ x: 60, y: 284, width: 880, height: 616 }}
+      scale={70}
+    />
+  ),
+  bed: (
+    <Cutout
+      {...square}
+      src={woodBed}
+      frame={{ x: 60, y: 347, width: 880, height: 553 }}
+      scale={76}
+    />
+  ),
+  dresser: (
+    <Cutout
+      {...square}
+      src={longDresser}
+      frame={{ x: 60, y: 328, width: 880, height: 572 }}
+      scale={72}
     />
   ),
   tall: (
@@ -135,21 +151,21 @@ const kinds: Kind[] = [
     shape: "circle",
     active: "cookie12",
     tone: "leaf",
-    figure: photos.long,
+    figure: photos.table,
   },
   {
     name: "Giường",
     shape: "pentagon",
     active: "gem",
     tone: "sky",
-    figure: photos.long,
+    figure: photos.bed,
   },
   {
     name: "Tủ",
     shape: "gem",
     active: "pentagon",
     tone: "blush",
-    figure: photos.tall,
+    figure: photos.dresser,
   },
   {
     name: "Đèn",
@@ -166,14 +182,14 @@ const longKinds: Kind[] = [
     shape: "circle",
     active: "cookie12",
     tone: "leaf",
-    figure: photos.long,
+    figure: photos.table,
   },
   {
     name: "Nghiêngnghiêngnghiêng",
     shape: "gem",
     active: "pentagon",
     tone: "blush",
-    figure: photos.tall,
+    figure: photos.dresser,
   },
   {
     name: "Kệ",
