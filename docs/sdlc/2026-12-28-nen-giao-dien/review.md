@@ -112,23 +112,27 @@ Tự đo thêm: chữ của nút `destructive` khi nhấn chỉ đạt 4,38:1, n
 
 Verifier dùng bản production của `80bd72f`, trên Chromium và WebKit. Các dòng ghi "chạy lại" là do agent dựng chạy sau khi sửa R1.
 
-| Yêu cầu                         | Kết quả | Bằng chứng                                                                                                                                                       |
-| ------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1 token theo prototype         | PASS    | so tên token của `theme.css` với `globals.css`, chỉ thiếu những tên đã có cách khác; `bg-blue-700` bị `semantic-tokens-only` báo (`80bd72f`)                     |
-| S2 tương phản                   | PASS    | đo 168 trạng thái nút, thấp nhất 5,04; viền ô 4,83; viền focus 17,72 (`80bd72f`). Chạy lại `tokens.test.ts`: 65 test qua                                         |
-| S3 lint class                   | PASS    | tệp dò ở ba nơi: `Unknown class detected: bg-nope`, `Conflicting class detected`, lint thoát mã 1 (`80bd72f`)                                                    |
-| S4 `cn` theo token              | PASS    | `cn("text-title text-primary")` giữ cả hai; thêm token thì test báo chạy `pnpm --filter ui tables` (`80bd72f`)                                                   |
-| S5 CSS riêng từng app           | PASS    | CSS của `web` 70.080 byte, không có class của sidebar; của dashboard 139.850 byte (`80bd72f`)                                                                    |
-| S6 cân nặng trang chủ           | PASS    | `pageWeight` ra 180.118 byte, giới hạn 200.000 (`80bd72f`); sau khi sửa R1 là 180.106                                                                            |
-| S7 nén                          | PASS    | `Accept-Encoding: br` nhận `content-encoding: br`, 484.895 còn 138.339 byte (`80bd72f`). Riêng tệp dashboard đi qua `web` thì không nén: xem R1 điểm 2           |
-| S8 trang mẫu đủ component       | NOT RUN | thuộc phần 4 đến 7; nay có 7 trong 40 tệp, chưa có test đếm. Bản production không chứa trang mẫu                                                                 |
-| S9 không tràn, cỡ nút           | PASS    | 1440, 820, 390, 320px và chữ 200%: không tràn; nút 44, 48, 56px (`80bd72f`). Chạy lại `gallery.spec.ts`: 77 qua, 1 bỏ qua vì chỉ Chromium giả được forced colors |
-| S10 so với prototype            | PASS    | xem `## Screens`; ảnh ở bốn cỡ, chụp sau khi sửa R1 trên nền `80bd72f`                                                                                           |
-| S11 hình đổi dáng               | NOT RUN | component `Shape` thuộc phần 7                                                                                                                                   |
-| S12 chọn màu, cỡ                | NOT RUN | thuộc phần 5                                                                                                                                                     |
-| S13 giá                         | NOT RUN | thuộc phần 4                                                                                                                                                     |
-| S14 dashboard gọn, cảm ứng 44px | PASS    | chuột 40 và 32px; cảm ứng ở 1180 × 820 từ 44 đến 48px (`80bd72f`). Menu thu gọn sửa sau R1, `layout.spec.ts` chạy lại qua                                        |
-| S15 chỉ giao diện sáng          | PASS    | máy tối và cookie `theme=dark` trên 8 trang: nền trắng, không nút đổi giao diện (`80bd72f`)                                                                      |
+| Yêu cầu                                                                     | Kết quả | Bằng chứng                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1 token theo prototype                                                     | PASS    | so tên token của `theme.css` với `globals.css`, chỉ thiếu những tên đã có cách khác; `bg-blue-700` bị `semantic-tokens-only` báo (`80bd72f`)                     |
+| S2 tương phản                                                               | PASS    | đo 168 trạng thái nút, thấp nhất 5,04; viền ô 4,83; viền focus 17,72 (`80bd72f`). Chạy lại `tokens.test.ts`: 65 test qua                                         |
+| S3 lint class                                                               | PASS    | tệp dò ở ba nơi: `Unknown class detected: bg-nope`, `Conflicting class detected`, lint thoát mã 1 (`80bd72f`)                                                    |
+| S4 `cn` theo token                                                          | PASS    | `cn("text-title text-primary")` giữ cả hai; thêm token thì test báo chạy `pnpm --filter ui tables` (`80bd72f`)                                                   |
+| S5 CSS riêng từng app                                                       | PASS    | CSS của `web` 70.080 byte, không có class của sidebar; của dashboard 139.850 byte (`80bd72f`)                                                                    |
+| S6 cân nặng trang chủ                                                       | PASS    | `pageWeight` ra 180.118 byte, giới hạn 200.000 (`80bd72f`); sau khi sửa R1 là 180.106                                                                            |
+| S7 nén                                                                      | PASS    | `Accept-Encoding: br` nhận `content-encoding: br`, 484.895 còn 138.339 byte (`80bd72f`). Riêng tệp dashboard đi qua `web` thì không nén: xem R1 điểm 2           |
+| S8 trang mẫu đủ component                                                   | NOT RUN | thuộc phần 4 đến 7; nay có 7 trong 40 tệp, chưa có test đếm. Bản production không chứa trang mẫu                                                                 |
+| S9 không tràn, cỡ nút                                                       | PASS    | 1440, 820, 390, 320px và chữ 200%: không tràn; nút 44, 48, 56px (`80bd72f`). Chạy lại `gallery.spec.ts`: 77 qua, 1 bỏ qua vì chỉ Chromium giả được forced colors |
+| S10 so với prototype                                                        | PASS    | xem `## Screens`; ảnh ở bốn cỡ, chụp sau khi sửa R1 trên nền `80bd72f`                                                                                           |
+| S11 hình đổi dáng                                                           | NOT RUN | component `Shape` thuộc phần 7                                                                                                                                   |
+| S12 chọn màu, cỡ                                                            | NOT RUN | thuộc phần 5                                                                                                                                                     |
+| S13 giá                                                                     | NOT RUN | thuộc phần 4                                                                                                                                                     |
+| S14 dashboard gọn, cảm ứng 44px                                             | PASS    | chuột 40 và 32px; cảm ứng ở 1180 × 820 từ 44 đến 48px (`80bd72f`). Menu thu gọn sửa sau R1, `layout.spec.ts` chạy lại qua                                        |
+| S15 chỉ giao diện sáng                                                      | PASS    | máy tối và cookie `theme=dark` trên 8 trang: nền trắng, không nút đổi giao diện (`80bd72f`)                                                                      |
+| T7a.1 tắt JavaScript vẫn mở bảng và câu hỏi                                 | PASS    | chạy lại sau R1: "the products panel and the questions open" ở hai trình duyệt (`cac0ff3`)                                                                       |
+| T7a.2 bảng dưới nút, trong màn hình, đóng khi bấm liên kết và khi focus rời | PASS    | chạy lại sau R1: 1440, 820, 390, 320px, và khi tắt anchor positioning (`cac0ff3`)                                                                                |
+| T7a.3 vòng focus của mục trong `ShapeNav` còn đủ                            | PASS    | verifier FAIL trên `609cc03`: ở 390px "Tất cả" từ -71 tới 32, "Đèn" từ 357 tới 460. Sửa rồi chạy lại: Tab từng mục, tới và lui, ở 820, 390, 320px (`cac0ff3`)    |
+| T7a.4 `Section` có tên, `SkipLink` nhận `href` khác                         | PASS    | chạy lại sau R1, thêm `#sản-phẩm` và `#3-phòng` (`cac0ff3`)                                                                                                      |
 
 Sau khi sửa R1, chạy cả bộ: `pnpm check` 0, `pnpm knip` 0, `pnpm test` 0 (tooling 350 qua, 26 bỏ qua; các gói 75, 75, 226, 147, 124, 42, 29), `E2E_PORT=4273 pnpm test:e2e` 0 (web 291, trang mẫu 77). Không chạy: e2e của Keycloak và Redis, iPad thật, trình đọc màn hình thật.
 
@@ -281,7 +285,7 @@ Look chosen: existing pattern, prototype.
 
 ### Khác prototype, có lý do, ở phần 7a
 
-- Không có đường kẻ dưới header, quanh bảng Sản phẩm và giữa các câu hỏi: ngày 29/12/2026 chủ dự án muốn gần như không viền. Khoảng trống và bóng của bảng tách thay. Viền vẫn còn nhưng trong suốt, chỉ hiện ở forced colors, nơi bóng và nền mất. Nội dung cuộn dưới header không còn vạch ngăn; bóng cho chỗ này chờ token của vẻ mới.
+- Không có đường kẻ dưới header, quanh bảng Sản phẩm và giữa các câu hỏi: ngày 29/12/2026 chủ dự án muốn gần như không viền. Khoảng trống và bóng của bảng tách thay. Viền vẫn còn nhưng trong suốt, chỉ hiện ở forced colors, nơi bóng và nền mất. Chỉ thứ thật sự nổi mới có bóng: bảng Sản phẩm đang mở, `shadow-2xl` ở 12% màu chữ. Nội dung cuộn dưới header không có vạch hay bóng ngăn.
 - Hàng loại đứng trên nền trắng, không trong khay xám; không có khối xám: chủ dự án chê khay xám.
 - Chưa có chấm vàng trong tên shop và số điện thoại cỡ lớn ở chân trang: chấm là dấu hiệu của shop, app đưa vào `SiteBrand` được; số điện thoại là một liên kết như các liên kết khác.
 - Loại đang mở có nhãn nền mực: riêng hình thì khó biết, ghi ở audit của 3b.
@@ -316,4 +320,22 @@ Một agent mới, một lượt `better-interface`, trên trang mẫu đang ch�
 
 `gallery.spec.ts` tìm "Ghế", "Sofa", "Bàn" trong cả trang và đo cả hình đang ẩn, nên đỏ khi mục mới vào trang mẫu: nay tìm trong mục Nút và chỉ đo hình đang thấy, phép đo giữ nguyên.
 
-Không thử: điện thoại thật, trình đọc màn hình thật, Firefox, trình duyệt chưa có anchor positioning.
+Không thử: điện thoại thật, trình đọc màn hình thật, Firefox. Trình duyệt chưa có anchor positioning mới chỉ giả bằng cách tắt hỗ trợ, từ sau R1.
+
+### R1 của phần 7a
+
+Base: `origin/main`. Snapshot R1: `609cc03`. Counts: 0 Must, 2 Should, 3 Minor. Verifier: T7a.3 FAIL. Mọi điểm sửa ở `cac0ff3`, mỗi điểm có test đỏ trên bản cũ.
+
+1. **Should**, `shape-nav.tsx`: `aria-current` đổi khi trang đang mở thì hàng không cuộn theo. Đã sửa: `MutationObserver` trên `aria-current`, gỡ khi hàng biến mất; focus giữ nguyên.
+2. **Should**, `nav-panel.tsx`: thiếu `position-area` thì bảng che header và nút khi có dòng thông báo ở trên. Đã sửa: đặt bảng theo mép dưới thật của header khi mở, khi cuộn và khi đổi cỡ màn. Tắt JavaScript thì vẫn là `--head`, nên trường hợp đó, trên trình duyệt cũ và ở đầu trang, bảng còn che header.
+3. **T7a.3**, `shape-nav.tsx`: trình duyệt không cuộn tới mục đã lộ một phần. Đã sửa: focus bằng bàn phím thì đưa mục vào giữa hàng. Bấm chuột hay chạm thì không, để mục không chạy khỏi con trỏ; có test riêng. Test cũ nhảy từ đầu tới cuối nên không thấy.
+4. **Minor**, `alert.tsx`: chữ bôi đen trong `notice` là trắng trên vàng nhạt. Đã sửa; test đo cả chân trang.
+5. **Minor**, `page.tsx`: `querySelector` với hash có dấu hoặc bắt đầu bằng số thì ném lỗi. Đã sửa bằng `getElementById` với hash đã giải mã.
+6. **Minor**, `shape-nav.tsx`: `group/shape-nav` thừa trên `<ul>`. Đã bỏ.
+7. Chủ dự án, cùng ngày: không viền và không bóng, trừ thứ thật sự nổi. Header, `Section`, chân trang, `Alert` không có bóng; bóng của bảng giảm từ 25% xuống 12%.
+
+Đã tìm cả kiểu lỗi trong `packages/ui`, `packages/core` và hai app: không nơi nào khác đọc hash, đổi `--foreground`, hay dùng `position-area`. Bảng thấp ở 390 × 340px: Tab tới đâu liên kết đủ tới đó, có test. Còn `Table` cũng cuộn ngang và chưa đo kiểu lỗi 3; tệp đó thuộc phần 7b.
+
+Hỏng thử thêm: bỏ observer; bỏ cuộn theo focus; cuộn cả khi bấm chuột; bỏ đặt chỗ khi mở, khi cuộn; bỏ mức thấp nhất là 0; bỏ giải mã hash; bỏ màu chữ bôi đen; trả bóng 25%. Mỗi lần đỏ đúng test của nó. Bỏ đặt chỗ khi mở lúc đầu không đỏ, vì lần cuộn trước đó đã đặt hộ; đã thêm test đổi chiều cao thông báo mà không cuộn.
+
+Kiểm trên `cac0ff3`: `pnpm check` 0, `pnpm knip` 0, test của `ui` 84 qua, trang mẫu 330 qua, 24 bỏ qua. Không chạy lại e2e của web.
