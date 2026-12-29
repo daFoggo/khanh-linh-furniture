@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-xl border border-transparent px-3.5 py-3 text-left text-sm in-data-[slot$=dialog-content]:border-0 in-data-[slot$=dialog-content]:bg-transparent in-data-[slot$=dialog-content]:p-0 has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-3 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 has-[>svg]:[&>:not(svg)]:col-start-2",
+  "group/alert relative grid w-full gap-0.5 rounded-xl border border-transparent px-3.5 py-3 text-left text-sm in-[[role$=dialog]]:border-0 in-[[role$=dialog]]:bg-transparent in-[[role$=dialog]]:p-0 has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-3 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 has-[>svg]:[&>:not(svg)]:col-start-2",
   {
     variants: {
       variant: {

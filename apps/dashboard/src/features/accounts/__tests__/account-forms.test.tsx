@@ -24,9 +24,12 @@ vi.mock("@tanstack/react-query", async (load) => ({
     mutateAsync: () => Promise.reject(mutation.error),
   }),
 }))
-vi.mock("@/components/work-dialog", () => ({
-  WorkDialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  WorkDialogFooter: ({ children }: { children: ReactNode }) => (
+vi.mock("@/components/confirm-dialog", () => ({
+  ConfirmDialog: ({ error }: { error: ReactNode }) => <div>{error}</div>,
+}))
+vi.mock("@/components/work-drawer", () => ({
+  WorkDrawer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  WorkDrawerFooter: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
 }))

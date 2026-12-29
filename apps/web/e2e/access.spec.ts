@@ -121,9 +121,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.keyboard.press("Escape")
     await page.goto("/dashboard/faqs")
     await page.getByRole("button", { name: "Thêm câu hỏi" }).click()
-    await edgeOf("dialog-content").toHaveCSS("outline-style", "solid")
-    await edgeOf("dialog-close").toHaveCSS("border-top-width", "1px")
-    await edgeOf("dialog-close").not.toHaveCSS(
+    await edgeOf("drawer-popup").toHaveCSS("outline-style", "solid")
+    await edgeOf("drawer-close").toHaveCSS("border-top-width", "1px")
+    await edgeOf("drawer-close").not.toHaveCSS(
       "border-top-color",
       "rgba(0, 0, 0, 0)"
     )

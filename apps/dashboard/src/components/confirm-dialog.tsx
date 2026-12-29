@@ -1,7 +1,21 @@
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import type { ReactNode } from "react"
 
 import { useAppForm } from "@/components/form"
-import { WorkDialog, WorkDialogFooter } from "@/components/work-dialog"
+import {
+  UnsureContext,
+  useOpenUntil,
+  useUnsure,
+} from "@/components/work-drawer"
+import { m } from "@/paraglide/messages"
 
 export function ConfirmDialog({
   title,
@@ -23,23 +37,28 @@ export function ConfirmDialog({
   onClose: () => void
 }) {
   const form = useAppForm({ onSubmit: onConfirm })
+  const isUnsure = useUnsure(failure)
+  const dialog = useOpenUntil({ isHeld: isBusy, onClose })
 
   return (
-    <WorkDialog
-      title={title}
-      text={text}
-      isBusy={isBusy}
-      failure={failure}
-      onClose={onClose}
-    >
-      <form.AppForm>
-        <form.Form>
-          {error}
-          <WorkDialogFooter isBusy={isBusy}>
-            <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
-          </WorkDialogFooter>
-        </form.Form>
-      </form.AppForm>
-    </WorkDialog>
+    <AlertDialog {...dialog}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{text}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <form.AppForm>
+          <form.Form>
+            <UnsureContext value={isUnsure}>{error}</UnsureContext>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isBusy}>
+                {m.dialog_cancel()}
+              </AlertDialogCancel>
+              <form.SubmitButton pending={isBusy}>{action}</form.SubmitButton>
+            </AlertDialogFooter>
+          </form.Form>
+        </form.AppForm>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

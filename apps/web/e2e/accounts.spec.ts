@@ -10,7 +10,8 @@ const row = (page: Page, name: string) =>
 async function act(page: Page, name: string, item: string) {
   await page.getByRole("button", { name: `Việc với ${name}` }).click()
   await page.getByRole("menuitem", { name: item, exact: true }).click()
-  return page.getByRole("dialog", { name })
+  const role = /^(Khóa|Mở khóa)$/.test(item) ? "alertdialog" : "dialog"
+  return page.getByRole(role, { name })
 }
 
 async function openOwner(browser: Browser, name = "chu") {
