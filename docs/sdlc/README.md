@@ -18,11 +18,11 @@ When T3 Code runs the session, the agent has the tool `delegate_task`. Then a ch
 | Who                                                 | Does                                                                                                                                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The main agent, which talks with the owner          | writes the spec, the plan and the guides, decides, joins the work, runs the checks, commits                                                                                                                            |
-| Gemini Neon (High), one agent for each slice        | writes the code, the tests and the fixes after a review, in its own checkout: `isolation: "worktree"`. Slices that share no file run at the same time; slices that share one go to the same agent, one after the other |
+| Orchestrator (Neon), one agent for each slice       | writes the code, the tests and the fixes after a review, in its own checkout: `isolation: "worktree"`. Slices that share no file run at the same time; slices that share one go to the same agent, one after the other |
 | A reviewer who built nothing: the one of the plugin | reads the whole package, with fresh context                                                                                                                                                                            |
 | A second provider, when enabled by the owner        | reads the same package at the same time, with the reviewer instructions of the plugin. Together they are one round: join their findings, then one fix pass                                                             |
 
-The owner switched everything (main agent, builders and reviewers) to Gemini Neon (High) on 2026-12-29. Their latest word on the provider wins over this page.
+The owner switched everything (main agent, builders and reviewers) to Orchestrator (Neon) on 2026-12-30. Their latest word on the provider wins over this page.
 
 - Call `orchestrator_capabilities` once for the providers that can run. A second provider that is missing or out of usage: say so in one line and go on without it.
 - A brief says: you are a child, start no other agent; the goal; the files it may change; the checks to run; what to report. It never holds a secret. A new checkout holds only what is committed, so give the full path of a spec that is not.

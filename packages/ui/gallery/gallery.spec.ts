@@ -31,18 +31,27 @@ test("Allo holds every letter of Vietnamese and every sign of a price", async ({
   const missing = await page.evaluate(
     async (all) => {
       await document.fonts.load("16px Allo")
-      const canvas = document.createElement("canvas").getContext("2d")
-      if (!canvas) throw new Error("No canvas")
-      const width = (family: string, sign: string) => {
-        canvas.font = `64px ${family}`
-        return canvas.measureText(sign).width
+      const size = 96
+      const canvas = document.createElement("canvas")
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })
+      if (!ctx) throw new Error("No canvas")
+      const draw = (family: string, sign: string) => {
+        ctx.clearRect(0, 0, size, size)
+        ctx.font = `64px ${family}`
+        ctx.fillText(sign, 8, 72)
+        return canvas.toDataURL()
       }
-      return Array.from(all).filter(
-        (sign) =>
-          width("Allo, monospace", sign) !== width("Allo, serif", sign) ||
-          (width("Allo, monospace", sign) === width("monospace", sign) &&
-            width("Allo, serif", sign) === width("serif", sign))
-      )
+      return Array.from(all).filter((sign) => {
+        const withMono = draw("Allo, monospace", sign)
+        const withSerif = draw("Allo, serif", sign)
+        return (
+          withMono !== withSerif ||
+          (withMono === draw("monospace", sign) &&
+            withSerif === draw("serif", sign))
+        )
+      })
     },
     letters + letters.toUpperCase() + others
   )

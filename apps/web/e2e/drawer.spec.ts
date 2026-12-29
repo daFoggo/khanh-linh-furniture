@@ -98,10 +98,24 @@ for (const size of [phone, desktop]) {
       expect(isPhone ? top : left).toBeGreaterThan(90)
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
       const places = await placesOf(page)
-      expect(new Set(places.map((place) => place[isPhone ? 0 : 1]))).toEqual(
+      const axis = isPhone ? 1 : 0
+      const end = (isPhone ? top : left) ?? 0
+      expect(new Set(places.map((place) => place[1 - axis]))).toEqual(
         new Set([0])
       )
-      expect(new Set(places.map(String)).size).toBeGreaterThan(2)
+      expect(places[0]?.[axis]).toBeGreaterThan(end)
+      expect(places.at(-1)?.[axis]).toBe(end)
+      expect(new Set(places.map(String)).size).toBeGreaterThanOrEqual(2)
+      // oxlint-disable-next-line no-await-in-loop -- one window after the other
+      const transition = await drawer(page).evaluate((el) => {
+        const { transitionProperty, transitionDuration } = getComputedStyle(el)
+        return {
+          properties: transitionProperty.split(",").map((s) => s.trim()),
+          duration: Number.parseFloat(transitionDuration),
+        }
+      })
+      expect(transition.properties).toContain("transform")
+      expect(transition.duration).toBeGreaterThan(0)
     }
   })
 

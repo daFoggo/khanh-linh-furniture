@@ -27,7 +27,7 @@ function layLine() {
   return {
     connect: () =>
       new Promise<void>((resolve) => {
-        server = createServer(join).listen(ports.cutLine, "localhost", resolve)
+        server = createServer(join).listen(ports.cutLine, "127.0.0.1", resolve)
       }),
     cut: () =>
       new Promise<void>((resolve) => {

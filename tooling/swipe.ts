@@ -1,18 +1,31 @@
 import type { Locator, Page } from "@playwright/test"
 
 export const atRest = (page: Page) =>
-  page.evaluate(() =>
-    Promise.allSettled(
-      document
+  page.evaluate(() => {
+    const settle = async (calm: number, starts: number): Promise<void> => {
+      if (calm >= 2) return
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve())
+      })
+      if (document.querySelector("[data-starting-style]") && starts < 30) {
+        return settle(0, starts + 1)
+      }
+      const active = document
         .getAnimations()
         .filter(
-          ({ timeline, effect }) =>
+          ({ playState, pending, timeline, effect }) =>
+            (playState === "running" || pending) &&
             timeline === document.timeline &&
             effect?.getComputedTiming().endTime !== Infinity
         )
-        .map(({ finished }) => finished)
-    )
-  )
+      if (active.length > 0) {
+        await Promise.allSettled(active.map(({ finished }) => finished))
+        return settle(0, starts)
+      }
+      return settle(calm + 1, starts)
+    }
+    return settle(0, 0)
+  })
 
 export async function edges(page: Page, element: Locator) {
   await atRest(page)

@@ -25,5 +25,5 @@ export const emptyAppUrl = at("khanh_linh_e2e", emptyDatabaseName)
 export const cutUrl = at(
   "khanh_linh_e2e",
   databaseName,
-  `localhost:${ports.cutLine}`
+  `127.0.0.1:${ports.cutLine}`
 )
