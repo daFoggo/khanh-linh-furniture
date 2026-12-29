@@ -1,10 +1,14 @@
 # CI in parallel: review
 
-Status: open. Base: `cff0bfe`.
+Status: closed. Base: `cff0bfe`.
 
 ## Findings
 
-None yet: the review has not run.
+**R1, full**. Counts: must=0 should=0 minor=1.
+
+| #   | Finding                                                                                                 | Fix                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1   | Minor. The test that `check` waits for every job did not see a job with a hyphen or a digit in its name | the split takes any name; with a job `lint-docs` added to the workflow the test is red |
 
 ## Proof
 
