@@ -62,15 +62,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@workspace/ui/components/sheet"
 import { Toaster, toast } from "@workspace/ui/components/toast"
 
 import {
@@ -238,29 +229,6 @@ function LayerConfirm() {
   )
 }
 
-function LayerSheet() {
-  return (
-    <Sheet>
-      <SheetTrigger
-        render={<Button variant="secondary" data-opens="sheet-content" />}
-      >
-        Mở bảng trượt
-      </SheetTrigger>
-      <SheetContent closeLabel="Đóng">
-        <SheetHeader>
-          <SheetTitle>Lọc món</SheetTitle>
-          <SheetDescription>Chọn xong thì danh sách đổi.</SheetDescription>
-        </SheetHeader>
-        <SheetBody>
-          {lines.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </SheetBody>
-      </SheetContent>
-    </Sheet>
-  )
-}
-
 function LayerMenu() {
   return (
     <DropdownMenu>
@@ -388,7 +356,6 @@ export function Overlays() {
         <LayerDrawer name="Mở ngăn kéo dài" isLong />
         <LayerSide />
         <LayerConfirm />
-        <LayerSheet />
         <LayerMenu />
         <LayerSelect />
         <LayerCombobox />

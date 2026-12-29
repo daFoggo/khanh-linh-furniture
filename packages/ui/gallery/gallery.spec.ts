@@ -618,7 +618,6 @@ const layers = [
   "Mở ngăn kéo dài",
   "Mở ngăn bên trái",
   "Mở hộp xác nhận",
-  "Mở bảng trượt",
   "Mở trình đơn",
   "Mở danh sách chọn",
   "Mở danh sách tìm",
@@ -627,7 +626,6 @@ const layers = [
 ]
 
 const lifted: Record<string, string[]> = {
-  "Mở bảng trượt": ["sheet-content"],
   "Mở trình đơn": ["dropdown-menu-content"],
   "Mở danh sách chọn": ["select-content"],
   "Mở danh sách tìm": ["combobox-content"],
@@ -697,7 +695,6 @@ test("with forced colors the focus shows on a toast, and another layer in focus 
   for (const [name, width] of [
     ["Mở hộp ngắn", "1px"],
     ["Mở hộp xác nhận", "1px"],
-    ["Mở bảng trượt", "1px"],
     ["Mở ngăn kéo", "1px"],
     ["Mở trình đơn", "1px"],
     ["Mở danh sách chọn", "1px"],
@@ -1125,14 +1122,13 @@ test("in a list with a search field only the item that Enter takes has a line", 
   )
 })
 
-test("a dialog and a sheet hardly dim the page behind them", async ({
+test("a dialog and a drawer hardly dim the page behind them", async ({
   page,
 }) => {
   await stopMotion(page)
   for (const [name, overlay] of [
     ["Mở hộp ngắn", "dialog-overlay"],
     ["Mở hộp xác nhận", "alert-dialog-overlay"],
-    ["Mở bảng trượt", "sheet-overlay"],
     ["Mở ngăn kéo", "drawer-overlay"],
   ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- one layer at a time
@@ -1327,84 +1323,71 @@ const isInView = (box: Locator) =>
     return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth
   })
 
-const phones = [
-  { width: 390, height: 844, isLarge: false },
-  { width: 320, height: 568, isLarge: true },
-]
 const longLayers = [
-  { name: "Mở hộp dài", slot: "dialog", parts: ["header", "footer"] },
-  { name: "Mở bảng trượt", slot: "sheet", parts: ["header"] },
-  { name: "Mở ngăn kéo dài", slot: "drawer", parts: ["header", "footer"] },
+  { name: "Mở hộp dài", slot: "dialog", frame: "dialog-content" },
+  { name: "Mở ngăn kéo dài", slot: "drawer", frame: "drawer-content" },
 ]
 
-for (const { isLarge, width, height } of phones) {
-  for (const { name, slot, parts } of longLayers) {
-    if (isLarge && slot !== "sheet") continue
-    test(`only the body of a long ${slot} scrolls at ${width} px`, async ({
-      page,
-      browserName,
-    }) => {
-      test.skip(
-        isLarge && browserName !== "chromium",
-        "Only Chromium sets large text"
-      )
-      if (isLarge) await setLargeText(page)
-      await openAt(page, width, height)
-      await stopMotion(page)
-      const layer = await openLayer(page, name)
-      const still = parts.map((part) =>
-        layer.locator(`[data-slot=${slot}-${part}]`)
-      )
-      const places = () => Promise.all(still.map((box) => box.boundingBox()))
-      const before = await places()
-      const body = layer.locator(`[data-slot=${slot}-body]`)
-      const hidden = await body.evaluate((box) => {
-        box.scrollTo(0, box.scrollHeight)
-        const end = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
-        return end - box.getBoundingClientRect().bottom
-      })
-      expect(hidden).toBeLessThanOrEqual(0)
-      expect(await places()).toEqual(before)
-      expect(await Promise.all([layer, ...still].map(isInView))).not.toContain(
-        false
-      )
-      const frame =
-        slot === "drawer" ? layer.locator("[data-slot=drawer-content]") : layer
-      expect(
-        await frame.evaluate((box) => [
+for (const { name, slot, frame } of longLayers) {
+  test(`only the body of a long ${slot} scrolls on a phone`, async ({
+    page,
+  }) => {
+    await openAt(page, 390, 844)
+    await stopMotion(page)
+    const layer = await openLayer(page, name)
+    const still = ["header", "footer"].map((part) =>
+      layer.locator(`[data-slot=${slot}-${part}]`)
+    )
+    const places = () => Promise.all(still.map((box) => box.boundingBox()))
+    const before = await places()
+    const body = layer.locator(`[data-slot=${slot}-body]`)
+    const hidden = await body.evaluate((box) => {
+      box.scrollTo(0, box.scrollHeight)
+      const end = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
+      return end - box.getBoundingClientRect().bottom
+    })
+    expect(hidden).toBeLessThanOrEqual(0)
+    expect(await places()).toEqual(before)
+    expect(await Promise.all([layer, ...still].map(isInView))).not.toContain(
+      false
+    )
+    expect(
+      await page
+        .locator(`[data-slot=${frame}]`)
+        .evaluate((box) => [
           box.scrollHeight - box.clientHeight,
           box.scrollWidth - box.clientWidth,
         ])
-      ).toEqual([0, 0])
-    })
-  }
-}
+    ).toEqual([0, 0])
+  })
 
-test("on a phone with large text a long dialog scrolls as a whole", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "Only Chromium sets large text")
-  await setLargeText(page)
-  await openAt(page, 320, 568)
-  await stopMotion(page)
-  const layer = await openLayer(page, "Mở hộp dài")
-  expect(
-    await layer
-      .locator("[data-slot=dialog-body]")
-      .evaluate((box) => box.scrollHeight - box.clientHeight)
-  ).toBe(0)
-  await layer
-    .locator("[data-slot=dialog-body]")
-    .hover({ position: { x: 40, y: 40 } })
-  await page.mouse.wheel(0, 300)
-  await expect
-    .poll(() => layer.evaluate((box) => box.scrollTop))
-    .toBeGreaterThan(200)
-  const footer = layer.locator("[data-slot=dialog-footer]")
-  await footer.scrollIntoViewIfNeeded()
-  expect(await isInView(footer)).toBe(true)
-})
+  test(`on a phone with large text a long ${slot} scrolls as a whole`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Only Chromium sets large text")
+    await setLargeText(page)
+    await openAt(page, 320, 568)
+    await stopMotion(page)
+    const layer = await openLayer(page, name)
+    const body = layer.locator(`[data-slot=${slot}-body]`)
+    expect(
+      await body.evaluate((box) => box.scrollHeight - box.clientHeight)
+    ).toBe(0)
+    await body.hover({ position: { x: 40, y: 40 } })
+    await page.mouse.wheel(0, 300)
+    await expect
+      .poll(() =>
+        page
+          .locator(`[data-slot=${frame}]`)
+          .evaluate(({ scrollTop }) => scrollTop)
+      )
+      .toBeGreaterThan(200)
+    const footer = layer.locator(`[data-slot=${slot}-footer]`)
+    await footer.scrollIntoViewIfNeeded()
+    expect(await isInView(footer)).toBe(true)
+  })
+}
 
 test("a layer has a button to close it when the app names it", async ({
   page,
