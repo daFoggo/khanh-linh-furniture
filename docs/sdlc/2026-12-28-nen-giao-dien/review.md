@@ -285,7 +285,7 @@ Look chosen: existing pattern, prototype.
 
 ### Khác prototype, có lý do, ở phần 7a
 
-- Không có đường kẻ dưới header, quanh bảng Sản phẩm và giữa các câu hỏi: ngày 29/12/2026 chủ dự án muốn gần như không viền. Khoảng trống và bóng của bảng tách thay. Viền vẫn còn nhưng trong suốt, chỉ hiện ở forced colors, nơi bóng và nền mất. Chỉ thứ thật sự nổi mới có bóng: bảng Sản phẩm đang mở, `shadow-2xl` ở 12% màu chữ. Nội dung cuộn dưới header không có vạch hay bóng ngăn.
+- Không có đường kẻ dưới header, quanh bảng Sản phẩm và giữa các câu hỏi: ngày 29/12/2026 chủ dự án muốn gần như không viền. Khoảng trống tách thay, và bảng có nền `muted`. Viền vẫn còn nhưng trong suốt, chỉ hiện ở forced colors, nơi nền mất. Không có bóng ở đâu, kể cả bảng đang mở: chủ dự án chỉ chấp nhận hiệu ứng gốc của shadcn ở hộp thoại, bảng trượt và những thứ như vậy. Nội dung cuộn dưới header không có vạch hay bóng ngăn.
 - Hàng loại đứng trên nền trắng, không trong khay xám; không có khối xám: chủ dự án chê khay xám.
 - Chưa có chấm vàng trong tên shop và số điện thoại cỡ lớn ở chân trang: chấm là dấu hiệu của shop, app đưa vào `SiteBrand` được; số điện thoại là một liên kết như các liên kết khác.
 - Loại đang mở có nhãn nền mực: riêng hình thì khó biết, ghi ở audit của 3b.
@@ -337,5 +337,11 @@ Base: `origin/main`. Snapshot R1: `609cc03`. Counts: 0 Must, 2 Should, 3 Minor. 
 Đã tìm cả kiểu lỗi trong `packages/ui`, `packages/core` và hai app: không nơi nào khác đọc hash, đổi `--foreground`, hay dùng `position-area`. Bảng thấp ở 390 × 340px: Tab tới đâu liên kết đủ tới đó, có test. Còn `Table` cũng cuộn ngang và chưa đo kiểu lỗi 3; tệp đó thuộc phần 7b.
 
 Hỏng thử thêm: bỏ observer; bỏ cuộn theo focus; cuộn cả khi bấm chuột; bỏ đặt chỗ khi mở, khi cuộn; bỏ mức thấp nhất là 0; bỏ giải mã hash; bỏ màu chữ bôi đen; trả bóng 25%. Mỗi lần đỏ đúng test của nó. Bỏ đặt chỗ khi mở lúc đầu không đỏ, vì lần cuộn trước đó đã đặt hộ; đã thêm test đổi chiều cao thông báo mà không cuộn.
+
+### R2 của phần 7a
+
+Hẹp, từ snapshot `609cc03`. Counts: must=0 should=0 minor=0. Người soát chạy lại `site.spec.ts` ở hai trình duyệt: 134 qua, 4 bỏ qua.
+
+Sau R2 chủ dự án xem ảnh và nói lần nữa: "đã bảo no shadow rồi". Bảng Sản phẩm bỏ hẳn bóng, tách bằng nền `muted`. Chỉ đổi kiểu, không có logic mới. Test "nothing has a shadow, and the open panel is parted by its tone" đỏ trên bản có bóng.
 
 Kiểm trên `cac0ff3`: `pnpm check` 0, `pnpm knip` 0, test của `ui` 84 qua, trang mẫu 330 qua, 24 bỏ qua. Không chạy lại e2e của web.
