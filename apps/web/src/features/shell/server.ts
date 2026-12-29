@@ -43,7 +43,7 @@ export const readShell = () =>
       }))
     const bestPhoto = pickBestPhoto(
       best.items,
-      kinds.find((kind) => kind.shape)?.slug
+      kinds.filter((kind) => kind.shape)
     )
     return {
       seller: settings.seller,
