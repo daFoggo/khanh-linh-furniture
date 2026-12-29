@@ -2,7 +2,7 @@
 
 Status: approved; chủ dự án đã giao quyền duyệt. Lane M; lưu lại vì có nhiều phần. Source: chủ dự án, 29/12/2026: "tanstart kit có big update, chia các subagent neon high ra mà xử lý" và "nó update còn cả skill, workflow ui các kiểu nhiều thứ đấy, check update cho kĩ". Kit: `010fb34..309225e`, sáu commit. Record: none
 
-Different from what the owner asked: Claude viết chứ không phải Neon, vì Neon hết hạn mức và cùng ngày chủ dự án bảo quay lại Claude. Ngăn kéo và bài đo ô ẩn chưa về, chúng đến sau `khong-vien`. Thêm so với kit: mẫu thử của hai test lint không còn nằm trong mã nguồn; test trang nhảy đo bằng pixel; một câu ở trang Câu hỏi ngắn lại; `openAs` của e2e hết một lỗi tùy thời điểm.
+Different from what the owner asked: Claude viết chứ không phải Neon, vì Neon hết hạn mức và cùng ngày chủ dự án bảo quay lại Claude. Ngăn kéo và bài đo ô ẩn chưa về, chúng đến sau `khong-vien`. Thêm so với kit: mẫu thử của hai test lint không còn nằm trong mã nguồn; test trang nhảy đo bằng pixel; một câu ở trang Câu hỏi và một câu ở Tổng quan ngắn lại; `openAs` của e2e hết một lỗi tùy thời điểm.
 
 ## Intent
 
@@ -47,7 +47,7 @@ Kit có thêm bốn skill giao diện, một test cho trang tự nhảy, ba phé
 ## Design
 
 - **Trang nhảy.** Kit cộng phần màn hình bị dời, với giới hạn 0,001. Ở shop con số đó lớn theo số hàng, mà mọi test e2e cùng thêm hàng vào một database: `/dashboard/accounts` trên Linux đã là 0,0013 với ba người. Nên test đo bằng pixel, dọc và ngang riêng: nhớ chỗ của mọi phần tử trong màn hình trước khi thả chữ và mã, rồi so lại lúc xong. Danh sách của trình duyệt chỉ có tối đa năm phần tử mỗi lần dời, nên chỉ dùng thêm để thấy cú nhảy rồi trở lại; các lần dời trong đó được cộng dồn. Phần tử bị thay bằng phần tử khác cũng làm test đỏ. Số lành và hỏng ở `review.md`.
-- **Lỗi thật tìm ra.** Trang Câu hỏi ở 390 px nhảy 20 px khi chữ Allo đến, vì câu dưới tiêu đề vừa khít một dòng. Câu ngắn lại thì hết. Gốc là phông thay thế có bề ngang khác, nằm trong `globals.css` của `packages/ui`, nên ghi vào `docs/sdlc/debt.md`.
+- **Lỗi thật tìm ra.** Trang Câu hỏi ở 390 px nhảy 20 px khi chữ Allo đến, vì câu dưới tiêu đề vừa khít một dòng. Câu ngắn lại thì hết. Sau khi rebase lên giao diện không viền, Tổng quan ở 390 px cũng nhảy 21 px vì cùng lý do; câu về trang Câu hỏi ở đó cũng ngắn lại. Gốc là phông thay thế có bề ngang khác, nằm trong `globals.css` của `packages/ui`, nên ghi vào `docs/sdlc/debt.md`.
 - **Mẫu thử lint.** `tooling/lint-probe.ts` dựng cây thư mục giống thật trong `test-results/`, thư mục git đã bỏ qua, và chạy lint với đúng cấu hình của repo. Luật đi theo đường dẫn nên cho cùng kết quả.
 - **`openAs`.** Đếm nút menu rồi mới hỏi nó đã bật chưa; giữa hai lần React có thể có hai bản. Nay là một câu hỏi: đúng một nút đang bật.
 
@@ -63,10 +63,10 @@ Kit có thêm bốn skill giao diện, một test cho trang tự nhảy, ba phé
 
 - Test trang nhảy chỉ chạy trong Chromium. WebKit không báo trang nhảy, và ngừng vẽ khi mã bị giữ lại nên bài này treo ở đó. Đo riêng một lần trong WebKit, so vị trí trước và sau khi chữ đến: không gì dời theo chiều dọc.
 - Phông thay thế khác nhau giữa các máy. Đã đo trên Windows và trong ảnh Linux của Playwright; máy của khách có thể khác.
-- Cột của bảng vẫn dời ngang tới 11 px khi chữ đến; giới hạn ngang 16 px cho qua điều đó.
+- Cột của bảng vẫn dời ngang tới 13,4 px khi chữ đến; giới hạn ngang 18 px cho qua điều đó.
 - Trên `/` và `/login` nội dung ở giữa nên chỉ dời một nửa: khối đến muộn cao 8 px, hay ở cửa sổ rộng một cột 24 px, vẫn xanh ở hai trang đó. `docs/ui.md` có ghi.
 - Câu chữ của luật T3 Code ở đây khác bản kit đã thử 20 phiên; unproven, accepted: chưa thử lại, vì mỗi lần thử là một phiên mới.
-- `khong-vien` cũng sửa `docs/ui.md` và `docs/sdlc/lessons.md`; phần ở đây đặt ở chỗ khác.
+- `khong-vien` đã vào `main` trước thay đổi này; rebase không có xung đột, và trang nhảy được đo lại trên giao diện mới.
 
 ## Fresh read
 

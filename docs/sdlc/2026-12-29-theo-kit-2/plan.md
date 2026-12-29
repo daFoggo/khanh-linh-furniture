@@ -43,9 +43,9 @@ Spec: [spec.md](spec.md). Record: none
 ## Risks
 
 - `openAs` dùng ở gần hết e2e: chạy trọn bộ.
-- `khong-vien` rebase sau: thử trộn hai nhánh.
+- Rebase lên `khong-vien`: đo lại trang nhảy, vì khoảng cách đã đổi.
 
 ## Review focus
 
 - Câu nào còn trỏ tới thứ chưa mang về.
-- Giới hạn ngang 16 px có che một lỗi thật không.
+- Giới hạn ngang 18 px có che một lỗi thật không.
