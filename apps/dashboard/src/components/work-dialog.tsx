@@ -1,3 +1,4 @@
+import { useBlocker } from "@tanstack/react-router"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,6 +42,13 @@ export function WorkDialog({
   children: ReactNode
 }) {
   const [isAsking, setIsAsking] = useState(false)
+  useBlocker({
+    disabled: !isDirty,
+    shouldBlockFn: () => {
+      setIsAsking(!isBusy)
+      return true
+    },
+  })
 
   return (
     <Dialog

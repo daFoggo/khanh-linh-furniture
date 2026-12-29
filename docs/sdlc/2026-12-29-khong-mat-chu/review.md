@@ -6,6 +6,11 @@ Status: open. Base: `46a6c1e`. Nhiều nhất ba vòng.
 
 Mỗi dòng: phá một mảnh của mã, chạy test, thấy đỏ, rồi trả lại. Cả các test này cũng đã xanh trên mã đúng.
 
-| Test                                      | Đã phá                  | Đỏ                  |
-| ----------------------------------------- | ----------------------- | ------------------- |
-| `packages/db/src/__tests__/users.test.ts` | bỏ `collate "vi-x-icu"` | thứ tự của Postgres |
+| Test                                                                                    | Đã phá                                                | Đỏ                                                    |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `packages/db/src/__tests__/users.test.ts`                                               | bỏ `collate "vi-x-icu"`                               | thứ tự của Postgres                                   |
+| `apps/web/e2e/unsaved.spec.ts`, "Back asks…" ở 390 và 1280, "Forward asks too"          | mã trước thay đổi này                                 | không có hộp hỏi                                      |
+| `apps/web/e2e/unsaved.spec.ts`, "Back asks…" ở 390 và 1280                              | chặn cả khi không có chữ gõ dở                        | Back vẫn hỏi khi chưa gõ gì                           |
+| `apps/web/e2e/unsaved.spec.ts`, "Back does nothing while a save is on its way"          | hỏi cả khi đang gửi                                   | hộp hỏi hiện ra                                       |
+| `apps/web/e2e/unsaved.spec.ts`, "the browser asks before typed text goes with the page" | mã trước thay đổi này; chặn cả khi không có chữ gõ dở | trình duyệt không hỏi; trình duyệt hỏi khi chưa gõ gì |
+| `apps/web/e2e/unsaved.spec.ts`, "typed text outlives Back without a connection"         | bỏ `stayOnBlockedBack`                                | trang lỗi thay chỗ hộp                                |

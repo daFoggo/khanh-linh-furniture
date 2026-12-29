@@ -66,7 +66,16 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   reporter: "list",
   use: { baseURL, trace: "on-first-retry" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "webkit",
+      testMatch: "unsaved.spec.ts",
+      timeout: 60_000,
+      expect: { timeout: 15_000 },
+      use: { ...devices["Desktop Safari"] },
+    },
+  ],
   webServer: [
     {
       command: "vp build && node .output/server/index.mjs",
