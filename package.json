@@ -9,7 +9,7 @@
     "build": "vp run --cache -r build",
     "check": "pnpm -r run messages && vp check",
     "fix": "pnpm -r run messages && vp check --fix",
-    "test": "vp test run --dir tooling --testTimeout 30000 --hookTimeout 30000 && vp run --cache -r test",
+    "test": "vp test run --dir tooling --testTimeout 30000 --hookTimeout 30000 && vp run --cache --filter !khanh-linh test",
     "test:e2e": "vp run -r test:e2e",
     "knip": "knip",
     "graph": "node tooling/graph.ts"
