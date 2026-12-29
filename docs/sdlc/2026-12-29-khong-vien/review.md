@@ -1,6 +1,6 @@
 # Review: Không viền, không bóng
 
-Status: open. Base: `5121eb6`. Nhiều nhất ba lượt.
+Status: closed. Base: `5121eb6`. Hai lượt trên ba.
 
 Look chosen: B, one of three versions built apart on the same seven screens; taken from C: the neutral grey, a hint in every field and the way corners group.
 
@@ -8,22 +8,22 @@ Look chosen: B, one of three versions built apart on the same seven screens; tak
 
 Người kiểm mới, chưa thấy mã, dựng `web`, dashboard và trang mẫu từ mã của `53b0914` (lúc đó là `b373707`, trước khi rebase lên `5121eb6`; bảy commit giống hệt nhau), dùng Chromium với cơ sở dữ liệu tạm. Ảnh ở `C:/Users/Foggo/AppData/Local/Temp/claude/e1a62fe30632a994/a3ad9586-a9f2-4f27-b789-0690fb294a27/scratchpad/shots/` (thư mục tạm).
 
-| Yêu cầu                 | Kết quả                              | Bằng chứng, trên `53b0914`                                                                                                                                                                     |
-| ----------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1. Không viền lúc nghỉ | PASS                                 | tự quét viền, outline, ring và hộp mỏng ở mở đầu, đăng nhập, 404, Tổng quan, Câu hỏi, Tài khoản, Mật khẩu: không có gì; lớp nổi và trang mẫu chỉ có ngoại lệ được phép; ảnh `s1.png`, `s2.png` |
-| S2. Không bóng          | PASS                                 | đọc `box-shadow`: hộp thoại, chú thích và trang lỗi tĩnh không có; menu, ô chọn, ô tìm `0 4px 6px -1px`; bảng trượt, thông báo nổi `0 10px 15px -3px`                                          |
-| S3. Nền tách nhóm       | PASS                                 | thẻ trắng trên xám nhạt, tên trang trên nền; lớp phủ `oklab(0 0 0 / 0.1)` và `blur(4px)`; ảnh `390-sheet.png`                                                                                  |
-| S4. Ô nhập              | PASS                                 | đo sáu trạng thái: nghỉ mực 7%, rê 14% (nay 11%), gõ trắng và nét 2 px, sai đỏ 8%, khóa 3,5%; ô không xê dịch; điền sẵn giữ xám, ảnh `autofill.png`                                            |
-| S5. Ô không trống trơn  | PASS                                 | mọi ô của mọi form có gợi ý hay giá trị; bỏ `placeholder` ở ba loại ô thì kiểm kiểu báo `Property 'placeholder' is missing`                                                                    |
-| S6. Hai điểm khác       | PASS                                 | chip mực và dấu tích, mục menu nền và nét 2 px, mục chọn đậm và dấu tích, nút nhấn góc 8; bảng có trong `docs/ui.md`. R1 thấy thêm hai chỗ sót, xem dưới                                       |
-| S7. Hình khối           | FAIL, đã sửa, chờ kiểm lại           | nhóm liền nhau: khe 0, góc 24, hai nút dính một; ảnh `joined.png`. Các góc khác đúng. Sửa: bỏ dạng `joined`, không nơi nào dùng                                                                |
-| S8. Nút                 | PASS                                 | đo đệm 16/24/32, bên có biểu tượng 12/16/24; "Hủy" có mảng xám; ở 390 px hai nút một dòng, cao 48. Một mẫu ở `states.tsx` thiếu `data-icon`, đã sửa                                            |
-| S9. Bảng                | FAIL, đã sửa, chờ kiểm lại           | Tab tới "Việc với …": nền của hàng vẫn trong suốt; ảnh `row-kb-faqs.png`. Chuột, menu mở, thẳng cột, 390 px đúng. Sửa: hàng sáng khi nút trong nó có focus                                     |
-| S10. Màu bắt buộc       | FAIL, yêu cầu viết lại, chờ kiểm lại | đường dẫn thanh bên, nút tài khoản, hàng Tổng quan, mục menu, mục vai trò không có viền; ảnh `s3.png`. Lớp nổi, thẻ, ô, nút có mép. Xem ruling                                                 |
-| S11. Không mất gì       | PASS                                 | vòng focus 2 px từ 5,9:1; 320 px và chữ 200% không tràn; vùng bấm ở 390 từ 40 px; trang mở đầu 172,1 KB gzip; hộp gõ dở có hỏi. Tương phản chữ chỉ qua `tokens.test.ts`                        |
-| T1 đến T4 của kế hoạch  | PASS                                 | chạy test của trang mẫu (`packages/ui/gallery`) và `tokens.test.ts`: 81 passed; mở mọi màn, không ô nào trống                                                                                  |
-| T5, tài liệu            | NOT RUN                              | không có hành vi để chạy                                                                                                                                                                       |
-| WebKit, điền sẵn thật   | NOT RUN                              | người kiểm chỉ dùng Chromium và trạng thái điền sẵn giả lập                                                                                                                                    |
+| Yêu cầu                 | Kết quả             | Bằng chứng, trên `53b0914`                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1. Không viền lúc nghỉ | PASS                | tự quét viền, outline, ring và hộp mỏng ở mở đầu, đăng nhập, 404, Tổng quan, Câu hỏi, Tài khoản, Mật khẩu: không có gì; lớp nổi và trang mẫu chỉ có ngoại lệ được phép; ảnh `s1.png`, `s2.png`                                                                                                              |
+| S2. Không bóng          | PASS                | đọc `box-shadow`: hộp thoại, chú thích và trang lỗi tĩnh không có; menu, ô chọn, ô tìm `0 4px 6px -1px`; bảng trượt, thông báo nổi `0 10px 15px -3px`                                                                                                                                                       |
+| S3. Nền tách nhóm       | PASS                | thẻ trắng trên xám nhạt, tên trang trên nền; lớp phủ `oklab(0 0 0 / 0.1)` và `blur(4px)`; ảnh `390-sheet.png`                                                                                                                                                                                               |
+| S4. Ô nhập              | PASS                | đo sáu trạng thái: nghỉ mực 7%, rê 14% (nay 11%), gõ trắng và nét 2 px, sai đỏ 8%, khóa 3,5%; ô không xê dịch; điền sẵn giữ xám, ảnh `autofill.png`                                                                                                                                                         |
+| S5. Ô không trống trơn  | PASS                | mọi ô của mọi form có gợi ý hay giá trị; bỏ `placeholder` ở ba loại ô thì kiểm kiểu báo `Property 'placeholder' is missing`                                                                                                                                                                                 |
+| S6. Hai điểm khác       | PASS                | chip mực và dấu tích, mục menu nền và nét 2 px, mục chọn đậm và dấu tích, nút nhấn góc 8; bảng có trong `docs/ui.md`. R1 thấy thêm hai chỗ sót, xem dưới                                                                                                                                                    |
+| S7. Hình khối           | PASS ở lần kiểm hai | trên `423ac1e`: thẻ 24 px (điện thoại 16), hộp 32, menu 16, ô và hàng 12, nút tròn và về 8 px khi nhấn, ảnh `rerun/shots/gal-normal.png`. Lần đầu FAIL: nhóm liền nhau: khe 0, góc 24, hai nút dính một; ảnh `joined.png`. Các góc khác đúng. Sửa: bỏ dạng `joined`, không nơi nào dùng                     |
+| S8. Nút                 | PASS                | đo đệm 16/24/32, bên có biểu tượng 12/16/24; "Hủy" có mảng xám; ở 390 px hai nút một dòng, cao 48. Một mẫu ở `states.tsx` thiếu `data-icon`, đã sửa                                                                                                                                                         |
+| S9. Bảng                | PASS ở lần kiểm hai | trên `423ac1e`: không nét nào ở 1280 tới 320 px, hàng có nền bo 12 px khi rê và khi focus, ảnh `rerun/shots/normal-row-hover.png`. Lần đầu FAIL: Tab tới "Việc với …": nền của hàng vẫn trong suốt; ảnh `row-kb-faqs.png`. Chuột, menu mở, thẳng cột, 390 px đúng. Sửa: hàng sáng khi nút trong nó có focus |
+| S10. Màu bắt buộc       | PASS ở lần kiểm hai | trên `423ac1e`: thẻ, ô, nút, chip, lớp nổi có mép 1 px ở cả hai chế độ, ảnh `rerun/shots/forced-1280-acc-add.png`. Lần đầu FAIL: đường dẫn thanh bên, nút tài khoản, hàng Tổng quan, mục menu, mục vai trò không có viền; ảnh `s3.png`. Lớp nổi, thẻ, ô, nút có mép. Xem ruling                             |
+| S11. Không mất gì       | PASS                | vòng focus 2 px từ 5,9:1; 320 px và chữ 200% không tràn; vùng bấm ở 390 từ 40 px; trang mở đầu 172,1 KB gzip; hộp gõ dở có hỏi. Tương phản chữ chỉ qua `tokens.test.ts`                                                                                                                                     |
+| T1 đến T4 của kế hoạch  | PASS                | chạy test của trang mẫu (`packages/ui/gallery`) và `tokens.test.ts`: 81 passed; mở mọi màn, không ô nào trống                                                                                                                                                                                               |
+| T5, tài liệu            | NOT RUN             | không có hành vi để chạy                                                                                                                                                                                                                                                                                    |
+| WebKit, điền sẵn thật   | NOT RUN             | người kiểm chỉ dùng Chromium và trạng thái điền sẵn giả lập                                                                                                                                                                                                                                                 |
 
 Không có lỗi console ngoài các 404 cố ý.
 
@@ -73,6 +73,13 @@ Ruling: chỉ thông báo nổi nhường mép khi focus — thử cho mọi l�
 Ruling: nút của tên phủ cả hàng nên không bôi đen được email bằng chuột trong bảng — đổi lại cả hàng bấm được; hộp "Sửa" không ghi email, nên không còn chỗ nào bôi đen được — sai thì đưa `TableNote` lên trên nút.
 Ruling: trên nền mực, `--field` và `--secondary` là trắng 14%, `--field-hover` trắng 22% — chữ trắng đọc được và nút trả lời chuột, `gallery.spec.ts` — sai thì đổi ba dòng.
 Ruling: mỗi đường dẫn ở đầu trang có một bản chữ đậm không nhìn thấy — giữ chỗ để hàng không xê dịch, `site.spec.ts` — sai thì bỏ `after:`.
+
+## R2, phần sửa
+
+Snapshot: `6abb4a9` (cùng mã với `423ac1e`). Verdict: ship. Counts: must=0 should=0 minor=0. Cả năm nhóm phát hiện được ghi là đã xử lý; người soát chỉ đọc mã. Người kiểm chạy lại S7, S9, S10 bằng Chromium: đều PASS. CI của `423ac1e` xanh, gồm trọn e2e và trang mẫu, cả WebKit.
+
+Ruling: nút tài khoản ở chân thanh bên là một mục của menu, không phải nút tròn — nó góc 16 px và không có mép ở màu bắt buộc như các mục khác, ảnh `rerun/shots/forced-row-focus.png` — sai thì thêm một dòng viền trong suốt.
+Ruling: chú thích nổi không có mép ở tương phản cao — nền mực của nó đã tách khỏi trang, và yêu cầu 10 không nêu nó — sai thì thêm nó vào danh sách trong `globals.css`.
 
 ## Broken once
 
