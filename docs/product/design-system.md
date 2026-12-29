@@ -8,25 +8,30 @@ Plain, basic and coherent: "clean, minimal, modern", and "not makeshift and patc
 
 ## Decided
 
-| Topic        | Decision                                                                                                                                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Color        | White, ink and grey, as in `prototype/design/DESIGN.md`. Blue (`primary`) marks buying and the main action, ink (`inverse`) the chosen item. The site is light only                                    |
-| Borders      | Hairlines. At rest nothing has an edge above 1 px or darker than the edge of a field; the gallery measures this. Black is for the focus and for what is chosen                                         |
-| Fields       | White, with one thin grey edge. A button inside a field darkens its icon and paints nothing behind it                                                                                                  |
-| Sizes        | The steps of the prototype, as [tokens](../ui.md#tokens)                                                                                                                                               |
-| Surfaces     | One white surface. No tray, no box in a box, no zebra rows: space groups things, and a hairline parts the rows of a list. A dialog, a sheet and a menu are white too, and only their shadow lifts them |
-| Dashboard    | The standard shadcn sidebar on one surface with the content. No header, no footer                                                                                                                      |
-| One view     | Each screen fits a window of 1280 x 720 by its design, not by hiding what is too much                                                                                                                  |
-| Language     | Vietnamese only, with no control to change it                                                                                                                                                          |
-| Controls     | A pointer cursor on everything that can be clicked                                                                                                                                                     |
-| Entry pages  | Landing and sign-in stand on the page itself, `Page size="md"`, in the middle of the window, with large text and wide margins. One full-width main action under the text                               |
-| The way back | One ghost button with a chevron above the title. Never a link with "«" beside the main action, never "Click here"                                                                                      |
-| Forms        | Check early, and say what is wrong and how to correct it                                                                                                                                               |
-| Components   | Only shadcn components in the apps, through `packages/ui`                                                                                                                                              |
+| Topic        | Decision                                                                                                                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color        | White, ink and grey, as in `prototype/design/DESIGN.md`. Blue (`primary`) marks buying and the main action, ink (`inverse`) the chosen item. The site is light only                                                              |
+| Borders      | None at rest, and none between rows: space and fills part things. Lines are left for a checkbox, a switch, the edge of a photo, the focus and a visitor who asks for more contrast. Never a bar or a stripe at the side of a row |
+| Shadows      | None, in any state. A dialog, a sheet, a menu and a toast wear the effect of shadcn as it comes, nothing of our own                                                                                                              |
+| States       | [Fill, shape and mark](../ui.md#states-without-a-border), never a color alone                                                                                                                                                    |
+| Shape        | The corners of Material on the structure of shadcn: a card 16 to 24 px, a field and a row 12, what is pressed or chosen quite round                                                                                              |
+| Fields       | A soft grey fill without an edge, white with a blue line while typing, pale red when wrong. Always a hint inside. A button inside a field darkens its icon and paints nothing behind it                                          |
+| Sizes        | The steps of the prototype, as [tokens](../ui.md#tokens)                                                                                                                                                                         |
+| Surfaces     | White cards on a very light grey ground, one level only: no tray, no box in a box, no zebra rows. A page of one message and the landing are white                                                                                |
+| Dashboard    | The standard shadcn sidebar on the grey of the page, the open page in ink. The title stands on the ground, the content in a card. No header, no footer                                                                           |
+| One view     | Each screen fits a window of 1280 x 720 by its design, not by hiding what is too much                                                                                                                                            |
+| Language     | Vietnamese only, with no control to change it                                                                                                                                                                                    |
+| Controls     | A pointer cursor on everything that can be clicked                                                                                                                                                                               |
+| Entry pages  | Landing and sign-in stand in the middle of the window, `Page size="md"`, with large text and wide margins. The sign-in form is one card. One full-width main action under the text                                               |
+| The way back | One ghost button with a chevron above the title. Never a link with "«" beside the main action, never "Click here"                                                                                                                |
+| Forms        | Check early, and say what is wrong and how to correct it                                                                                                                                                                         |
+| Components   | Only shadcn components in the apps, through `packages/ui`. When shadcn has one, take it before a plain HTML control: `Select`, not the list of the browser                                                                       |
 
 ## References
 
 [hairlineui.com](https://hairlineui.com), [interfaces.dev](https://interfaces.dev) and [loading.dev](https://loading.dev). Study how they wrap and separate groups. Do not copy them.
+
+Two pictures from the owner on 2026-12-29: a dashboard with a very light ground, white cards and the open page in ink; a reading app with a grey search field without an edge and lists without lines.
 
 ## Refused
 
@@ -34,6 +39,9 @@ Plain, basic and coherent: "clean, minimal, modern", and "not makeshift and patc
 - Two pages that look the same, as the session page and the role page did. If two pages answer one question, they are one page.
 - Decoration that nobody asked for.
 - The look of a base taken as it comes. The owner on 2026-12-29, about thick black outlines on "Hủy" and "EN", a grey block behind the eye of the password field and grey trays: it looks "dirty"; make it "clean and as bright as can be". Look at the whole screen, not at one component.
+- Lines in place of trays. The owner on 2026-12-29, about the version that followed: forms and tables "look very dirty"; combine shadcn and Material, "clean, no border or less", and "without borders the states need another way to show".
+- A black bar at the left of the chosen row: "xấu tởm" (disgusting).
+- A shadow of our own. The owner had to say it twice: "t đã bảo no shadow rồi mà, shadow chỉ khi cần cho các cái đặc thù như dialog, sheet,... hoặc thậm chí cũng ko có luôn, giữ nguyên gốc effect của shadcn ấy" (I said no shadow; only where a special part such as a dialog or a sheet needs it, or not even there; keep shadcn's own effect).
 - Wrong corner radii, and controls of different sizes side by side.
 - A header and a footer that repeat the same menu.
 
