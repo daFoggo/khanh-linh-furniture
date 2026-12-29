@@ -1,4 +1,5 @@
 import { ConnectionError, answeredByUs } from "../errors/api-error"
+import { loadForOther } from "./load-for-other"
 
 export const shownUserHeader = "X-Shown-User"
 export const otherUserHeader = "X-Other-User"
@@ -26,7 +27,7 @@ export async function fetchServerFn(
   try {
     response = await fetch(url, { ...init, headers })
     if (response.headers.has(otherUserHeader)) {
-      location.reload()
+      loadForOther()
       return await new Promise<never>(() => {})
     }
     if (isOurs(response)) {

@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test"
-import type { Page } from "@playwright/test"
+import type { BrowserContext, Page } from "@playwright/test"
 
 import { newFaq } from "./helpers/faqs"
 import { holdRequests } from "./helpers/hold-requests"
-import { accountMenu, openAs, signIn } from "./helpers/sign-in"
+import { newPerson } from "./helpers/people"
+import { accountMenu, openAs, signIn, signOut } from "./helpers/sign-in"
 
 const path = "/dashboard/faqs"
 
@@ -245,3 +246,38 @@ test("an ended session leads to the sign-in when nothing was typed", async ({
   await expect(page).toHaveURL(/\/login\?/)
   await expect(page.getByText("Your session has ended")).toBeVisible()
 })
+
+async function replacePerson(context: BrowserContext, name: string) {
+  const other = await context.newPage()
+  await other.goto("/dashboard/")
+  await signOut(other)
+  await expect(other).toHaveURL("/login")
+  await expect(other.getByRole("button", { name: "Sign in" })).toBeEnabled()
+  await other.goto("/login?redirect=/dashboard/")
+  await signIn(other, name)
+  await expect(accountMenu(other, new RegExp(name))).toBeVisible()
+}
+
+for (const { name, act } of [
+  { name: "a save", act: (page: Page) => save(page).click() },
+  { name: "a look at the page", act: lookAgain },
+]) {
+  test(`after another person signed in, ${name} loads the page for them and saves nothing`, async ({
+    page,
+    context,
+  }) => {
+    const question = await newFaq()
+    const next = await newPerson()
+    await openAs(page, "lan", path)
+    const asked = recordDialogs(page, "accept")
+    await type(page, question)
+    await replacePerson(context, next)
+    await act(page)
+    await expect(accountMenu(page, new RegExp(next))).toBeVisible()
+    await expect(edit(page)).toBeHidden()
+    expect(asked).toEqual([])
+    await expect(accountMenu(page)).toBeEnabled()
+    await open(page, question, "History")
+    await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(1)
+  })
+}

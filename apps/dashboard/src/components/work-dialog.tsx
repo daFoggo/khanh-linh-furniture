@@ -1,4 +1,5 @@
 import { useBlocker } from "@tanstack/react-router"
+import { isLoadingForOther } from "@workspace/core/request/load-for-other"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,6 +76,7 @@ export function WorkDialog({
 
   useBlocker({
     disabled: !isDirty,
+    enableBeforeUnload: () => !isLoadingForOther(),
     shouldBlockFn: ({ next }) => {
       if (next.routeId === "/login") setHasEnded(true)
       else setIsAsking(!isBusy)
