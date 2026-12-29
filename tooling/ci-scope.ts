@@ -20,6 +20,16 @@ function wasTestedInItsPullRequest(read: Read, commit: string, tree: string) {
   )
 }
 
+const lastGreenOf = (read: Read, branch: string) =>
+  read(
+    `actions/workflows/ci.yml/runs?branch=${encodeURIComponent(branch)}&event=pull_request&status=success&per_page=1`,
+    ".workflow_runs[0].head_sha // empty"
+  )
+
+const areGuides = (changed: string[]) =>
+  changed.length > 0 &&
+  changed.every((path) => path.endsWith(".md") || path.startsWith("docs/sdlc/"))
+
 export function scopeOf(
   read: Read,
   push: {
@@ -27,7 +37,9 @@ export function scopeOf(
     base: string
     commit: string
     tree: string
+    branch: string
     changed: string[]
+    changedSince: (commit: string) => string[]
   }
 ) {
   if (
@@ -35,17 +47,27 @@ export function scopeOf(
     wasTestedInItsPullRequest(read, push.commit, push.tree)
   )
     return "nothing"
-  const areGuides =
-    push.changed.length > 0 &&
-    push.changed.every((path) => path.endsWith(".md"))
-  return areGuides && isGreen(read, push.base) ? "guides" : "all"
+  if (areGuides(push.changed) && isGreen(read, push.base)) return "guides"
+  if (push.event !== "pull_request") return "all"
+  const green = lastGreenOf(read, push.branch)
+  return green && areGuides(push.changedSince(green)) ? "guides" : "all"
 }
 
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
 
+const filesBetween = (from: string, to: string) =>
+  run("git", "diff", "--name-only", "--no-renames", from, to)
+    .split("\n")
+    .filter(Boolean)
+
 if (import.meta.main) {
-  const { GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT } = process.env
+  const {
+    GITHUB_REPOSITORY,
+    GITHUB_SHA,
+    GITHUB_OUTPUT,
+    GITHUB_HEAD_REF = "",
+  } = process.env
   const [event, base] = process.argv.slice(2)
   if (!GITHUB_REPOSITORY || !GITHUB_SHA || !GITHUB_OUTPUT || !event || !base)
     throw new Error(
@@ -61,16 +83,10 @@ if (import.meta.main) {
         base,
         commit: GITHUB_SHA,
         tree: run("git", "rev-parse", `${GITHUB_SHA}^{tree}`),
-        changed: run(
-          "git",
-          "diff",
-          "--name-only",
-          "--no-renames",
-          base,
-          GITHUB_SHA
-        )
-          .split("\n")
-          .filter(Boolean),
+        branch: GITHUB_HEAD_REF,
+        changed: filesBetween(base, GITHUB_SHA),
+        // why: GITHUB_SHA merges the pull request into main, and ^2 is the pull request alone, https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
+        changedSince: (commit) => filesBetween(commit, `${GITHUB_SHA}^2`),
       }
     )
   } catch (error) {

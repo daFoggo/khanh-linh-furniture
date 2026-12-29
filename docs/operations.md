@@ -144,4 +144,4 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Updates
 
-Dependabot opens pull requests every week, with minor and patch versions together and the router on its own. Change the Node major by hand: `.nvmrc`, `Dockerfile`, `@types/node` and the setting in Vercel. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
+Dependabot opens pull requests every week, with minor and patch versions together and the router on its own. A new version of Playwright or Postgres also goes into `.github/workflows/ci.yml` by hand: `pnpm test` fails until the images there have it. Change the Node major by hand: `.nvmrc`, `Dockerfile`, `@types/node` and the setting in Vercel. CI fails when a production dependency has a known vulnerability (`pnpm audit --prod`).
