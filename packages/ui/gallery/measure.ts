@@ -12,6 +12,12 @@ export async function openAt(page: Page, width: number, height: number) {
   await openPage(page)
 }
 
+export const stopMotion = (page: Page) =>
+  page.addStyleTag({
+    content:
+      "*, ::before, ::after, ::details-content { transition: none !important; animation: none !important }",
+  })
+
 export const style = (locator: Locator, name: string) =>
   locator.evaluate(
     (element, property) => getComputedStyle(element).getPropertyValue(property),

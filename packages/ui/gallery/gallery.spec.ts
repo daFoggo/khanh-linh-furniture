@@ -12,6 +12,7 @@ import {
   style,
   openPage,
   openAt,
+  stopMotion,
 } from "./measure"
 
 test.beforeEach(async ({ page }) => {
@@ -581,12 +582,6 @@ test("with forced colors the focus shows on what is chosen, and what is locked l
   await expect(locked).toHaveCSS("color", await system("GrayText"))
   await expect(locked).toHaveCSS("border-top-color", await system("GrayText"))
 })
-
-const stopMotion = (page: Page) =>
-  page.addStyleTag({
-    content:
-      "*, ::before, ::after { transition: none !important; animation: none !important }",
-  })
 
 async function openLayer(page: Page, name: string) {
   const trigger = page.getByRole("button", { name, exact: true })
