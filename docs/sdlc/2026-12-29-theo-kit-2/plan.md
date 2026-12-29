@@ -4,7 +4,7 @@ Spec: [spec.md](spec.md). Record: none
 
 ## Global constraints
 
-- Không đụng `packages/ui`. Không nhắc ngăn kéo hay ô ẩn như thứ đã có.
+- Không đụng `packages/ui`. Không nhắc ngăn kéo hay ô ẩn như thứ đã có. Khác lúc đầu: `globals.css` có thêm phông tạm rộng bằng Allo, vì CI trên Linux cho thấy rút ngắn từng câu không chữa được gốc.
 - Chỗ shop cố ý khác thì giữ của shop.
 - Mỗi phép kiểm mới phải đỏ một lần vì đúng lỗi của nó.
 
