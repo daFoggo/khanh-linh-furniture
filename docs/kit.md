@@ -21,7 +21,7 @@ node tooling/check-sdlc.ts range HEAD~1 # no hook reads a clean pick, but CI doe
 
 ## Still to come
 
-`CLAUDE.md` names `309225e`, but these parts of the commits before it are not here yet, and the command above no longer lists them. They wait for the branch `khong-vien`, which rewrites `packages/ui`. Read each with `git show <commit> -- <file>`, and remove its line when it is in.
+`CLAUDE.md` names `309225e`, but these parts of the commits before it are not here yet, and the command above no longer lists them. They touch `packages/ui`, whose look is our own, so each comes as a change of its own. Read each with `git show <commit> -- <file>`, and remove its line when it is in.
 
 From `8358acb`, forms that create or change something open in a drawer:
 
