@@ -1,11 +1,5 @@
-import {
-  IconKey,
-  IconLayoutDashboard,
-  IconMessageQuestion,
-  IconUsers,
-} from "@tabler/icons-react"
 import type { Icon } from "@tabler/icons-react"
-import { Link, linkOptions, useHydrated } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import type { Role } from "@workspace/db/user"
 import {
   Sidebar,
@@ -25,6 +19,7 @@ import {
 import type { ReactElement, ReactNode } from "react"
 
 import { env } from "@/env"
+import { menuFor } from "@/lib/menu"
 import { m } from "@/paraglide/messages"
 
 function Entry({
@@ -54,11 +49,6 @@ function Entry({
   )
 }
 
-const home = linkOptions({
-  to: "/",
-  activeOptions: { exact: true, includeSearch: false },
-})
-
 export function AppSidebar({
   role,
   children,
@@ -80,28 +70,14 @@ export function AppSidebar({
         <SidebarNav aria-label={m.nav_label()}>
           <SidebarGroup>
             <SidebarMenu>
-              <Entry
-                link={<Link {...home} />}
-                title={m.home_title()}
-                Icon={IconLayoutDashboard}
-              />
-              <Entry
-                link={<Link to="/faqs" />}
-                title={m.faqs_title()}
-                Icon={IconMessageQuestion}
-              />
-              {role === "owner" && (
+              {menuFor(role).map(({ link, title, Icon }) => (
                 <Entry
-                  link={<Link to="/accounts" />}
-                  title={m.accounts_title()}
-                  Icon={IconUsers}
+                  key={link.to}
+                  link={<Link {...link} />}
+                  title={title()}
+                  Icon={Icon}
                 />
-              )}
-              <Entry
-                link={<Link to="/password" />}
-                title={m.password_title()}
-                Icon={IconKey}
-              />
+              ))}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarNav>

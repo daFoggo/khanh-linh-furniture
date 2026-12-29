@@ -10,6 +10,8 @@ import { createErrorWatcher } from "@workspace/core/errors/report-error"
 
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
+import { currentUserQuery } from "@/features/auth/queries"
+import { menuFor } from "@/lib/menu"
 import { routeTree } from "./routeTree.gen"
 
 const getNonce = createIsomorphicFn()
@@ -43,14 +45,17 @@ const stayOnBlockedBack = createIsomorphicFn().client((router: AnyRouter) => {
   }
 })
 
-// shortcut: loads the code of every page once the first is there, limit it to the menu when the dashboard has many pages
-const loadPages = createIsomorphicFn().client((router: AnyRouter) => {
-  router.subscribe("onRendered", () => {
-    for (const route of Object.values<AnyRoute>(router.routesById)) {
-      router.loadRouteChunk(route)?.catch(() => undefined)
-    }
-  })
-})
+const loadMenu = createIsomorphicFn().client(
+  (router: AnyRouter, queryClient: QueryClient) => {
+    router.subscribe("onRendered", () => {
+      const user = queryClient.getQueryData(currentUserQuery.queryKey)
+      for (const { link } of menuFor(user?.role)) {
+        const route: AnyRoute = router.routesByPath[link.to]
+        router.loadRouteChunk(route)?.catch(() => undefined)
+      }
+    })
+  }
+)
 
 export function getRouter() {
   const queryClient = new QueryClient({
@@ -81,7 +86,7 @@ export function getRouter() {
   }
   stayOnBlockedBack(router)
   watchErrors(router)
-  loadPages(router)
+  loadMenu(router, queryClient)
 
   return router
 }
