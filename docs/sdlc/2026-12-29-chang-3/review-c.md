@@ -1,6 +1,6 @@
 # Chặng 3, phần C, khung, lỗi, máy tìm kiếm: review
 
-Status: closed. Base: `6f33404` (trước đó: `5121eb6`, `5060c63`). Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
+Status: open. Base: `6f33404` (trước đó: `5121eb6`, `5060c63`). Nhánh `khung-trang`. Nhiều nhất ba vòng; vòng 1 do agent chính chạy.
 
 Look chosen: existing pattern, prototype
 
@@ -51,12 +51,12 @@ Người kiểm bằng cách dùng: S2, S3, S4, T1, T2 PASS; S6 và T3 FAIL vì 
 
 Sửa thêm sau khi nhìn hình:
 
-| Điểm                                          | Đã sửa                                                                            | Test                                                                                                          |
-| --------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| "Bán chạy" và "Sofa" cùng hiện một chiếc sofa | "Bán chạy" lấy món bán chạy đầu tiên khác loại đứng đầu; không có thì lấy món đầu | `apps/web/src/features/shell/__tests__/best-photo.test.ts`                                                    |
-| Hàng loại hàng trên điện thoại lẻ ở dòng cuối | 4 cột từ 360 px, dưới đó giữ 3 cột                                                | `apps/web/e2e/shell.spec.ts`: "four kinds stand side by side at … px, each name on one line", chữ giãn 0,03em |
-| Cột "Người bán" ở chân trang lệch nhịp        | mọi dòng của mọi cột cùng cỡ chữ và khoảng cách                                   | `apps/web/e2e/shell.spec.ts`: "the rows of all columns of the footer stand on the same lines"                 |
-| Chữ 200% thì menu mở đè dòng hai của tên shop | khung thả bám đáy đầu trang, không bám nút                                        | `apps/web/e2e/shell.spec.ts`: "the menu opens below the header with … text at … px"                           |
+| Điểm                                          | Đã sửa                                                                            | Test                                                                                                         |
+| --------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| "Bán chạy" và "Sofa" cùng hiện một chiếc sofa | "Bán chạy" lấy món bán chạy đầu tiên khác loại đứng đầu; không có thì lấy món đầu | `apps/web/src/features/shell/__tests__/best-photo.test.ts`                                                   |
+| Hàng loại hàng trên điện thoại lẻ ở dòng cuối | 4 cột từ 360 px, dưới đó giữ 3 cột                                                | `apps/web/e2e/shell.spec.ts`: "… kinds stand side by side at … px, each name on one line with room to spare" |
+| Cột "Người bán" ở chân trang lệch nhịp        | mọi dòng của mọi cột cùng cỡ chữ và khoảng cách                                   | `apps/web/e2e/shell.spec.ts`: "the rows of all columns of the footer stand on the same lines"                |
+| Chữ 200% thì menu mở đè dòng hai của tên shop | khung thả bám đáy đầu trang, không bám nút                                        | `apps/web/e2e/shell.spec.ts`: "the menu opens below the header with … text at … px"                          |
 
 ### Hai bài `unsaved.spec.ts` trong WebKit
 
@@ -97,6 +97,35 @@ Snapshot: `e72884b`, mã của `567673e`. Verdict: ship. Counts: must=0 should=0
 - Minor, `best-photo.ts`: khi hàng bán chạy chỉ có loại đứng đầu, ảnh vẫn lặp dù loại ấy còn ảnh chưa dùng. fixed đúng cách người soát nêu: tìm ảnh chưa dùng ở loại khác, rồi ở mọi loại, rồi mới lặp. Test thêm hai ca, đỏ trước. Hết ba vòng nên phần này không soát lại; nó chỉ chọn ảnh, sai thì một ảnh hiện hai lần.
 
 Ruling: S6 chỉ kiểm được với trang đã có — D, E, F thêm trang của mình vào sitemap cùng lúc, và test "every address in the sitemap opens" bắt địa chỉ hỏng — sai thì test đỏ ở nhánh ấy.
+
+## Sau vòng 3: CI đỏ trên Linux
+
+CI của PR 17, lần chạy 52474333155 trên `ad09ea2`, đỏ cả ba lần thử: ở 360 px "Bán chạy" xuống dòng khi chữ giãn 0,03em. Phần này chưa ai soát.
+
+**Nguyên nhân, đo trong container `mcr.microsoft.com/playwright:v1.66.1-noble`:** Chromium trên Linux làm tròn bề rộng từng chữ cái tới pixel nguyên. Allo đã tải xong lúc tên bị ngắt, nên không phải do phông tạm. Tên chỉ có 65,5 px trong cột rộng 73,5 px, vì đệm hai bên của nhãn lấy mất 8 px.
+
+Chỗ còn dư của "Bán chạy", px. Các tên khác còn ít nhất 10 px ở mọi cỡ.
+
+| Cỡ màn | Linux, chữ thường | Linux, giãn 0,03em | Có cờ, chữ thường | Có cờ, giãn 0,03em |
+| ------ | ----------------- | ------------------ | ----------------- | ------------------ |
+| 320    | 12,7              | 8,8                | 16,0              | 12,2               |
+| 344    | 20,7              | 16,8               | 24,0              | 20,2               |
+| 360    | 1,5               | **-2,3**           | 4,9               | **1,0**            |
+| 375    | 5,3               | 1,4                | 8,6               | 4,8                |
+| 390    | 9,0               | 5,2                | 12,4              | 8,5                |
+
+"Có cờ" là `--font-render-hinting=none`, cờ mà `apps/web/playwright.config.ts` nay dùng; bề rộng khi đó bằng trên Windows. Có cờ thì test cũ xanh nhưng chỉ dư 1,0 px, nên vẫn sửa bố cục.
+
+| Điểm                                                                       | Đã sửa                                                                                                                                                                                                                                                     | Test                                                                                                                                                                                      |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tên loại chỉ vừa khít ở 360 px                                             | đệm của nhãn thò ra ngoài liên kết (`packages/ui/src/components/shape-nav.tsx`), nên tên được cả bề rộng cột, dù đang chọn hay không. Ở 360 px nay dư 9,0 px có cờ, 5,7 px không cờ, đều với chữ giãn 0,03em                                               | `apps/web/e2e/shell.spec.ts`: "… kinds stand side by side at … px, each name on one line with room to spare": giãn 0,06em thay cho 0,03em, năm cỡ thay cho hai, cả khi chưa chọn loại nào |
+| `/danh-muc` chưa có trong bài đo trang nhảy                                | thêm vào `apps/web/e2e/layout-shift.spec.ts`                                                                                                                                                                                                               | chính bài đó                                                                                                                                                                              |
+| Bài đo trang nhảy lúc đỏ lúc xanh ở `/danh-muc`: hình đang chọn dời 7,3 px | lỗi của bài đo: nó hỏi tiêu đề có hiện không trước khi CSS tới, nên hình chuyển động từ lúc chưa có kiểu. Không hỏi sớm thì 12 trên 12 lần tải không có chuyển động; hỏi sớm thì 6 trên 12 lần có. Nay đợi khung hình đầu rồi mới hỏi; giới hạn giữ nguyên | chạy lặp 12 lần trên Linux: 12 xanh                                                                                                                                                       |
+| Việc CI bị hủy ở phút 20                                                   | `timeout-minutes` lên 30                                                                                                                                                                                                                                   | không có                                                                                                                                                                                  |
+
+Các liên kết ở đầu trang tại 1440 px dời ngang 27 px khi phông tới trên Linux không cờ, 4,3 px có cờ, 4,1 px trên Windows; giới hạn 10. Vậy khách dùng máy bàn Linux có thể còn thấy hàng này dời. Đã thử `text-rendering: geometricPrecision`: còn 10,4 px, vì nút không thừa hưởng; không giữ lại.
+
+Trong menu, hai tên một dòng đứng cạnh nhau mà cùng dài hết cột thì có thể chạm nhau. Tên hiện có dài nhất 64 px trong 73,5 px nên chưa gặp.
 
 ## Proof
 
@@ -140,13 +169,15 @@ Mỗi dòng: phá một mảnh của mã, chạy test, thấy đỏ, rồi trả
 | `apps/web/src/features/shell/__tests__/best-photo.test.ts`                                                                   | chưa có hàm                                               | cả tệp không chạy                                                                                                  |
 | `apps/web/e2e/shell.spec.ts`, "the footer follows the settings…" (số chia nhóm)                                              | hiện số như đã lưu                                        | sai chữ hiện                                                                                                       |
 | `apps/web/e2e/shell.spec.ts`, "the rows of all columns…"                                                                     | `site-footer.tsx` trước khi sửa                           | dòng ở 42, 76, 120 thay cho 56, 100, 144                                                                           |
-| `apps/web/e2e/shell.spec.ts`, "four kinds stand side by side…"                                                               | `shape-nav.tsx` trước khi sửa                             | 360 px: 3 loại một hàng; 390 px: nhãn đang chọn xuống dòng                                                         |
+| `apps/web/e2e/shell.spec.ts`, "… kinds stand side by side…", bản đầu                                                         | `shape-nav.tsx` trước khi sửa                             | 360 px: 3 loại một hàng; 390 px: nhãn đang chọn xuống dòng                                                         |
 | `apps/web/e2e/shell.spec.ts`, "the menu opens below the header with large text at 390 px"                                    | `nav-panel.tsx` trước khi sửa                             | khung đè đầu trang 13 px. Hai bài chữ thường xanh cả trước và sau: chúng giữ chỗ cũ                                |
 | `apps/web/e2e/down.spec.ts`, "a setting that is stored wrong…"                                                               | mã trước khi sửa                                          | 500 thay cho 503                                                                                                   |
 | `apps/web/e2e/down.spec.ts`, "a shop that rests can be tried again…"                                                         | nút trước khi sửa                                         | không có liên kết để bấm                                                                                           |
 | `apps/web/e2e/no-script.spec.ts`, "a page that failed names…", "a dashboard without its database names…"                     | `start-handler.server.ts` trước khi sửa                   | tab ghi "Khánh Linh"                                                                                               |
 | `apps/web/src/features/shell/__tests__/best-photo.test.ts`, "a photo that a kind already shows is taken last"                | bản sửa của vòng 1                                        | lấy ảnh ghế đang đứng ở loại Ghế                                                                                   |
 | `packages/ui/gallery/site.spec.ts`, "the open page is ink and bold in the header, and its neighbours stand where they stood" | `nav-panel.tsx` trước khi sửa                             | nút rộng 130,58 thay cho 129,91; ba liên kết lệch 0,67 px                                                          |
+| `apps/web/e2e/shell.spec.ts`, "… kinds stand side by side at … px, each name on one line with room to spare"                 | `shape-nav.tsx` trước khi sửa                             | trên Linux: 360 px đỏ khi có cờ; 360 và 375 px đỏ khi không cờ                                                     |
+| `apps/web/e2e/layout-shift.spec.ts`, có thêm `/danh-muc`                                                                     | hỏi tiêu đề trước khi CSS tới                             | hình đang chọn dời 7,3 px, một trong hai lượt                                                                      |
 
 ## Screens
 

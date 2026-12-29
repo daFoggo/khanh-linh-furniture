@@ -132,12 +132,13 @@ function ShapeNavFigure({
   )
 }
 
+/* Its padding hangs outside the link, so the name has the whole width of the link and breaks in the same place when it is chosen. */
 function ShapeNavLabel({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="shape-nav-label"
       className={cn(
-        "rounded-control px-1 py-1 text-sm leading-snug font-semibold in-chosen:-mx-1 in-chosen:bg-inverse in-chosen:px-2 in-chosen:text-inverse-foreground md:text-base md:in-chosen:px-3 forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
+        "-mx-1 rounded-control px-1 py-1 text-sm leading-snug font-semibold in-chosen:-mx-2 in-chosen:bg-inverse in-chosen:px-2 in-chosen:text-inverse-foreground md:text-base md:in-chosen:-mx-3 md:in-chosen:px-3 forced-colors:in-chosen:bg-[SelectedItem] forced-colors:in-chosen:text-[SelectedItemText] forced-colors:in-chosen:forced-color-adjust-none",
         className
       )}
       {...props}
