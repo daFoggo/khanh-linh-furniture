@@ -52,7 +52,7 @@ Allo, one variable file for all text: `packages/ui/src/fonts/Allo-vi.woff2`, 91 
 
 - There is no italic and no weight above 700. Import a file before you use one.
 - Prices, counts and dates use `tabular-nums`.
-- We do not preload it. On a slow 4G connection (1.6 Mbit/s, 150 ms) the first text came after 0.65 s without a preload and 0.70 s with one, on the sign-in page 0.68 s and 0.76 s. Allo itself came 0.3 s later without it, and a line that is nearly full may then break in another place: keep a short text short. `apps/web/e2e/layout-shift.spec.ts` finds it on the widths it opens.
+- We do not preload it. On a slow 4G connection (1.6 Mbit/s, 150 ms) the first text came after 0.65 s without a preload and 0.70 s with one, on the sign-in page 0.68 s and 0.76 s. Allo itself came 0.3 s later without it. Until then the text stands in Arial or Roboto, stretched to the width of Allo by the `size-adjust` lines of `packages/ui/src/styles/globals.css`. A single line still differs by about 2%, so keep a short text short. Measure those numbers again when the font file changes. `apps/web/e2e/layout-shift.spec.ts` finds it on the widths it opens.
 - After a change to the font, run `pnpm --filter ui test:e2e` and look at `ấ ầ ẩ ẫ ế ề ố ₫` in Chrome. A font can hold every letter and still draw it wrong.
 
 ## The gallery
@@ -206,7 +206,7 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 - [ ] Every state from your list, not only the normal one.
 - [ ] From 320 to 1440 px: nothing overflows. The longest text and a very long name still fit.
-- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one at 390 and 1440 px with late fonts and scripts, in Chromium: WebKit reports no shifts. All moves of one load add up to at most 4 px down and 18 px sideways, because columns drift when the font comes. On `/` and `/login` the content is centred, so it moves by half of what pushes it: a late block of 8 px, or on a wide window a late column of 24 px, passes there. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
+- [ ] Nothing moves by itself. Add a new page to `apps/web/e2e/layout-shift.spec.ts`, which loads each one at 390 and 1440 px with late fonts and scripts, in Chromium: WebKit reports no shifts. All moves of one load add up to at most 4 px down and 10 px sideways, because columns drift a little when the font comes. On `/` and `/login` the content is centred, so it moves by half of what pushes it: a late block of 8 px, or on a wide window a late column of 24 px, passes there. It does not see text that grows without moving a neighbour, nor what moves after a click: try an error at a field, a label that changes and a late answer yourself.
 - [ ] Measure the contrast of each text. Lint compares a text color only with a background on the same element.
 - [ ] Keyboard only: the focus is visible and moves in reading order.
 - [ ] Movement stops when the system asks for reduced motion; fades and spinners may stay. `globals.css` does this for every CSS transition and for the `tw-animate-css` classes. Movement from JavaScript or your own `@keyframes` needs its own check.

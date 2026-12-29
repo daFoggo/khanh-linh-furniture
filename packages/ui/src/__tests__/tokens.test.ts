@@ -40,7 +40,11 @@ function valuesAt(source: string, media: string) {
 const elsewhere =
   /^--(?:(?:sky|blush|butter|leaf)(?:-\d)?|duration-.+|height-.+|corner|radius-(?:control|full))$/
 
-const ownerFoundItHeavy = new Map([
+const changedOnPurpose = new Map([
+  [
+    "--font-sans",
+    '"Allo", "Allo on Arial", "Allo on Roboto", system-ui, sans-serif',
+  ],
   ["--input", "--alpha(var(--color-zinc-500) / 80%)"],
   ["--ring", "var(--primary)"],
   ["--overlay", "--alpha(var(--color-black) / 10%)"],
@@ -56,7 +60,7 @@ for (const screen of screens) {
     expect(theirs.map(([name]) => [name, ours.get(name)])).toEqual(
       theirs.map(([name, value]) => [
         name,
-        screen === "" ? (ownerFoundItHeavy.get(name) ?? value) : value,
+        screen === "" ? (changedOnPurpose.get(name) ?? value) : value,
       ])
     )
   })
