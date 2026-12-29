@@ -7,7 +7,7 @@ function Disclosure({ className, ...props }: React.ComponentProps<"details">) {
     <details
       data-slot="disclosure"
       className={cn(
-        "group/disclosure border-b details-content:h-0 details-content:overflow-y-clip open:details-content:h-auto motion-safe:details-content:transition-[height,content-visibility] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-200 motion-safe:details-content:ease-out",
+        "group/disclosure border-b border-transparent details-content:h-0 details-content:overflow-y-clip open:details-content:h-auto motion-safe:details-content:transition-[height,content-visibility] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-200 motion-safe:details-content:ease-out",
         className
       )}
       {...props}

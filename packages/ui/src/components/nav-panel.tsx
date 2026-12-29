@@ -67,7 +67,7 @@ function NavPanelContent({ className, ...props }: React.ComponentProps<"div">) {
           close(currentTarget)
       }}
       className={cn(
-        "inset-x-pad top-head bottom-auto m-0 h-fit max-h-[calc(100svh-2*var(--head))] w-auto justify-self-stretch overflow-y-auto overscroll-contain rounded-card border bg-popover p-inset text-popover-foreground shadow-2xl transition-opacity duration-150 corner supports-[position-area:bottom]:top-gap supports-[position-area:bottom]:max-h-[calc(100%-2*var(--gap))] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:opacity-0",
+        "inset-x-pad top-head bottom-auto m-0 h-fit max-h-[calc(100svh-2*var(--head))] w-auto justify-self-stretch overflow-y-auto overscroll-contain rounded-card border border-transparent bg-popover p-inset text-popover-foreground shadow-2xl transition-opacity duration-150 corner supports-[position-area:bottom]:top-gap supports-[position-area:bottom]:max-h-[calc(100%-2*var(--gap))] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:opacity-0",
         className
       )}
       {...props}
