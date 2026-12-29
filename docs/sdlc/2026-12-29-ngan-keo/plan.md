@@ -1,12 +1,14 @@
-# Plan: ngăn kéo
+# Plan: form mở trong ngăn kéo
 
-Spec: [spec.md](spec.md). Base: nhánh `khong-vien` sau khi nó vào `main`.
+Spec: [spec.md](spec.md). Base: `main` sau `khong-vien` (`6f33404`).
 
-Standards: `.claude/rules/features.md`, `docs/ui.md`, `docs/testing.md`; skill `ui-flow`, `shadcn`, `tanstart-base`.
+Standards: `.claude/rules/features.md`, `docs/ui.md`, `docs/forms.md`, `docs/testing.md`; skill `ui-flow`, `shadcn`, `tanstart-base`.
 
-1. **Vuốt rồi `cancel()`.** Dựng `packages/ui/src/components/drawer.tsx` từ bản `base-nova`, mẫu ở trang mẫu, và test kéo bằng ngón tay ở Chromium và WebKit: đóng, về chỗ cũ khi bị giữ. Đây là điều spec còn ghi `unproven`; hỏng thì dừng và sửa spec.
-2. **`WorkDialog`.** Chọn kiểu lúc mở; `apps/web/e2e/drawer.spec.ts` cho yêu cầu 1, 2, 3, 5, 7; `unsaved.spec.ts` chạy thêm ở 390 px. Bàn phím ảo và màn rất thấp ở `gallery.spec.ts`.
-3. **Menu bên.** `sidebar.tsx` dùng `Drawer`; xóa `sheet.tsx` cùng mẫu; `layout.spec.ts`.
-4. **Tài liệu và ảnh.** `docs/ui.md`, bảng "What keeps typed text" của `docs/forms.md`, `docs/product/design-system.md`; ảnh ở 390 và 320 px, chữ 200%, ít chuyển động, màu bắt buộc.
+1. **Vuốt rồi `cancel()`.** Lấy `packages/ui/src/components/drawer.tsx` của `kit/main`, đổi theo shop, mẫu ở trang mẫu, và thử kéo bằng ngón tay ở Chromium: đóng, về chỗ cũ khi bị giữ. Đây là điều spec còn ghi `unproven`; hỏng thì dừng và báo.
+2. **Form và lịch sử.** `WorkDialog` thành `WorkDrawer`; `account-forms.tsx`, `faq-forms.tsx`, `history-dialog.tsx`; `apps/web/e2e/drawer.spec.ts` từ bản của kit, viết cho trang Câu hỏi và Tài khoản; `unsaved.spec.ts` chạy thêm ở 390 px.
+3. **Câu hỏi hai lựa chọn.** `ConfirmDialog` trên `AlertDialog`, giữ lỗi, "người khác vừa sửa" và khóa khi đang gửi.
+4. **Menu bên và lint.** `sidebar.tsx` dùng `Drawer`; xóa `sheet.tsx` cùng mẫu; luật cấm `Dialog` và `Sheet` trong app; dòng CSS thừa của web.
+5. **Email chép được**, `accounts.spec.ts`.
+6. **Tài liệu và ảnh.** `docs/ui.md` ("Open something over the page" của kit), `docs/forms.md`, `docs/product/design-system.md`; ảnh ở 1280, 390 và 320 px, chữ 200%, ít chuyển động, màu bắt buộc.
 
-Rủi ro: hai cây dùng chung nội dung, nên `DialogTitle` và `DialogClose` phải chạy trong gốc của `Drawer`; kiểm ở bước 1.
+Rủi ro: `unsaved.spec.ts` là bộ test đắt nhất và dựa vào tên hộp; đổi thành phần, không đổi điều nó đòi.

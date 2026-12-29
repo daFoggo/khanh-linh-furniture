@@ -1,54 +1,60 @@
-# Spec: ngăn kéo của shadcn trên điện thoại
+# Spec: form mở trong ngăn kéo của shadcn
 
 Status: approved (chủ dự án ủy quyền ngày 28/12/2026). Source: chủ dự án, 29/12/2026: "tại sao ko áp dụng các cái như drawer, vault,... vào vậy?", kèm tài liệu [Drawer](https://ui.shadcn.com/docs/components/base/drawer) và [Dialog](https://ui.shadcn.com/docs/components/base/dialog) của shadcn. Record: none
 
 ## Intent
 
-Trên điện thoại, hộp thoại có form đang nằm giữa màn hình, đóng bằng nút, Esc hay bấm ra ngoài, không vuốt được. Người dùng quen ngăn kéo trượt từ dưới lên, ở gần ngón tay cái, vuốt xuống là đóng. shadcn có sẵn thứ này và dự án đã cài thư viện bên dưới.
+Các form của dashboard mở trong hộp giữa màn, trên điện thoại không vuốt được. Người dùng quen ngăn kéo trượt từ dưới lên, gần ngón cái, vuốt xuống là đóng. Kit (`8358acb`) vừa có ngăn kéo dựng trên shadcn và Base UI, đã soát và có test; shop lấy bản đó thay vì tự dựng.
 
-Ngoài phạm vi: bộ lọc và ảnh món cho khách (chặng 3 dùng lại `Drawer` này); nhiều nấc cao (`snapPoints`); ngăn kéo chồng nhau.
+Ngoài phạm vi: bộ lọc và ảnh món cho khách (chặng 3 dùng lại `Drawer` này); nhiều nấc cao (`snapPoints`); ngăn kéo chồng nhau; phần đo ô ẩn của kit.
 
 ## Requirements
 
-1. **Hộp làm việc** (mọi nơi dùng `WorkDialog`: các form, lịch sử, và ẩn, hiện, khóa, mở khóa) là ngăn kéo từ dưới lên khi màn hẹp hơn 48rem, và là hộp thoại giữa màn khi rộng hơn. Proved by: `apps/web/e2e/drawer.spec.ts` ở 390 và 1280 px.
-2. **Vuốt xuống thì đóng.** Có chữ chưa lưu thì ngăn kéo về chỗ cũ và hỏi như khi bấm "Hủy"; đang lưu thì về chỗ cũ và không hỏi. Proved by: cùng tệp, kéo bằng ngón tay giả lập, cả ba trường hợp.
-3. **Xoay máy không mất chữ.** Kiểu hộp chọn lúc mở và giữ tới khi đóng. Proved by: cùng tệp, đổi 390×844 thành 844×390 khi đang gõ.
-4. **Bàn phím ảo không che nút lưu.** Ngăn kéo đứng trên bàn phím: mép dưới dùng `--drawer-keyboard-inset` của `Drawer.VirtualKeyboardProvider`. Màn rất thấp thì cả ngăn kéo cuộn, như hộp thoại hôm nay. Proved by: `gallery.spec.ts` đặt biến đó rồi đo nút lưu còn trong phần nhìn thấy; màn 320×256 cuộn tới nút lưu bằng con lăn, không bằng mã.
-5. **Kéo chỉ để đóng, không cản việc khác:** cuộn nội dung dài, chọn chữ và kéo trong ô nhiều dòng vẫn như thường. Proved by: cùng tệp với một câu trả lời dài.
-6. **Menu bên trên điện thoại** dùng ngăn kéo từ cạnh, vuốt về cạnh thì đóng. Proved by: `apps/web/e2e/layout.spec.ts`.
-7. **Hộp hỏi "Bỏ thay đổi?"** (`AlertDialog`) vẫn ở giữa màn: nó đòi một câu trả lời, không vuốt cho qua được. Proved by: `drawer.spec.ts`.
-8. **Không cần vuốt vẫn đóng được:** nút đóng, Esc, bấm ra ngoài; focus về nút đã mở; người muốn ít chuyển động thì không trượt. Proved by: `gallery.spec.ts`, `access.spec.ts`.
-9. Kiểu dáng: hiệu ứng gốc của shadcn, theo [spec không viền](../2026-12-29-khong-vien/spec.md): lớp phủ đen 10% có làm mờ, không bóng, không viền; góc `rounded-panel` ở hai góc trên; có thanh nắm. Proved by: phép đo của trang mẫu.
+1. **Form và lịch sử** (thêm và sửa câu hỏi, thêm và sửa người, đặt lại mật khẩu, lịch sử) mở trong `ResponsiveDrawer`: dưới 48rem từ mép dưới, rộng đủ màn; từ 48rem trở lên đứng sát mép phải, cao đủ màn. Proved by: `apps/web/e2e/drawer.spec.ts` ở 390 và 1280 px.
+2. **Câu hỏi có hai lựa chọn** (ẩn, hiện, khóa, mở khóa, "Bỏ thay đổi?") là `AlertDialog` nhỏ ở giữa màn ở mọi cỡ; vuốt hay bấm ra ngoài không trả lời thay được. Lỗi và "người khác vừa sửa" vẫn hiện trong đó. Proved by: `drawer.spec.ts`, `faqs.spec.ts`, `accounts.spec.ts`.
+3. **Vuốt để đóng** xuống dưới ở điện thoại. Có chữ chưa lưu thì ngăn kéo về chỗ cũ và hỏi như khi bấm "Hủy"; đang lưu thì về chỗ cũ và không hỏi. Bấm ra ngoài, Esc và nút Back cũng vậy. Proved by: `drawer.spec.ts`, kéo bằng ngón tay giả lập, cả ba trường hợp.
+4. **Không mất chữ.** Mọi điều `docs/forms.md` hứa ở phần chữ chưa lưu vẫn đúng, và xoay máy hay đổi bề rộng khi đang gõ giữ chữ và focus. Proved by: `unsaved.spec.ts` ở máy tính và ở 390 px, `leave-early.spec.ts`, `drawer.spec.ts`.
+5. **Bàn phím ảo không che nút lưu**, và chữ trong ô là 16 px ở điện thoại để iPhone không tự phóng. Proved by: `drawer.spec.ts` với phần nhìn thấy cao 500 px.
+6. **Kéo không cản việc khác:** chỉ phần giữa cuộn, tên và nút đứng yên; chọn chữ bằng chuột không kéo ngăn; màn rất thấp (320×256, chữ 200%) vẫn tới được nút lưu bằng con lăn. Proved by: `drawer.spec.ts`, `gallery.spec.ts`.
+7. **Menu bên trên điện thoại** dùng `Drawer` từ mép trái, vuốt về mép thì đóng; `sheet.tsx` hết nơi dùng thì xóa. Proved by: `layout.spec.ts`.
+8. **Bàn phím và trình đọc màn hình:** focus vào ô đầu ở máy tính, ở trong ngăn, đóng thì về nút đã mở; có tên; thứ tự Tab như thứ tự nhìn; người muốn ít chuyển động thì không trượt. Proved by: `drawer.spec.ts`, `access.spec.ts`, `gallery.spec.ts`.
+9. **Kiểu dáng:** hiệu ứng gốc của shadcn, theo [spec không viền](../2026-12-29-khong-vien/spec.md): lớp phủ đen 10% có làm mờ, không viền, không bóng tự vẽ; góc `rounded-panel` ở phía mở ra trang; có thanh nắm ở điện thoại. Có mép ở tương phản cao và màu bắt buộc như các lớp nổi khác. Proved by: phép đo của trang mẫu.
+10. **App không dùng thẳng `Dialog` và `Sheet`.** Lint từ chối và nói dùng gì. Proved by: `tooling/__tests__/lint-boundaries.test.ts`.
+11. **Email ở trang Tài khoản bôi đen được bằng chuột** để chép; phần còn lại của hàng vẫn mở "Sửa". Proved by: `accounts.spec.ts`.
 
 ## Design
 
-- `packages/ui/src/components/drawer.tsx`: lấy bản `base-nova` của shadcn, sửa tại chỗ như các component khác.
-- `packages/ui/src/components/work-panel.tsx` không có: chỗ chọn hộp hay ngăn kéo nằm trong `WorkDialog` của dashboard, nơi duy nhất cần nó. Hai cây dùng chung nội dung; kiểu được đọc một lần khi mở, bằng chính câu hỏi `MOBILE_QUERY` của `use-mobile.ts` (xuất ra để dùng chung, không dùng hook vì lần vẽ đầu nó luôn trả `false`), vì hộp chỉ mở sau một lần bấm, không bao giờ vẽ ở máy chủ.
-- Ngăn kéo mang cách xếp của hộp thoại: đệm, form là `contents`, `DialogBody` là phần cuộn, chân đứng yên. Các form không phải sửa.
-- `sidebar.tsx` đổi `Sheet` thành `Drawer`. `sheet.tsx` mất nơi dùng cuối thì xóa, cả mẫu của nó.
+- `packages/ui/src/components/drawer.tsx`: bản của `kit/main`, đổi `cn` và màu, góc, bóng theo shop; giữ `ResponsiveDrawer`, `DrawerBody`, `VirtualKeyboardProvider`. Đổi hướng khi đổi bề rộng là cùng một cây, nên chữ không mất: không cần chọn kiểu một lần lúc mở như bản spec trước.
+- `WorkDialog` thành `WorkDrawer` ở `apps/dashboard/src/components/work-drawer.tsx`, giữ nguyên mọi luật giữ chữ. `ConfirmDialog` dựng trên `AlertDialog`; hai bên dùng chung phần chặn đóng khi đang gửi.
+- Kit giữ chữ và đóng khi lỡ vuốt; shop hỏi "Bỏ thay đổi?". Giữ cách của shop: nó đã có test cho phiên hết hạn, bản mới của người khác và lưu không rõ kết quả.
+- `sidebar.tsx` đổi `Sheet` thành `Drawer`.
+- `TableNote` có email đứng trên nút phủ hàng, chỉ rộng bằng chữ.
 
 ## Thứ có sẵn đã xem
 
-| Đã xem                                                                 | Dùng hay bỏ        | Vì sao                                                                                                                                                                             |
-| ---------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Drawer của shadcn](https://ui.shadcn.com/docs/components/base/drawer) | dùng               | nay dựng trên Base UI, đã cài `@base-ui/react` 1.10.0, không thêm thư viện                                                                                                         |
-| `vaul`                                                                 | bỏ                 | shadcn đã chuyển khỏi nó và có mục "Migrating from Vaul"                                                                                                                           |
-| Mẫu "Responsive" của shadcn                                            | dùng, sửa một điểm | mẫu đổi kiểu theo bề rộng khi đang mở, nên xoay máy sẽ dựng lại cây và có thể mất chữ                                                                                              |
-| [Drawer của Base UI](https://base-ui.com/react/components/drawer)      | dùng               | là Dialog có thêm cử chỉ, nên `onOpenChange` và `cancel()` của hộp hiện tại còn dùng được; `VirtualKeyboardProvider` cho form; `data-base-ui-swipe-ignore` cho phần không được kéo |
+| Đã xem                                                                 | Dùng hay bỏ | Vì sao                                                                   |
+| ---------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `ResponsiveDrawer`, `drawer.spec.ts` và luật lint của kit, `8358acb`   | dùng, sửa   | đã soát ở kit; đổi vẻ và câu chữ                                         |
+| [Drawer của shadcn](https://ui.shadcn.com/docs/components/base/drawer) | dùng        | là gốc của bản kit; dựng trên `@base-ui/react` 1.10.0 đã cài             |
+| `vaul`                                                                 | bỏ          | shadcn đã chuyển khỏi nó và có mục "Migrating from Vaul"                 |
+| Mẫu "Responsive" của shadcn, hai cây `Dialog` và `Drawer`              | bỏ          | đổi bề rộng là dựng lại cây và mất chữ                                   |
+| [Drawer của Base UI](https://base-ui.com/react/components/drawer)      | dùng        | là Dialog có thêm cử chỉ, nên `onOpenChange` và `cancel()` còn dùng được |
+| Skill `mobile-native`, `fix-layout-shift` của kit                      | đọc         | về cùng nhánh `theo-kit-2`                                               |
 
 ## Safe because
 
-- Vuốt đi qua `onOpenChange` như nút đóng, và `cancel()` đưa ngăn kéo về chỗ cũ. `unproven`: thử đầu tiên khi dựng, bằng test của yêu cầu 2 trên trình duyệt thật.
+- Vuốt đi qua `onOpenChange` như nút đóng, và `cancel()` đưa ngăn kéo về chỗ cũ. `unproven`: thử đầu tiên khi dựng, bằng test của yêu cầu 3 trên trình duyệt thật.
 
 ## Areas of concern
 
-- Cử chỉ thật trên iPhone không thử được ở máy này; WebKit của Playwright chỉ giả lập. `drawer.spec.ts` chạy cả ở WebKit (thêm vào `testMatch`).
-- Dung lượng dashboard tăng nhẹ; trang cho khách chưa tải `Drawer`.
+- Cử chỉ thật trên iPhone không thử được ở máy này; WebKit của Playwright chỉ giả lập. `drawer.spec.ts` chạy ở WebKit cho phần không cần cử chỉ.
+- Từ 48rem trở lên form chuyển từ giữa màn sang bên phải. Đó là cách của kit mà chủ dự án đã nhận ngày 29/12/2026; bảng bên dưới vẫn nhìn thấy khi đang sửa.
+- `khung-trang` chưa vào `main` và cũng sửa `packages/ui`; phần chung chỉ là tài liệu.
 
 ## Fresh read
 
-Understood as: trên điện thoại các hộp làm việc của dashboard thành ngăn kéo từ dưới lên, vuốt xuống để đóng; màn rộng vẫn ở giữa; kiểu chọn một lần lúc mở; menu bên cũng thành ngăn kéo và `sheet.tsx` bị xóa.
+Understood as: trên điện thoại các hộp làm việc của dashboard thành ngăn kéo từ dưới lên, vuốt xuống để đóng; màn rộng vẫn ở giữa; menu bên cũng thành ngăn kéo và `sheet.tsx` bị xóa.
 
-Points: 8, used: 8.
+Points: 8, used: 8. Người đọc xem bản trước khi kit có ngăn kéo. Bản này đổi phần màn rộng (bên phải thay vì ở giữa), tách câu hỏi hai lựa chọn ra `AlertDialog`, thêm yêu cầu 10 và 11; không đọc lại lần hai, theo quy trình.
 
-Different from what the owner asked: chủ dự án nhắc cả `vaul`; shadcn đã bỏ nó nên dùng bản Base UI. Tôi thêm: giữ kiểu hộp khi xoay máy, và đổi menu bên.
+Different from what the owner asked: chủ dự án nhắc cả `vaul`; shadcn đã bỏ nó nên dùng bản Base UI. Tôi thêm: ở màn rộng form đứng bên phải, menu bên cũng thành ngăn kéo, và email ở trang Tài khoản chép được.
