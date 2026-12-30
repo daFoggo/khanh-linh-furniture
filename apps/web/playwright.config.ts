@@ -70,6 +70,7 @@ export default defineConfig({
   forbidOnly: isCI,
   failOnFlakyTests: isCI,
   retries: isCI ? 2 : 0,
+  workers: isCI ? undefined : 2,
   reporter: "list",
   use: { baseURL, locale: "vi-VN", trace: "on-first-retry" },
   projects: [

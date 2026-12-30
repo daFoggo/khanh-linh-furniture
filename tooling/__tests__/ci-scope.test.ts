@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-import { scopeOf } from "../ci-scope"
+import { needsImages, scopeOf } from "../ci-scope"
 
 const code = ["docs/ui.md", "apps/web/src/router.tsx"]
 const guides = ["docs/ui.md", "CLAUDE.md"]
@@ -125,6 +125,41 @@ test.each([
   expect(scope(push)).toBe(left)
 })
 
+test.each([
+  "Dockerfile",
+  "pnpm-lock.yaml",
+  "apps/web/package.json",
+  "apps/dashboard/vite.config.ts",
+  "tooling/check-ops-image.sh",
+  ".github/workflows/ci.yml",
+  "patches/router.patch",
+  "packages/db/src/photos.server.ts",
+  "apps/dashboard/src/features/products/photo-upload.ts",
+  "packages/core/src/env.server.ts",
+  "packages/db/src/env.server.ts",
+  "packages/core/src/request/middleware.ts",
+  "packages/db/migrations/0001_next.sql",
+  "packages/db/src/migrate.server.ts",
+  "apps/web/.env.example",
+  ".gitignore",
+  "tsconfig.json",
+  "apps/web/src/server.ts",
+  "apps/dashboard/src/start.ts",
+  "apps/web/public/robots.txt",
+  "apps/web/src/routes/anh.$file.ts",
+  "packages/db/scripts/create-owner.ts",
+  "packages/db/src/users.server.ts",
+  "packages/db/src/sessions.server.ts",
+])("the images are built after a change of %s", (file) => {
+  expect(needsImages(() => "1", "base", [...code, file])).toBe(true)
+})
+
+test("the images are left out only for other code on a green commit", () => {
+  expect(needsImages(() => "1", "base", code)).toBe(false)
+  expect(needsImages(() => "0", "base", code)).toBe(true)
+  expect(needsImages(() => "1", "base", [])).toBe(true)
+})
+
 const read = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
 const workflow = read(".github/workflows/ci.yml")
@@ -144,8 +179,12 @@ test("the slow jobs of CI ask for the scope, and the records are always read", (
     /docker build|playwright|test:e2e|web build/.test(text)
   )
   expect(slow.map(([name]) => name)).toEqual(["images", "gallery", "browsers"])
-  for (const [, text] of slow)
-    expect(text).toMatch(/^ {4}if: needs\.scope\.outputs\.scope == 'all'$/m)
+  for (const [name, text] of slow)
+    expect(text).toContain(
+      name === "images"
+        ? "\n    if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.images == 'true'\n"
+        : "\n    if: needs.scope.outputs.scope == 'all'\n"
+    )
   expect(job("checks")).toMatch(
     /^ {4}if: needs\.scope\.outputs\.scope != 'nothing'$/m
   )
@@ -159,6 +198,15 @@ test("the job check waits for every other job, and is red when one failed or was
   expect(job("check")).toMatch(/^ {4}if: always\(\)/m)
   expect(job("check")).toContain(
     "- run: exit 1\n        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')\n"
+  )
+})
+
+test("the shards of the browser tests are all of the suite", () => {
+  const [, list = ""] = /shard: \[([\d, ]+)\]/.exec(job("browsers")) ?? []
+  const shards = list.split(", ")
+  expect(shards).toEqual(shards.map((_, i) => String(i + 1)))
+  expect(job("browsers")).toContain(
+    `--shard=\${{ matrix.shard }}/${shards.length} `
   )
 })
 

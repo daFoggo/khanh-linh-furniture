@@ -1,6 +1,6 @@
 # Testing
 
-Write the failing test first for new logic and for every bug. Copy, configuration and styling need none.
+Write the failing test first for new logic and for every bug. Copy, configuration and styling need none. The e2e tests of a new screen come [after its pictures](sdlc/README.md#one-stage).
 
 `pnpm test` and `pnpm test:e2e` need the database: `docker compose up -d --wait`. [Why and how](database.md).
 
@@ -38,18 +38,19 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 ## Before you push
 
-CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`. The job `check` is red when one of them failed or was cancelled. It still comes last, because each push takes minutes.
+CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`, the last in three shards. The job `check` is red when one of them failed or was cancelled. It still comes last, because each push takes minutes.
 
 `tooling/ci-scope.ts` decides once for all of them what they need not test:
 
 - Nothing runs again after a merge whose files a green pull request already had.
+- `images` runs only when a change touches what an image is made of or what its checks run, listed in `tooling/ci-scope.ts`: the build files, `packages/db`, photos, the environment and request code; and on top of a commit that is not green.
 - Only `checks` runs when Markdown files and records in `docs/sdlc/` are all that changed on top of a green commit: the one below the change, or the last green one of the same pull request.
 
 Before each push:
 
 - Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
 - After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
-- Several branches that belong together: join them here, run their tests, then open one pull request.
+- A [stage](sdlc/README.md#one-stage) is one branch: join the parts here and run their tests before the one push.
 - An agent that builds one part of a change runs the tests of that part and does not push.
 
 ## The weight of a page
