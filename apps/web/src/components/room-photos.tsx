@@ -5,6 +5,7 @@ import {
   FeatureCaption,
   FeatureLink,
   FeatureMedia,
+  FeatureText,
   FeatureTitle,
 } from "@workspace/ui/components/feature"
 import { Photo } from "@workspace/ui/components/photo"
@@ -17,6 +18,7 @@ import { m } from "@/paraglide/messages"
 type Room = {
   slug: string
   name: string
+  count: number
   photo: Pick<
     ShopPhoto,
     "id" | "width" | "height" | "alt" | "focusX" | "focusY"
@@ -29,10 +31,10 @@ export function RoomPhotos({ rooms }: { rooms: Room[] }) {
     <Section>
       <SectionTitle size="title">{m.home_rooms()}</SectionTitle>
       <div className="grid grid-cols-2 gap-gap lg:grid-cols-4">
-        {rooms.map(({ slug, name, photo }) => (
+        {rooms.map(({ slug, name, count, photo }) => (
           <Feature
             key={slug}
-            className="aspect-4/5 only:col-span-full only:aspect-2/1 sm:aspect-square"
+            className="aspect-square only:col-span-full only:aspect-2/1"
           >
             <FeatureMedia>
               <Photo
@@ -47,6 +49,9 @@ export function RoomPhotos({ rooms }: { rooms: Room[] }) {
                   {name}
                 </FeatureLink>
               </FeatureTitle>
+              {count > 0 && (
+                <FeatureText>{m.products_count({ count })}</FeatureText>
+              )}
             </FeatureCaption>
           </Feature>
         ))}

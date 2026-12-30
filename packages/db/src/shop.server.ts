@@ -416,6 +416,70 @@ export async function listProducts(db: Db, filter: ShopFilter, now: Date) {
   return { ...facts, items: await readCards(db, items) }
 }
 
+const candidatesPerGroup = 6
+
+export async function listHomeCandidates(db: Db, now: Date) {
+  const offer = offers(db, now, sql`${variant.stock} <> 'sold-out'`)
+  const firstSoldColour = sql`(
+    select c.id from ${colour} c
+    where c.product_id = ${product.id}
+      and exists (select from ${variant} v where v.colour_id = c.id)
+    order by c.position asc
+    limit 1
+  )`
+  const hasCutout = sql<boolean>`coalesce((
+    select ${productPhoto.box} is not null
+    from ${productPhoto}
+    where ${productPhoto.productId} = ${product.id}
+      and ${productPhoto.role} = 'main'
+      and ${hasSoldColour}
+    order by case
+      when ${productPhoto.colourId} = ${firstSoldColour} then 0
+      when ${productPhoto.colourId} is null then 1
+      else 2
+    end, ${productPhoto.position} asc
+    limit 1
+  ), false)`
+  const ranked = db
+    .select({
+      id: offer.productId,
+      ...summary(offer),
+      categoryPosition: sql<number>`${category.position}`.as(
+        "category_position"
+      ),
+      position: product.position,
+      place:
+        sql<number>`row_number() over (partition by ${product.categoryId}, ${hasCutout} order by ${product.position}, ${product.id})`.as(
+          "place"
+        ),
+    })
+    .from(offer)
+    .innerJoin(product, eq(product.id, offer.productId))
+    .innerJoin(category, eq(category.id, product.categoryId))
+    .where(eq(offer.counts, true))
+    .groupBy(
+      offer.productId,
+      product.id,
+      product.categoryId,
+      category.position,
+      product.position
+    )
+    .as("ranked")
+  const rows = await db
+    .select({
+      id: ranked.id,
+      price: ranked.price,
+      listPrice: ranked.listPrice,
+      percent: ranked.percent,
+      isFrom: ranked.isFrom,
+      isSoldOut: ranked.isSoldOut,
+    })
+    .from(ranked)
+    .where(sql`${ranked.place} <= ${candidatesPerGroup}`)
+    .orderBy(ranked.categoryPosition, ranked.position, ranked.id)
+  return readCards(db, rows)
+}
+
 const realIds = (ids: number[]) =>
   [...new Set(ids)]
     .filter((id) => Number.isInteger(id) && id > 0 && id < 2 ** 31)
@@ -599,10 +663,19 @@ const roomColumns = {
 
 export const listRooms = (db: Db) =>
   db
-    .select(roomColumns)
+    .select({
+      ...roomColumns,
+      count: sql<number>`count(${product.id})::int`,
+    })
     .from(room)
     .innerJoin(photo, eq(photo.id, room.photoId))
+    .leftJoin(
+      roomProduct,
+      and(eq(roomProduct.roomId, room.id), eq(roomProduct.inPhoto, true))
+    )
+    .leftJoin(product, and(eq(product.id, roomProduct.productId), isShown))
     .where(isNull(room.hiddenAt))
+    .groupBy(room.id, photo.id)
     .orderBy(room.position, room.id)
 
 export async function listProductIdsInRooms(db: Db) {

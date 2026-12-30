@@ -108,15 +108,22 @@ export function ShopPromises({
             ? m.home_delivery_free()
             : m.home_delivery_from({ amount: money(policy.freeShippingFrom) })}
         </ShopPromise>
-        {policy.frameWarrantyMonths > 0 && (
+        {(policy.frameWarrantyMonths > 0 || policy.otherWarrantyMonths > 0) && (
           <ShopPromise
             tone="leaf"
             shape="gem"
             icon={<IconShieldCheck aria-hidden="true" />}
             part="bao-hanh"
-            title={m.home_warranty({ months: policy.frameWarrantyMonths })}
+            title={
+              policy.frameWarrantyMonths > 0
+                ? m.home_warranty({ months: policy.frameWarrantyMonths })
+                : m.home_warranty_only_other({
+                    months: policy.otherWarrantyMonths,
+                  })
+            }
           >
-            {policy.otherWarrantyMonths > 0 &&
+            {policy.frameWarrantyMonths > 0 &&
+              policy.otherWarrantyMonths > 0 &&
               m.home_warranty_rest({ months: policy.otherWarrantyMonths })}
           </ShopPromise>
         )}

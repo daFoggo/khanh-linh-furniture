@@ -1,7 +1,7 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { db } from "@workspace/db/instance"
 import {
-  listCategories,
+  listHomeCandidates,
   listProductIdsInRooms,
   listProducts,
   listShowrooms,
@@ -14,19 +14,13 @@ const onSale = 3
 export const readHome = () =>
   orUnavailable(async () => {
     const now = new Date()
-    const [kinds, best, sale, inRooms, showrooms] = await Promise.all([
-      listCategories(db),
+    const [goods, best, sale, inRooms, showrooms] = await Promise.all([
+      listHomeCandidates(db, now),
       listProducts(db, { bestSeller: true, page: 1 }, now),
       listProducts(db, { onSale: true, sort: "giam-sau", page: 1 }, now),
       listProductIdsInRooms(db),
       listShowrooms(db),
     ])
-    const shelves = await Promise.all(
-      kinds
-        .filter(({ count }) => count > 0)
-        .map(({ slug }) => listProducts(db, { category: slug, page: 1 }, now))
-    )
-    const goods = shelves.flatMap(({ items }) => items)
 
     const cheapest = sale.items
       .filter(({ isSoldOut }) => !isSoldOut)

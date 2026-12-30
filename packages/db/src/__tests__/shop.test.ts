@@ -18,6 +18,7 @@ import {
 } from "../schema.server.ts"
 import {
   listCategories,
+  listHomeCandidates,
   listProductIdsInRooms,
   listProducts,
   listProductsById,
@@ -219,9 +220,17 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
   const inRoom = await readRoom(db, roomSlug, now)
   expect(inRoom).toMatchObject({ total: 1_800_000, isFrom: false, more: [] })
   expect(inRoom?.products.map(({ id }) => id)).toEqual([shown])
+  const rooms = await listRooms(db)
+  expect(rooms.find((item) => item.slug === roomSlug)?.count).toBe(1)
+  expect(rooms.find((item) => item.slug === hiddenRoom)).toBeUndefined()
   const inRooms = await listProductIdsInRooms(db)
   expect(inRooms).toContain(shown)
   expect(inRooms).not.toContain(alone)
+  const homeCandidates = await listHomeCandidates(db, now)
+  expect(homeCandidates.map(({ id }) => id)).toContain(shown)
+  expect(homeCandidates.map(({ id }) => id)).not.toContain(draft)
+  expect(homeCandidates.map(({ id }) => id)).not.toContain(hidden)
+  expect(homeCandidates.map(({ id }) => id)).not.toContain(alone)
   const categories = await listCategories(db)
   expect(categories.find((item) => item.slug === slug)?.count).toBe(1)
   expect(categories.find((item) => item.slug === other.slug)).toMatchObject({
@@ -247,6 +256,7 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
     await listProductsById(db, [draft, hidden, alone, shown], now),
     await listSizes(db, [draft, hidden, alone, shown]),
     await readShopProduct(db, "mon-hien", now),
+    await listHomeCandidates(db, now),
     await listRooms(db),
     await listShopFaqs(db),
     await listShowrooms(db),

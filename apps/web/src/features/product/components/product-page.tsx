@@ -46,6 +46,20 @@ export function ProductPage({
 }) {
   const navigate = useNavigate({ from: "/san-pham/$mon" })
   const [choice, setChoice] = useState(asked)
+  const [prevAsked, setPrevAsked] = useState(asked)
+  const [navVersion, setNavVersion] = useState(0)
+  const sameChoice = (a: Choice, b: Choice) => {
+    const left = choiceOf(product, a)
+    const right = choiceOf(product, b)
+    return left.mau === right.mau && left.co === right.co
+  }
+  if (!sameChoice(prevAsked, asked)) {
+    setPrevAsked(asked)
+    if (!sameChoice(choice, asked)) {
+      setChoice(asked)
+      setNavVersion((version) => version + 1)
+    }
+  }
   const picked = pick(product, choice)
   const { variant, colour } = picked
   const photosOf = (id: number | undefined) => splitPhotos(product, id).stage
@@ -121,7 +135,12 @@ export function ProductPage({
               className="flex flex-col gap-6"
               onSubmit={(event) => event.preventDefault()}
             >
-              <Choices product={product} picked={picked} onChoose={choose} />
+              <Choices
+                key={navVersion}
+                product={product}
+                picked={picked}
+                onChoose={choose}
+              />
               <noscript>
                 <Button type="submit" variant="secondary">
                   {m.product_choose()}

@@ -64,6 +64,33 @@ test("a pair that is not sold is locked with its reason, and another colour chan
   ).toHaveText("Màu xanh không có cỡ 1m8, đã chuyển sang cỡ 2m2.")
 })
 
+test("navigating to the same product with another colour updates selection and clears the size notice", async ({
+  page,
+}) => {
+  await page.goto(at(sofa), { waitUntil: "networkidle" })
+  await choose(page, "Xanh")
+  await expect(choice(page, "Xanh")).toBeChecked()
+  const blueUrl = page.url()
+  await expect(
+    main(page).getByRole("status").filter({ hasText: "đã chuyển" })
+  ).toBeVisible()
+
+  await page.getByRole("banner").getByRole("link", { name: "Tìm kiếm" }).click()
+  const dialog = page.getByRole("dialog", { name: "Tìm kiếm" })
+  await dialog.getByRole("searchbox").fill("Sofa Nhiều Cỡ")
+  await dialog
+    .getByRole("link", { name: /Sofa Nhiều Cỡ/ })
+    .first()
+    .click()
+
+  await expect(page).not.toHaveURL(blueUrl)
+  await expect(choice(page, "Vàng")).toBeChecked()
+  await expect(price(page)).toHaveText("4.000.000 ₫")
+  await expect(
+    main(page).getByRole("status").filter({ hasText: "đã chuyển" })
+  ).toHaveCount(0)
+})
+
 test("photos follow the colour, and a photo of no colour says which one it shows", async ({
   page,
 }) => {

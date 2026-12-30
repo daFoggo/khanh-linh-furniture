@@ -152,8 +152,8 @@ function Shown({
 }) {
   const { photo, products, total } = room
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:min-h-148 lg:grid-cols-[3fr_2fr]">
-      <Feature className="aspect-4/3 lg:sticky lg:top-[calc(var(--head)+1rem)] lg:aspect-auto lg:h-full lg:max-h-[calc(100svh-var(--head)-2rem)] lg:min-h-148">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:min-h-[min(40rem,calc(100svh-var(--head)-2rem))] lg:grid-cols-[3fr_2fr]">
+      <Feature className="aspect-4/3 lg:sticky lg:top-[calc(var(--head)+1rem)] lg:aspect-auto lg:h-full lg:max-h-[calc(100svh-var(--head)-2rem)] lg:min-h-[min(40rem,calc(100svh-var(--head)-2rem))]">
         <FeatureMedia>
           <Photo
             {...photoSource(photo, "(min-width: 64rem) 58vw, 100vw")}

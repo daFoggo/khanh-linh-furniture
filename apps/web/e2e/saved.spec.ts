@@ -114,6 +114,39 @@ test("a list that cannot be read says so and can be tried again", async ({
   await expect(names(page)).toHaveText(["Sofa Biển"])
 })
 
+test("removing a product while a newly visible one loads shows loading instead of hidden", async ({
+  page,
+}) => {
+  const { slug, name } = comesAndGoes
+  await page.goto("/tim-kiem?q=kệ ẩn", { waitUntil: "networkidle" })
+  await heart(page, name).click()
+  await page.goto("/danh-muc/sofa", { waitUntil: "networkidle" })
+  await heart(page, "Sofa Biển").click()
+  await setHidden(slug, true)
+  try {
+    await inHeader(page, "Đã lưu, 2 món").click()
+    await expect(names(page)).toHaveText(["Sofa Biển"])
+    await setHidden(slug, false)
+    let release: (() => void) | undefined
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(/_serverFn/, async (route) => {
+      await held
+      await route.continue()
+    })
+    await heart(page, "Sofa Biển").click()
+    await expect(page.getByRole("main")).not.toContainText(
+      "Món bạn lưu hiện không bán"
+    )
+    release?.()
+    await expect(names(page)).toHaveText([name])
+    await page.unroute(/_serverFn/)
+  } finally {
+    await setHidden(slug, false)
+  }
+})
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 

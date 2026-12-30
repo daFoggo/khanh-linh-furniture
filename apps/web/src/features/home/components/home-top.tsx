@@ -18,8 +18,8 @@ import { m } from "@/paraglide/messages"
 import type { Home } from "../queries"
 
 const heroTones: Tone[] = ["sky", "blush", "butter"]
-const tallerThanSquare = 1.7
-const widest = 112
+const tallerThanSquare = 1.4
+const widest = 94
 
 function NameAndPrice({ of }: { of: ShopCard }) {
   return (

@@ -56,9 +56,9 @@ function ProductGalleryStage({
     <div
       ref={stage}
       data-slot="product-gallery-stage"
-      onScroll={({ currentTarget: { scrollLeft, clientWidth } }) =>
-        setAt(Math.round(scrollLeft / clientWidth))
-      }
+      onScroll={({ currentTarget: { scrollLeft, clientWidth } }) => {
+        if (clientWidth > 0) setAt(Math.round(scrollLeft / clientWidth))
+      }}
       className={cn(
         "flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-[inherit]",
         className
@@ -79,7 +79,7 @@ function ProductGallerySlide({
       data-slot="product-gallery-slide"
       data-align={align}
       className={cn(
-        "[container-type:size] relative grid size-full shrink-0 snap-start place-items-center pb-(--thumbs) text-foreground forced-color-adjust-none [--cutout-height:66cqh] [--cutout-width:0.84cqw] data-[align=top]:items-start *:data-[slot=photo]:absolute *:data-[slot=photo]:inset-0",
+        "[container-type:size] relative grid size-full shrink-0 snap-start place-items-center pb-(--thumbs) text-foreground forced-color-adjust-none [--cutout-height:66cqh] [--cutout-width:0.76cqw] data-[align=top]:items-start *:data-[slot=photo]:absolute *:data-[slot=photo]:inset-0",
         className
       )}
       {...props}

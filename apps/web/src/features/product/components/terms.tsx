@@ -159,12 +159,23 @@ export function Details({
               </Fact>
             ))}
             <Fact label={m.product_code_label()}>{product.code}</Fact>
-            <Fact label={m.product_warranty()}>
-              {m.product_warranty_text({
-                frame: terms.frameWarrantyMonths,
-                other: terms.otherWarrantyMonths,
-              })}
-            </Fact>
+            {(terms.frameWarrantyMonths > 0 ||
+              terms.otherWarrantyMonths > 0) && (
+              <Fact label={m.product_warranty()}>
+                {terms.frameWarrantyMonths > 0 && terms.otherWarrantyMonths > 0
+                  ? m.product_warranty_text({
+                      frame: terms.frameWarrantyMonths,
+                      other: terms.otherWarrantyMonths,
+                    })
+                  : terms.frameWarrantyMonths > 0
+                    ? m.product_warranty_frame({
+                        frame: terms.frameWarrantyMonths,
+                      })
+                    : m.product_warranty_other({
+                        other: terms.otherWarrantyMonths,
+                      })}
+              </Fact>
+            )}
             {product.customSize && (
               <Fact label={m.product_custom_size()}>
                 {m.product_custom_size_text()}
