@@ -50,7 +50,7 @@ test("the web rests while the database is away, and comes back by itself", async
   await line.connect()
   try {
     expect((await page.goto(web))?.status()).toBe(200)
-    await expect(heading).toHaveText("Nội thất cho nhà bạn")
+    await expect(heading).toHaveText("Nội thất có sẵn, giao và lắp tận nhà")
 
     await line.cut()
     for (const path of ["/", "/danh-muc", "/missing"]) {
@@ -68,7 +68,7 @@ test("the web rests while the database is away, and comes back by itself", async
 
     await line.connect()
     await retry.click()
-    await expect(heading).toHaveText("Nội thất cho nhà bạn")
+    await expect(heading).toHaveText("Nội thất có sẵn, giao và lắp tận nhà")
     expect((await page.reload())?.status()).toBe(200)
   } finally {
     await line.cut()
