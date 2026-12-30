@@ -16,11 +16,13 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/* `lg` is for the shop: a product with its photo and its price. */
 function Item({
   className,
+  size = "default",
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: useRender.ComponentProps<"div"> & { size?: "default" | "lg" }) {
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
@@ -33,7 +35,7 @@ function Item({
       props
     ),
     render,
-    state: { slot: "item" },
+    state: { slot: "item", size },
   })
 }
 
@@ -76,6 +78,9 @@ const itemMediaVariants = cva(
         default: "bg-transparent",
         icon: "[&_svg:not([class*='size-'])]:size-4",
         tile: "size-8 self-center! rounded-lg bg-field group-has-data-[slot=item-description]/item:translate-y-0 [&_svg:not([class*='size-'])]:size-4",
+        /* why: for a `Cutout` or a `Photo`, which measure the box they stand in */
+        photo:
+          "[container-type:size] size-16 self-center! overflow-hidden rounded-xl bg-tone",
         image:
           "size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
       },
@@ -119,7 +124,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "flex w-fit flex-wrap items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "flex w-fit flex-wrap items-center gap-2 text-sm leading-snug font-medium underline-offset-4 group-data-[size=lg]/item:text-base group-data-[size=lg]/item:font-semibold",
         className
       )}
       {...props}
@@ -145,7 +150,7 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-actions"
       className={cn(
-        "flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-muted-foreground",
+        "flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-muted-foreground [&>svg]:transition-[translate] [&>svg]:duration-200 motion-safe:in-[a:hover]:[&>svg]:translate-x-1",
         className
       )}
       {...props}

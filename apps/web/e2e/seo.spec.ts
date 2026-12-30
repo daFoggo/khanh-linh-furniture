@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { originOf } from "./helpers/ports"
+import { hidden, sofa } from "./helpers/products"
+import { draft } from "./helpers/shop"
 
 const site = originOf("web")
 
@@ -33,7 +35,13 @@ const head = async (page: Page) => ({
   og: await pairs(page, 'meta[property^="og:"]', "property", "content"),
 })
 
-for (const path of ["/login", "/missing", "/danh-muc/missing"]) {
+for (const path of [
+  "/login",
+  "/missing",
+  "/danh-muc/missing",
+  "/tim-kiem?q=sofa",
+  "/da-luu",
+]) {
   test(`${path} is not indexed`, async ({ page }) => {
     await page.goto(path)
     expect(await head(page)).toMatchObject({
@@ -88,7 +96,21 @@ test("robots.txt leads to the sitemap", async ({ request }) => {
 
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.headers()["content-type"]).toContain("application/xml")
-  expect(addresses(await sitemap.text())).toEqual([home, `${site}/danh-muc`])
+  const found = addresses(await sitemap.text())
+  expect(found).toEqual(
+    expect.arrayContaining([
+      home,
+      `${site}/danh-muc`,
+      `${site}/ho-tro`,
+      `${site}/theo-phong/phong-khach`,
+      `${site}/san-pham/${sofa}`,
+      ...["sofa", "ghe", "ban", "giuong", "den", "khac", "ban-chay"].map(
+        (kind) => `${site}/danh-muc/${kind}`
+      ),
+    ])
+  )
+  expect(found).not.toContain(`${site}/san-pham/${draft}`)
+  expect(found).not.toContain(`${site}/san-pham/${hidden}`)
 })
 
 test("every address in the sitemap opens", async ({ request }) => {
@@ -103,7 +125,13 @@ test("every address in the sitemap opens", async ({ request }) => {
   expect(answers).toEqual(found.map((address) => `${address} 200`))
 })
 
-for (const address of [home, `${site}/danh-muc`]) {
+for (const address of [
+  home,
+  `${site}/danh-muc`,
+  `${site}/ho-tro`,
+  `${site}/theo-phong/phong-khach`,
+  `${site}/san-pham/${sofa}`,
+]) {
   test(`${address} can be indexed`, async ({ page }) => {
     const response = await page.goto(address)
     expect(response?.status()).toBe(200)

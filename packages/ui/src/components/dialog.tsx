@@ -40,14 +40,17 @@ function DialogOverlay({
   )
 }
 
+/* `top` is for a list that grows and shrinks while the visitor types: its field stays where it is. */
 function DialogContent({
   className,
   children,
   closeLabel,
   size = "default",
+  placement = "center",
   ...props
 }: DialogPrimitive.Popup.Props & {
-  size?: "default" | "lg"
+  size?: "default" | "lg" | "xl"
+  placement?: "center" | "top"
   closeLabel?: string
 }) {
   return (
@@ -56,8 +59,9 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         data-size={size}
+        data-placement={placement}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-contain rounded-panel bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:data-[size=default]:max-w-md sm:data-[size=lg]:max-w-xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 *:[form]:contents",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-contain rounded-panel bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[placement=top]:top-4 data-[placement=top]:translate-y-0 sm:data-[size=default]:max-w-md sm:data-[size=lg]:max-w-xl md:data-[size=xl]:max-w-4xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 *:[form]:contents",
           className
         )}
         {...props}
@@ -119,7 +123,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-lg leading-snug font-semibold text-balance wrap-anywhere",
+        "font-heading text-lg leading-snug font-semibold text-balance wrap-anywhere outline-none",
         className
       )}
       {...props}

@@ -9,10 +9,10 @@ const site = originOf("web")
 test("the home page is in Vietnamese", async ({ page }) => {
   const problems = recordProblems(page)
   const response = await page.goto("/", { waitUntil: "networkidle" })
-  expect(await response?.text()).toContain("Xem tất cả sản phẩm</a>")
+  expect(await response?.text()).toMatch(/Xem tất cả \d+ sản phẩm<\/a>/)
   await expect(page.locator("html")).toHaveAttribute("lang", "vi")
   await expect(
-    page.getByRole("link", { name: "Xem tất cả sản phẩm" })
+    page.getByRole("link", { name: /^Xem tất cả \d+ sản phẩm$/ })
   ).toBeVisible()
   await expect(page).toHaveTitle("Khánh Linh")
   expect(problems).toEqual([])
@@ -141,7 +141,7 @@ test("a browser in another language gets the same page", async ({
   })
   const html = await response.text()
   expect(html).toContain('<html lang="vi"')
-  expect(html).toContain("Xem tất cả sản phẩm")
+  expect(html).toMatch(/Xem tất cả \d+ sản phẩm/)
   expect(response.headers().vary ?? "").not.toMatch(/language|cookie/i)
 })
 

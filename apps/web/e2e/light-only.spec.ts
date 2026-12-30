@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { sofa } from "./helpers/products"
 import { openAs } from "./helpers/sign-in"
 
 async function colorsOn(page: Page, colorScheme: "light" | "dark") {
@@ -19,6 +20,12 @@ const canvas = /^oklch\(0\.967 /
 
 for (const [path, surface] of [
   ["/", white],
+  ["/danh-muc", white],
+  ["/tim-kiem?q=sofa", white],
+  ["/da-luu", white],
+  [`/san-pham/${sofa}`, white],
+  ["/theo-phong/phong-khach", white],
+  ["/ho-tro", white],
   ["/login", canvas],
   ["/%", white],
   ["/dashboard/", canvas],

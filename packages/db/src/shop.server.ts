@@ -1,7 +1,6 @@
 import {
   and,
   eq,
-  exists,
   inArray,
   isNotNull,
   isNull,
@@ -11,7 +10,6 @@ import {
 } from "drizzle-orm"
 
 import type { Db } from "./client.server.ts"
-import { hues, productCode } from "./product.ts"
 import { discounts, salePrice } from "./sale-price.server.ts"
 import {
   category,
@@ -31,6 +29,7 @@ import {
   type Hue,
   inRange,
   mainPhoto,
+  scenePhoto,
   maxCardIds,
   pageSize,
   type PriceRange,
@@ -39,6 +38,8 @@ import {
   type ShopFilter,
   type ShopProduct,
   type ShopVariant,
+  hues,
+  productCode,
 } from "./shop.ts"
 
 const isShown = and(isNotNull(product.publishedAt), isNull(product.hiddenAt))
@@ -220,6 +221,9 @@ async function findProducts(db: Db, filter: ShopFilter, now: Date) {
   const order = [
     sql`bool_and(${base.isSoldOut})`,
     ...(filter.sort === "gia-giam" ? [sql`min(${base.price}) desc`] : []),
+    ...(filter.sort === "giam-sau"
+      ? [sql`max(${base.percent}) desc nulls last`]
+      : []),
     ...(filter.sort === "gia-tang" || (!filter.sort && search?.price)
       ? [sql`min(${base.price})`]
       : []),
@@ -385,13 +389,16 @@ async function readCards(db: Db, found: Found[]) {
     )
     const colours = allColours.filter((row) => row.productId === item.id)
     const shownColour = item.colourId ?? colours[0]?.id ?? null
+    const main = mainPhoto(own, shownColour)
+    const scene = scenePhoto(own, main)
     return [
       {
         ...details,
         ...priceOf(item),
         isFrom: item.isFrom,
         isSoldOut: item.isSoldOut,
-        photo: mainPhoto(own, shownColour) ?? null,
+        photo: main ?? null,
+        ...(scene && { scene }),
         colours: colours.map(({ id, name, hex }) => ({
           id,
           name,
@@ -409,10 +416,13 @@ export async function listProducts(db: Db, filter: ShopFilter, now: Date) {
   return { ...facts, items: await readCards(db, items) }
 }
 
-export async function listProductsById(db: Db, ids: number[], now: Date) {
-  const wanted = [...new Set(ids)]
+const realIds = (ids: number[]) =>
+  [...new Set(ids)]
     .filter((id) => Number.isInteger(id) && id > 0 && id < 2 ** 31)
     .slice(0, maxCardIds)
+
+export async function listProductsById(db: Db, ids: number[], now: Date) {
+  const wanted = realIds(ids)
   if (wanted.length === 0) return []
   const offer = offers(db, now, inArray(variant.productId, wanted))
   const rows = await db
@@ -426,6 +436,21 @@ export async function listProductsById(db: Db, ids: number[], now: Date) {
     wanted.flatMap((id) => found.get(id) ?? [])
   )
 }
+
+const isSoldSize = sql`exists (select from ${variant} where ${variant.sizeId} = ${size.id})`
+
+export const listSizes = (db: Db, ids: number[]) =>
+  db
+    .select({
+      productId: size.productId,
+      width: size.width,
+      depth: size.depth,
+      height: size.height,
+    })
+    .from(size)
+    .innerJoin(product, eq(product.id, size.productId))
+    .where(and(isShown, inArray(size.productId, realIds(ids)), isSoldSize))
+    .orderBy(size.productId, size.position)
 
 export async function readShopProduct(
   db: Db,
@@ -446,7 +471,7 @@ export async function readShopProduct(
   if (!row) return undefined
   const { id, description, specs, customSize } = row
   const discount = discounts(db, now)
-  const [[card], photos, sizes, variants, related] = await Promise.all([
+  const [[card], photos, sizes, variants, others] = await Promise.all([
     listProductsById(db, [id], now),
     readPhotos(db, [id]),
     db
@@ -458,17 +483,7 @@ export async function readShopProduct(
         height: size.height,
       })
       .from(size)
-      .where(
-        and(
-          eq(size.productId, id),
-          exists(
-            db
-              .select({ id: variant.id })
-              .from(variant)
-              .where(eq(variant.sizeId, size.id))
-          )
-        )
-      )
+      .where(and(eq(size.productId, id), isSoldSize))
       .orderBy(size.position),
     db
       .select({
@@ -489,8 +504,13 @@ export async function readShopProduct(
       .where(eq(variant.productId, id))
       .orderBy(colour.position, size.position),
     findProducts(db, { category: row.category, page: 1 }, now).then(
-      ({ items }) =>
-        readCards(db, items.filter((item) => item.id !== id).slice(0, 4))
+      async ({ items, total }) => ({
+        kindTotal: total,
+        related: await readCards(
+          db,
+          items.filter((item) => item.id !== id).slice(0, 4)
+        ),
+      })
     ),
   ])
   if (!card) return undefined
@@ -503,7 +523,7 @@ export async function readShopProduct(
     sizes,
     photos: photos.map((item) => item.photo),
     variants: variants.map(toVariant),
-    related,
+    ...others,
   }
 }
 
@@ -584,6 +604,15 @@ export const listRooms = (db: Db) =>
     .innerJoin(photo, eq(photo.id, room.photoId))
     .where(isNull(room.hiddenAt))
     .orderBy(room.position, room.id)
+
+export async function listProductIdsInRooms(db: Db) {
+  const places = await db
+    .selectDistinct({ id: roomProduct.productId })
+    .from(roomProduct)
+    .innerJoin(room, eq(room.id, roomProduct.roomId))
+    .where(and(isNull(room.hiddenAt), eq(roomProduct.inPhoto, true)))
+  return places.map(({ id }) => id)
+}
 
 export async function readRoom(db: Db, slug: string | undefined, now: Date) {
   const [row] = await db

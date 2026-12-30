@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm"
 
 import { z } from "zod/mini"
 
-import { hues } from "../src/product.ts"
+import { hues } from "../src/shop.ts"
 
 export const prototypeFolder = `${import.meta.dirname}/../../../prototype/design`
 

@@ -45,7 +45,10 @@ function DisclosureContent({
   return (
     <div
       data-slot="disclosure-content"
-      className={cn("max-w-prose pr-10 pb-6 text-muted-foreground", className)}
+      className={cn(
+        "max-w-prose pr-10 pb-6 wrap-anywhere whitespace-pre-line text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )

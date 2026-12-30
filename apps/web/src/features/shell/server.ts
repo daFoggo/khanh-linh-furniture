@@ -47,6 +47,7 @@ export const readShell = () =>
     )
     return {
       seller: settings.seller,
+      policy: settings.policy,
       freeShippingFrom: settings.policy.freeShippingFrom,
       kinds,
       bestSellers: {

@@ -21,7 +21,7 @@ const links = (
   checkElements(page.locator(`${area} a:visible`), `links in ${area}`, (all) =>
     all.map(
       (link) =>
-        `${link.getAttribute("aria-label") ?? link.textContent} ${link.getAttribute("href")}`
+        `${link.getAttribute("aria-label") ?? link.textContent.replace(/^\d+(?=Tất cả)/, "")} ${link.getAttribute("href")}`
     )
   )
 
@@ -59,7 +59,7 @@ test("a visitor on a computer finds every page from the header", async ({
     "Bàn",
     "Giường",
     "Đèn",
-    "7Tất cả",
+    /^\d+Tất cả$/,
   ])
   await kinds(page).getByRole("link", { name: "Tất cả" }).click()
   await expect(page).toHaveURL("/danh-muc")
@@ -80,7 +80,7 @@ test.describe("without JavaScript", () => {
       await button(page, "Menu").click()
       expect(await links(page, "[data-slot=nav-panel-content]")).toEqual([
         ...kindsWithGoods,
-        "7Tất cả /danh-muc",
+        "Tất cả /danh-muc",
         ...pages,
         "Hỗ trợ /ho-tro",
         "Đã lưu /da-luu",
@@ -115,7 +115,7 @@ test("the photos of the menu wait until it opens", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().includes("/anh/")) photos.push(request.url())
   })
-  await page.goto("/", { waitUntil: "networkidle" })
+  await page.goto("/danh-muc/khong-co/gi", { waitUntil: "networkidle" })
   expect(photos).toEqual([])
   await button(page, "Sản phẩm").click()
   await expect.poll(() => photos.length).toBe(6)
@@ -128,6 +128,9 @@ test("the footer follows the settings, and an empty one leaves no line", async (
   const address = "12 Phố Thử, Hà Nội"
   await page.goto("/")
   expect(await links(page, "footer")).toEqual([
+    "0900 000 111 tel:0900000111",
+    `Nhắn Zalo ${zalo}`,
+    "hoi@shop.example mailto:hoi@shop.example",
     "Sofa /danh-muc/sofa",
     "Ghế /danh-muc/ghe",
     "Bàn /danh-muc/ban",
@@ -139,9 +142,6 @@ test("the footer follows the settings, and an empty one leaves no line", async (
     "Đổi trả /ho-tro#doi-tra",
     "Câu hỏi thường gặp /ho-tro#hoi-dap",
     "Showroom /ho-tro#showroom",
-    "0900 000 111 tel:0900000111",
-    "hoi@shop.example mailto:hoi@shop.example",
-    `Nhắn Zalo ${zalo}`,
     "Quyền riêng tư /ho-tro#quyen-rieng-tu",
     "Khiếu nại /ho-tro#khieu-nai",
     "Khánh Linh /",
@@ -182,14 +182,19 @@ test("a page that does not exist keeps the header and the footer", async ({
 test("the name of the shop keeps one line at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto("/")
-  const box = await header(page)
-    .getByRole("link", { name: "Khánh Linh" })
+  const lines = await header(page)
+    .locator("[data-slot=site-brand]")
     .evaluate((name) => {
-      const text = document.createRange()
-      text.selectNodeContents(name)
-      return text.getClientRects().length
+      const words = document.createTreeWalker(name, NodeFilter.SHOW_TEXT)
+      const tops = new Set<number>()
+      while (words.nextNode()) {
+        const text = document.createRange()
+        text.selectNodeContents(words.currentNode)
+        for (const { top } of text.getClientRects()) tops.add(Math.round(top))
+      }
+      return tops.size
     })
-  expect(box).toBe(1)
+  expect(lines).toBe(1)
 })
 
 test("large text in the footer stays in its column on a phone", async ({
@@ -218,7 +223,7 @@ test("large text in the footer stays in its column on a phone", async ({
   ).toEqual([])
 })
 
-test("the rows of all columns of the footer stand on the same lines", async ({
+test("the rows of all columns of the footer stand on the same lines, but for the large number", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -229,6 +234,7 @@ test("the rows of all columns of the footer stand on the same lines", async ({
     (groups) =>
       groups.map((group) =>
         Array.from(group.children, (row) => {
+          if (row.matches("[data-slot=site-footer-number]")) return "number"
           const text = document.createRange()
           const words = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
           text.selectNodeContents(words.nextNode() ?? row)
@@ -238,7 +244,12 @@ test("the rows of all columns of the footer stand on the same lines", async ({
       )
   )
   const [longest = []] = columns.toSorted((a, b) => b.length - a.length)
-  expect(columns).toEqual(columns.map((rows) => longest.slice(0, rows.length)))
+  expect(columns).toEqual(
+    columns.map((rows) =>
+      rows.map((row, line) => (row === "number" ? row : longest[line]))
+    )
+  )
+  expect(columns.flat().filter((row) => row === "number")).toHaveLength(1)
 })
 
 const widenLetters = (page: Page) =>

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
-import { type Product, productCode } from "../product.ts"
+import type { Product } from "../product.ts"
 import { createProduct } from "../products.server.ts"
 import {
   category,
@@ -18,16 +18,18 @@ import {
 } from "../schema.server.ts"
 import {
   listCategories,
+  listProductIdsInRooms,
   listProducts,
   listProductsById,
   listRooms,
   listShopFaqs,
+  listSizes,
   listShowrooms,
   listSitemap,
   readRoom,
   readShopProduct,
 } from "../shop.server.ts"
-import { pickVariant, type ShopFilter } from "../shop.ts"
+import { pickVariant, productCode, type ShopFilter } from "../shop.ts"
 import { sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -217,6 +219,9 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
   const inRoom = await readRoom(db, roomSlug, now)
   expect(inRoom).toMatchObject({ total: 1_800_000, isFrom: false, more: [] })
   expect(inRoom?.products.map(({ id }) => id)).toEqual([shown])
+  const inRooms = await listProductIdsInRooms(db)
+  expect(inRooms).toContain(shown)
+  expect(inRooms).not.toContain(alone)
   const categories = await listCategories(db)
   expect(categories.find((item) => item.slug === slug)?.count).toBe(1)
   expect(categories.find((item) => item.slug === other.slug)).toMatchObject({
@@ -240,6 +245,7 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
     await list({ bestSeller: true }),
     await list({ onSale: true }),
     await listProductsById(db, [draft, hidden, alone, shown], now),
+    await listSizes(db, [draft, hidden, alone, shown]),
     await readShopProduct(db, "mon-hien", now),
     await listRooms(db),
     await listShopFaqs(db),
@@ -323,6 +329,28 @@ test("a product that is all sold out shows its lowest price and stands last", as
     "Hết",
   ])
   expect((await list({ category: slug, hue: "den" })).total).toBe(1)
+})
+
+test("the deepest discount comes first, and what is sold out last", async () => {
+  const { id, slug } = await addCategory()
+  const small = await add(id, bare("Giảm ít", 9 * million))
+  const gone = await add(id, {
+    ...bare("Hết", 9 * million),
+    variants: [
+      { colour: null, size: "1m6", price: 9 * million, stock: soldOut },
+    ],
+  })
+  const large = await add(id, bare("Giảm nhiều", 2 * million))
+  await add(id, bare("Giá gốc", 5 * million))
+  await discount(10, small)
+  await discount(50, gone)
+  await discount(30, large)
+  expect(await names({ category: slug, sort: "giam-sau" })).toEqual([
+    "Giảm nhiều",
+    "Giảm ít",
+    "Giá gốc",
+    "Hết",
+  ])
 })
 
 test("a colour filter puts products first whose first colour fits", async () => {
@@ -559,6 +587,29 @@ test("an address or a number that cannot exist finds nothing", async () => {
   expect((await list({ category: slug, price: { from: NaN } })).total).toBe(0)
 })
 
+test("the sizes of shown goods come in their order, without a size nobody sells", async () => {
+  const { id } = await addCategory()
+  const sizes = [
+    { name: "2m", width: 200, depth: 80, height: 75 },
+    { name: "3m", width: 300, depth: 80, height: 75 },
+    ...oneSize,
+  ]
+  const variants = ["2m", "1m6"].map((size) => ({
+    colour: null,
+    size,
+    price: million,
+    stock: inStock,
+  }))
+  const shown = await add(id, { ...bare("Hiện", million), sizes, variants })
+  const hidden = await add(id, bare("Ẩn", million), "hidden")
+  const draft = await add(id, bare("Nháp", million), "draft")
+  expect(await listSizes(db, [shown, hidden, draft, 2 ** 31, NaN])).toEqual([
+    { productId: shown, width: 200, depth: 80, height: 75 },
+    { productId: shown, width: 160, depth: 80, height: 75 },
+  ])
+  expect(await listSizes(db, [])).toEqual([])
+})
+
 test("odd numbers in a filter are an empty answer, not a failure", async () => {
   const { slug } = await addCategory()
   await Promise.all(
@@ -631,6 +682,7 @@ test("a product page has its stock, its photos and at most four of its kind", as
     [cream?.id, small?.id, "sold-out", undefined],
   ])
   expect(page?.related.map((card) => card.id)).toEqual(others.slice(0, 4))
+  expect(page?.kindTotal).toBe(others.length + 1)
 })
 
 test("a category is shown by its first product with a cut-out photo", async () => {

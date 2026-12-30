@@ -1,9 +1,9 @@
 import { safeReturnTo } from "@workspace/auth/return-to"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
+import { readLoginSearch } from "@/features/auth/address"
 import { LoginPage } from "@/features/auth/components/login-page"
 import { currentUserQuery } from "@/features/auth/queries"
-import { loginSearchSchema } from "@/features/auth/schemas"
 import { hasDashboard } from "@/lib/dashboard"
 import { m } from "@/paraglide/messages"
 
@@ -11,7 +11,7 @@ const returnAddress = (asked = hasDashboard ? "/dashboard" : "/") =>
   safeReturnTo(asked)
 
 export const Route = createFileRoute("/login")({
-  validateSearch: loginSearchSchema,
+  validateSearch: readLoginSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ context: { queryClient }, deps }) => {
     const user = await queryClient.query(currentUserQuery).catch(() => null)

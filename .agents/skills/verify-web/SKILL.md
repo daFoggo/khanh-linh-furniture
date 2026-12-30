@@ -33,6 +33,13 @@ Update a row when a change adds or alters a feature.
 | Feature | Where | What to check |
 | --- | --- | --- |
 | Shop frame | `/`, `/danh-muc` | the header leads to kinds, rooms, sale, help, search, Zalo and saved; below 1024 px a menu, which also opens without JavaScript; a changed address in the settings shows in the footer, an empty one leaves no line; no sign-in button |
+| Home | `/` | hero scene product + 3 tiles of other kinds not repeated in best sellers, kind shapes, best sellers, sale block on butter, room stage switching without JavaScript (`?phong=`), and "Trước khi bạn mua"; an empty block disappears with its heading |
+| Catalogue | `/danh-muc`, `/danh-muc/sofa`, `/danh-muc/ban-chay`, `/danh-muc/dang-giam` | color, price, order and page are in the address, Back returns to them; the card shows the price of the color that is filtered; a choice that leads to nothing is locked; below 1024 px the filters are in a drawer; all of it works without JavaScript |
+| Product & Quick View | `/san-pham/<slug>`, card photo click | colour and size update price, photo, stock, dimensions and URL; unavailable pair is locked with reason; "Hỏi qua Zalo" copies details and opens Zalo (fallback shows code if clipboard blocked); sticky ask bar on phone; Quick View opens the card's shown colour; related goods and "Trước khi bạn mua" below; draft/hidden returns 404 |
+| Rooms | `/theo-phong`, `/theo-phong/<slug>` | room photo and item list with total of available goods ("Từ" when multi-price; sold-out excluded from total), "Hỏi cả N món qua Zalo" (hidden goods omitted), more suggestions below; hidden room returns 404 |
+| Help | `/ho-tro` | delivery, warranty (3 material photos), returns, FAQs (first open, works without JS), showrooms with open/closed/holiday state, seller legal info; all numbers and `{mark}` placeholders follow settings |
+| Search | the magnifier, `/tim-kiem?q=` | six products while typing, Enter opens all of them; "sofa dưới 10 triệu" and words without marks find goods; nothing found leads to examples and best sellers |
+| Saved products | a heart on a card, `/da-luu` | the header counts them; the color that was shown is kept; "Hoàn tác" puts one back in its place; another tab follows; a hidden product leaves the list and comes back with the shop |
 | Old address | `/vi/login?redirect=/dashboard`, `/dashboard/vi/faqs` | status 308 to the same address without `/vi`, query kept; `/vi//evil.example` stays on the site |
 | Search engines | `/`, `/sitemap.xml`, `/robots.txt` | canonical and the sitemap use `APP_URL`; `/login` is `noindex` |
 | Not found | any unknown URL | status 404, heading "Không tìm thấy trang", link home, inside the header and the footer |

@@ -1,6 +1,7 @@
-import { IconHeart, IconSearch } from "@tabler/icons-react"
+import { IconHeart } from "@tabler/icons-react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { ButtonLink } from "@workspace/ui/components/button"
+import { CountBadge } from "@workspace/ui/components/count-badge"
 import {
   NavPanel,
   NavPanelContent,
@@ -8,23 +9,18 @@ import {
 } from "@workspace/ui/components/nav-panel"
 import {
   SiteBrand,
+  SiteBrandName,
   SiteHeader,
   SiteHeaderActions,
   SiteNav,
   SiteNavLink,
 } from "@workspace/ui/components/site-header"
+import type { ReactNode } from "react"
 
 import { env } from "@/env"
+import { useSaved } from "@/lib/saved"
 import { m } from "@/paraglide/messages"
-import {
-  everything,
-  help,
-  onSale,
-  rooms,
-  saved,
-  search,
-  zalo,
-} from "../addresses"
+import { everything, help, onSale, rooms, saved, zalo } from "@/lib/addresses"
 import type { Shell } from "../queries"
 import { Kinds } from "./kinds"
 
@@ -48,7 +44,29 @@ function Pages({ className }: { className?: string }) {
   )
 }
 
-export function ShopHeader({ shell }: { shell: Shell }) {
+function SavedLink() {
+  const { count } = useSaved()
+  return (
+    <ButtonLink
+      variant="ghost"
+      size="icon-sm"
+      className="max-xs:hidden"
+      aria-label={count > 0 ? m.saved_count({ count }) : m.nav_saved()}
+      render={<Link {...saved} />}
+    >
+      <IconHeart aria-hidden="true" />
+      {count > 0 && <CountBadge variant="like">{count}</CountBadge>}
+    </ButtonLink>
+  )
+}
+
+export function ShopHeader({
+  shell,
+  search,
+}: {
+  shell: Shell
+  search: ReactNode
+}) {
   const isAmongKinds = useLocation({
     select: ({ pathname }) =>
       /^\/danh-muc(?!\/dang-giam)(\/|$)/.test(pathname) || undefined,
@@ -56,7 +74,9 @@ export function ShopHeader({ shell }: { shell: Shell }) {
   const hasKinds = shell.productCount > 0
   return (
     <SiteHeader>
-      <SiteBrand render={<Link to="/" />}>{env.VITE_APP_TITLE}</SiteBrand>
+      <SiteBrand render={<Link to="/" />}>
+        <SiteBrandName>{env.VITE_APP_TITLE}</SiteBrandName>
+      </SiteBrand>
       <SiteNav aria-label={m.nav_label()}>
         <NavPanel>
           <NavPanelTrigger className="lg:hidden">
@@ -94,29 +114,14 @@ export function ShopHeader({ shell }: { shell: Shell }) {
         <Pages className="max-lg:hidden" />
       </SiteNav>
       <SiteHeaderActions>
-        <ButtonLink
-          variant="ghost"
-          size="icon-sm"
-          aria-label={m.nav_search()}
-          render={<Link {...search} />}
-        >
-          <IconSearch aria-hidden="true" />
-        </ButtonLink>
+        {search}
         <SiteNavLink
           className="max-lg:hidden"
           render={<Link {...zalo(shell.seller.zalo)} />}
         >
           {m.nav_zalo()}
         </SiteNavLink>
-        <ButtonLink
-          variant="ghost"
-          size="icon-sm"
-          className="max-xs:hidden"
-          aria-label={m.nav_saved()}
-          render={<Link {...saved} />}
-        >
-          <IconHeart aria-hidden="true" />
-        </ButtonLink>
+        <SavedLink />
       </SiteHeaderActions>
     </SiteHeader>
   )

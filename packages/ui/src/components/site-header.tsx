@@ -39,6 +39,49 @@ function SiteBrand({
   })
 }
 
+/* The name of the shop as its logo: a clover takes the place of the dot of the last "i". The text stays the plain name, to be read, found and copied. */
+function SiteBrandName({ children }: { children: string }) {
+  const at = children.lastIndexOf("i")
+  if (at < 0) return children
+  return (
+    <span className="whitespace-pre-wrap">
+      {children.slice(0, at)}
+      <span className="relative">
+        i
+        <span
+          aria-hidden="true"
+          data-slot="site-brand-dot"
+          className="absolute top-[calc(50%-0.335em)] left-[calc(50%+0.02em)] h-[0.28em] w-[0.26em] -translate-1/2 bg-background after:absolute after:top-[calc(50%+0.013em)] after:left-1/2 after:size-[0.25em] after:-translate-1/2 after:bg-mark after:shape-cookie4 in-data-[slot=site-footer]:bg-inverse forced-colors:hidden"
+        />
+      </span>
+      {children.slice(at + 1)}
+    </span>
+  )
+}
+
+/* The way to the search: an icon, and from xl on a field to press. */
+function SiteSearchLink({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"a">) {
+  return useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
+      {
+        className: cn(
+          buttonVariants({ variant: "ghost", size: "icon-sm" }),
+          "*:not-[svg]:max-xl:sr-only xl:mr-1 xl:w-72 xl:justify-start xl:gap-2.5 xl:rounded-xl xl:bg-field xl:px-3.75 xl:text-base xl:font-normal xl:text-muted-foreground xl:hover:bg-field-hover xl:chosen:not-has-data-[slot=swatch]:bg-background xl:chosen:not-has-data-[slot=swatch]:font-semibold xl:chosen:not-has-data-[slot=swatch]:text-foreground xl:chosen:not-has-data-[slot=swatch]:outline-2 xl:chosen:not-has-data-[slot=swatch]:-outline-offset-2 xl:chosen:not-has-data-[slot=swatch]:outline-ring xl:chosen:not-has-data-[slot=swatch]:hover:bg-background xl:[&_svg]:text-foreground",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: { slot: "site-search-link" },
+  })
+}
+
 /* Pass its name as `aria-label`. */
 function SiteNav({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -114,6 +157,8 @@ function SiteHeaderActions({
 export {
   SiteHeader,
   SiteBrand,
+  SiteBrandName,
+  SiteSearchLink,
   SiteNav,
   SiteNavLink,
   siteNavLinkVariants,

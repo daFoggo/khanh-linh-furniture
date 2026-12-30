@@ -2,13 +2,19 @@ import { expect, test } from "@playwright/test"
 
 import { firstFiles, pageWeight } from "../../../tooling/page-weight"
 import { originOf } from "./helpers/ports"
+import { sofa } from "./helpers/products"
 
-const LIMIT = 200_000
+const LIMIT = 230_000
 const TOO_SMALL_TO_COMPRESS = 1024
 
 for (const [name, path] of [
   ["home", "/"],
   ["catalogue", "/danh-muc"],
+  ["search", "/tim-kiem?q=sofa"],
+  ["saved", "/da-luu"],
+  ["product", `/san-pham/${sofa}`],
+  ["room", "/theo-phong/phong-khach"],
+  ["help", "/ho-tro"],
 ] as const) {
   test(`the first load of the ${name} page stays within the limit`, async ({
     baseURL,

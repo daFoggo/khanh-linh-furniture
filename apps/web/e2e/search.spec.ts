@@ -1,0 +1,127 @@
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { holdRequests } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
+import { stools } from "./helpers/shop"
+
+const box = (page: Page) => page.getByRole("dialog", { name: "Tìm kiếm" })
+const field = (page: Page) => box(page).getByRole("searchbox")
+const results = (page: Page) => box(page).getByRole("listitem")
+
+async function openBox(page: Page) {
+  await page.goto("/danh-muc", { waitUntil: "networkidle" })
+  await page.getByRole("banner").getByRole("link", { name: "Tìm kiếm" }).click()
+  await expect(field(page)).toBeFocused()
+}
+
+test("the box shows the first six while typing, and Enter leads to all of them", async ({
+  page,
+}) => {
+  const problems = recordProblems(page)
+  await openBox(page)
+  await field(page).fill("don")
+  await expect(results(page)).toHaveCount(6)
+  await expect(results(page).first()).toContainText("Đôn 1")
+  await expect(
+    box(page).getByRole("link", { name: `Xem cả ${stools.length} món` })
+  ).toBeVisible()
+  await field(page).press("Enter")
+  await expect(page).toHaveURL("/tim-kiem?q=don")
+  await expect(box(page)).toBeHidden()
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tìm “don”" })
+  ).toBeFocused()
+  await page.getByRole("link", { name: "Trang sau" }).click()
+  await expect(page).toHaveURL("/tim-kiem?q=don&trang=2")
+  expect(problems).toEqual([])
+})
+
+test("a late answer to old words does not replace the new one", async ({
+  page,
+}) => {
+  await openBox(page)
+  const release = await holdRequests(page, /_serverFn.*(ban|b%C3%A0n)/i)
+  const late = page.waitForResponse(/_serverFn.*(ban|b%C3%A0n)/i)
+  const asked = page.waitForRequest(/_serverFn.*(ban|b%C3%A0n)/i)
+  await field(page).fill("bàn")
+  await asked
+  await field(page).fill("đèn")
+  await expect(results(page)).toHaveText([/Đèn Xanh/])
+  release()
+  await late
+  await expect(results(page)).toHaveText([/Đèn Xanh/])
+})
+
+test("Escape closes the box and returns to the magnifier", async ({ page }) => {
+  await openBox(page)
+  await page.keyboard.press("Escape")
+  await expect(box(page)).toBeHidden()
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Tìm kiếm" })
+  ).toBeFocused()
+})
+
+test("when the box cannot be loaded, the magnifier leads to the search page", async ({
+  page,
+}) => {
+  await page.route(/search-dialog.*\.js/, (route) => route.abort())
+  await page.goto("/", { waitUntil: "networkidle" })
+  await page.getByRole("banner").getByRole("link", { name: "Tìm kiếm" }).click()
+  await expect(page).toHaveURL("/tim-kiem")
+})
+
+test("words that find nothing lead to examples and to the best sellers", async ({
+  page,
+}) => {
+  await page.goto("/tim-kiem?q=zzzz")
+  const main = page.getByRole("main")
+  await expect(main).toContainText("Không tìm thấy món nào")
+  await expect(main.getByRole("link", { name: "bàn ăn" })).toHaveAttribute(
+    "href",
+    "/tim-kiem?q=b%C3%A0n+%C4%83n"
+  )
+  await expect(
+    main.getByRole("region", { name: "Đang bán chạy" })
+  ).toContainText("Ghế Đen")
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex"
+  )
+})
+
+test("odd words are words, not a failure", async ({ page }) => {
+  for (const words of ["2023", "true", "[1]", "a:*&'", "%00"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+    const response = await page.goto(`/tim-kiem?q=${words}`)
+    expect(response?.status(), words).toBe(200)
+  }
+})
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("the search page finds, filters and sorts", async ({ page }) => {
+    await page.goto("/danh-muc")
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: "Tìm kiếm" })
+      .click()
+    await page.getByRole("searchbox").fill("sofa dưới 10 triệu")
+    await page.getByRole("button", { name: "Tìm", exact: true }).click()
+    const names = page.getByRole("list").getByRole("heading", { level: 3 })
+    await expect(names).toHaveText([
+      "Sofa Vàng",
+      "Sofa Hai Màu",
+      "Sofa Nhiều Cỡ",
+      "Sofa Hết Đen",
+      "Sofa Cạn",
+    ])
+    await page
+      .getByRole("combobox", { name: "Sắp xếp" })
+      .selectOption("Giá cao trước")
+    await page.getByRole("button", { name: "Sắp xếp" }).click()
+    await expect(names.first()).toHaveText("Sofa Hết Đen")
+    await expect(page.getByRole("searchbox")).toHaveValue("sofa dưới 10 triệu")
+  })
+})

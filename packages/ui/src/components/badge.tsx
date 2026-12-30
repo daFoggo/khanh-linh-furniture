@@ -17,6 +17,9 @@ const badgeVariants = cva(
         inverse: "bg-inverse text-inverse-foreground",
         /* Blue is for buying and for a lower price. The size is in em, so that it grows with the text. */
         sale: "size-[4em] -rotate-8 bg-primary p-0 text-xs font-bold text-primary-foreground tabular-nums shape-cookie12 lg:text-sm",
+        /* The lowest price of a sale, in large: render it as a `div` with a small word in its own `div` and the number under it. */
+        burst:
+          "size-[4em] -rotate-8 flex-col gap-0 bg-primary p-0 text-3xl leading-none font-bold tracking-tight text-primary-foreground tabular-nums shape-cookie12 md:text-4xl [&_div]:text-sm [&_div]:leading-tight [&_div]:font-semibold [&_div]:tracking-normal",
       },
     },
     defaultVariants: {

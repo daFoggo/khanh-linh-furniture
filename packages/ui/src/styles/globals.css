@@ -8,30 +8,38 @@
   font-weight: 400 700;
   font-display: swap;
 }
-/* why: the text that stands before Allo arrives takes the same room, so lines do not break again when it does. Measured on every Vietnamese message of the apps: 14 and 16 px for text, 24 and 30 px for the bold of titles. Liberation Sans is the Arial of Linux, Roboto the font of Android. */
+/* why: the text that stands before Allo arrives takes the same room, so lines do not break again when it does. Measured on every Vietnamese message of the apps: 14 and 16 px for text, 24 and 30 px for the bold of titles. Its letters stand as high as those of Allo: 96.9% over and 24.1% under the line, divided by `size-adjust`. Liberation Sans is the Arial of Linux, Roboto the font of Android. */
 @font-face {
   font-family: "Allo on Arial";
   src: local("Arial"), local("Liberation Sans");
   font-weight: 400 500;
   size-adjust: 102.5%;
+  ascent-override: 94.5%;
+  descent-override: 23.5%;
 }
 @font-face {
   font-family: "Allo on Arial";
   src: local("Arial Bold"), local("Liberation Sans Bold");
   font-weight: 600 700;
   size-adjust: 93%;
+  ascent-override: 104.2%;
+  descent-override: 25.9%;
 }
 @font-face {
   font-family: "Allo on Roboto";
   src: local("Roboto");
   font-weight: 400 500;
   size-adjust: 103.5%;
+  ascent-override: 93.6%;
+  descent-override: 23.3%;
 }
 @font-face {
   font-family: "Allo on Roboto";
   src: local("Roboto Bold");
   font-weight: 600 700;
   size-adjust: 98%;
+  ascent-override: 98.9%;
+  descent-override: 24.6%;
 }
 
 /* why: the site is light only; without this line the `dark:` classes of shadcn would follow the visitor's device */

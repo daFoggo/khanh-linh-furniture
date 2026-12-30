@@ -1,8 +1,11 @@
 import { money } from "./marks.ts"
-import { type Box, type hues, type Product, productCode } from "./product.ts"
+import type { Box, Product } from "./product.ts"
 
 export const pageSize = 24
 export const maxCardIds = 200
+
+export const hues = ["nau", "xam", "kem", "den", "xanh", "vang"] as const
+export const productCode = (id: number) => `KL-${String(id).padStart(4, "0")}`
 
 export type Hue = (typeof hues)[number]
 export type Stock = Product["variants"][number]["stock"]["state"]
@@ -14,7 +17,7 @@ export type ShopFilter = {
   hue?: Hue
   price?: PriceRange
   q?: string
-  sort?: "gia-tang" | "gia-giam"
+  sort?: "gia-tang" | "gia-giam" | "giam-sau"
   page: number
 }
 
@@ -47,6 +50,7 @@ export type ShopCard = ShopPrice & {
   hanging: boolean
   tileScale: number
   photo: ShopPhoto | null
+  scene?: ShopPhoto
   colours: ShopColour[]
   isFrom: boolean
   isSoldOut: boolean
@@ -74,6 +78,7 @@ export type ShopProduct = ShopCard & {
   photos: ShopPhoto[]
   variants: ShopVariant[]
   related: ShopCard[]
+  kindTotal: number
 }
 
 export const inRange = (price: number, { from, to = Infinity }: PriceRange) =>
@@ -120,6 +125,25 @@ export function mainPhoto<Photo extends Pick<ShopPhoto, "role" | "colourId">>(
     mains.find((photo) => photo.colourId === colourId) ??
     mains.find((photo) => photo.colourId === null) ??
     mains[0]
+  )
+}
+
+const largeEnough = 1200
+
+export function scenePhoto<
+  Photo extends Pick<
+    ShopPhoto,
+    "role" | "colourId" | "box" | "transparent" | "width"
+  >,
+>(photos: Photo[], main: Photo | undefined) {
+  if (!main || main.box || main.transparent) return undefined
+  return photos.find(
+    (photo) =>
+      photo.role === "extra" &&
+      !photo.box &&
+      !photo.transparent &&
+      photo.width >= largeEnough &&
+      (photo.colourId === null || photo.colourId === main.colourId)
   )
 }
 

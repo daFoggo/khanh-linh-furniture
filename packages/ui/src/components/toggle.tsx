@@ -1,4 +1,4 @@
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
+import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -23,15 +23,39 @@ const toggleVariants = cva(
 function Toggle({
   className,
   variant,
+  pressed,
+  defaultPressed = false,
+  onPressedChange,
+  disabled,
+  onClick,
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof toggleVariants> & {
+    pressed?: boolean
+    defaultPressed?: boolean
+    onPressedChange?: (pressed: boolean) => void
+  }) {
+  const [local, setLocal] = React.useState(defaultPressed)
+  const isPressed = pressed ?? local
   return (
-    <TogglePrimitive
+    <button
+      type="button"
       data-slot="toggle"
+      aria-pressed={isPressed}
+      data-pressed={isPressed ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      disabled={disabled}
       className={cn(toggleVariants({ variant, className }))}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented || disabled) return
+        const next = !isPressed
+        if (pressed === undefined) setLocal(next)
+        onPressedChange?.(next)
+      }}
       {...props}
     />
   )
 }
 
-export { Toggle }
+export { Toggle, toggleVariants }

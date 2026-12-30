@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client"
 import { Buttons } from "./buttons"
 import { Choices } from "./choices"
 import { Dashboard } from "./dashboard"
+import { Features } from "./features"
 import { Fields } from "./fields"
 import { Foundations } from "./foundations"
 import { Overlays } from "./overlays"
@@ -23,6 +24,7 @@ function Gallery() {
       <div className="-mx-pad flex flex-col gap-sec bg-background px-pad py-sec">
         <Choices />
         <Products />
+        <Features />
         <Site />
       </div>
       <Overlays />

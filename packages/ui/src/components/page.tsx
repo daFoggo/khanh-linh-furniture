@@ -47,17 +47,22 @@ function PageIntro({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/* `title` is for a name beside other things, such as that of a product: it may be long, and the page is about its photo. `display` is for the one sentence that opens the shop. */
 function PageTitle({
   className,
+  size = "default",
   children,
   ...props
-}: React.ComponentProps<"h1">) {
+}: React.ComponentProps<"h1"> & { size?: "default" | "title" | "display" }) {
   return (
     <h1
       data-slot="page-title"
       tabIndex={-1}
       className={cn(
-        "min-w-0 font-heading text-2xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none sm:group-data-[size=md]/page:text-3xl",
+        "min-w-0 font-heading text-2xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none group-data-[size=full]/page:text-heading sm:group-data-[size=md]/page:text-3xl",
+        size === "title" && "text-title group-data-[size=full]/page:text-title",
+        size === "display" &&
+          "text-display group-data-[size=full]/page:text-display",
         className
       )}
       {...props}
@@ -72,7 +77,7 @@ function PageDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="page-description"
       className={cn(
-        "max-w-prose text-sm text-pretty wrap-anywhere text-muted-foreground group-data-[size=md]/page:text-base",
+        "max-w-prose text-sm text-pretty wrap-anywhere text-muted-foreground group-data-[size=full]/page:text-base group-data-[size=md]/page:text-base",
         className
       )}
       {...props}

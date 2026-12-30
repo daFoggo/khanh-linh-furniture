@@ -18,9 +18,9 @@ R2, scoped since `075e69d`: must 0, should 0, minor 1. The guide of finding 6 st
 
 ## Proof
 
-| Requirement | Result  | Evidence                                                                                                    |
-| ----------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| 1, 3, 4, 6  | PASS    | `pnpm exec vp test run --dir tooling`: 404 passed before the fix pass, and the changed files again after it |
-| 5           | NOT RUN | the unit cases pass; three machines and the skipped images are first seen in the CI run of this change      |
-| 2, 7, 9     | NOT RUN | guides, nothing to run                                                                                      |
-| 8           | PASS    | `packages/db`: 385 tests passed                                                                             |
+| Requirement | Result  | Evidence                                                                                                                                                               |
+| ----------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 3, 4, 6  | PASS    | `pnpm exec vp test run --dir tooling`: 404 passed before the fix pass, and the changed files again after it                                                            |
+| 5           | PASS    | CI run 52650721054 on PR #22 (`26bc553`): `browsers (1)` 3m40s, `browsers (2)` 3m12s, `browsers (3)` 4m29s, `images` 2m19s, `gallery` 4m12s, `checks` 1m28s, all green |
+| 2, 7, 9     | NOT RUN | guides, nothing to run                                                                                                                                                 |
+| 8           | PASS    | `packages/db`: 385 tests passed                                                                                                                                        |

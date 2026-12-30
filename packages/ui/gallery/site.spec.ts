@@ -267,7 +267,7 @@ test("the panel closes when the focus leaves it, forward and back", async ({
   await openPanel(page, 1440, 800)
   const panel = panelOf(page)
   const next = headerOf(page).getByRole("link", { name: "Theo phòng" })
-  const brand = headerOf(page).getByRole("link", { name: "Khánh Linh" })
+  const brand = headerOf(page).locator("[data-slot=site-brand]")
   await panel.getByRole("link").first().focus()
   await panel.getByRole("link").last().focus()
   await expect(panel).toBeVisible()
@@ -557,6 +557,25 @@ test("the open page is ink and bold in the header, and its neighbours stand wher
   await move(other, triggerOf(page))
 })
 
+test("when search is the open page at 1440 px, the search field keeps its icon readable and is not a black bar", async ({
+  page,
+}) => {
+  await openAt(page, 1440, 800)
+  await stopMotion(page)
+  const search = headerOf(page).locator("[data-slot=site-search-link]")
+  const ink = await style(
+    page.locator("[data-slot=site-footer]"),
+    "background-color"
+  )
+  await search.evaluate((node) => {
+    node.setAttribute("aria-current", "page")
+  })
+  const bg = await style(search, "background-color")
+  const icon = await style(search.locator("svg"), "color")
+  expect(bg).not.toBe(ink)
+  expect(icon).not.toBe(bg)
+})
+
 test("a long shop name breaks into lines beside its buttons", async ({
   page,
 }) => {
@@ -564,7 +583,7 @@ test("a long shop name breaks into lines beside its buttons", async ({
   const header = page.locator("[data-slot=site-header]").last()
   const [brand, button] = await Promise.all([
     boxOf(header.getByRole("link").first()),
-    boxOf(header.getByRole("button")),
+    boxOf(header.locator("[data-slot=site-search-link]")),
   ])
   expect(brand.height).toBeGreaterThan(44)
   expect(button.x).toBeGreaterThan(brand.right)
@@ -652,6 +671,10 @@ const cutWords = (page: Page) =>
         "a, button, summary, p, h2, div"
       )
       if (!parent || parent.matches("[data-slot=skip-link]")) continue
+      const isOnlyHeard =
+        node.parentElement &&
+        getComputedStyle(node.parentElement).clipPath !== "none"
+      if (isOnlyHeard) continue
       for (const { 0: word, index } of (node.textContent ?? "").matchAll(
         /\S+/g
       )) {

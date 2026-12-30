@@ -9,6 +9,17 @@ import {
 } from "@workspace/ui/components/card"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@workspace/ui/components/drawer"
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -31,12 +42,19 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@workspace/ui/components/native-select"
 import { PageCode, PageTitle } from "@workspace/ui/components/page"
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
 } from "@workspace/ui/components/pagination"
 import { Progress } from "@workspace/ui/components/progress"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -163,6 +181,37 @@ function ButtonStates() {
   )
 }
 
+function ListParts() {
+  return (
+    <Kind title="Sắp xếp và ngăn kéo lọc">
+      <NativeSelect aria-label="Sắp xếp" data-testid="tt-sap-xep">
+        <NativeSelectOption>Nổi bật</NativeSelectOption>
+        <NativeSelectOption>Giá thấp đến cao</NativeSelectOption>
+      </NativeSelect>
+      <Drawer showSwipeHandle>
+        <DrawerTrigger render={<Button variant="secondary" size="sm" />}>
+          Lọc
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Lọc món</DrawerTitle>
+            <DrawerDescription>Chọn xong thì danh sách đổi.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            <Button variant="secondary">Dưới 3 triệu</Button>
+          </DrawerBody>
+          <DrawerFooter>
+            <Button variant="secondary">Xóa lọc</Button>
+            <DrawerClose render={<Button variant="inverse" />}>
+              Xem 8 món
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </Kind>
+  )
+}
+
 const actions = ["Sửa", "Ẩn khỏi trang"]
 
 function RowMenu({ name }: { name: string }) {
@@ -254,6 +303,9 @@ function OtherParts() {
         <Badge variant="secondary">Bạn</Badge>
         <Pagination aria-label="Trang">
           <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious href="#trang-thai" aria-label="Trang trước" />
+            </PaginationItem>
             {["1", "2", "3"].map((page) => (
               <PaginationItem key={page}>
                 <PaginationLink href="#trang-thai" isActive={page === "2"}>
@@ -261,6 +313,12 @@ function OtherParts() {
                 </PaginationLink>
               </PaginationItem>
             ))}
+            <PaginationItem>
+              <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext href="#trang-thai" aria-label="Trang sau" />
+            </PaginationItem>
           </PaginationContent>
         </Pagination>
         <Progress value={40} aria-label="Đang tải ảnh" className="w-full" />
@@ -297,6 +355,7 @@ export function States() {
     <Block id="trang-thai" title="Trạng thái">
       <FieldStates />
       <ButtonStates />
+      <ListParts />
       <RowStates />
       <OtherParts />
     </Block>

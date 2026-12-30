@@ -6,14 +6,24 @@ import { Shape } from "@workspace/ui/components/shape"
 import { tones, type Tone } from "@workspace/ui/lib/tone"
 import { cn } from "@workspace/ui/lib/utils"
 
+/* why: four in a row on a phone from 360 px on, so that the eight kinds fill two rows; never five */
+const rowsOnPhone =
+  "grid grid-cols-[repeat(auto-fill,minmax(max(4.5rem,25%),1fr))] gap-y-4"
+
 const shapeNavVariants = cva("", {
   variants: {
     size: {
-      /* why: below lg the last item in sight is cut in half, so that the row is seen to scroll. From lg on the first shape stands at the margin, not its wider link */
+      /* why: below lg the last item in sight is cut in half, so that the row is seen to scroll. From lg on the row spreads from margin to margin; the links are 4 px wider than their shapes. Two or three stay together, or they would stand at the two ends of the page */
       default:
-        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad [--in-sight:3.5] *:basis-[calc((100%+var(--pad))/var(--in-sight)-var(--spacing))] min-[30rem]:[--in-sight:4.5] sm:[--in-sight:5.5] md:[--in-sight:7.5] lg:pl-[calc(var(--pad)-4*var(--spacing))] lg:*:basis-28",
-      /* why: four in a row on a phone from 360 px on, so that the eight kinds fill two rows; never five */
-      lg: "grid grid-cols-[repeat(auto-fill,minmax(max(4.5rem,25%),1fr))] gap-y-4 md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2 in-data-[slot=nav-panel-content]:xl:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]",
+        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad [--in-sight:3.5] *:basis-[calc((100%+var(--pad))/var(--in-sight)-var(--spacing))] min-[30rem]:[--in-sight:4.5] sm:[--in-sight:5.5] md:[--in-sight:7.5] lg:px-[calc(var(--pad)-var(--spacing))] lg:*:max-w-40 lg:*:basis-auto lg:has-[>:nth-child(4)]:justify-between",
+      lg: [
+        rowsOnPhone,
+        "md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2 in-data-[slot=nav-panel-content]:xl:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]",
+      ],
+      xl: [
+        rowsOnPhone,
+        "md:-mx-pad md:flex md:scrollbar-none md:overflow-x-auto md:px-[calc(var(--pad)-var(--spacing))] md:*:max-w-40 md:has-[>:nth-child(4)]:justify-between",
+      ],
     },
   },
   defaultVariants: { size: "default" },
@@ -21,11 +31,14 @@ const shapeNavVariants = cva("", {
 
 const showInMiddle = (list: HTMLElement, link: Element | null) => {
   const item = link?.closest("li")
-  if (item)
-    list.scrollLeft =
-      item.offsetLeft -
-      list.offsetLeft -
-      (list.clientWidth - item.clientWidth) / 2
+  if (!item) return
+  const left = item.offsetLeft - list.offsetLeft
+  if (
+    left >= list.scrollLeft &&
+    left + item.clientWidth <= list.scrollLeft + list.clientWidth
+  )
+    return
+  list.scrollLeft = left - (list.clientWidth - item.clientWidth) / 2
 }
 
 /* The strip stays on the page while the router moves `aria-current` to another link. */
@@ -46,7 +59,7 @@ const showFocus = ({
   if (target.matches(":focus-visible")) showInMiddle(currentTarget, target)
 }
 
-/* Kinds or rooms to choose from. `default` is one row that scrolls, to go from one to the next; `lg` breaks into rows, to choose the first. Pass its name as `aria-label`. Without any link nothing shows. */
+/* Kinds or rooms to choose from. `default` is one row that scrolls, to go from one to the next; `lg` breaks into rows, to choose the first; `xl` does so on a phone and is one row of the largest shapes on a wide page. Pass its name as `aria-label`. Without any link nothing shows. */
 function ShapeNav({
   className,
   size = "default",
@@ -63,6 +76,7 @@ function ShapeNav({
       <ul
         // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari does not call a list without markers a list, https://bugs.webkit.org/show_bug.cgi?id=170179
         role="list"
+        data-slot="shape-nav-list"
         ref={followChosen}
         onFocus={showFocus}
         className={shapeNavVariants({ size })}
@@ -86,7 +100,7 @@ function ShapeNavLink({
       {
         /* why: a row that scrolls cuts off a ring around the link, so the ring is inside */
         className: cn(
-          "flex h-full flex-col items-center gap-1.5 rounded-tile px-1 py-2 text-center group-data-[size=lg]/shape-nav:px-0 focus-visible:-outline-offset-2",
+          "flex h-full flex-col items-center gap-1.5 rounded-tile px-1 py-2 text-center group-data-[size=lg]/shape-nav:px-0 focus-visible:-outline-offset-2 max-md:group-data-[size=xl]/shape-nav:px-0",
           tone && tones[tone],
           className
         ),
@@ -113,7 +127,7 @@ function ShapeNavFigure({
     <span
       data-slot="shape-nav-figure"
       className={cn(
-        "[container-type:size] relative isolate grid size-16 shrink-0 place-items-center text-[length:--spacing(6)] leading-none font-bold tabular-nums transition-colors duration-200 [--cutout-height:72cqh] in-data-[tone=none]:not-has-[img]:[--tone-3:var(--inverse)] md:size-20 md:text-[length:--spacing(7)] group-data-[size=lg]/shape-nav:md:size-24 in-data-[tone=none]:not-has-[img]:engaged:text-inverse-foreground",
+        "[container-type:size] relative isolate grid size-16 shrink-0 place-items-center text-[length:--spacing(6)] leading-none font-bold tabular-nums transition-colors duration-200 [--cutout-height:72cqh] in-data-[tone=none]:not-has-[img]:[--tone-3:var(--inverse)] md:size-20 md:text-[length:--spacing(7)] group-data-[size=lg]/shape-nav:md:size-24 group-data-[size=xl]/shape-nav:md:size-18 group-data-[size=default]/shape-nav:lg:size-24 group-data-[size=xl]/shape-nav:lg:size-24 group-data-[size=default]/shape-nav:xl:size-28 group-data-[size=default]/shape-nav:xl:text-[length:--spacing(9)] group-data-[size=xl]/shape-nav:xl:size-32 group-data-[size=xl]/shape-nav:xl:text-[length:--spacing(10)] in-data-[tone=none]:not-has-[img]:engaged:text-inverse-foreground",
         className
       )}
       {...props}

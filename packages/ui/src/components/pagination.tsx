@@ -8,11 +8,10 @@ import {
   IconDots,
 } from "@tabler/icons-react"
 
+/* Pass its name as `aria-label`. */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
-      role="navigation"
-      aria-label="pagination"
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -27,7 +26,7 @@ function PaginationContent({
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex items-center gap-0.5", className)}
+      className={cn("flex flex-wrap items-center gap-1", className)}
       {...props}
     />
   )
@@ -60,27 +59,20 @@ function PaginationLink({
   )
 }
 
-function PaginationPrevious({
-  text = "Previous",
-  ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+/* Pass its name as `aria-label`. */
+function PaginationPrevious(props: React.ComponentProps<typeof ButtonLink>) {
   return (
-    <PaginationLink aria-label="Go to previous page" size="sm" {...props}>
-      <IconChevronLeft data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
-    </PaginationLink>
+    <ButtonLink variant="ghost" size="icon" {...props}>
+      <IconChevronLeft aria-hidden="true" />
+    </ButtonLink>
   )
 }
 
-function PaginationNext({
-  text = "Next",
-  ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+function PaginationNext(props: React.ComponentProps<typeof ButtonLink>) {
   return (
-    <PaginationLink aria-label="Go to next page" size="sm" {...props}>
-      <span className="hidden sm:block">{text}</span>
-      <IconChevronRight data-icon="inline-end" />
-    </PaginationLink>
+    <ButtonLink variant="ghost" size="icon" {...props}>
+      <IconChevronRight aria-hidden="true" />
+    </ButtonLink>
   )
 }
 
@@ -90,16 +82,12 @@ function PaginationEllipsis({
 }: React.ComponentProps<"span">) {
   return (
     <span
-      aria-hidden
+      aria-hidden="true"
       data-slot="pagination-ellipsis"
-      className={cn(
-        "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
+      className={cn("flex size-8 items-center justify-center", className)}
       {...props}
     >
-      <IconDots />
-      <span className="sr-only">More pages</span>
+      <IconDots className="size-4" />
     </span>
   )
 }
