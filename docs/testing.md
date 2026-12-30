@@ -43,7 +43,7 @@ CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`, th
 `tooling/ci-scope.ts` decides once for all of them what they need not test:
 
 - Nothing runs again after a merge whose files a green pull request already had.
-- `images` runs only when a change touches what an image is made of or what its checks run, which `inImages` in `tooling/ci-scope.ts` lists: the build files, `packages/db`, photos, the environment and request code; and on top of a commit that is not green.
+- `images` runs only when a change touches what an image is made of or what its checks run, listed in `tooling/ci-scope.ts`: the build files, `packages/db`, photos, the environment and request code; and on top of a commit that is not green.
 - Only `checks` runs when Markdown files and records in `docs/sdlc/` are all that changed on top of a green commit: the one below the change, or the last green one of the same pull request.
 
 Before each push:
