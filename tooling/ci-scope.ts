@@ -53,6 +53,14 @@ export function scopeOf(
   return green && areGuides(push.changedSince(green)) ? "guides" : "all"
 }
 
+const inImages =
+  /(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|compose\.yaml|vite\.config\.ts)$|^patches\/|^tooling\/check-[\w-]*image\.sh$|^\.github\/workflows\/ci\.yml$|^(apps|packages)\/[^/]+\/(src|scripts)\/.*photo|\/env\.server\.ts$|\/\.env\.example$|^packages\/core\/src\/request\/|^packages\/db\/(migrations|src|scripts)\/(?!__tests__)|^(\.gitignore|tsconfig\.json)$|^apps\/[^/]+\/(public\/|src\/(server|start)\.ts$|src\/routes\/anh\.)/
+
+export const needsImages = (read: Read, base: string, changed: string[]) =>
+  changed.length === 0 ||
+  changed.some((path) => inImages.test(path)) ||
+  !isGreen(read, base)
+
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
 
@@ -74,24 +82,25 @@ if (import.meta.main) {
       "Usage, in GitHub Actions: node tooling/ci-scope.ts <event> <base>"
     )
   let scope = "all"
+  let images = true
   try {
-    scope = scopeOf(
-      (path, jq) =>
-        run("gh", "api", `repos/${GITHUB_REPOSITORY}/${path}`, "--jq", jq),
-      {
-        event,
-        base,
-        commit: GITHUB_SHA,
-        tree: run("git", "rev-parse", `${GITHUB_SHA}^{tree}`),
-        branch: GITHUB_HEAD_REF,
-        changed: filesBetween(base, GITHUB_SHA),
-        // why: GITHUB_SHA merges the pull request into main, and ^2 is the pull request alone, https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
-        changedSince: (commit) => filesBetween(commit, `${GITHUB_SHA}^2`),
-      }
-    )
+    const read: Read = (path, jq) =>
+      run("gh", "api", `repos/${GITHUB_REPOSITORY}/${path}`, "--jq", jq)
+    const changed = filesBetween(base, GITHUB_SHA)
+    images = needsImages(read, base, changed)
+    scope = scopeOf(read, {
+      event,
+      base,
+      commit: GITHUB_SHA,
+      tree: run("git", "rev-parse", `${GITHUB_SHA}^{tree}`),
+      branch: GITHUB_HEAD_REF,
+      changed,
+      // why: GITHUB_SHA merges the pull request into main, and ^2 is the pull request alone, https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
+      changedSince: (commit) => filesBetween(commit, `${GITHUB_SHA}^2`),
+    })
   } catch (error) {
     console.error("Could not tell what changed, so everything runs.", error)
   }
-  process.stdout.write(`To test: ${scope}\n`)
-  appendFileSync(GITHUB_OUTPUT, `scope=${scope}\n`)
+  process.stdout.write(`To test: ${scope}, images: ${images}\n`)
+  appendFileSync(GITHUB_OUTPUT, `scope=${scope}\nimages=${images}\n`)
 }

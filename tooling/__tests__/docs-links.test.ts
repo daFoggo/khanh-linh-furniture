@@ -4,7 +4,12 @@ import { basename, dirname, join } from "node:path"
 
 import { expect, test } from "vite-plus/test"
 
-import { plain } from "../check-sdlc"
+const plain = (text: string) =>
+  text
+    .replaceAll(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replaceAll(/[`*~]/g, "")
+    .replaceAll(/\s+/g, " ")
+    .trim()
 
 const skillFiles = globSync(
   ".agents/skills/{tanstart-base,ui-flow,verify-web}/SKILL.md"

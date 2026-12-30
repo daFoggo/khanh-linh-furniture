@@ -91,7 +91,7 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
 - Test: `home.spec.ts`, `rooms.spec.ts`, `help.spec.ts`. Yêu cầu 19 đến 21.
 
 Mỗi phần C đến F đóng `ui-flow`: so với trang tương ứng của prototype và dáng đã chốt ở [thay đổi giao diện sạch](../2026-12-29-giao-dien-sach/spec.md), soát bằng một agent mới với `better-interface`, có bảng `## Screens`.
-Standards của C đến F: `.claude/rules/features.md`, `docs/ui.md`, `docs/data.md`; skill `ui-flow`, `shadcn`, `vercel-composition-patterns`, `vercel-react-best-practices`, `better-writing`.
+Standards của C đến F: `.claude/rules/features.md`, `docs/ui.md`, `docs/data.md`; skill `ui-flow`, `shadcn`, `vercel-composition-patterns`, `better-writing`.
 
 ## Risks
 

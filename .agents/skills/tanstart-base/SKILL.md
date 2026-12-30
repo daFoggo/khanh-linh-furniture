@@ -26,7 +26,7 @@ Find your task, read that section, then load the TanStack skill if you need the 
 | Let only owners do it | `requireOwner` on the function | [protect data](../../../docs/auth.md#protect-data) | |
 | Load a script, style or image from elsewhere | change the policy in `packages/core/src/request/middleware.ts` | [policy](../../../docs/operations.md#content-security-policy) | |
 | Add a server route | a `.ts` file in `routes/`; guard all its handlers | [guard](../../../docs/auth.md#protect-a-server-route) | `@tanstack/start-client-core#start-core/server-routes` |
-| Build, change or review what users see | skill `ui-flow`: its stages, and what each hands over | [user interface](../../../docs/ui.md) | |
+| Build, change or review what users see | skill `ui-flow`: build, compare with `prototype/` in pictures, then test | [user interface](../../../docs/ui.md) | |
 | Add a shared component | shadcn into `packages/ui`; a new look is a variant there | [shared component](../../../docs/ui.md#add-or-change-a-shared-component) | |
 | Show text | a message in `messages/vi.json` of the app, or of `packages/core` when both apps show it; then `m.key()`; server functions return codes | [text](../../../docs/language-and-search.md#write-text) | |
 | Link to the other app, or send someone back | a plain `href`; `location.publicHref` to return, checked with `safeReturnTo` | [links](../../../docs/language-and-search.md#link-to-a-page) | |

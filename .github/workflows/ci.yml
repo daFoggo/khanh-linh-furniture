@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.left.outputs.scope }}
+      images: ${{ steps.left.outputs.images }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +65,7 @@ jobs:
 
   images:
     needs: scope
-    if: needs.scope.outputs.scope == 'all'
+    if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.images == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -109,6 +110,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: *playwright
+    strategy:
+      fail-fast: false # one run names the faults of every shard
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres: # as in compose.yaml, which a job in a container cannot start
         image: postgres:18.7-alpine
@@ -120,13 +125,13 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - run: pnpm --filter './apps/*' test:e2e # builds the apps first
+      - run: pnpm --filter './apps/*' test:e2e --shard=${{ matrix.shard }}/3 # builds the apps first
         env:
           E2E_DATABASE_HOST: postgres
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces-apps
+          name: playwright-traces-apps-${{ matrix.shard }}
           path: apps/web/test-results
           retention-days: 7
 

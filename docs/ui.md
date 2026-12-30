@@ -1,6 +1,6 @@
 # User interface
 
-How to build and change what users see. The skill `ui-flow` holds the stages from idea to review, and the skills for each; this guide holds the facts they need. [The look of this product](product/design-system.md) says what the owner chose: read it first.
+How to build and change what users see. The skill `ui-flow` holds the order of interface work; this guide holds the facts. [The look of this product](product/design-system.md) says what the owner chose: read it first.
 
 ## Where a decision goes
 
@@ -9,7 +9,7 @@ How to build and change what users see. The skill `ui-flow` holds the stages fro
 | A color, a size, a corner                    | a [token](#tokens) in `packages/ui/src/styles/globals.css`                 |
 | The font                                     | `packages/ui/src/fonts`. See [Font](#font)                                 |
 | The look of a shared control                 | a `variant` or `size` of the component in `packages/ui/src/components`     |
-| The layout of one screen                     | the component in `features/<name>/components`                              |
+| The look and layout of one screen            | the component in `features/<name>/components`                              |
 | Text                                         | [messages](language-and-search.md#write-text)                              |
 | Why this product looks and sounds as it does | `docs/product/design-system.md`. Name the tokens, do not copy their values |
 
@@ -61,7 +61,7 @@ Allo, one variable file for all text: `packages/ui/src/fonts/Allo-vi.woff2`, 91 
 
 ## Steps for each kind of work
 
-Every kind ends with [Before you finish](#before-you-finish). A skill with a slash, such as `/variant`, or `/interface-review` for a diff, starts only when a person types it: offer it, and go on without it.
+Every kind ends with [Before you finish](#before-you-finish). A skill with a slash, such as `/viewport-audit` or `/improve-codebase-architecture`, starts only when a person types it: offer it, and go on without it.
 
 ### Change a detail
 
@@ -191,20 +191,19 @@ Nothing at rest has a line or a shadow, so a state must show in another way. **E
 
 `pnpm check` runs [Outtrue](https://interfaces.dev/lint-rules). Its message names the class or the prop.
 
-| It says                                                         | Do this                                                                                 |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `no-raw-values`: a hard-coded length or color                   | use the step it names; make a value that returns a token                                |
-| `tailwind/no-unknown-classes`: no such class                    | fix the name, or add the token                                                          |
-| `tailwind/no-conflicting-classes`: two classes set one property | keep one                                                                                |
-| `known-tokens`: the theme has no such color                     | fix the name, or add the token                                                          |
-| `semantic-tokens-only`: a palette color such as `red-500`       | use the token for that meaning                                                          |
-| `layout-only-classname`: a class restyles a component           | add a variant in `packages/ui`; from the app, pass only size, margin and position       |
-| `markup/components-only`: a raw HTML tag in an app              | use the component it names, or add it to `packages/ui`                                  |
-| `prototype/no-import`: a file of `prototype/`                   | build it from the components in `packages/ui`                                           |
-| `markup/layout-only`: a look on a plain element or a link       | use a component or a variant of `packages/ui`; an app's own class only places and sizes |
-| `wrapped-libraries` or `@base-ui/`: a direct import             | use or add the component in `packages/ui`                                               |
-| `icon-button-label`: a button without a name                    | add an `aria-label` from the messages                                                   |
-| `text-contrast`: text too close to its background               | use the matching `-foreground` token, or change the token                               |
+| It says                                                         | Do this                                                                           |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `no-raw-values`: a hard-coded length or color                   | use the step it names; make a value that returns a token                          |
+| `tailwind/no-unknown-classes`: no such class                    | fix the name, or add the token                                                    |
+| `tailwind/no-conflicting-classes`: two classes set one property | keep one                                                                          |
+| `known-tokens`: the theme has no such color                     | fix the name, or add the token                                                    |
+| `semantic-tokens-only`: a palette color such as `red-500`       | use the token for that meaning                                                    |
+| `layout-only-classname`: a class restyles a component           | add a variant in `packages/ui`; from the app, pass only size, margin and position |
+| `markup/components-only`: a raw control or table                | use the component it names, or add it to `packages/ui`                            |
+| `prototype/no-import`: a file of `prototype/`                   | build it from the components in `packages/ui`                                     |
+| `wrapped-libraries` or `@base-ui/`: a direct import             | use or add the component in `packages/ui`                                         |
+| `icon-button-label`: a button without a name                    | add an `aria-label` from the messages                                             |
+| `text-contrast`: text too close to its background               | use the matching `-foreground` token, or change the token                         |
 
 Waive a rule only when it is wrong at that spot: `// oxlint-disable-next-line outtrue/<rule> -- <reason>`. Between JSX elements, write it as `{/* … */}`.
 
@@ -232,25 +231,25 @@ Check the look on a production build: `pnpm --filter web build`, then `pnpm --fi
 
 The repository wins. These skills are written for any React project, so expect this:
 
-| The skill suggests                                                                                    | Here                                                                                                  |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in the apps                                                |
-| `motion/react`                                                                                        | CSS and `tw-animate-css`. `motion` is not installed; adding it is a decision of the product           |
-| Exact pixels, shadows or colors                                                                       | the nearest step or a token                                                                           |
-| Other names for the color tokens                                                                      | shadcn's names                                                                                        |
-| Never disable a submit button, or `aria-disabled` while sending                                       | leave it enabled for wrong input; `disabled` until the page is ready and while sending                |
-| `build-design`: leave out states the design does not draw, or write a missing component in the screen | build every state; add the component to `packages/ui`                                                 |
-| Lucide icons, Radix                                                                                   | Tabler icons, Base UI                                                                                 |
-| `npx`                                                                                                 | `pnpm dlx`                                                                                            |
-| Title Case for headings and buttons                                                                   | only the first word has a capital                                                                     |
-| `break-ui`: a switch in the app between demo and worst-case data, and a stop before the fixes         | put worst-case values in e2e tests or the local database; fix, and ask only about a choice of taste   |
-| `fix-layout-shift`: its own harness, `npm i`, videos                                                  | `apps/web/e2e/layout-shift.spec.ts`; its catalog of causes and fixes holds                            |
-| `mobile-native`: the whole "Baseline" for every app                                                   | only the line that cures a fault you have. `globals.css` has the tap rules, `hover:` is safe on touch |
-| `emil-design-eng`, `improve-animations`, `animate-expo`                                               | not installed: `better-motion` owns movement and its values                                           |
-| `ui-research`, `break-ui`: `prototype` for several versions                                           | the compare stage of `ui-flow`                                                                        |
-| `nuqs` for state in the URL                                                                           | the search params of [the router](data.md#keep-filters-in-the-url)                                    |
+| The skill suggests                                                                                    | Here                                                                                                    |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| An effect or a timer                                                                                  | CSS, or the event handler. Lint stops both in the apps                                                  |
+| `motion/react`                                                                                        | CSS and `tw-animate-css`. `motion` is not installed; adding it is a decision of the product             |
+| Exact pixels, shadows or colors                                                                       | the nearest step or a token                                                                             |
+| Other names for the color tokens                                                                      | shadcn's names                                                                                          |
+| Never disable a submit button, or `aria-disabled` while sending                                       | leave it enabled for wrong input; `disabled` until the page is ready and while sending                  |
+| `build-design`: leave out states the design does not draw, or write a missing component in the screen | build every state; add the component to `packages/ui`                                                   |
+| Lucide icons, Radix                                                                                   | Tabler icons, Base UI                                                                                   |
+| `npx`                                                                                                 | `pnpm dlx`                                                                                              |
+| Title Case for headings and buttons                                                                   | only the first word has a capital                                                                       |
+| `break-ui`: a switch in the app between demo and worst-case data, and a stop before the fixes         | put worst-case values in e2e tests or the local database; fix, and ask only about a choice of taste     |
+| `fix-layout-shift`: its own harness, `npm i`, videos                                                  | `apps/web/e2e/layout-shift.spec.ts`; its catalog of causes and fixes holds                              |
+| `mobile-native`: the whole "Baseline" for every app                                                   | only the line that cures a fault you have. `globals.css` has the tap rules, `hover:` is safe on touch   |
+| `emil-design-eng`, `improve-animations`, `animation-vocabulary`, `animate-expo`                       | not installed: for motion on the web, use `better-motion`                                               |
+| `better-interface`: send a change to `interface-review`; `ui-research`: go on with `/prototype`       | not installed: review the change with `better-interface`; compare with the reference, as `ui-flow` says |
+| `ui-research`, `break-ui`: `prototype` for several versions                                           | the pictures beside `prototype/`, as `ui-flow` says                                                     |
+| `nuqs` for state in the URL                                                                           | the search params of [the router](data.md#keep-filters-in-the-url)                                      |
 
 ## Skills to handle with care
 
-- **`/variant`, `/break`, `/state-machine`** add temporary code and routes. Remove them before you commit; `git status` shows what is left.
 - **`/viewport-audit`** takes long, edits the code it finds at fault, and saves its screenshots outside the repository. It adds an overflow test here; keep it or remove it on purpose. Its script imports `playwright`: this repository has `@playwright/test`.

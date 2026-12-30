@@ -26,7 +26,7 @@ Plain, basic and coherent: "clean, minimal, modern", and "not makeshift and patc
 | Entry pages  | The sign-in stands in the middle of the window, `Page size="md"`, with large text and wide margins. The sign-in form is one card. One full-width main action under the text                                                      |
 | The way back | One ghost button with a chevron above the title. Never a link with "«" beside the main action, never "Click here"                                                                                                                |
 | Forms        | Check early, and say what is wrong and how to correct it                                                                                                                                                                         |
-| Components   | Only shadcn components in the apps, through `packages/ui`. When shadcn has one, take it before a plain HTML control: `Select`, not the list of the browser                                                                       |
+| Components   | Controls, forms, tables and images come from `packages/ui`; an app may style its own text and layout. When shadcn has one, take it before a plain HTML control: `Select`, not the list of the browser                            |
 
 ## References
 

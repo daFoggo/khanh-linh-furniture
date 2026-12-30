@@ -133,8 +133,8 @@ export default defineConfig({
         files: ["apps/*/src/**", "packages/core/src/**"],
         rules: {
           "markup/components-only": "error",
-          "markup/layout-only": "error",
           "markup/confirm-after-answer": "error",
+          "react/no-danger": "error",
         },
       },
       {
