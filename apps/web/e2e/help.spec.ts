@@ -126,6 +126,40 @@ test("the seller shows what is filled in, and nothing for what is not", async ({
   await expect(about).toContainText("Mã số thuế: 0101234567")
 })
 
+test("a long unbroken word in a question does not overflow the page", async ({
+  page,
+}) => {
+  const word = "w".repeat(100)
+  const question = `Hỏi?${word}`
+  await shop.sql(
+    "insert into faq (question, answer, position, hidden_at) values ($1, $2, -1, null)",
+    question,
+    `Trả lời ${word}.`
+  )
+  const openAt = async (viewport: { width: number; height: number }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(`${shop.origin}/ho-tro`)
+    await expect(part(page, "hoi-dap")).toContainText(question)
+    return page.evaluate(async () => {
+      await document.fonts.ready
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }
+    })
+  }
+  try {
+    const narrow = await openAt({ width: 1280, height: 720 })
+    expect(narrow.scrollWidth, "1280x720").toBeLessThanOrEqual(
+      narrow.innerWidth
+    )
+    const wide = await openAt({ width: 1440, height: 900 })
+    expect(wide.scrollWidth, "1440x900").toBeLessThanOrEqual(wide.innerWidth)
+  } finally {
+    await shop.sql("delete from faq where question = $1", question)
+  }
+})
+
 test("a part without anything to say is gone, and so is the way to it", async ({
   page,
 }) => {

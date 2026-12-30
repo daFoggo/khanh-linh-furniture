@@ -230,7 +230,7 @@ function Questions({ faqs, seller }: Pick<Help, "faqs" | "seller">) {
           {m.help_call({ phone: readablePhone(seller.phone) })}
         </ButtonLink>
       </div>
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         {faqs.map(({ id, question, answer }, index) => (
           <Disclosure key={id} name="hoi-dap" open={index === 0}>
             <DisclosureTitle>{question}</DisclosureTitle>
