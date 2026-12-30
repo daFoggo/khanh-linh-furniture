@@ -68,7 +68,7 @@ function ListFoot({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="list-foot"
       className={cn(
-        "z-10 -mx-pad flex flex-col gap-3 bg-background px-pad pt-1 pb-[max(--spacing(3),env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-background md:static md:mx-0 md:p-0 md:before:hidden low:static low:before:hidden",
+        "sticky bottom-0 z-10 -mx-pad flex flex-col gap-3 bg-background px-pad pt-1 pb-[max(--spacing(3),env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-background md:static md:mx-0 md:p-0 md:before:hidden low:static low:before:hidden",
         className
       )}
       {...props}
