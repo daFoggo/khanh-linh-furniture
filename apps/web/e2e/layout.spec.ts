@@ -20,7 +20,8 @@ const leftOf = (part: Locator) =>
   part.evaluate((node) => node.getBoundingClientRect().left)
 
 const isOneView = (path: string) =>
-  path === "/login" || /^\/dashboard(?!\/(accounts|faqs)$)/.test(path)
+  path === "/login" ||
+  /^\/dashboard(?!\/(accounts|faqs|products(\/.*)?)$)/.test(path)
 
 const findCutContent = (hiddenWidth: number) =>
   [document.documentElement, ...document.body.querySelectorAll("*")]
@@ -77,7 +78,15 @@ for (const viewport of sizes) {
     await visit("/login")
     await signIn(page, "chu")
     await expect(page).toHaveURL(/\/dashboard\/?$/)
-    for (const path of ["/", "/faqs", "/accounts", "/password", "/nope"]) {
+    for (const path of [
+      "/",
+      "/products",
+      "/products/new",
+      "/faqs",
+      "/accounts",
+      "/password",
+      "/nope",
+    ]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(`/dashboard${path}`)
     }
@@ -219,7 +228,14 @@ for (const width of [320, 390]) {
       await expectFits(path)
     }
     await openAs(page, "chu", "/dashboard/password")
-    for (const path of ["/", "/accounts", "/nope", "/password"]) {
+    for (const path of [
+      "/",
+      "/products",
+      "/products/new",
+      "/accounts",
+      "/nope",
+      "/password",
+    ]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await page.goto(`/dashboard${path}`)
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
