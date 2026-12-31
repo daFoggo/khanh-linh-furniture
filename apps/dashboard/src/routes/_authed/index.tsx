@@ -30,6 +30,11 @@ function Overview() {
         <CardContent>
           <ItemLinks>
             <Work
+              link={<Link to="/products" />}
+              title={m.products_heading()}
+              text={m.home_items()}
+            />
+            <Work
               link={<Link to="/faqs" />}
               title={m.faqs_title()}
               text={m.home_faqs()}

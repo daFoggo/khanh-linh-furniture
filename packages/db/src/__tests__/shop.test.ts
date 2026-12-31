@@ -111,7 +111,7 @@ async function add(
   const id = await createProduct(
     db,
     { ...sampleProduct(categoryId), slug: `mon-${count}`, ...values },
-    { userId: null, publish: state !== "draft" }
+    { userId: null, publish: state !== "draft", allowOpaqueMain: true }
   )
   if (typeof id === "string") throw new Error(id)
   if (state === "hidden")

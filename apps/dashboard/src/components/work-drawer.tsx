@@ -68,7 +68,7 @@ export function useOpenUntil({
   }
 }
 
-function EndedNotice() {
+export function EndedNotice() {
   return (
     <Alert>
       <IconInfoCircle aria-hidden="true" />

@@ -64,7 +64,7 @@ export type Save = {
 export const saveWithHistory = <R extends string = never>(
   db: Db | Tx,
   { entity, id, version, userId, action }: Save & { entity: Entity },
-  write: (tx: Tx) => Promise<{ data: object } | { refused: R }>
+  write: (tx: Tx) => Promise<{ data: object; action?: Action } | { refused: R }>
 ) =>
   orUndone(db, async (tx, refuse: (answer: R | "stale") => never) => {
     const table = tables[entity]
@@ -82,7 +82,7 @@ export const saveWithHistory = <R extends string = never>(
       entity,
       entityId: id,
       version: next,
-      action,
+      action: result.action ?? action,
       data: result.data,
       userId,
     })

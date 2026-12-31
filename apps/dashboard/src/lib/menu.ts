@@ -1,4 +1,5 @@
 import {
+  IconArmchair,
   IconKey,
   IconLayoutDashboard,
   IconMessageQuestion,
@@ -17,6 +18,11 @@ const pages = [
     }),
     title: m.home_title,
     Icon: IconLayoutDashboard,
+  },
+  {
+    link: linkOptions({ to: "/products" }),
+    title: m.products_heading,
+    Icon: IconArmchair,
   },
   {
     link: linkOptions({ to: "/faqs" }),

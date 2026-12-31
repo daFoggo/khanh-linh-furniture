@@ -19,14 +19,14 @@ export type Box = z.infer<typeof box>
 
 const savedId = z.optional(z.int32())
 
-const colour = z.object({
+export const colourSchema = z.object({
   id: savedId,
   name: text,
   hex: z.string().check(z.toLowerCase(), z.regex(/^#[0-9a-f]{6}$/)),
   hue: z.nullable(z.enum(hues)),
 })
 
-const size = z.object({
+export const sizeSchema = z.object({
   id: savedId,
   name: text,
   width: centimetres,
@@ -35,7 +35,7 @@ const size = z.object({
 })
 
 const days = z.int().check(z.positive(), z.maximum(365))
-const stock = z.discriminatedUnion("state", [
+export const stockSchema = z.discriminatedUnion("state", [
   z.object({ state: z.literal("in-stock") }),
   z.object({ state: z.literal("sold-out") }),
   z
@@ -48,16 +48,18 @@ const stock = z.discriminatedUnion("state", [
     ),
 ])
 
-const variant = z.object({
+export const priceSchema = z
+  .int()
+  .check(z.gte(1000), z.maximum(2_000_000_000), z.multipleOf(1000))
+
+export const variantSchema = z.object({
   colour: z.nullable(optionName),
   size: optionName,
-  price: z
-    .int()
-    .check(z.gte(1000), z.maximum(2_000_000_000), z.multipleOf(1000)),
-  stock,
+  price: priceSchema,
+  stock: stockSchema,
 })
 
-const productPhoto = z.object({
+export const productPhotoSchema = z.object({
   photoId: z.string().check(z.regex(/^[0-9a-f]{32}$/)),
   colour: z.nullable(optionName),
   role: z.enum(["main", "extra"]),
@@ -84,10 +86,10 @@ export const productSchema = z
     wide: z.boolean(),
     hanging: z.boolean(),
     tileScale: z.int().check(z.gte(10), z.lte(100)),
-    colours: z.array(colour).check(z.maxLength(20)),
-    sizes: z.array(size).check(z.minLength(1), z.maxLength(20)),
-    variants: z.array(variant).check(z.minLength(1), z.maxLength(400)),
-    photos: z.array(productPhoto).check(z.maxLength(60)),
+    colours: z.array(colourSchema).check(z.maxLength(20)),
+    sizes: z.array(sizeSchema).check(z.minLength(1), z.maxLength(20)),
+    variants: z.array(variantSchema).check(z.minLength(1), z.maxLength(400)),
+    photos: z.array(productPhotoSchema).check(z.maxLength(60)),
   })
   .check(
     z.refine(({ colours }) => isUnique(colours.map(({ name }) => name)), {
@@ -134,3 +136,104 @@ export const productSchema = z
     )
   )
 export type Product = z.infer<typeof productSchema>
+
+export const adminProductStatuses = [
+  "all",
+  "published",
+  "draft",
+  "hidden",
+] as const
+export type AdminProductStatus = (typeof adminProductStatuses)[number]
+
+export const adminProductPageSize = 24
+
+export const adminProductFilterSchema = z.object({
+  q: z._default(z.string().check(z.trim(), z.maxLength(200)), ""),
+  category: z._default(z.string().check(z.trim(), z.maxLength(100)), ""),
+  status: z._default(z.enum(adminProductStatuses), "all"),
+  page: z._default(z.int().check(z.positive(), z.maximum(100_000)), 1),
+})
+export type AdminProductFilter = z.infer<typeof adminProductFilterSchema>
+
+export const updateProductPricesSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("all"),
+    price: priceSchema,
+  }),
+  z.object({
+    mode: z.literal("variants"),
+    variants: z
+      .array(
+        z.object({
+          id: z.int32(),
+          price: priceSchema,
+          stock: stockSchema,
+        })
+      )
+      .check(
+        z.minLength(1),
+        z.maxLength(400),
+        z.refine(
+          (items) => new Set(items.map((v) => v.id)).size === items.length,
+          { error: "duplicate-variant" }
+        )
+      ),
+  }),
+])
+export type UpdateProductPrices = z.infer<typeof updateProductPricesSchema>
+
+export type PhotoMeta = {
+  width: number
+  height: number
+  transparent: boolean
+}
+
+export type AdminCategory = {
+  id: number
+  slug: string
+  name: string
+}
+
+export type AdminProductRow = {
+  id: number
+  code: string
+  slug: string
+  name: string
+  material: string
+  category: AdminCategory
+  publishedAt: Date | null
+  hiddenAt: Date | null
+  version: number
+  minPrice: number | null
+  maxPrice: number | null
+  variantCount: number
+  hasActiveSale: boolean
+  mainPhoto: (PhotoMeta & { id: string }) | null
+}
+
+export type AdminProductList = {
+  total: number
+  page: number
+  pageSize: number
+  items: AdminProductRow[]
+}
+
+export type AdminProductVariantRow = {
+  id: number
+  colour: string | null
+  size: string
+  price: number
+  stock: Product["variants"][number]["stock"]
+}
+
+export type AdminProductDetail = {
+  id: number
+  code: string
+  version: number
+  publishedAt: Date | null
+  hiddenAt: Date | null
+  product: Product
+  photoMeta: Record<string, PhotoMeta>
+  variantRows: AdminProductVariantRow[]
+  hasActiveSale: boolean
+}

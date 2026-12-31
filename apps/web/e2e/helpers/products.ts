@@ -58,7 +58,7 @@ export async function addProducts(
         sizes: [{ name: only, width: 80, depth: 80, height: 80 }],
         ...values,
       },
-      { userId: null, publish: true }
+      { userId: null, publish: true, allowOpaqueMain: true }
     )
     if (typeof saved === "string") throw new Error(`${slug}: ${saved}`)
     return saved

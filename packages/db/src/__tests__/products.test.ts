@@ -4,13 +4,26 @@ import { z } from "zod/mini"
 
 import type { Db } from "../client.server.ts"
 import type { Product } from "../product.ts"
+import { updateProductPricesSchema } from "../product.ts"
 import {
   createProduct,
+  listAdminProducts,
+  listCategories,
+  publishProduct,
+  readAdminProduct,
   readProduct,
   restoreProduct,
   saveProduct,
+  setProductHidden,
+  updateProductPrices,
 } from "../products.server.ts"
-import { revision, variant } from "../schema.server.ts"
+import {
+  photo,
+  promotion,
+  promotionProduct,
+  revision,
+  variant,
+} from "../schema.server.ts"
 import { prepareSample, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -105,8 +118,7 @@ test("what stays keeps its id when names swap and prices change", async () => {
     row.size += " mới"
     row.price += 1000
   }
-  for (const photo of next.photos)
-    photo.colour = photo.colour && swap(photo.colour)
+  for (const pic of next.photos) pic.colour = pic.colour && swap(pic.colour)
   expect(await saveProduct(db, id, 1, next, null)).toBe(2)
   expect((await read(id)).product).toEqual(next)
   expect(await variantIds(id)).toEqual(ids)
@@ -176,7 +188,7 @@ test("a failed save leaves nothing behind", async () => {
   const { id, product } = await create()
   const before = await read(id)
   const photos = structuredClone(product.photos)
-  for (const photo of photos) photo.photoId = "b".repeat(32)
+  for (const pic of photos) pic.photoId = "b".repeat(32)
   await expect(
     saveProduct(db, id, 1, { ...product, name: "Hỏng", photos }, null)
   ).rejects.toThrow("product_photo")
@@ -189,7 +201,7 @@ test("a read during a save gives one whole version", async () => {
   const next = structuredClone(before.product)
   for (const colour of next.colours) colour.name += " mới"
   for (const row of next.variants) row.colour += " mới"
-  for (const photo of next.photos) photo.colour &&= `${photo.colour} mới`
+  for (const pic of next.photos) pic.colour &&= `${pic.colour} mới`
 
   const reading = await admin.transaction(async (tx) => {
     await tx.execute(sql`lock table ${variant} in access exclusive mode`)
@@ -284,9 +296,9 @@ test("saving removes only dropped options by id, never by a temporary prefix", a
   for (const row of controlColour.variants) {
     row.colour = row.colour === "Nâu" ? "\u0001Nâu" : "\u0001Kem"
   }
-  for (const photo of controlColour.photos) {
-    if (photo.colour) {
-      photo.colour = photo.colour === "Nâu" ? "\u0001Nâu" : "\u0001Kem"
+  for (const pic of controlColour.photos) {
+    if (pic.colour) {
+      pic.colour = pic.colour === "Nâu" ? "\u0001Nâu" : "\u0001Kem"
     }
   }
   const error: unknown = await createProduct(db, controlColour, {
@@ -336,4 +348,302 @@ test("saving removes only dropped options by id, never by a temporary prefix", a
   const beforeLive = await read(live.id)
   expect(await restoreProduct(db, live.id, 1, 9, null)).toBe("no-main-photo")
   expect(await read(live.id)).toEqual(beforeLive)
+})
+
+test("publish guards check main photo first, then transparency, unless allowOpaqueMain is set", async () => {
+  const opaqueId = "c".repeat(32)
+  await admin
+    .insert(photo)
+    .values({ id: opaqueId, width: 800, height: 600, transparent: false })
+    .onConflictDoNothing()
+
+  const opaqueMain: Product = {
+    ...sample,
+    slug: "anh-duc-1",
+    photos: [
+      {
+        photoId: opaqueId,
+        colour: "Nâu",
+        role: "main",
+        alt: "Ảnh phòng",
+        focusX: 50,
+        focusY: 50,
+        box: null,
+      },
+    ],
+  }
+  const noMain: Product = { ...sample, slug: "khong-anh-chinh", photos: [] }
+
+  expect(await createProduct(db, noMain, { userId: null, publish: true })).toBe(
+    "no-main-photo"
+  )
+  expect(
+    await createProduct(db, opaqueMain, { userId: null, publish: true })
+  ).toBe("no-cutout-main-photo")
+
+  const sampleId = await createProduct(
+    db,
+    { ...opaqueMain, slug: "mau-anh-duc" },
+    { userId: null, publish: true, allowOpaqueMain: true }
+  )
+  expect(typeof sampleId).toBe("number")
+
+  const draftId = await createProduct(db, opaqueMain, {
+    userId: null,
+    publish: false,
+  })
+  if (typeof draftId === "string") throw new Error(draftId)
+  expect(await publishProduct(db, draftId, 1, null)).toBe(
+    "no-cutout-main-photo"
+  )
+  expect(
+    await saveProduct(
+      db,
+      draftId,
+      1,
+      sample.slug ? { ...sample, slug: opaqueMain.slug } : opaqueMain,
+      null,
+      {
+        publish: true,
+      }
+    )
+  ).toBe(2)
+  expect(await publishProduct(db, draftId, 2, null)).toBe("unchanged")
+
+  const revs = await db
+    .select({ action: revision.action, version: revision.version })
+    .from(revision)
+    .where(eq(revision.entityId, draftId))
+    .orderBy(revision.version)
+  expect(revs).toEqual([
+    { version: 1, action: "created" },
+    { version: 2, action: "published" },
+  ])
+})
+
+test("setProductHidden records hidden and shown revisions and rejects unchanged", async () => {
+  const { id } = await create(true)
+  expect(
+    await setProductHidden(db, { id, version: 1, isHidden: false }, null)
+  ).toBe("unchanged")
+  expect(
+    await setProductHidden(db, { id, version: 1, isHidden: true }, null)
+  ).toBe(2)
+  expect((await read(id)).hiddenAt).not.toBeNull()
+  expect(
+    await setProductHidden(db, { id, version: 2, isHidden: true }, null)
+  ).toBe("unchanged")
+  expect(
+    await setProductHidden(db, { id, version: 2, isHidden: false }, null)
+  ).toBe(3)
+  expect((await read(id)).hiddenAt).toBeNull()
+})
+
+test("updateProductPrices updates all prices preserving stock or specific owned variants", async () => {
+  const { id } = await create()
+  const other = await create()
+  const detail = await readAdminProduct(db, id)
+  const otherDetail = await readAdminProduct(db, other.id)
+  if (!detail || !otherDetail) throw new Error("missing detail")
+
+  expect(
+    await updateProductPrices(
+      db,
+      { id, version: 1, update: { mode: "all", price: 7_500_000 } },
+      null
+    )
+  ).toBe(2)
+  const afterAll = await readAdminProduct(db, id)
+  expect(afterAll?.variantRows.map((v) => v.price)).toEqual([
+    7_500_000, 7_500_000, 7_500_000,
+  ])
+  expect(afterAll?.variantRows.map((v) => v.stock)).toEqual(
+    detail.variantRows.map((v) => v.stock)
+  )
+
+  const foreignVariant = otherDetail.variantRows[0]
+  if (!foreignVariant) throw new Error("no variant")
+  expect(
+    await updateProductPrices(
+      db,
+      {
+        id,
+        version: 2,
+        update: {
+          mode: "variants",
+          variants: [
+            {
+              id: foreignVariant.id,
+              price: 1_000_000,
+              stock: { state: "in-stock" },
+            },
+          ],
+        },
+      },
+      null
+    )
+  ).toBe("not-found")
+
+  const ownFirst = afterAll?.variantRows[0]
+  if (!ownFirst) throw new Error("no own variant")
+  expect(
+    await updateProductPrices(
+      db,
+      {
+        id,
+        version: 2,
+        update: {
+          mode: "variants",
+          variants: [
+            {
+              id: ownFirst.id,
+              price: 8_000_000,
+              stock: { state: "made-to-order", minDays: 5, maxDays: 9 },
+            },
+          ],
+        },
+      },
+      null
+    )
+  ).toBe(3)
+  expect(
+    await updateProductPrices(
+      db,
+      { id, version: 2, update: { mode: "all", price: 9_000_000 } },
+      null
+    )
+  ).toBe("stale")
+  const updated = await readAdminProduct(db, id)
+  expect(updated?.variantRows.find((v) => v.id === ownFirst.id)).toMatchObject({
+    price: 8_000_000,
+    stock: { state: "made-to-order", minDays: 5, maxDays: 9 },
+  })
+})
+
+test("listCategories, listAdminProducts and readAdminProduct handle search, codes, filters and active sales", async () => {
+  const categories = await listCategories(db)
+  expect(categories.some((c) => c.slug === "sofa")).toBe(true)
+
+  count += 1
+  const specialSlug = `ban-dep-${count}`
+  const specialId = await createProduct(
+    db,
+    {
+      ...sample,
+      slug: specialSlug,
+      name: "Bàn Đẹp Đặc Biệt",
+      material: "Gỗ óc chó",
+    },
+    { userId: null, publish: true }
+  )
+  if (typeof specialId === "string") throw new Error(specialId)
+
+  const [promo] = await admin
+    .insert(promotion)
+    .values({
+      name: "Giảm thử",
+      percent: 10,
+      startsOn: sql`(now() at time zone 'Asia/Ho_Chi_Minh')::date - 1`,
+      endsOn: sql`(now() at time zone 'Asia/Ho_Chi_Minh')::date + 1`,
+    })
+    .returning({ id: promotion.id })
+  if (!promo) throw new Error("no promo")
+  await admin
+    .insert(promotionProduct)
+    .values({ promotionId: promo.id, productId: specialId })
+
+  const byAccent = await listAdminProducts(db, {
+    q: "ban dep dac",
+    category: "sofa",
+    status: "published",
+    page: 1,
+  })
+  expect(byAccent.items.map((i) => i.id)).toEqual([specialId])
+  expect(byAccent.items[0]?.hasActiveSale).toBe(true)
+  expect(byAccent.items[0]?.minPrice).toBe(5_000_000)
+  expect(byAccent.items[0]?.maxPrice).toBe(6_000_000)
+
+  const code = `KL-${String(specialId).padStart(4, "0")}`
+  const byCode = await listAdminProducts(db, {
+    q: code.toLowerCase(),
+    category: "",
+    status: "all",
+    page: 1,
+  })
+  expect(byCode.items.map((i) => i.id)).toContain(specialId)
+
+  const wild = await listAdminProducts(db, {
+    q: "%_\\",
+    category: "",
+    status: "all",
+    page: 1,
+  })
+  expect(wild.items).toEqual([])
+
+  const overflow = await listAdminProducts(db, {
+    q: "99999999999",
+    category: "",
+    status: "all",
+    page: 1,
+  })
+  expect(overflow.items).toEqual([])
+
+  const detail = await readAdminProduct(db, specialId)
+  expect(detail?.hasActiveSale).toBe(true)
+  expect(detail?.photoMeta["a".repeat(32)]).toEqual({
+    width: 100,
+    height: 100,
+    transparent: true,
+  })
+})
+
+test("listAdminProducts rejects null bytes without crashing Postgres", async () => {
+  expect(
+    await listAdminProducts(db, {
+      q: "\0",
+      category: "",
+      status: "all",
+      page: 1,
+    })
+  ).toEqual({ total: 0, page: 1, pageSize: 24, items: [] })
+
+  expect(
+    await listAdminProducts(db, {
+      q: "",
+      category: "so\0fa",
+      status: "all",
+      page: 1,
+    })
+  ).toEqual({ total: 0, page: 1, pageSize: 24, items: [] })
+})
+
+test("saveProduct with publish on an already-published product records saved action", async () => {
+  const { id, product } = await create(true)
+  const next = await saveProduct(
+    db,
+    id,
+    1,
+    { ...product, name: "Đã đăng sửa lại" },
+    null,
+    { publish: true }
+  )
+  expect(next).toBe(2)
+  const [entry] = await db
+    .select({ action: revision.action })
+    .from(revision)
+    .where(
+      sql`${revision.entity} = 'product' and ${revision.entityId} = ${id} and ${revision.version} = 2`
+    )
+  expect(entry?.action).toBe("saved")
+})
+
+test("updateProductPricesSchema rejects duplicate variant ids", () => {
+  const parsed = updateProductPricesSchema.safeParse({
+    mode: "variants",
+    variants: [
+      { id: 1, price: 1_000_000, stock: { state: "in-stock" } },
+      { id: 1, price: 2_000_000, stock: { state: "in-stock" } },
+    ],
+  })
+  expect(parsed.success).toBe(false)
 })

@@ -301,7 +301,7 @@ export async function importSample(db: Db, dataDir: string) {
             })
           ),
         },
-        { userId: null, publish: true }
+        { userId: null, publish: true, allowOpaqueMain: true }
       )
       if (typeof id === "string") throw new Error(`${item.k}: ${id}`)
       return [item.k, id] as const

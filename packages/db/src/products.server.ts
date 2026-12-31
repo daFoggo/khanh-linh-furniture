@@ -1,9 +1,16 @@
 import {
   and,
+  desc,
   DrizzleQueryError,
   eq,
   getTableColumns,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  min,
   notInArray,
+  or,
   sql,
 } from "drizzle-orm"
 import { DatabaseError } from "pg"
@@ -15,16 +22,50 @@ import {
   type Save,
   saveWithHistory,
 } from "./history.server.ts"
-import { type Product, productSchema } from "./product.ts"
 import {
+  type AdminCategory,
+  type AdminProductDetail,
+  type AdminProductFilter,
+  type AdminProductList,
+  type AdminProductRow,
+  adminProductPageSize,
+  type PhotoMeta,
+  type Product,
+  productSchema,
+  type UpdateProductPrices,
+} from "./product.ts"
+import {
+  category,
   colour,
+  photo,
   product,
   productPhoto,
+  promotion,
+  promotionProduct,
   size,
   variant,
 } from "./schema.server.ts"
+import { productCode } from "./shop.ts"
 
 const temporaryName = () => sql`chr(1) || gen_random_uuid()`
+const MAX_INT32 = 2_147_483_647
+
+const foldSearch = (text: string) =>
+  text
+    .toLowerCase()
+    .replaceAll("đ", "d")
+    .normalize("NFD")
+    .replaceAll(/\p{Mark}/gu, "")
+
+const escapeLike = (text: string) => text.replaceAll(/[\\%_]/g, "\\$&")
+
+const parseCodeId = (q: string): number | null => {
+  const match = /^(?:kl-?)?(\d+)$/i.exec(q.trim())
+  if (!match) return null
+  const num = Number(match[1])
+  if (!Number.isSafeInteger(num) || num < 1 || num > MAX_INT32) return null
+  return num
+}
 
 export function readProduct(db: Db | Tx, id: number) {
   return "$client" in db
@@ -81,6 +122,269 @@ async function readParts(db: Tx, id: number) {
       })),
       photos,
     }),
+  }
+}
+
+export const listCategories = (db: Db): Promise<AdminCategory[]> =>
+  db
+    .select({
+      id: category.id,
+      slug: category.slug,
+      name: category.name,
+    })
+    .from(category)
+    .orderBy(category.position, category.id)
+
+export async function readAdminProduct(
+  db: Db | Tx,
+  id: number
+): Promise<AdminProductDetail | undefined> {
+  const run = async (tx: Tx): Promise<AdminProductDetail | undefined> => {
+    const saved = await readParts(tx, id)
+    if (!saved) return undefined
+    const photoIds = [...new Set(saved.product.photos.map((p) => p.photoId))]
+    const metaRows =
+      photoIds.length > 0
+        ? await tx
+            .select({
+              id: photo.id,
+              width: photo.width,
+              height: photo.height,
+              transparent: photo.transparent,
+            })
+            .from(photo)
+            .where(inArray(photo.id, photoIds))
+        : []
+    const photoMeta: Record<string, PhotoMeta> = {}
+    for (const row of metaRows) {
+      photoMeta[row.id] = {
+        width: row.width,
+        height: row.height,
+        transparent: row.transparent,
+      }
+    }
+    const variants = await tx
+      .select({
+        id: variant.id,
+        colour: colour.name,
+        size: size.name,
+        price: variant.price,
+        stock: variant.stock,
+        leadDaysMin: variant.leadDaysMin,
+        leadDaysMax: variant.leadDaysMax,
+      })
+      .from(variant)
+      .innerJoin(size, eq(size.id, variant.sizeId))
+      .leftJoin(colour, eq(colour.id, variant.colourId))
+      .where(eq(variant.productId, id))
+      .orderBy(size.position, colour.position)
+    const [activeSale] = await tx
+      .select({ id: promotion.id })
+      .from(promotionProduct)
+      .innerJoin(promotion, eq(promotion.id, promotionProduct.promotionId))
+      .where(
+        and(
+          eq(promotionProduct.productId, id),
+          isNull(promotion.hiddenAt),
+          sql`(now() at time zone 'Asia/Ho_Chi_Minh')::date between ${promotion.startsOn} and ${promotion.endsOn}`
+        )
+      )
+      .limit(1)
+    return {
+      id,
+      code: productCode(id),
+      version: saved.version,
+      publishedAt: saved.publishedAt,
+      hiddenAt: saved.hiddenAt,
+      product: saved.product,
+      photoMeta,
+      variantRows: variants.map((v) => ({
+        id: v.id,
+        colour: v.colour,
+        size: v.size,
+        price: v.price,
+        stock:
+          v.stock === "made-to-order" &&
+          v.leadDaysMin !== null &&
+          v.leadDaysMax !== null
+            ? {
+                state: "made-to-order",
+                minDays: v.leadDaysMin,
+                maxDays: v.leadDaysMax,
+              }
+            : { state: v.stock === "sold-out" ? "sold-out" : "in-stock" },
+      })),
+      hasActiveSale: activeSale !== undefined,
+    }
+  }
+  return "$client" in db
+    ? db.transaction(run, {
+        isolationLevel: "repeatable read",
+        accessMode: "read only",
+      })
+    : run(db)
+}
+
+export async function listAdminProducts(
+  db: Db,
+  filter: AdminProductFilter
+): Promise<AdminProductList> {
+  if (filter.q.includes("\0") || filter.category.includes("\0")) {
+    return {
+      total: 0,
+      page: filter.page,
+      pageSize: adminProductPageSize,
+      items: [],
+    }
+  }
+  const conditions = []
+  if (filter.category) {
+    conditions.push(eq(category.slug, filter.category))
+  }
+  if (filter.status === "hidden") {
+    conditions.push(isNotNull(product.hiddenAt))
+  } else if (filter.status === "published") {
+    conditions.push(isNull(product.hiddenAt), isNotNull(product.publishedAt))
+  } else if (filter.status === "draft") {
+    conditions.push(isNull(product.hiddenAt), isNull(product.publishedAt))
+  }
+  const trimmedQ = filter.q.trim()
+  if (trimmedQ) {
+    const pattern = `%${escapeLike(foldSearch(trimmedQ))}%`
+    const textMatch = or(
+      sql`translate(lower(unaccent(${product.name})), 'đ', 'd') like ${pattern} escape '\\'`,
+      sql`translate(lower(unaccent(${product.material})), 'đ', 'd') like ${pattern} escape '\\'`
+    )
+    const codeId = parseCodeId(trimmedQ)
+    conditions.push(
+      codeId === null ? textMatch : or(textMatch, eq(product.id, codeId))
+    )
+  }
+  const where = conditions.length > 0 ? and(...conditions) : undefined
+
+  const [counted] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(product)
+    .innerJoin(category, eq(category.id, product.categoryId))
+    .where(where)
+  const total = counted?.count ?? 0
+  const offset = (filter.page - 1) * adminProductPageSize
+
+  const rows = await db
+    .select({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      material: product.material,
+      publishedAt: product.publishedAt,
+      hiddenAt: product.hiddenAt,
+      version: product.version,
+      categoryId: category.id,
+      categorySlug: category.slug,
+      categoryName: category.name,
+    })
+    .from(product)
+    .innerJoin(category, eq(category.id, product.categoryId))
+    .where(where)
+    .orderBy(desc(product.id))
+    .limit(adminProductPageSize)
+    .offset(offset)
+
+  const ids = rows.map((row) => row.id)
+  if (ids.length === 0) {
+    return {
+      total,
+      page: filter.page,
+      pageSize: adminProductPageSize,
+      items: [],
+    }
+  }
+
+  const [priceRows, mainPhotos, saleRows] = await Promise.all([
+    db
+      .select({
+        productId: variant.productId,
+        minPrice: min(variant.price),
+        maxPrice: max(variant.price),
+        variantCount: sql<number>`count(*)::int`,
+      })
+      .from(variant)
+      .where(inArray(variant.productId, ids))
+      .groupBy(variant.productId),
+    db
+      .select({
+        productId: productPhoto.productId,
+        id: photo.id,
+        width: photo.width,
+        height: photo.height,
+        transparent: photo.transparent,
+        role: productPhoto.role,
+        position: productPhoto.position,
+      })
+      .from(productPhoto)
+      .innerJoin(photo, eq(photo.id, productPhoto.photoId))
+      .where(inArray(productPhoto.productId, ids))
+      .orderBy(
+        sql`case when ${productPhoto.role} = 'main' then 0 else 1 end`,
+        productPhoto.position
+      ),
+    db
+      .select({ productId: promotionProduct.productId })
+      .from(promotionProduct)
+      .innerJoin(promotion, eq(promotion.id, promotionProduct.promotionId))
+      .where(
+        and(
+          inArray(promotionProduct.productId, ids),
+          isNull(promotion.hiddenAt),
+          sql`(now() at time zone 'Asia/Ho_Chi_Minh')::date between ${promotion.startsOn} and ${promotion.endsOn}`
+        )
+      )
+      .groupBy(promotionProduct.productId),
+  ])
+
+  const priceByProduct = new Map(priceRows.map((r) => [r.productId, r]))
+  const photoByProduct = new Map<number, PhotoMeta & { id: string }>()
+  for (const row of mainPhotos) {
+    if (!photoByProduct.has(row.productId)) {
+      photoByProduct.set(row.productId, {
+        id: row.id,
+        width: row.width,
+        height: row.height,
+        transparent: row.transparent,
+      })
+    }
+  }
+  const activeSaleIds = new Set(saleRows.map((r) => r.productId))
+
+  const items: AdminProductRow[] = rows.map((row) => {
+    const prices = priceByProduct.get(row.id)
+    return {
+      id: row.id,
+      code: productCode(row.id),
+      slug: row.slug,
+      name: row.name,
+      material: row.material,
+      category: {
+        id: row.categoryId,
+        slug: row.categorySlug,
+        name: row.categoryName,
+      },
+      publishedAt: row.publishedAt,
+      hiddenAt: row.hiddenAt,
+      version: row.version,
+      minPrice: prices?.minPrice ?? null,
+      maxPrice: prices?.maxPrice ?? null,
+      variantCount: prices?.variantCount ?? 0,
+      hasActiveSale: activeSaleIds.has(row.id),
+      mainPhoto: photoByProduct.get(row.id) ?? null,
+    }
+  })
+
+  return {
+    total,
+    page: filter.page,
+    pageSize: adminProductPageSize,
+    items,
   }
 }
 
@@ -302,13 +606,45 @@ const columnsOf = ({
 const hasMainPhoto = ({ photos }: Product) =>
   photos.some(({ role }) => role === "main")
 
+async function hasTransparentMainPhoto(tx: Tx, { photos }: Product) {
+  const mainIds = photos
+    .filter(({ role }) => role === "main")
+    .map(({ photoId }) => photoId)
+  if (mainIds.length === 0) return false
+  const [found] = await tx
+    .select({ id: photo.id })
+    .from(photo)
+    .where(and(inArray(photo.id, mainIds), eq(photo.transparent, true)))
+    .limit(1)
+  return found !== undefined
+}
+
+async function checkPublishPhotos(
+  tx: Tx,
+  values: Product,
+  allowOpaqueMain = false
+) {
+  if (!hasMainPhoto(values)) return "no-main-photo" as const
+  if (!allowOpaqueMain && !(await hasTransparentMainPhoto(tx, values))) {
+    return "no-cutout-main-photo" as const
+  }
+  return undefined
+}
+
 export const createProduct = (
   db: Db | Tx,
   values: Product,
-  { userId, publish }: { userId: number | null; publish: boolean }
+  {
+    userId,
+    publish,
+    allowOpaqueMain = false,
+  }: { userId: number | null; publish: boolean; allowOpaqueMain?: boolean }
 ) =>
   createWithHistory(db, "product", userId, async (tx) => {
-    if (publish && !hasMainPhoto(values)) return { refused: "no-main-photo" }
+    if (publish) {
+      const refusal = await checkPublishPhotos(tx, values, allowOpaqueMain)
+      if (refusal) return { refused: refusal }
+    }
     const [row] = await tx
       .insert(product)
       .values({
@@ -328,7 +664,12 @@ const isSlugTaken = (error: unknown) =>
   error.cause instanceof DatabaseError &&
   error.cause.constraint === "product_slug_unique"
 
-async function writeProduct(db: Db | Tx, save: Save, values: Product) {
+async function writeProduct(
+  db: Db | Tx,
+  save: Save,
+  values: Product,
+  { publish = false }: { publish?: boolean } = {}
+) {
   const { id } = save
   try {
     return await saveWithHistory(
@@ -339,17 +680,26 @@ async function writeProduct(db: Db | Tx, save: Save, values: Product) {
           .select({ slug: product.slug, publishedAt: product.publishedAt })
           .from(product)
           .where(eq(product.id, id))
-        if (saved?.publishedAt && !hasMainPhoto(values))
+        const isPublishing = publish && !saved?.publishedAt
+        if (isPublishing) {
+          const refusal = await checkPublishPhotos(tx, values, false)
+          if (refusal) return { refused: refusal }
+        } else if (saved?.publishedAt && !hasMainPhoto(values)) {
           return { refused: "no-main-photo" }
+        }
         await tx
           .update(product)
           .set({
             ...columnsOf(values),
             slug: saved?.publishedAt ? saved.slug : values.slug,
+            ...(isPublishing ? { publishedAt: sql`now()` } : {}),
           })
           .where(eq(product.id, id))
         await saveParts(tx, id, values)
-        return readSaved(tx, id)
+        const savedData = await readSaved(tx, id)
+        return isPublishing
+          ? { ...savedData, action: "published" as const }
+          : savedData
       }
     )
   } catch (error) {
@@ -363,8 +713,136 @@ export const saveProduct = (
   id: number,
   version: number,
   values: Product,
+  userId: number | null,
+  options?: { publish?: boolean }
+) =>
+  writeProduct(
+    db,
+    {
+      id,
+      version,
+      userId,
+      action: "saved",
+    },
+    values,
+    options
+  )
+
+export const publishProduct = (
+  db: Db,
+  id: number,
+  version: number,
   userId: number | null
-) => writeProduct(db, { id, version, userId, action: "saved" }, values)
+) =>
+  saveWithHistory<
+    "unchanged" | "no-main-photo" | "no-cutout-main-photo" | "no-variant"
+  >(
+    db,
+    { entity: "product", id, version, userId, action: "published" },
+    async (tx) => {
+      const [row] = await tx
+        .select({ publishedAt: product.publishedAt })
+        .from(product)
+        .where(eq(product.id, id))
+      if (!row || row.publishedAt !== null) return { refused: "unchanged" }
+      const [hasVariant] = await tx
+        .select({ id: variant.id })
+        .from(variant)
+        .where(eq(variant.productId, id))
+        .limit(1)
+      if (!hasVariant) return { refused: "no-variant" }
+      const mains = await tx
+        .select({ transparent: photo.transparent })
+        .from(productPhoto)
+        .innerJoin(photo, eq(photo.id, productPhoto.photoId))
+        .where(
+          and(eq(productPhoto.productId, id), eq(productPhoto.role, "main"))
+        )
+      if (mains.length === 0) return { refused: "no-main-photo" }
+      if (!mains.some((m) => m.transparent)) {
+        return { refused: "no-cutout-main-photo" }
+      }
+      await tx
+        .update(product)
+        .set({ publishedAt: sql`now()` })
+        .where(eq(product.id, id))
+      return readSaved(tx, id)
+    }
+  )
+
+export const setProductHidden = (
+  db: Db,
+  { id, version, isHidden }: { id: number; version: number; isHidden: boolean },
+  userId: number | null
+) =>
+  saveWithHistory<"unchanged">(
+    db,
+    {
+      entity: "product",
+      id,
+      version,
+      userId,
+      action: isHidden ? "hidden" : "shown",
+    },
+    async (tx) => {
+      const [updated] = await tx
+        .update(product)
+        .set({ hiddenAt: isHidden ? sql`now()` : null })
+        .where(
+          and(
+            eq(product.id, id),
+            isHidden ? isNull(product.hiddenAt) : isNotNull(product.hiddenAt)
+          )
+        )
+        .returning({ id: product.id })
+      if (!updated) return { refused: "unchanged" }
+      return readSaved(tx, id)
+    }
+  )
+
+export const updateProductPrices = (
+  db: Db,
+  {
+    id,
+    version,
+    update,
+  }: { id: number; version: number; update: UpdateProductPrices },
+  userId: number | null
+) =>
+  saveWithHistory<"not-found">(
+    db,
+    { entity: "product", id, version, userId, action: "saved" },
+    async (tx) => {
+      if (update.mode === "all") {
+        const rows = await tx
+          .update(variant)
+          .set({ price: update.price })
+          .where(eq(variant.productId, id))
+          .returning({ id: variant.id })
+        if (rows.length === 0) return { refused: "not-found" }
+        return readSaved(tx, id)
+      }
+      const targetIds = [...new Set(update.variants.map((v) => v.id))]
+      const owned = await tx
+        .select({ id: variant.id })
+        .from(variant)
+        .where(and(eq(variant.productId, id), inArray(variant.id, targetIds)))
+      if (owned.length !== targetIds.length) return { refused: "not-found" }
+      await Array.fromAsync(update.variants, (v) => {
+        const days = v.stock.state === "made-to-order" ? v.stock : undefined
+        return tx
+          .update(variant)
+          .set({
+            price: v.price,
+            stock: v.stock.state,
+            leadDaysMin: days?.minDays ?? null,
+            leadDaysMax: days?.maxDays ?? null,
+          })
+          .where(and(eq(variant.id, v.id), eq(variant.productId, id)))
+      })
+      return readSaved(tx, id)
+    }
+  )
 
 export async function restoreProduct(
   db: Db | Tx,
