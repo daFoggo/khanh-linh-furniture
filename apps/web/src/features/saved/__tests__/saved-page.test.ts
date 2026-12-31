@@ -1,7 +1,7 @@
 import type { ShopCard } from "@workspace/db/shop"
 import { expect, test } from "vite-plus/test"
 
-import { savedCard } from "../components/saved-page"
+import { savedCard } from "../saved-card"
 
 const mainPhoto = {
   id: "a".repeat(32),

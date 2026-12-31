@@ -2,7 +2,14 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 import { setLargeText } from "../../../tooling/large-text"
-import { cutLabels, looksOf, style, openPage, openAt } from "./measure"
+import {
+  cutLabels,
+  looksOf,
+  openAt,
+  openPage,
+  stopMotion,
+  style,
+} from "./measure"
 
 test.beforeEach(async ({ page }) => {
   await openPage(page)
@@ -462,6 +469,7 @@ test("with forced colors dark furniture still stands on a light tile", async ({
   browserName,
 }) => {
   test.skip(browserName !== "chromium", "Only Chromium emulates forced colors")
+  await stopMotion(page)
   const media = slot(tileOf(page, "Ghế xoay Hạt Dẻ"), "product-tile-media")
   const more = media.getByText("+3")
   const before = [

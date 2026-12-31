@@ -24,6 +24,7 @@ import type { SavedItem } from "@/lib/saved"
 import { m } from "@/paraglide/messages"
 import type { SavedProducts } from "../queries"
 import { savedProductsQuery } from "../queries"
+import { savedCard } from "../saved-card"
 
 function Message({
   title,
@@ -69,17 +70,6 @@ function SizeLine({ sizes: [size, ...others] }: Pick<SavedProducts, "sizes">) {
         : m.product_size(size)}
     </ProductTileMeta>
   )
-}
-
-export function savedCard(
-  product: ShopCard,
-  colourId: number | null
-): ShopCard {
-  const colour = product.colours.find((one) => one.id === colourId)
-  const fallback =
-    product.photo &&
-    (colour ? { ...product.photo, colourId: colour.id } : product.photo)
-  return { ...product, photo: colour?.photo ?? fallback }
 }
 
 function SavedList({
