@@ -124,9 +124,11 @@ function DrawerContent({
   className,
   children,
   size = "default",
+  variant = "edge",
   ...props
 }: Omit<DrawerPrimitive.Popup.Props, "ref"> & {
   size?: "default" | "lg"
+  variant?: "edge" | "floating"
 }) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const popup = React.useRef<HTMLDivElement>(null)
@@ -148,12 +150,15 @@ function DrawerContent({
             ref={popup}
             data-slot="drawer-popup"
             data-size={size}
+            data-variant={variant}
             initialFocus={(type) => (isFinger(type) ? popup.current : true)}
             data-swipe-axis={swipeAxis}
             data-snap-points={hasSnapPoints ? "" : undefined}
             className={cn(
               // Base.
               "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords] data-[swipe-direction=down]:rounded-t-panel data-[swipe-direction=left]:rounded-r-panel data-[swipe-direction=right]:rounded-l-panel data-[swipe-direction=up]:rounded-b-panel",
+              // Floating.
+              "data-[variant=floating]:rounded-panel data-[variant=floating]:ring-1 data-[variant=floating]:ring-foreground/10 data-[variant=floating]:after:hidden data-[variant=floating]:data-[swipe-axis=x]:[--drawer-inset:--spacing(3)] data-[variant=floating]:data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-5rem)] data-[variant=floating]:data-[swipe-axis=y]:[--drawer-inset:--spacing(2)]",
               // Nested.
               "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
               // Bleed.
@@ -219,7 +224,7 @@ function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-body"
       className={cn(
-        "flex min-h-24 flex-1 scroll-py-4 flex-col gap-4 overflow-y-auto px-4 py-2 md:px-6 md:py-3 [@media(max-height:20rem)]:min-h-auto [@media(max-height:20rem)]:shrink-0 [@media(max-height:20rem)]:basis-auto [@media(max-height:20rem)]:overflow-y-visible",
+        "flex min-h-24 flex-1 scroll-fade-y scroll-py-4 flex-col gap-4 overflow-y-auto px-4 py-2 md:px-6 md:py-3 [@media(max-height:20rem)]:min-h-auto [@media(max-height:20rem)]:shrink-0 [@media(max-height:20rem)]:basis-auto [@media(max-height:20rem)]:overflow-y-visible",
         className
       )}
       {...props}

@@ -21,6 +21,15 @@ import {
   ComboboxValue,
 } from "@workspace/ui/components/combobox"
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@workspace/ui/components/command"
+import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
+import {
   Dialog,
   DialogBody,
   DialogClose,
@@ -346,6 +355,40 @@ function LayerToast() {
   )
 }
 
+function LayerCommand() {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Dialog>
+        <DialogTrigger
+          render={<Button variant="secondary" data-opens="dialog-content" />}
+        >
+          Mở tìm nhanh
+        </DialogTrigger>
+        <DialogContent placement="top" closeLabel="Đóng">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Tìm nhanh</DialogTitle>
+            <DialogDescription>Gõ tên món để tìm.</DialogDescription>
+          </DialogHeader>
+          <Command variant="plain">
+            <CommandInput placeholder="Tìm nhanh…" />
+            <CommandList>
+              <CommandEmpty>Không tìm thấy</CommandEmpty>
+              <CommandGroup heading="Gợi ý">
+                <CommandItem value="sofa">Sofa</CommandItem>
+                <CommandItem value="ban">Bàn ăn</CommandItem>
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </DialogContent>
+      </Dialog>
+      <KbdGroup>
+        <Kbd>Ctrl</Kbd>
+        <Kbd>K</Kbd>
+      </KbdGroup>
+    </div>
+  )
+}
+
 export function Overlays() {
   return (
     <Block id="lop-noi" title="Lớp nổi">
@@ -362,6 +405,7 @@ export function Overlays() {
         <LayerTooltip />
         <LayerToast />
       </div>
+      <LayerCommand />
     </Block>
   )
 }

@@ -9,11 +9,11 @@ import { Note } from "@workspace/ui/components/facts"
 import { Feature, FeaturePanel } from "@workspace/ui/components/feature"
 import { Form } from "@workspace/ui/components/form"
 import { Page } from "@workspace/ui/components/page"
-import { useRef, useState } from "react"
+import { lazy, Suspense, useRef, useState } from "react"
 
+import { AddToCartButton } from "@/components/add-to-cart-button"
 import { ProductPrice } from "@/components/product-price"
 import { SaveButton } from "@/components/save-button"
-import { ShopPromises } from "@/components/shop-promises"
 import { toneOf } from "@/lib/tone"
 import { m } from "@/paraglide/messages"
 import type { Terms } from "../queries"
@@ -23,9 +23,17 @@ import { AskAboutProduct } from "./ask"
 import { Choices, choiceOf, hasChoice } from "./choices"
 import { Scenes, Stage, useShownColour } from "./photos"
 import { QuickAsk } from "./quick-ask"
-import { Related } from "./related"
 import type { Kind } from "./related"
 import { Conditions, Details } from "./terms"
+
+const Related = lazy(() =>
+  import("./related").then((mod) => ({ default: mod.Related }))
+)
+const ShopPromises = lazy(() =>
+  import("@/components/shop-promises").then((mod) => ({
+    default: mod.ShopPromises,
+  }))
+)
 
 export function ProductPage({
   product,
@@ -87,7 +95,11 @@ export function ProductPage({
           className="-ml-3"
           render={<Link {...kind.link} />}
         >
-          <IconChevronLeft data-icon="inline-start" aria-hidden="true" />
+          <IconChevronLeft
+            data-icon="inline-start"
+            aria-hidden="true"
+            className="transition-[translate] duration-200 ease-out motion-safe:group-hover/button:-translate-x-1"
+          />
           {kind.name}
         </ButtonLink>
       </div>
@@ -150,13 +162,27 @@ export function ProductPage({
           )}
           <Conditions product={product} picked={picked} terms={terms} />
           <div className="flex flex-col gap-3 lg:mt-auto">
-            <AskAboutProduct
-              ref={ask}
-              size="lg"
-              zalo={terms.zalo}
-              product={product}
-              picked={picked}
-            />
+            <div className="flex flex-wrap gap-3">
+              <AskAboutProduct
+                ref={ask}
+                size="lg"
+                className="grow-2"
+                zalo={terms.zalo}
+                product={product}
+                picked={picked}
+              />
+              <AddToCartButton
+                size="lg"
+                className="grow"
+                name={product.name}
+                disabled={variant.stock === "sold-out"}
+                item={{
+                  productId: product.id,
+                  colourId: colour?.id ?? null,
+                  sizeId: picked.size.id,
+                }}
+              />
+            </div>
             {terms.depositPercent > 0 && (
               <Note>
                 {m.product_deposit({ percent: terms.depositPercent })}
@@ -169,8 +195,10 @@ export function ProductPage({
         <Scenes product={product} colour={shownColour}>
           <Details product={product} terms={terms} />
         </Scenes>
-        <Related product={product} kind={kind} />
-        <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
+        <Suspense fallback={null}>
+          <Related product={product} kind={kind} />
+          <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
+        </Suspense>
       </div>
       <QuickAsk
         product={product}

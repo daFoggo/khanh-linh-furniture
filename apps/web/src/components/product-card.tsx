@@ -18,6 +18,7 @@ import type { ReactNode } from "react"
 import { product as productPage } from "@/lib/addresses"
 import { toneOf } from "@/lib/tone"
 import { m } from "@/paraglide/messages"
+import { AddToCartTileButton } from "./add-to-cart-tile-button"
 import { ProductPhoto } from "./product-photo"
 import { ProductPrice } from "./product-price"
 import { SaveButton } from "./save-button"
@@ -85,6 +86,13 @@ export function ProductCard({
         <Mark percent={product.percent} isSoldOut={product.isSoldOut} />
         <Colours colours={product.colours} />
         {quickView}
+        {!product.isSoldOut && (
+          <AddToCartTileButton
+            className="absolute right-2 bottom-2 md:right-3 md:bottom-3"
+            name={product.name}
+            item={{ productId: product.id, colourId, sizeId: null }}
+          />
+        )}
       </ProductTileMedia>
       <ProductTileActions>
         <SaveButton

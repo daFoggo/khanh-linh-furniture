@@ -21,6 +21,7 @@
     "@workspace/core": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "motion": "^15.0.3",
     "nitro": "3.0.26122300",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

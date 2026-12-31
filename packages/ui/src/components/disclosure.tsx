@@ -7,7 +7,7 @@ function Disclosure({ className, ...props }: React.ComponentProps<"details">) {
     <details
       data-slot="disclosure"
       className={cn(
-        "group/disclosure border-b border-transparent details-content:h-0 details-content:overflow-y-clip open:details-content:h-auto motion-safe:details-content:transition-[height,content-visibility] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-200 motion-safe:details-content:ease-out",
+        "group/disclosure border-b border-transparent details-content:h-0 details-content:overflow-y-clip open:details-content:h-auto motion-safe:details-content:transition-[height,content-visibility] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-300 motion-safe:details-content:ease-expressive",
         className
       )}
       {...props}
@@ -32,7 +32,7 @@ function DisclosureTitle({
       <span className="min-w-0 wrap-anywhere">{children}</span>
       <IconPlus
         aria-hidden="true"
-        className="size-6 shrink-0 transition-[rotate] duration-200 group-open/disclosure:rotate-45"
+        className="size-6 shrink-0 transition-[rotate] duration-300 ease-bouncy group-open/disclosure:rotate-45"
       />
     </summary>
   )

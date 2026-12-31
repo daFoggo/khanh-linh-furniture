@@ -47,19 +47,25 @@ export function HomeTop({
     <div className="grid grid-cols-1 gap-gap lg:min-h-152 lg:grid-flow-col lg:grid-cols-[41fr_59fr] lg:grid-rows-[auto_1fr]">
       <div
         className={
-          lead ? "pb-1 lg:col-start-2 lg:pb-4" : "pb-1 lg:col-span-2 lg:pb-4"
+          lead
+            ? "pb-1 motion-safe:animate-[hero-settle_300ms_var(--ease-out)_backwards] lg:col-start-2 lg:pb-4"
+            : "pb-1 motion-safe:animate-[hero-settle_300ms_var(--ease-out)_backwards] lg:col-span-2 lg:pb-4"
         }
       >
         {heading}
       </div>
       {lead && (
-        <Feature className="h-88 sm:h-120 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-auto">
+        <Feature
+          entrance="settle"
+          className="h-88 sm:h-120 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-auto"
+        >
           <FeatureMedia>
             <ProductPhoto
               photo={lead.scene ?? lead.photo}
               sizes="(min-width: 64rem) 40vw, 100vw"
               loading="eager"
               fetchPriority="high"
+              variant="plain"
             />
           </FeatureMedia>
           <NameAndPrice of={lead} />
@@ -71,6 +77,8 @@ export function HomeTop({
             <Feature
               key={hero.id}
               tone={heroTones[index]}
+              entrance="rise"
+              style={{ animationDelay: `${(index + 1) * 75}ms` }}
               className="h-72 max-sm:min-w-38 sm:h-88 lg:h-auto"
             >
               <FeatureMedia>

@@ -28,7 +28,7 @@ function SiteBrand({
     props: mergeProps<"a">(
       {
         className: cn(
-          "mr-auto inline-flex control-sm max-w-max min-w-min flex-1 basis-24 items-center text-xl leading-tight font-bold tracking-tight xs:text-2xl xl:mr-8",
+          "group/site-brand mr-auto inline-flex control-sm max-w-max min-w-min flex-1 basis-24 items-center text-xl leading-tight font-bold tracking-tight xs:text-2xl xl:mr-8",
           className
         ),
       },
@@ -37,6 +37,28 @@ function SiteBrand({
     render,
     state: { slot: "site-brand" },
   })
+}
+
+function watchFooterDot(node: HTMLSpanElement | null) {
+  if (!node || !node.closest("[data-slot=site-footer]")) return undefined
+  if (
+    typeof IntersectionObserver === "undefined" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return undefined
+  const rect = node.getBoundingClientRect()
+  if (rect.top < window.innerHeight && rect.bottom > 0) return undefined
+  node.dataset.reveal = "wait"
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      node.dataset.reveal = "in"
+      observer.disconnect()
+    },
+    { threshold: 0.1 }
+  )
+  observer.observe(node)
+  return () => observer.disconnect()
 }
 
 /* The name of the shop as its logo: a clover takes the place of the dot of the last "i". The text stays the plain name, to be read, found and copied. */
@@ -49,9 +71,10 @@ function SiteBrandName({ children }: { children: string }) {
       <span className="relative">
         i
         <span
+          ref={watchFooterDot}
           aria-hidden="true"
           data-slot="site-brand-dot"
-          className="absolute top-[calc(50%-0.335em)] left-[calc(50%+0.02em)] h-[0.28em] w-[0.26em] -translate-1/2 bg-background after:absolute after:top-[calc(50%+0.013em)] after:left-1/2 after:size-[0.25em] after:-translate-1/2 after:bg-mark after:shape-cookie4 in-data-[slot=site-footer]:bg-inverse forced-colors:hidden"
+          className="absolute top-[calc(50%-0.335em)] left-[calc(50%+0.02em)] h-[0.28em] w-[0.26em] -translate-1/2 bg-background after:absolute after:top-[calc(50%+0.013em)] after:left-1/2 after:size-[0.25em] after:-translate-1/2 after:bg-mark after:transition-[clip-path,rotate,scale] after:duration-300 after:ease-springy after:shape-cookie4 group-hover/site-brand:after:scale-[1.2] group-hover/site-brand:after:rotate-90 group-hover/site-brand:after:shape-flower group-focus-visible/site-brand:after:scale-[1.2] group-focus-visible/site-brand:after:rotate-90 group-focus-visible/site-brand:after:shape-flower in-data-[slot=site-footer]:bg-inverse forced-colors:hidden"
         />
       </span>
       {children.slice(at + 1)}

@@ -17,6 +17,7 @@ import {
   variant,
 } from "../schema.server.ts"
 import {
+  listCartProducts,
   listCategories,
   listHomeCandidates,
   listProductIdsInRooms,
@@ -750,4 +751,38 @@ test("a room has what is in its photo, a sum, and more; no name means the first"
   })
   expect((await listRooms(db))[0]).toMatchObject({ slug, name: "Phòng khách" })
   expect(await readRoom(db, "khong-co", now)).toBeUndefined()
+})
+
+test("listCartProducts returns live discounted variants and hides drafts and hidden items", async () => {
+  const { id } = await addCategory()
+  const shown = await add(
+    id,
+    twoColours([5 * million, inStock], [6 * million, soldOut])
+  )
+  const draft = await add(id, bare("Nháp", 2 * million), "draft")
+  const hidden = await add(id, bare("Ẩn", 2 * million), "hidden")
+  const [sale] = await admin
+    .insert(promotion)
+    .values({
+      name: "Sale giỏ",
+      percent: 20,
+      startsOn: "2027-01-01",
+      endsOn: "2027-01-31",
+    })
+    .returning({ id: promotion.id })
+  if (!sale) throw new Error("no sale")
+  await admin
+    .insert(promotionProduct)
+    .values({ promotionId: sale.id, productId: shown })
+
+  const items = await listCartProducts(db, [hidden, shown, draft, shown], now)
+  expect(items.map((item) => item.id)).toEqual([shown])
+  expect(items[0]?.code).toBe(productCode(shown))
+  expect(items[0]?.colours.map((c) => c.name)).toEqual(["Trắng", "Đen"])
+  expect(items[0]?.variants.map((v) => [v.price, v.oldPrice, v.stock])).toEqual(
+    [
+      [4_800_000, 6_000_000, "sold-out"],
+      [4_000_000, 5_000_000, "in-stock"],
+    ]
+  )
 })

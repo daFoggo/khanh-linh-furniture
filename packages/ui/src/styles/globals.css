@@ -96,6 +96,8 @@
   --radius-card: var(--radius-2xl);
   --radius-panel: var(--radius-3xl);
 
+  /* why: Material 3 Expressive easing curve for spatial enters and state swaps */
+  --ease-expressive: cubic-bezier(0.2, 0, 0, 1);
   /* why: springs. Tailwind has no curve that passes its end: bouncy goes 5% past it, springy 16% */
   --ease-bouncy: linear(
     0,
@@ -1626,7 +1628,8 @@
 
 @utility transition-control {
   transition:
-    border-radius 200ms var(--ease-out),
+    border-radius 200ms var(--ease-bouncy),
+    scale 150ms var(--ease-out),
     color 150ms var(--ease-out),
     background-color 150ms var(--ease-out),
     border-color 150ms var(--ease-out),
@@ -1767,6 +1770,8 @@
     [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],
+    [data-slot="navigation-menu-content"],
+    [data-slot="navigation-menu-popup"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
     [data-slot="toast"]:not(:focus-visible),
@@ -1804,6 +1809,8 @@
     [data-slot="sidebar"][data-mobile],
     [data-slot$="menu-content"],
     [data-slot$="menu-sub-content"],
+    [data-slot="navigation-menu-content"],
+    [data-slot="navigation-menu-popup"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
     [data-slot="toast"]:not(:focus-visible)
@@ -1821,6 +1828,245 @@
   }
 }
 
+@keyframes room-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    translate: 0 --spacing(4);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 --spacing(4);
+  }
+}
+
+@keyframes pop-size {
+  from {
+    scale: 0.75;
+  }
+}
+
+@keyframes pop-shape {
+  from {
+    clip-path: var(--shape-circle);
+  }
+}
+
+@keyframes dot-pop {
+  from {
+    clip-path: var(--shape-circle);
+    scale: 0.5;
+  }
+}
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes fade-start {
+  to {
+    --fade-start: --spacing(8);
+  }
+}
+
+@keyframes fade-end {
+  from {
+    --fade-end: --spacing(8);
+  }
+}
+
+@utility scroll-fade-y {
+  @supports (animation-timeline: scroll()) {
+    mask:
+      linear-gradient(var(--foreground), var(--foreground)) no-clip subtract,
+      linear-gradient(var(--foreground), transparent) 0 0 / 100%
+        var(--fade-start) no-repeat no-clip,
+      linear-gradient(transparent, var(--foreground)) 0 100% / 100%
+        var(--fade-end) no-repeat no-clip;
+    animation:
+      fade-start linear both,
+      fade-end linear both;
+    animation-timeline: scroll(self block);
+    animation-range:
+      0 --spacing(8),
+      calc(100% - --spacing(8)) 100%;
+  }
+}
+
+[data-slot="product-tile-add"]::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: --spacing(5.5);
+  z-index: -1;
+  margin: --spacing(-6);
+  width: --spacing(12);
+  height: --spacing(12);
+  border-radius: 0;
+  background: var(--primary);
+  clip-path: var(--shape-circle);
+  scale: 0.5;
+  opacity: 0;
+  transition:
+    clip-path 300ms var(--ease-bouncy),
+    scale 300ms var(--ease-bouncy),
+    opacity 150ms ease-out;
+}
+@media (width >= theme(--breakpoint-md)) {
+  [data-slot="product-tile-add"]::before {
+    left: --spacing(6);
+    margin: --spacing(-6.5);
+    width: --spacing(13);
+    height: --spacing(13);
+  }
+}
+[data-slot="product-tile-add"][data-added="true"]::before {
+  clip-path: var(--shape-cookie9);
+  scale: 1;
+  opacity: 1;
+}
+[data-slot="product-tile"]:hover
+  [data-slot="product-tile-add"][data-added="true"]::before,
+[data-slot="product-tile-add"][data-added="true"]:focus-visible::before {
+  opacity: 0;
+}
+[data-slot="product-tile-add"] > [data-slot="add-label"] {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 200ms var(--ease-out) 75ms,
+    padding 200ms var(--ease-out) 75ms,
+    opacity 150ms;
+}
+[data-slot="product-tile"]:hover
+  [data-slot="product-tile-add"]
+  > [data-slot="add-label"],
+[data-slot="product-tile-add"]:focus-visible > [data-slot="add-label"] {
+  max-width: 9rem;
+  padding: 0 --spacing(1) 0 --spacing(1.5);
+  opacity: 1;
+  transition:
+    max-width 200ms var(--ease-out),
+    padding 200ms var(--ease-out),
+    opacity 150ms 75ms;
+}
+
+[data-reveal="wait"] > [data-slot="feature"] [data-slot="shape"] {
+  clip-path: var(--shape-circle);
+  scale: 0.75;
+}
+
+[data-reveal="in"] > [data-slot="feature"] [data-slot="shape"] {
+  animation:
+    pop-size 300ms var(--ease-springy) calc(var(--i, 0) * 75ms) backwards,
+    pop-shape 300ms var(--ease-out) calc(var(--i, 0) * 75ms) backwards;
+}
+
+[data-reveal] > :nth-child(2) [data-slot="shape"] {
+  --i: 1;
+}
+
+[data-reveal] > :nth-child(3) [data-slot="shape"] {
+  --i: 2;
+}
+
+[data-reveal] > :nth-child(4) [data-slot="shape"] {
+  --i: 3;
+}
+
+[data-slot="site-brand-dot"][data-reveal="wait"]::after {
+  clip-path: var(--shape-circle);
+  scale: 0.5;
+}
+
+[data-slot="site-brand-dot"][data-reveal="in"]::after {
+  animation: dot-pop 300ms var(--ease-springy) backwards;
+}
+
+[data-slot="wavy-progress"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 10px;
+}
+[data-slot="wavy-progress"] > [data-slot="wavy-fill"] {
+  flex: 0 1 var(--p, 0%);
+  min-width: 10px;
+  height: 10px;
+  overflow: hidden;
+  color: var(--foreground);
+  transition:
+    flex-basis 300ms var(--ease-out),
+    height 200ms var(--ease-out);
+}
+[data-slot="wavy-progress"]::after {
+  content: "";
+  flex: 1;
+  min-width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: radial-gradient(
+      circle closest-side,
+      var(--foreground) 90%,
+      transparent
+    )
+    100% 50% / 4px 4px no-repeat var(--border);
+}
+[data-slot="wavy-progress"][data-full="true"] > [data-slot="wavy-fill"] {
+  flex-basis: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--foreground);
+}
+[data-slot="wavy-progress"][data-full="true"] > [data-slot="wavy-fill"] > svg {
+  display: none;
+}
+[data-slot="wavy-progress"][data-full="true"]::after {
+  display: none;
+}
+@media (forced-colors: active) {
+  [data-slot="wavy-progress"] > [data-slot="wavy-fill"] {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  [data-slot="wavy-progress"][data-full="true"] > [data-slot="wavy-fill"] {
+    background-color: CanvasText;
+  }
+  [data-slot="wavy-progress"]::after {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+
+@keyframes added-hold {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
@@ -1830,6 +2076,23 @@
     touch-action: manipulation;
     /* why: lets an answer open to its own height; a browser without it opens it at once */
     interpolate-size: allow-keywords;
+  }
+  /* why: reserves vertical scrollbar room on desktop storefront pages so opening dialogs never widens the viewport or scales fluid grids, and paints the gutter with the backdrop dim so no white strip appears */
+  @media (width >= theme(--breakpoint-lg)) {
+    html.scroll-pt-head:has([data-slot="site-header"]) {
+      scrollbar-gutter: stable;
+      transition: background-color 150ms var(--ease-out);
+    }
+    html.scroll-pt-head:has([data-slot="site-header"]):has(
+        [data-slot="dialog-content"],
+        [data-slot="drawer-popup"]
+      ) {
+      background-color: color-mix(
+        in srgb,
+        var(--color-black) 10%,
+        var(--background)
+      );
+    }
   }
   body {
     @apply bg-background text-base wrap-break-word text-foreground antialiased;

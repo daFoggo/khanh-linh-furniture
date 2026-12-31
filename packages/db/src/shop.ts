@@ -3,6 +3,7 @@ import type { Box, Product } from "./product.ts"
 
 export const pageSize = 24
 export const maxCardIds = 200
+export const maxCartItems = 50
 
 export const hues = ["nau", "xam", "kem", "den", "xanh", "vang"] as const
 export const productCode = (id: number) => `KL-${String(id).padStart(4, "0")}`
@@ -79,6 +80,20 @@ export type ShopProduct = ShopCard & {
   variants: ShopVariant[]
   related: ShopCard[]
   kindTotal: number
+}
+export type ShopCartProduct = {
+  id: number
+  code: string
+  slug: string
+  name: string
+  material: string
+  category: { slug: string; tint: string | null }
+  hanging: boolean
+  tileScale: number
+  colours: { id: number; name: string; hex: string }[]
+  sizes: ShopSize[]
+  variants: ShopVariant[]
+  photos: ShopPhoto[]
 }
 
 export const inRange = (price: number, { from, to = Infinity }: PriceRange) =>

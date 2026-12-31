@@ -34,6 +34,28 @@ import { m } from "@/paraglide/messages"
 
 const list = new Intl.ListFormat("vi-VN")
 
+function watchPromises(node: HTMLDivElement | null) {
+  if (
+    !node ||
+    typeof IntersectionObserver === "undefined" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return undefined
+  const rect = node.getBoundingClientRect()
+  if (rect.top < window.innerHeight) return undefined
+  node.dataset.reveal = "wait"
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      node.dataset.reveal = "in"
+      observer.disconnect()
+    },
+    { threshold: 0.1 }
+  )
+  observer.observe(node)
+  return () => observer.disconnect()
+}
+
 function ShopPromise({
   tone,
   shape,
@@ -65,7 +87,7 @@ function ShopPromise({
       </FeatureCaption>
       <IconArrowUpRight
         aria-hidden="true"
-        className="absolute top-6 right-6 transition-[translate] duration-200 motion-safe:group-hover/feature:translate-x-1 motion-safe:group-hover/feature:-translate-y-1 max-sm:hidden"
+        className="absolute top-6 right-6 transition-[translate,color] duration-300 ease-bouncy motion-safe:group-hover/feature:translate-x-1 motion-safe:group-hover/feature:-translate-y-1 max-sm:hidden"
       />
     </Feature>
   )
@@ -96,7 +118,10 @@ export function ShopPromises({
           </ButtonLink>
         </SectionActions>
       </SectionHeader>
-      <div className="grid grid-cols-1 gap-gap sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+      <div
+        ref={watchPromises}
+        className="grid grid-cols-1 gap-gap sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+      >
         <ShopPromise
           tone="sky"
           shape="cookie4"

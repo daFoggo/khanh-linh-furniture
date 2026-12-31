@@ -20,6 +20,17 @@ const rememberPlaces = async () => {
     await new Promise(requestAnimationFrame)
     if (document.readyState !== "loading") frames += 1
   }
+  await Promise.all(
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          (animation.animationName === "hero-settle" ||
+            animation.animationName === "hero-rise")
+      )
+      .map((animation) => animation.finished.catch(() => {}))
+  )
   const places = new Map<Element, { name: string; from: DOMRect }>()
   for (const element of document.body.querySelectorAll("*")) {
     const from = element.getBoundingClientRect()

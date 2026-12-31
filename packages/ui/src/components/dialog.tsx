@@ -32,7 +32,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-overlay duration-200 ease-out supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -61,7 +61,7 @@ function DialogContent({
         data-size={size}
         data-placement={placement}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-contain rounded-panel bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[placement=top]:top-4 data-[placement=top]:translate-y-0 sm:data-[size=default]:max-w-md sm:data-[size=lg]:max-w-xl md:data-[size=xl]:max-w-4xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 *:[form]:contents",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-contain rounded-panel bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-300 ease-expressive outline-none data-[placement=top]:top-4 data-[placement=top]:translate-y-0 sm:data-[size=default]:max-w-md sm:data-[size=lg]:max-w-xl md:data-[size=xl]:max-w-4xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:duration-200 data-closed:ease-out data-closed:fade-out-0 data-closed:zoom-out-98 *:[form]:contents",
           className
         )}
         {...props}
@@ -106,7 +106,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "-mx-6 -my-1 flex min-h-16 scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-1 [@media(max-height:24rem)]:shrink-0 [@media(max-height:24rem)]:overscroll-auto",
+        "-mx-6 -my-1 flex min-h-16 scroll-fade-y scroll-py-4 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-1 [@media(max-height:24rem)]:shrink-0 [@media(max-height:24rem)]:overscroll-auto",
         className
       )}
       {...props}

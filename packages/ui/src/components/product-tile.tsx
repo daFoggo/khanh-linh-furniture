@@ -100,7 +100,7 @@ function ProductTileActions({
     <div
       data-slot="product-tile-actions"
       className={cn(
-        "absolute top-1 right-1 flex flex-col gap-1 transition-opacity duration-150 *:focus-visible:ring-6 *:focus-visible:ring-background md:top-3 md:right-3 [@media(hover:hover)]:not-group-hover/product-tile:not-focus-within:not-has-aria-pressed:opacity-0",
+        "absolute top-1 right-1 flex flex-col gap-1 transition-opacity duration-200 ease-out *:focus-visible:ring-6 *:focus-visible:ring-background md:top-3 md:right-3 [@media(hover:hover)]:not-group-hover/product-tile:not-focus-within:not-has-aria-pressed:opacity-0",
         className
       )}
       {...props}
@@ -147,11 +147,51 @@ function ProductTileMeta({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+function ProductTileAdd({
+  className,
+  label,
+  added,
+  onAddedEnd,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"button">, "children"> & {
+  label?: string
+  added?: boolean
+  onAddedEnd?: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      data-slot="product-tile-add"
+      data-added={added ? "true" : undefined}
+      onAnimationEnd={(event) => {
+        if (event.animationName === "added-hold") onAddedEnd?.()
+      }}
+      className={cn(
+        "relative isolate z-2 inline-flex control-sm min-w-(--control-height) shrink-0 items-center justify-center rounded-control border border-transparent bg-background px-2.5 text-sm font-semibold whitespace-nowrap text-foreground outline-offset-2 transition-[background-color,color] duration-150 ease-out select-none group-hover/product-tile:bg-primary group-hover/product-tile:text-primary-foreground hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50 in-data-[surface=tone]:bg-field data-[added=true]:animate-[added-hold_1.4s_linear] data-[added=true]:bg-primary data-[added=true]:text-primary-foreground data-[added=true]:hover:bg-primary-hover md:control md:min-w-(--control-height) md:px-3 forced-colors:border-[ButtonBorder] forced-colors:focus-visible:outline-[Highlight]",
+        className
+      )}
+      {...props}
+    >
+      <span className="relative grid size-5 shrink-0 place-items-center [&_svg]:size-5">
+        {children}
+      </span>
+      {label && (
+        <span data-slot="add-label" className="max-md:hidden">
+          {label}
+        </span>
+      )}
+    </button>
+  )
+}
+
 export {
   ProductTile,
   ProductTileMedia,
   ProductTileQuickView,
   ProductTileActions,
+  ProductTileAdd,
   ProductTileTitle,
   ProductTileMeta,
 }

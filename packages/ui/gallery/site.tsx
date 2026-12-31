@@ -13,6 +13,14 @@ import {
   NavPanelContent,
   NavPanelTrigger,
 } from "@workspace/ui/components/nav-panel"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@workspace/ui/components/navigation-menu"
 import { SkipLink } from "@workspace/ui/components/page"
 import { Photo } from "@workspace/ui/components/photo"
 import {
@@ -446,6 +454,17 @@ export function Site() {
       <Kinds label="Một loại" items={kinds.slice(1, 2)} />
       <Kinds label="Không có loại nào" items={[]} />
       <Kinds label="Phòng" items={rooms} chosen="Phòng ngủ" size="lg" />
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem value="products">
+            <NavigationMenuTrigger>Sản phẩm</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <NavigationMenuLink href="#khung-trang">Sofa</NavigationMenuLink>
+              <NavigationMenuLink href="#khung-trang">Bàn</NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
     </Block>
   )
 }

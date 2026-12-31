@@ -17,6 +17,8 @@ import {
   SectionChoices,
   SectionTitle,
 } from "@workspace/ui/components/section"
+import { cn } from "@workspace/ui/lib/utils"
+import { useState } from "react"
 
 import { ProductRow } from "@/components/product-row"
 import { room as roomPage } from "@/lib/addresses"
@@ -56,6 +58,16 @@ function Total({ room: { products, total, isFrom } }: { room: StageRoom }) {
 }
 
 export function RoomStage({ rooms, room }: { rooms: Name[]; room: StageRoom }) {
+  const [prevSlug, setPrevSlug] = useState(room.slug)
+  const [hasSwitched, setHasSwitched] = useState(false)
+  if (prevSlug !== room.slug) {
+    setPrevSlug(room.slug)
+    if (!hasSwitched) setHasSwitched(true)
+  }
+  const swapClass = hasSwitched
+    ? "motion-safe:animate-[room-swap_250ms_var(--ease-expressive)]"
+    : undefined
+
   return (
     <Section id={id}>
       <SectionTitle>{m.home_rooms()}</SectionTitle>
@@ -83,7 +95,13 @@ export function RoomStage({ rooms, room }: { rooms: Name[]; room: StageRoom }) {
             </SectionChoice>
           ))}
         </SectionChoices>
-        <Feature className="aspect-square md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto md:min-h-144">
+        <Feature
+          key={room.slug}
+          className={cn(
+            "aspect-square md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto md:min-h-144",
+            swapClass
+          )}
+        >
           <FeatureMedia>
             <Photo
               {...photoSource(room.photo, "(min-width: 64rem) 58vw, 100vw")}
@@ -92,7 +110,13 @@ export function RoomStage({ rooms, room }: { rooms: Name[]; room: StageRoom }) {
             />
           </FeatureMedia>
         </Feature>
-        <div className="flex min-w-0 flex-col gap-5 md:col-start-2">
+        <div
+          key={`list-${room.slug}`}
+          className={cn(
+            "flex min-w-0 flex-col gap-5 md:col-start-2",
+            swapClass
+          )}
+        >
           {room.products.length > 0 && (
             <ItemLinks>
               {room.products.map((product) => (

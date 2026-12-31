@@ -31,10 +31,12 @@ import {
   mainPhoto,
   scenePhoto,
   maxCardIds,
+  maxCartItems,
   pageSize,
   type PriceRange,
   priceRanges,
   type ShopCard,
+  type ShopCartProduct,
   type ShopFilter,
   type ShopProduct,
   type ShopVariant,
@@ -515,6 +517,93 @@ export const listSizes = (db: Db, ids: number[]) =>
     .innerJoin(product, eq(product.id, size.productId))
     .where(and(isShown, inArray(size.productId, realIds(ids)), isSoldSize))
     .orderBy(size.productId, size.position)
+
+export async function listCartProducts(
+  db: Db,
+  ids: number[],
+  now: Date
+): Promise<ShopCartProduct[]> {
+  const wanted = [...new Set(realIds(ids))].slice(0, maxCartItems)
+  if (wanted.length === 0) return []
+  const discount = discounts(db, now)
+  const [products, photos, colours, sizes, variants] = await Promise.all([
+    db
+      .select({
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        material: product.material,
+        category: { slug: category.slug, tint: category.tint },
+        hanging: product.hanging,
+        tileScale: product.tileScale,
+      })
+      .from(product)
+      .innerJoin(category, eq(category.id, product.categoryId))
+      .where(and(isShown, inArray(product.id, wanted))),
+    readPhotos(db, wanted),
+    readColours(db, wanted),
+    db
+      .select({
+        productId: size.productId,
+        id: size.id,
+        name: size.name,
+        width: size.width,
+        depth: size.depth,
+        height: size.height,
+      })
+      .from(size)
+      .where(and(inArray(size.productId, wanted), isSoldSize))
+      .orderBy(size.productId, size.position),
+    db
+      .select({
+        productId: variant.productId,
+        id: variant.id,
+        colourId: variant.colourId,
+        sizeId: variant.sizeId,
+        price: salePrice(variant.price, discount.percent),
+        listPrice: variant.price,
+        percent: discount.percent,
+        stock: variant.stock,
+        min: variant.leadDaysMin,
+        max: variant.leadDaysMax,
+      })
+      .from(variant)
+      .innerJoin(size, eq(size.id, variant.sizeId))
+      .leftJoin(colour, eq(colour.id, variant.colourId))
+      .leftJoin(discount, eq(discount.productId, variant.productId))
+      .where(inArray(variant.productId, wanted))
+      .orderBy(variant.productId, colour.position, size.position),
+  ])
+  const productOf = new Map(products.map((item) => [item.id, item]))
+  return wanted.flatMap((id): ShopCartProduct[] => {
+    const details = productOf.get(id)
+    if (!details) return []
+    return [
+      {
+        ...details,
+        code: productCode(id),
+        colours: colours
+          .filter((row) => row.productId === id)
+          .map(({ id: colourId, name, hex }) => ({ id: colourId, name, hex })),
+        sizes: sizes
+          .filter((row) => row.productId === id)
+          .map(({ id: sizeId, name, width, depth, height }) => ({
+            id: sizeId,
+            name,
+            width,
+            depth,
+            height,
+          })),
+        variants: variants
+          .filter((row) => row.productId === id)
+          .map(({ productId: _productId, ...row }) => toVariant(row)),
+        photos: photos
+          .filter((row) => row.productId === id)
+          .map((row) => row.photo),
+      },
+    ]
+  })
+}
 
 export async function readShopProduct(
   db: Db,

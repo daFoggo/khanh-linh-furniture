@@ -41,6 +41,8 @@ const openFunctions: Record<string, string> = {
   "apps/dashboard/src/features/sidebar/functions.ts:getSidebarOpen":
     "reads a setting of this browser",
   "apps/web/src/features/auth/functions.ts:signIn": "the sign-in itself",
+  "apps/web/src/features/cart/functions.ts:getCartProducts":
+    "visitors read live prices and stock for items in their cart",
   "apps/web/src/features/catalogue/functions.ts:getProducts":
     "visitors look at the goods on show",
   "apps/web/src/features/saved/functions.ts:getSavedProducts":

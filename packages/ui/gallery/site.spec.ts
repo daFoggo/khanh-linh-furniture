@@ -737,20 +737,23 @@ test.describe("with a finger", () => {
     await openAt(page, 320, 700)
     await triggerOf(page).tap()
     await expect(panelOf(page)).toBeVisible()
-    const small = await page
-      .locator(
-        "#khung-trang :is(a, button, summary):not([data-slot=alert] a, [data-slot=skip-link])"
+    await expect
+      .poll(() =>
+        page
+          .locator(
+            "#khung-trang :is(a, button, summary):not([data-slot=alert] a, [data-slot=skip-link])"
+          )
+          .evaluateAll((targets) =>
+            targets
+              .filter((target) => target.checkVisibility())
+              .map((target) => {
+                const { width, height } = target.getBoundingClientRect()
+                return { name: target.textContent, width, height }
+              })
+              .filter(({ width, height }) => width < 44 || height < 44)
+          )
       )
-      .evaluateAll((targets) =>
-        targets
-          .filter((target) => target.checkVisibility())
-          .map((target) => {
-            const { width, height } = target.getBoundingClientRect()
-            return { name: target.textContent, width, height }
-          })
-          .filter(({ width, height }) => width < 44 || height < 44)
-      )
-    expect(small).toEqual([])
+      .toEqual([])
   })
 })
 

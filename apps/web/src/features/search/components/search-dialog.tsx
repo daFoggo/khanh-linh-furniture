@@ -1,3 +1,4 @@
+import { Command } from "@workspace/ui/components/command"
 // oxlint-disable-next-line no-restricted-imports -- a visitor looks here and sends no form: docs/ui.md#open-something-over-the-page
 import {
   Dialog,
@@ -7,7 +8,7 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { useDeferredValue, useRef, useState } from "react"
-import type { RefObject } from "react"
+import type { KeyboardEvent, RefObject } from "react"
 
 import { SearchForm } from "@/components/search-form"
 import { m } from "@/paraglide/messages"
@@ -23,17 +24,66 @@ export function SearchDialog({
   openedBy: RefObject<HTMLAnchorElement | null>
 }) {
   const [text, setText] = useState("")
+  const [activeIndex, setActiveIndex] = useState(-1)
   const words = useDeferredValue(text.trim())
   const isLeaving = useRef(false)
+  const commandRef = useRef<HTMLDivElement>(null)
+
   const leave = () => {
     isLeaving.current = true
+    setActiveIndex(-1)
     onOpenChange(false)
   }
+
+  const getSuggestionLinks = () =>
+    Array.from(
+      commandRef.current?.querySelectorAll<HTMLAnchorElement>(
+        "[data-command-suggestion]"
+      ) ?? []
+    )
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Enter"
+    )
+      return
+    const links = getSuggestionLinks()
+    if (event.key === "ArrowDown" && links.length > 0) {
+      event.preventDefault()
+      const next = activeIndex < links.length - 1 ? activeIndex + 1 : 0
+      setActiveIndex(next)
+      links[next]?.scrollIntoView({ block: "nearest" })
+      return
+    }
+    if (event.key === "ArrowUp" && links.length > 0) {
+      event.preventDefault()
+      const next = activeIndex > 0 ? activeIndex - 1 : links.length - 1
+      setActiveIndex(next)
+      links[next]?.scrollIntoView({ block: "nearest" })
+      return
+    }
+    if (event.key === "Enter" && activeIndex >= 0) {
+      const target = links[activeIndex]
+      if (target) {
+        event.preventDefault()
+        event.stopPropagation()
+        target.click()
+      }
+      return
+    }
+    if (event.key === "Enter") {
+      event.stopPropagation()
+    }
+  }
+
   return (
     <Dialog
       open={isOpen}
       onOpenChange={(next) => {
         isLeaving.current = false
+        if (!next) setActiveIndex(-1)
         onOpenChange(next)
       }}
     >
@@ -46,16 +96,32 @@ export function SearchDialog({
         <DialogHeader>
           <DialogTitle>{m.search_title()}</DialogTitle>
         </DialogHeader>
-        <div>
-          <SearchForm
-            value={text}
-            onChange={({ target }) => setText(target.value)}
-            onSearch={leave}
-          />
-        </div>
-        <DialogBody>
-          <SuggestionList words={words} onPick={leave} />
-        </DialogBody>
+        <Command
+          ref={commandRef}
+          variant="plain"
+          shouldFilter={false}
+          className="gap-4"
+          onKeyDownCapture={onKeyDown}
+        >
+          <div>
+            <SearchForm
+              value={text}
+              onChange={({ target }) => {
+                setText(target.value)
+                setActiveIndex(-1)
+              }}
+              onSearch={leave}
+            />
+          </div>
+          <DialogBody>
+            <SuggestionList
+              words={words}
+              activeIndex={activeIndex}
+              onActiveChange={setActiveIndex}
+              onPick={leave}
+            />
+          </DialogBody>
+        </Command>
       </DialogContent>
     </Dialog>
   )

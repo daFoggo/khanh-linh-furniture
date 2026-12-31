@@ -1,12 +1,12 @@
 import { IconArmchair } from "@tabler/icons-react"
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { money } from "@workspace/db/marks"
 import { productCode, zaloText } from "@workspace/db/shop"
 import type { ShopCard } from "@workspace/db/shop"
 import type { Settings } from "@workspace/db/settings"
 import { Badge } from "@workspace/ui/components/badge"
-import { ButtonLink } from "@workspace/ui/components/button"
+import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { ListFoot } from "@workspace/ui/components/dock"
 import {
   Empty,
@@ -151,6 +151,7 @@ function Shown({
   policy: Policy
 }) {
   const { photo, products, total } = room
+  const hydrated = useHydrated()
   return (
     <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:min-h-[min(40rem,calc(100svh-var(--head)-2rem))] lg:grid-cols-[3fr_2fr]">
       <Feature className="aspect-4/3 lg:sticky lg:top-[calc(var(--head)+1rem)] lg:aspect-auto lg:h-full lg:max-h-[calc(100svh-var(--head)-2rem)] lg:min-h-[min(40rem,calc(100svh-var(--head)-2rem))]">
@@ -197,6 +198,35 @@ function Shown({
                   ? m.room_ask_one()
                   : m.room_ask({ count: products.length })}
               </AskOnZalo>
+              {products.some(({ isSoldOut }) => !isSoldOut) && (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  disabled={!hydrated}
+                  onClick={() => {
+                    const available = products.filter(
+                      ({ isSoldOut }) => !isSoldOut
+                    )
+                    void import("@/lib/cart-actions").then(
+                      ({ addRoomToCart }) =>
+                        addRoomToCart(
+                          available.map((item) => ({
+                            productId: item.id,
+                            colourId: item.photo?.colourId ?? null,
+                            sizeId: null,
+                          }))
+                        )
+                    )
+                  }}
+                >
+                  {products.filter(({ isSoldOut }) => !isSoldOut).length === 1
+                    ? m.cart_room_add_one()
+                    : m.cart_room_add({
+                        count: products.filter(({ isSoldOut }) => !isSoldOut)
+                          .length,
+                      })}
+                </Button>
+              )}
             </ListFoot>
             {total !== null && <Note>{deliveryText(total, policy)}</Note>}
           </>
