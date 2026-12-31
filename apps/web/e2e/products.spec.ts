@@ -11,6 +11,48 @@ import { openAs } from "./helpers/sign-in"
 
 const db = createDb(appUrl)
 const admin = createDb(adminUrl)
+const makeTag = () => `t${randomUUID().slice(0, 6)}`
+
+async function cleanupSlugs(slugs: string[]) {
+  if (slugs.length === 0) return
+  const found = await admin.$client.query<{ id: number }>(
+    "select id from product where slug = any($1::text[])",
+    [slugs]
+  )
+  const ids = found.rows.map((row) => row.id)
+  if (ids.length === 0) return
+  await admin.$client.query(
+    "delete from product_photo where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from variant where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from colour where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from size where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from room_product where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from promotion_product where product_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query(
+    "delete from revision where entity = 'product' and entity_id = any($1::int[])",
+    [ids]
+  )
+  await admin.$client.query("delete from product where id = any($1::int[])", [
+    ids,
+  ])
+}
 
 function crc32(data: Buffer) {
   let crc = 0xff_ff_ff_ff
@@ -87,8 +129,9 @@ async function seedProduct(options: {
   publish?: boolean
   multiPrice?: boolean
 }) {
-  const [cat] = await listCategories(db)
-  if (!cat) throw new Error("no category")
+  const categories = await listCategories(db)
+  const cat = categories.find((c) => c.slug === "tu")
+  if (!cat) throw new Error("no tu category")
   const photoId = "e".repeat(32)
   await seedPhoto(photoId, true)
   const id = await createProduct(
@@ -156,248 +199,272 @@ async function seedProduct(options: {
 test("table navigation, accentless đ/Đ and KL-code search, filters, reload and Back", async ({
   page,
 }) => {
-  const tag = randomUUID().slice(0, 6)
-  const name = `Đôn Đẹp ${tag}`
-  const slug = `don-dep-${tag}`
+  const tag = makeTag()
+  const name = `Đồ Kệ Đặc Biệt ${tag}`
+  const slug = `do-ke-dac-biet-${tag}`
   const { id, code } = await seedProduct({ name, slug, publish: true })
 
-  await openAs(page, "lan", "/dashboard/")
-  await page.getByRole("link", { name: "Sản phẩm" }).first().click()
-  await expect(page).toHaveURL("/dashboard/products")
+  try {
+    await openAs(page, "lan", "/dashboard/")
+    await page.getByRole("link", { name: "Sản phẩm" }).first().click()
+    await expect(page).toHaveURL("/dashboard/products")
 
-  const search = page.getByRole("textbox", { name: "Tìm kiếm" })
-  await search.fill(`don dep ${tag}`)
-  await page.getByRole("button", { name: "Tìm kiếm" }).click()
-  await expect(page).toHaveURL(new RegExp(`q=don\\+dep\\+${tag}`))
-  await expect(page.getByRole("link", { name })).toBeVisible()
+    const search = page.getByRole("textbox", { name: "Tìm kiếm" })
+    await search.fill(`do ke dac biet ${tag}`)
+    await page.getByRole("button", { name: "Tìm kiếm" }).click()
+    await expect(page).toHaveURL(new RegExp(`q=do\\+ke\\+dac\\+biet\\+${tag}`))
+    await expect(page.getByRole("link", { name })).toBeVisible()
 
-  await page.reload()
-  await expect(page.getByRole("link", { name })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole("link", { name })).toBeVisible()
 
-  await search.fill(code)
-  await page.getByRole("button", { name: "Tìm kiếm" }).click()
-  await expect(page.getByRole("link", { name })).toBeVisible()
+    await search.fill(code)
+    await page.getByRole("button", { name: "Tìm kiếm" }).click()
+    await expect(page.getByRole("link", { name })).toBeVisible()
 
-  await page.goBack()
-  await expect(page).toHaveURL(new RegExp(`q=don\\+dep\\+${tag}`))
+    await page.goBack()
+    await expect(page).toHaveURL(new RegExp(`q=do\\+ke\\+dac\\+biet\\+${tag}`))
 
-  const numericRes = await page.goto(`/dashboard/products?q=${id}`)
-  expect(numericRes?.status()).toBe(200)
-  await expect(page.getByRole("link", { name })).toBeVisible()
+    const numericRes = await page.goto(`/dashboard/products?q=${id}`)
+    expect(numericRes?.status()).toBe(200)
+    await expect(page.getByRole("link", { name })).toBeVisible()
+  } finally {
+    await cleanupSlugs([slug])
+  }
 })
 
 test("inline single-price and multi-price drawer edits reflect on the visitor product page", async ({
   page,
 }) => {
-  const tag = randomUUID().slice(0, 6)
+  const tag = makeTag()
   const single = {
-    name: `Bàn Đơn Giá ${tag}`,
-    slug: `ban-don-gia-${tag}`,
+    name: `Kệ Một Giá ${tag}`,
+    slug: `ke-mot-gia-${tag}`,
   }
   const multi = {
-    name: `Sofa Đa Giá ${tag}`,
-    slug: `sofa-da-gia-${tag}`,
+    name: `Kệ Đa Giá ${tag}`,
+    slug: `ke-da-gia-${tag}`,
   }
   await seedProduct({ ...single, publish: true })
   await seedProduct({ ...multi, publish: true, multiPrice: true })
 
-  await openAs(page, "lan", `/dashboard/products?q=${tag}`)
+  try {
+    await openAs(page, "lan", `/dashboard/products?q=${tag}`)
 
-  const singleRow = page.getByRole("row").filter({ hasText: single.name })
-  await singleRow.getByRole("textbox").fill("5500000")
-  await singleRow.getByRole("button", { name: "Lưu" }).click()
-  await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
+    const singleRow = page.getByRole("row").filter({ hasText: single.name })
+    await singleRow.getByRole("textbox").fill("5500000")
+    await singleRow.getByRole("button", { name: "Lưu" }).click()
+    await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
 
-  await page.goto(`/san-pham/${single.slug}`)
-  await expect(page.locator("[data-slot=price-now]").first()).toContainText(
-    "5.500.000"
-  )
+    await page.goto(`/san-pham/${single.slug}`)
+    await expect(page.locator("[data-slot=price-now]").first()).toContainText(
+      "5.500.000"
+    )
 
-  await page.goto(`/dashboard/products?q=${tag}`)
-  const multiRow = page.getByRole("row").filter({ hasText: multi.name })
-  await multiRow.getByRole("button", { name: "Sửa bảng giá" }).click()
-  const dialog = page.getByRole("dialog", {
-    name: `Sửa bảng giá “${multi.name}”`,
-  })
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole("textbox").first().fill("4500000")
-  await dialog.getByRole("button", { name: "Lưu giá" }).click()
-  await expect(dialog).toBeHidden()
-  await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
+    await page.goto(`/dashboard/products?q=${tag}`)
+    const multiRow = page.getByRole("row").filter({ hasText: multi.name })
+    await multiRow.getByRole("button", { name: "Sửa bảng giá" }).click()
+    const dialog = page.getByRole("dialog", {
+      name: `Sửa bảng giá “${multi.name}”`,
+    })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole("textbox").first().fill("4500000")
+    await dialog.getByRole("button", { name: "Lưu giá" }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
 
-  await page.goto(`/san-pham/${multi.slug}`)
-  await expect(page.locator("[data-slot=price-now]").first()).toContainText(
-    "4.500.000"
-  )
+    await page.goto(`/san-pham/${multi.slug}`)
+    await expect(page.locator("[data-slot=price-now]").first()).toContainText(
+      "4.500.000"
+    )
+  } finally {
+    await cleanupSlugs([single.slug, multi.slug])
+  }
 })
 
 test("creates a 1-size product using simple mode without opening the variant matrix", async ({
   page,
 }) => {
-  const tag = randomUUID().slice(0, 6)
-  const name = `Ghế Gọn ${tag}`
-  const slug = `ghe-gon-${tag}`
+  const tag = makeTag()
+  const name = `Kệ Gọn ${tag}`
+  const slug = `ke-gon-${tag}`
 
-  await openAs(page, "lan", "/dashboard/products/new")
-  await page.getByLabel("Tên món").fill(name)
-  await expect(page.getByLabel("Đường dẫn (slug)")).toHaveValue(slug)
-  await page.getByLabel("Chất liệu").fill("Gỗ thông")
-  await page.locator("#simple-price").fill("2500000")
-  await page.getByRole("button", { name: "Lưu nháp" }).click()
-  await expect(page).toHaveURL(/\/dashboard\/products\/\d+$/)
-  await expect(page.getByText("Đã tạo món nháp")).toBeVisible()
+  try {
+    await openAs(page, "lan", "/dashboard/products/new")
+    await page.getByLabel("Tên món").fill(name)
+    await expect(page.getByLabel("Đường dẫn (slug)")).toHaveValue(slug)
+    await page.getByLabel("Chất liệu").fill("Gỗ thông")
+    await page.locator("#simple-price").fill("2500000")
+    await page.getByRole("button", { name: "Lưu nháp" }).click()
+    await expect(page).toHaveURL(/\/dashboard\/products\/\d+$/)
+    await expect(page.getByText("Đã tạo món nháp")).toBeVisible()
 
-  const response = await page.goto(`/san-pham/${slug}`)
-  expect(response?.status()).toBe(404)
+    const response = await page.goto(`/san-pham/${slug}`)
+    expect(response?.status()).toBe(404)
+  } finally {
+    await cleanupSlugs([slug])
+  }
 })
 
 test("rejects HEIC and opaque main photo on publish, accepts 6 photos, 2 colours, 2 sizes and switches price on web", async ({
   page,
 }) => {
-  const tag = randomUUID().slice(0, 6)
-  const name = `Sofa Sáu Ảnh ${tag}`
-  const slug = `sofa-sau-anh-${tag}`
+  const tag = makeTag()
+  const name = `Kệ Sáu Ảnh ${tag}`
+  const slug = `ke-sau-anh-${tag}`
 
-  await openAs(page, "lan", "/dashboard/products/new")
-  await page.getByLabel("Tên món").fill(name)
-  await page.getByLabel("Chất liệu").fill("Vải nhung")
+  try {
+    await openAs(page, "lan", "/dashboard/products/new")
+    await page.getByLabel("Tên món").fill(name)
+    await page.locator("#product-category").click()
+    await page.getByRole("option", { name: "Tủ", exact: true }).click()
+    await expect(page.getByRole("listbox")).toBeHidden()
+    await page.getByLabel("Chất liệu").fill("Vải nhung")
 
-  const fileInput = page.locator("#product-photo-upload")
-  await fileInput.setInputFiles({
-    name: "bad.heic",
-    mimeType: "image/heic",
-    buffer: makeFakeHeic(),
-  })
-  await expect(
-    page.getByText("Ảnh HEIC chưa dùng được. Hãy đổi sang JPG rồi tải lại.")
-  ).toBeVisible()
+    const fileInput = page.locator("#product-photo-upload")
+    await fileInput.setInputFiles({
+      name: "bad.heic",
+      mimeType: "image/heic",
+      buffer: makeFakeHeic(),
+    })
+    await expect(
+      page.getByText("Ảnh HEIC chưa dùng được. Hãy đổi sang JPG rồi tải lại.")
+    ).toBeVisible()
 
-  await fileInput.setInputFiles({
-    name: "room.png",
-    mimeType: "image/png",
-    buffer: makeOpaquePng(180, 120, 80),
-  })
-  await expect(page.getByText("Ảnh thêm")).toBeVisible()
+    await fileInput.setInputFiles({
+      name: "room.png",
+      mimeType: "image/png",
+      buffer: makeOpaquePng(180, 120, 80),
+    })
+    await expect(page.getByText("Ảnh thêm")).toBeVisible()
 
-  await page.locator("#photo-role-0").click()
-  await page.getByRole("option", { name: "Ảnh chính" }).click()
-  await page.getByRole("button", { name: "Đăng lên web" }).click()
-  await expect(
-    page.getByText(
-      "Cần ít nhất một ảnh chính đã tách nền (PNG trong suốt) để đăng món."
+    await page.locator("#photo-role-0").click()
+    await page.getByRole("option", { name: "Ảnh chính" }).click()
+    await page.getByRole("button", { name: "Đăng lên web" }).click()
+    await expect(
+      page.getByText(
+        "Cần ít nhất một ảnh chính đã tách nền (PNG trong suốt) để đăng món."
+      )
+    ).toBeVisible()
+
+    await fileInput.setInputFiles([
+      {
+        name: "cut-1.png",
+        mimeType: "image/png",
+        buffer: makeTransparentPng(20, 40, 60),
+      },
+      {
+        name: "cut-2.png",
+        mimeType: "image/png",
+        buffer: makeTransparentPng(30, 50, 70),
+      },
+      {
+        name: "cut-3.png",
+        mimeType: "image/png",
+        buffer: makeTransparentPng(40, 60, 80),
+      },
+      {
+        name: "extra-4.png",
+        mimeType: "image/png",
+        buffer: makeOpaquePng(90, 90, 90),
+      },
+      {
+        name: "extra-5.png",
+        mimeType: "image/png",
+        buffer: makeOpaquePng(110, 110, 110),
+      },
+    ])
+    await expect(page.getByText("Đã tách nền").first()).toBeVisible()
+    await expect(page.locator("[data-slot=photo]")).toHaveCount(6)
+
+    await page.locator("#photo-role-0").click()
+    await page.getByRole("option", { name: "Ảnh thêm" }).click()
+    await expect(page.getByRole("listbox")).toBeHidden()
+    await page.locator("#photo-role-1").click()
+    await page.getByRole("option", { name: "Ảnh chính" }).click()
+
+    await page.getByRole("button", { name: "Thêm màu" }).click()
+    await page.getByRole("button", { name: "Thêm màu" }).click()
+    await page.locator("#colour-name-0").fill("Nâu")
+    await page.locator("#colour-name-1").fill("Xám")
+
+    await page.getByRole("button", { name: "Thêm cỡ" }).click()
+    await page.locator("#size-name-0").fill("1m6")
+    await page.locator("#size-name-1").fill("2m0")
+
+    await page.locator("#v-0-0-price").fill("5000000")
+    await page.locator("#v-0-1-price").fill("5000000")
+    await page.locator("#v-1-0-price").fill("7200000")
+    await page.locator("#v-1-1-price").fill("7200000")
+
+    await page.getByRole("button", { name: "Đăng lên web" }).click()
+    await expect(page).toHaveURL(/\/dashboard\/products\/\d+$/)
+    await expect(page.getByText("Đã tạo và đăng món")).toBeVisible()
+
+    await page.goto(`/san-pham/${slug}`)
+    await expect(page.locator("[data-slot=price-now]").first()).toContainText(
+      "5.000.000"
     )
-  ).toBeVisible()
-
-  await fileInput.setInputFiles([
-    {
-      name: "cut-1.png",
-      mimeType: "image/png",
-      buffer: makeTransparentPng(20, 40, 60),
-    },
-    {
-      name: "cut-2.png",
-      mimeType: "image/png",
-      buffer: makeTransparentPng(30, 50, 70),
-    },
-    {
-      name: "cut-3.png",
-      mimeType: "image/png",
-      buffer: makeTransparentPng(40, 60, 80),
-    },
-    {
-      name: "extra-4.png",
-      mimeType: "image/png",
-      buffer: makeOpaquePng(90, 90, 90),
-    },
-    {
-      name: "extra-5.png",
-      mimeType: "image/png",
-      buffer: makeOpaquePng(110, 110, 110),
-    },
-  ])
-  await expect(page.getByText("Đã tách nền").first()).toBeVisible()
-  await expect(page.locator("[data-slot=photo]")).toHaveCount(6)
-
-  await page.locator("#photo-role-0").click()
-  await page.getByRole("option", { name: "Ảnh thêm" }).click()
-  await expect(page.getByRole("listbox")).toBeHidden()
-  await page.locator("#photo-role-1").click()
-  await page.getByRole("option", { name: "Ảnh chính" }).click()
-
-  await page.getByRole("button", { name: "Thêm màu" }).click()
-  await page.getByRole("button", { name: "Thêm màu" }).click()
-  await page.locator("#colour-name-0").fill("Nâu")
-  await page.locator("#colour-name-1").fill("Xám")
-
-  await page.getByRole("button", { name: "Thêm cỡ" }).click()
-  await page.locator("#size-name-0").fill("1m6")
-  await page.locator("#size-name-1").fill("2m0")
-
-  await page.locator("#v-0-0-price").fill("5000000")
-  await page.locator("#v-0-1-price").fill("5000000")
-  await page.locator("#v-1-0-price").fill("7200000")
-  await page.locator("#v-1-1-price").fill("7200000")
-
-  await page.getByRole("button", { name: "Đăng lên web" }).click()
-  await expect(page).toHaveURL(/\/dashboard\/products\/\d+$/)
-  await expect(page.getByText("Đã tạo và đăng món")).toBeVisible()
-
-  await page.goto(`/san-pham/${slug}`)
-  await expect(page.locator("[data-slot=price-now]").first()).toContainText(
-    "5.000.000"
-  )
-  await page
-    .getByRole("main")
-    .locator("label")
-    .filter({ hasText: "2m0" })
-    .click()
-  await expect(page.locator("[data-slot=price-now]").first()).toContainText(
-    "7.200.000"
-  )
+    await page
+      .getByRole("main")
+      .locator("label")
+      .filter({ hasText: "2m0" })
+      .click()
+    await expect(page.locator("[data-slot=price-now]").first()).toContainText(
+      "7.200.000"
+    )
+  } finally {
+    await cleanupSlugs([slug])
+  }
 })
 
 test("hide and show lifecycle updates storefront status cleanly", async ({
   page,
 }) => {
-  const tag = randomUUID().slice(0, 6)
-  const slug = `ghe-an-hien-${tag}`
+  const tag = makeTag()
+  const slug = `ke-an-hien-${tag}`
   const { id } = await seedProduct({
-    name: `Ghế Ẩn Hiện ${tag}`,
+    name: `Kệ Ẩn Hiện ${tag}`,
     slug,
     publish: true,
   })
 
-  await openAs(page, "lan", `/dashboard/products/${id}`)
-  await page.getByRole("button", { name: "Ẩn", exact: true }).click()
-  const hideDialog = page.getByRole("alertdialog", { name: "Ẩn món này?" })
-  await hideDialog.getByRole("button", { name: "Ẩn", exact: true }).click()
-  await expect(hideDialog).toBeHidden()
-  await expect(page.getByText("Đã ẩn món")).toBeVisible()
+  try {
+    await openAs(page, "lan", `/dashboard/products/${id}`)
+    await page.getByRole("button", { name: "Ẩn", exact: true }).click()
+    const hideDialog = page.getByRole("alertdialog", { name: "Ẩn món này?" })
+    await hideDialog.getByRole("button", { name: "Ẩn", exact: true }).click()
+    await expect(hideDialog).toBeHidden()
+    await expect(page.getByText("Đã ẩn món")).toBeVisible()
 
-  const hiddenRes = await page.goto(`/san-pham/${slug}`)
-  expect(hiddenRes?.status()).toBe(404)
+    const hiddenRes = await page.goto(`/san-pham/${slug}`)
+    expect(hiddenRes?.status()).toBe(404)
 
-  await page.goto(`/dashboard/products/${id}`)
-  await page.getByRole("button", { name: "Hiện lại" }).click()
-  const showDialog = page.getByRole("alertdialog", {
-    name: "Hiện lại món này?",
-  })
-  await showDialog.getByRole("button", { name: "Hiện lại" }).click()
-  await expect(showDialog).toBeHidden()
-  await expect(page.getByText("Đã hiện lại món")).toBeVisible()
+    await page.goto(`/dashboard/products/${id}`)
+    await page.getByRole("button", { name: "Hiện lại" }).click()
+    const showDialog = page.getByRole("alertdialog", {
+      name: "Hiện lại món này?",
+    })
+    await showDialog.getByRole("button", { name: "Hiện lại" }).click()
+    await expect(showDialog).toBeHidden()
+    await expect(page.getByText("Đã hiện lại món")).toBeVisible()
 
-  const shownRes = await page.goto(`/san-pham/${slug}`)
-  expect(shownRes?.status()).toBe(200)
+    const shownRes = await page.goto(`/san-pham/${slug}`)
+    expect(shownRes?.status()).toBe(200)
+  } finally {
+    await cleanupSlugs([slug])
+  }
 })
 
 test("two-browser stale conflict preserves input, history restores, and unsaved blocker guards edits", async ({
   browser,
 }) => {
-  const tag = randomUUID().slice(0, 6)
-  const original = `Tủ Xung Đột ${tag}`
+  const tag = makeTag()
+  const original = `Kệ Xung Đột ${tag}`
+  const slug = `ke-xung-dot-${tag}`
   const { id } = await seedProduct({
     name: original,
-    slug: `tu-xung-dot-${tag}`,
+    slug,
     publish: true,
   })
 
@@ -466,6 +533,7 @@ test("two-browser stale conflict preserves input, history restores, and unsaved 
   } finally {
     await ctx1.close()
     await ctx2.close()
+    await cleanupSlugs([slug])
   }
 })
 
@@ -520,14 +588,14 @@ test("sequential typing keeps focus, numeric inputs clear without clamping, and 
 test("two-browser inline price and price drawer stale conflicts preserve edits and show newer version", async ({
   browser,
 }) => {
-  const tag = randomUUID().slice(0, 6)
+  const tag = makeTag()
   const single = {
-    name: `Ghế Giá Lệch ${tag}`,
-    slug: `ghe-gia-lech-${tag}`,
+    name: `Kệ Giá Lệch ${tag}`,
+    slug: `ke-gia-lech-${tag}`,
   }
   const multi = {
-    name: `Sofa Drawer Lệch ${tag}`,
-    slug: `sofa-drawer-lech-${tag}`,
+    name: `Kệ Drawer Lệch ${tag}`,
+    slug: `ke-drawer-lech-${tag}`,
   }
   await seedProduct({ ...single, publish: true })
   await seedProduct({ ...multi, publish: true, multiPrice: true })
@@ -582,5 +650,6 @@ test("two-browser inline price and price drawer stale conflicts preserve edits a
   } finally {
     await ctx1.close()
     await ctx2.close()
+    await cleanupSlugs([single.slug, multi.slug])
   }
 })
