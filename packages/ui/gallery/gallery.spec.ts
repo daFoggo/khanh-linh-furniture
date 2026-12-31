@@ -632,6 +632,7 @@ const layers = [
   "Mở danh sách tìm",
   "Mở chú thích",
   "Mở thông báo",
+  "Mở tìm nhanh",
 ]
 
 const lifted: Record<string, string[]> = {

@@ -5,6 +5,7 @@ function Photo({
   className,
   focusX = 50,
   focusY = 50,
+  variant = "outline",
   alt,
   ...props
 }: Omit<React.ComponentProps<"img">, "style" | "alt" | "width" | "height"> & {
@@ -13,6 +14,7 @@ function Photo({
   height: number
   focusX?: number
   focusY?: number
+  variant?: "outline" | "plain"
 }) {
   return (
     <img
@@ -21,7 +23,9 @@ function Photo({
       alt={alt}
       style={{ objectPosition: `${focusX}% ${focusY}%` }}
       className={cn(
-        "relative size-full rounded-[inherit] bg-photo object-cover text-transparent outline-1 -outline-offset-1 outline-outline-image corner after:absolute after:inset-0 after:bg-photo",
+        "relative size-full rounded-[inherit] bg-photo object-cover text-transparent corner after:absolute after:inset-0 after:bg-photo",
+        variant === "outline" &&
+          "outline-1 -outline-offset-1 outline-outline-image",
         className
       )}
       {...props}

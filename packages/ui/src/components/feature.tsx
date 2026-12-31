@@ -9,19 +9,26 @@ import { cn } from "@workspace/ui/lib/utils"
 const featureVariants = cva("group/feature relative isolate flex min-w-0", {
   variants: {
     surface: {
-      tone: "flex-col overflow-hidden rounded-card bg-tone text-foreground corner",
+      tone: "flex-col overflow-hidden rounded-card bg-tone text-foreground transition-colors duration-200 corner has-data-[slot=feature-link]:transition-[border-radius,background-color] has-data-[slot=feature-link]:duration-300 has-data-[slot=feature-link]:ease-bouncy has-data-[slot=feature-link]:hover:bg-tone-2 has-data-[slot=feature-link]:active:rounded-tile",
       plain: "items-start gap-4 sm:flex-col",
       split:
         "flex-col gap-x-gap gap-y-6 lg:grid lg:grid-cols-[7fr_5fr] lg:rounded-card lg:bg-tone lg:corner lg:**:data-[slot=product-gallery]:rounded-card",
     },
+    entrance: {
+      none: "",
+      settle:
+        "motion-safe:animate-[hero-settle_300ms_var(--ease-out)_backwards]",
+      rise: "motion-safe:animate-[hero-rise_300ms_var(--ease-out)_backwards]",
+    },
   },
-  defaultVariants: { surface: "tone" },
+  defaultVariants: { surface: "tone", entrance: "none" },
 })
 
 /* One thing to say, in a block of its own: a product, a room, a promise of the shop. `tone` is a colored block, or grey without a `tone`; `plain` stands on the page; `split` has a `FeaturePanel` beside what it shows, and stands on the page on a phone. The app gives a block with a `FeatureMedia` its height. */
 function Feature({
   className,
   surface = "tone",
+  entrance = "none",
   tone,
   ...props
 }: React.ComponentProps<"div"> &
@@ -31,7 +38,7 @@ function Feature({
       data-slot="feature"
       data-surface={surface}
       className={cn(
-        featureVariants({ surface }),
+        featureVariants({ surface, entrance }),
         tone && tones[tone],
         className
       )}
@@ -74,7 +81,7 @@ function FeatureMedia({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="feature-media"
       className={cn(
-        "[container-type:size] grid min-h-0 w-full flex-1 items-end justify-items-center [--cutout-height:88cqh] [--cutout-width:0.84cqw] has-data-[slot=photo]:absolute has-data-[slot=photo]:inset-0 has-data-[slot=photo]:-z-1 has-data-[slot=photo]:rounded-[inherit]",
+        "[container-type:size] grid min-h-0 w-full flex-1 items-end justify-items-center [--cutout-height:88cqh] [--cutout-width:0.84cqw] has-data-[slot=photo]:absolute has-data-[slot=photo]:inset-0 has-data-[slot=photo]:-z-1 has-data-[slot=photo]:rounded-[inherit] *:data-[slot=cutout]:transition-[translate] *:data-[slot=cutout]:duration-300 *:data-[slot=cutout]:ease-bouncy *:data-[slot=photo]:transition-[scale] *:data-[slot=photo]:duration-300 *:data-[slot=photo]:ease-out motion-safe:group-hover/feature:*:data-[slot=cutout]:-translate-y-2 motion-safe:group-hover/feature:*:data-[slot=photo]:scale-[1.03]",
         className
       )}
       {...props}
@@ -83,7 +90,7 @@ function FeatureMedia({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const featureFigureVariants = cva(
-  "relative isolate grid size-16 shrink-0 place-items-center",
+  "relative isolate grid size-16 shrink-0 place-items-center group-has-data-[slot=feature-link]/feature:*:data-[slot=shape]:transition-shape group-has-data-[slot=feature-link]/feature:group-hover/feature:*:data-[slot=shape]:rotate-40 group-has-data-[slot=feature-link]/feature:group-hover/feature:*:data-[slot=shape]:shape-cookie9 [&_svg]:transition-[rotate] [&_svg]:duration-300 [&_svg]:ease-springy group-has-data-[slot=feature-link]/feature:group-hover/feature:[&_svg]:-rotate-40",
   {
     variants: {
       variant: {

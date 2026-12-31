@@ -43,12 +43,14 @@ export function KindStrip() {
 export function Kinds({
   shell: { kinds, bestSellers, productCount },
   size = "lg",
+  onPick,
 }: {
   shell: Pick<Shell, "kinds" | "bestSellers" | "productCount">
   size?: "default" | "lg" | "xl"
+  onPick?: () => void
 }) {
   const all = productCount > 0 && (
-    <ShapeNavLink render={<Link {...everything} />}>
+    <ShapeNavLink render={<Link {...everything} />} onClick={onPick}>
       <ShapeNavFigure shape="circle" active="cookie12">
         {productCount}
       </ShapeNavFigure>
@@ -59,7 +61,11 @@ export function Kinds({
     <ShapeNav size={size} aria-label={m.nav_kinds()}>
       {size === "default" && all}
       {bestSellers.count > 0 && (
-        <ShapeNavLink tone="butter" render={<Link {...bestSellersPage} />}>
+        <ShapeNavLink
+          tone="butter"
+          render={<Link {...bestSellersPage} />}
+          onClick={onPick}
+        >
           <ShapeNavFigure shape="sunny" active="flower">
             <KindPhoto photo={bestSellers.photo} />
           </ShapeNavFigure>
@@ -73,6 +79,7 @@ export function Kinds({
               key={slug}
               tone={tone}
               render={<Link {...kind(slug)} />}
+              onClick={onPick}
             >
               <ShapeNavFigure shape={shape} active={activeShape}>
                 <KindPhoto photo={photo} />

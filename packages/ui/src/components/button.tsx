@@ -12,10 +12,11 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active busy:bg-primary",
+        tint: "bg-primary/8 text-primary hover:bg-primary/13 active:bg-primary/13 busy:bg-primary/8",
         inverse:
           "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover busy:bg-inverse",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover busy:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
+          "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover data-[selected=true]:bg-field-hover busy:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
         /* why: for a colored block, on which a grey fill looks dirty */
         white:
           "bg-background text-foreground hover:bg-background/70 active:bg-background/70 busy:bg-background",
@@ -59,12 +60,20 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  repeat = false,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    repeat?: boolean
+  }) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({ variant, size }),
+        repeat && "not-data-disabled:active:rounded-control",
+        className
+      )}
       {...props}
     />
   )

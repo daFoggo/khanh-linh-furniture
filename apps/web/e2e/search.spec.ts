@@ -62,6 +62,63 @@ test("Escape closes the box and returns to the magnifier", async ({ page }) => {
   ).toBeFocused()
 })
 
+test("opening the search dialog does not widen the page or scale cards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/danh-muc", { waitUntil: "networkidle" })
+  const gutter = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollbarGutter
+  )
+  const tile = page.locator("[data-slot=product-tile]").first()
+  const before = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+  }))
+  const beforeBox = await tile.boundingBox()
+  await page.getByRole("banner").getByRole("link", { name: "Tìm kiếm" }).click()
+  await expect(field(page)).toBeFocused()
+  const after = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+  }))
+  const afterBox = await tile.boundingBox()
+  expect(gutter).toBe("stable")
+  expect(after.clientWidth).toBe(before.clientWidth)
+  expect(afterBox?.width).toBe(beforeBox?.width)
+})
+
+test("Ctrl+K opens search and arrow keys select a suggestion for Enter", async ({
+  page,
+}) => {
+  await page.goto("/danh-muc", { waitUntil: "networkidle" })
+  await page.keyboard.press("Control+k")
+  await expect(field(page)).toBeFocused()
+  await field(page).fill("đèn")
+  await expect(results(page).first()).toContainText("Đèn Xanh")
+  await field(page).press("ArrowDown")
+  const selected = results(page).first().locator("[data-command-suggestion]")
+  await expect(selected).toHaveAttribute("data-selected", "true")
+  await field(page).press("Enter")
+  await expect(page).toHaveURL(/\/san-pham\//)
+  await expect(box(page)).toBeHidden()
+})
+
+test("Ctrl+K is ignored while focused in an input or while another dialog is open", async ({
+  page,
+}) => {
+  await page.goto("/tim-kiem?q=sofa", { waitUntil: "networkidle" })
+  await page.getByRole("main").getByRole("searchbox").focus()
+  await page.keyboard.press("Control+k")
+  await expect(box(page)).toBeHidden()
+
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Giỏ hàng/ })
+    .click()
+  await expect(page.getByRole("dialog", { name: "Giỏ hàng" })).toBeVisible()
+  await page.keyboard.press("Control+k")
+  await expect(box(page)).toBeHidden()
+})
+
 test("when the box cannot be loaded, the magnifier leads to the search page", async ({
   page,
 }) => {

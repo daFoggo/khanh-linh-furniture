@@ -25,6 +25,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useRef, useState } from "react"
 import type { RefObject } from "react"
 
+import { AddToCartButton } from "@/components/add-to-cart-button"
 import { ProductPrice } from "@/components/product-price"
 import { m } from "@/paraglide/messages"
 import { productQuery } from "../queries"
@@ -109,12 +110,24 @@ export function QuickViewPanel({
         {m.quick_view_more()}
       </ButtonLink>
       {data && picked ? (
-        <AskAboutProduct
-          className="grow-2"
-          zalo={data.terms.zalo}
-          product={data.product}
-          picked={picked}
-        />
+        <>
+          <AddToCartButton
+            className="grow"
+            name={data.product.name}
+            disabled={picked.variant.stock === "sold-out"}
+            item={{
+              productId: data.product.id,
+              colourId: picked.colour?.id ?? null,
+              sizeId: picked.size.id,
+            }}
+          />
+          <AskAboutProduct
+            className="grow-2"
+            zalo={data.terms.zalo}
+            product={data.product}
+            picked={picked}
+          />
+        </>
       ) : (
         !isError && (
           <Button className="grow-2" disabled>

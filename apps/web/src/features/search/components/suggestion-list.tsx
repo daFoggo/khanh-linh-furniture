@@ -28,14 +28,21 @@ import { suggestionsQuery } from "../queries"
 
 function Suggestion({
   product,
+  isSelected,
+  onSelect,
   onPick,
 }: {
   product: Suggestions["items"][number]
+  isSelected: boolean
+  onSelect: () => void
   onPick: () => void
 }) {
   return (
     <ItemLink
+      data-command-suggestion=""
+      data-selected={isSelected ? "true" : undefined}
       render={<Link {...productPage(product.slug, product.photo?.colourId)} />}
+      onPointerMove={onSelect}
       onClick={onPick}
     >
       <ItemMedia variant="photo">
@@ -55,9 +62,13 @@ function Suggestion({
 
 export function SuggestionList({
   words,
+  activeIndex = -1,
+  onActiveChange,
   onPick,
 }: {
   words: string
+  activeIndex?: number
+  onActiveChange?: (index: number) => void
   onPick: () => void
 }) {
   const { data, isError } = useQuery(suggestionsQuery(words))
@@ -65,9 +76,17 @@ export function SuggestionList({
   if (isError) return <FailureAlert>{m.search_failed()}</FailureAlert>
   if (!data) return <SkeletonText label={m.search_loading()} />
   const { items, total } = data
+  const activeLabel =
+    activeIndex >= 0 && activeIndex < items.length
+      ? items[activeIndex]?.name
+      : activeIndex === items.length && total > items.length
+        ? m.search_all({ count: total })
+        : undefined
   return (
-    <>
-      <SpokenStatus>{m.products_count({ count: total })}</SpokenStatus>
+    <div className="flex flex-col">
+      <SpokenStatus>
+        {activeLabel ?? m.products_count({ count: total })}
+      </SpokenStatus>
       {items.length === 0 ? (
         <Empty>
           <EmptyHeader>
@@ -78,20 +97,30 @@ export function SuggestionList({
         </Empty>
       ) : (
         <ItemLinks>
-          {items.map((product) => (
-            <Suggestion key={product.id} product={product} onPick={onPick} />
+          {items.map((product, index) => (
+            <Suggestion
+              key={product.id}
+              product={product}
+              isSelected={index === activeIndex}
+              onSelect={() => onActiveChange?.(index)}
+              onPick={onPick}
+            />
           ))}
         </ItemLinks>
       )}
       {total > items.length && (
         <ButtonLink
           variant="secondary"
+          data-command-suggestion=""
+          data-selected={activeIndex === items.length ? "true" : undefined}
+          className="mt-3"
           render={<Link to="/tim-kiem" search={{ q: words }} />}
+          onPointerMove={() => onActiveChange?.(items.length)}
           onClick={onPick}
         >
           {m.search_all({ count: total })}
         </ButtonLink>
       )}
-    </>
+    </div>
   )
 }

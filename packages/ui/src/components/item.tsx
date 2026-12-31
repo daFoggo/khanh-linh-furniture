@@ -28,7 +28,7 @@ function Item({
     props: mergeProps<"div">(
       {
         className: cn(
-          "group/item flex w-full flex-wrap items-center gap-4 rounded-xl p-3 text-sm transition-colors duration-100 focus-visible:-outline-offset-2 [a]:hover:bg-field [a]:focus-visible:bg-field",
+          "group/item flex w-full flex-wrap items-center gap-4 rounded-xl p-3 text-sm transition-colors duration-100 focus-visible:-outline-offset-2 data-[selected=true]:bg-field [a]:hover:bg-field [a]:focus-visible:bg-field",
           className
         ),
       },

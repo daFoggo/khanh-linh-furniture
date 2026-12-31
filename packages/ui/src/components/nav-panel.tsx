@@ -47,9 +47,29 @@ function NavPanel({ className, ...props }: React.ComponentProps<"div">) {
 
 function NavPanelTrigger({
   className,
+  size = "sm",
   children,
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: Omit<React.ComponentProps<typeof Button>, "variant" | "size"> & {
+  size?: "sm" | "icon-sm"
+}) {
+  if (size === "icon-sm") {
+    return (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        popoverTarget={React.use(NavPanelId)}
+        data-slot="nav-panel-trigger"
+        className={cn(
+          "group-has-[:popover-open]/nav-panel:bg-muted",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </Button>
+    )
+  }
   return (
     <Button
       variant="ghost"
@@ -91,7 +111,7 @@ function NavPanelContent({ className, ...props }: React.ComponentProps<"div">) {
           close(currentTarget)
       }}
       className={cn(
-        "inset-x-pad top-(--under-header,var(--head)) bottom-auto m-0 h-fit max-h-[calc(100svh-var(--under-header,var(--head))-var(--gap))] w-auto justify-self-stretch overflow-y-auto overscroll-contain rounded-card border border-transparent bg-muted p-inset text-foreground transition-opacity duration-150 [position-anchor:--site-header] corner supports-[position-area:bottom]:top-1.5 supports-[position-area:bottom]:max-h-[calc(100%-var(--gap)-var(--spacing)*1.5)] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:opacity-0",
+        "inset-x-pad top-(--under-header,var(--head)) bottom-auto m-0 h-fit max-h-[calc(100svh-var(--under-header,var(--head))-var(--gap))] w-auto -translate-y-2 justify-self-stretch overflow-y-auto overscroll-contain rounded-card border border-transparent bg-muted p-inset text-foreground opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-150 ease-out [position-anchor:--site-header] corner open:translate-y-0 open:opacity-100 open:duration-300 open:ease-expressive supports-[position-area:bottom]:top-1.5 supports-[position-area:bottom]:max-h-[calc(100%-var(--gap)-var(--spacing)*1.5)] supports-[position-area:bottom]:[position-area:bottom_span-all] starting:open:-translate-y-2 starting:open:opacity-0",
         className
       )}
       {...props}

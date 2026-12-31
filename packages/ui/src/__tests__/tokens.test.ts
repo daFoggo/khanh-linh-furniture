@@ -237,6 +237,31 @@ test("red text stays readable on its own tint, also under the mouse and pressed"
   expect(weak).toEqual([])
 })
 
+test("blue tint button text stays readable at rest, hover, and active", () => {
+  const tints = classes.flatMap(({ file, source }) =>
+    [...source.matchAll(/"[^"\n]*\btext-primary\b[^"\n]*"/g)].flatMap(
+      ([names]) =>
+        names
+          .slice(1, -1)
+          .split(" ")
+          .filter((name) => !name.startsWith("dark:"))
+          .flatMap((name) => {
+            const percent = /bg-primary\/(\d+)$/.exec(name)?.[1]
+            return percent ? [{ file, name, percent: Number(percent) }] : []
+          })
+    )
+  )
+  expect(tints.length).toBeGreaterThan(2)
+  const weak = tints.flatMap(({ file, name, percent }) => {
+    const ratio = contrastOf(
+      color("--primary"),
+      over("--primary", percent, "--background")
+    )
+    return ratio < 4.5 ? [`${file} ${name}: ${ratio.toFixed(2)}`] : []
+  })
+  expect(weak).toEqual([])
+})
+
 test("a focus ring has an outline for forced colors", () => {
   const missing = classes.flatMap(({ file, source }) =>
     (source.match(/"[^"\n]*"/g) ?? [])

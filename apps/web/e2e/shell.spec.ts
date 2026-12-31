@@ -12,7 +12,9 @@ const footer = (page: Page) => page.getByRole("contentinfo")
 const button = (page: Page, name: "Menu" | "Sản phẩm") =>
   header(page).getByRole("button", { name })
 const kinds = (page: Page) =>
-  header(page).getByRole("navigation", { name: "Loại sản phẩm" })
+  page
+    .locator("[data-slot=nav-panel-content], [data-slot=drawer-popup]")
+    .getByRole("navigation", { name: "Loại sản phẩm" })
 
 const links = (
   page: Page,
@@ -103,8 +105,9 @@ test("the keyboard opens the menu, walks into it and leaves with Escape", async 
   ).toBeFocused()
   await button(page, "Menu").focus()
   await page.keyboard.press("Enter")
-  await page.keyboard.press("Tab")
   await expect(kinds(page).getByRole("link").first()).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(kinds(page).getByRole("link").nth(1)).toBeFocused()
   await page.keyboard.press("Escape")
   await expect(kinds(page)).toBeHidden()
   await expect(button(page, "Menu")).toBeFocused()
@@ -258,9 +261,10 @@ const widenLetters = (page: Page) =>
   })
 
 const linesOfKinds = async (page: Page, path: string) => {
-  await page.goto(path)
+  await page.goto(path, { waitUntil: "networkidle" })
   await widenLetters(page)
   await button(page, "Menu").click()
+  await expect(kinds(page)).toBeVisible()
   return checkElements(
     kinds(page).locator("[data-slot=shape-nav-label]"),
     "names of the kinds",
@@ -303,16 +307,29 @@ for (const { text, width } of [
   { text: "normal", width: 390 },
   { text: "normal", width: 1440 },
 ]) {
-  test(`the menu opens below the header with ${text} text at ${width} px`, async ({
+  test(`the menu opens ${width < 1024 ? "as a floating bottom drawer" : "below the header"} with ${text} text at ${width} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 })
     if (text === "large") await setLargeText(page)
-    await page.goto("/")
+    await page.goto("/", { waitUntil: "networkidle" })
     await button(page, width < 1024 ? "Menu" : "Sản phẩm").click()
+    if (width < 1024) {
+      const menuDrawer = page.locator("[data-slot=drawer-popup]")
+      await expect(menuDrawer).toBeVisible()
+      await expect(
+        menuDrawer.locator("[data-slot=drawer-swipe-handle]")
+      ).toBeVisible()
+      return
+    }
+    const menuPanel = page.locator("[data-slot=nav-panel-content]")
+    await expect(menuPanel).toBeVisible()
+    await menuPanel.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished))
+    )
     const [above, panel] = await Promise.all([
       header(page).boundingBox(),
-      page.locator("[data-slot=nav-panel-content]").boundingBox(),
+      menuPanel.boundingBox(),
     ])
     if (!above || !panel) throw new Error("the header or the menu has no box")
     const gap = panel.y - above.y - above.height
@@ -320,3 +337,25 @@ for (const { text, width } of [
     expect(gap).toBeLessThan(16)
   })
 }
+
+test("hovering Sản phẩm opens the desktop menu without shifting header siblings", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/", { waitUntil: "networkidle" })
+  const siblings = ["Theo phòng", "Đang giảm", "Zalo"].map((name) =>
+    header(page).getByRole("link", { name })
+  )
+  const before = await Promise.all(siblings.map((link) => link.boundingBox()))
+  await button(page, "Sản phẩm").hover()
+  await expect(kinds(page)).toBeVisible()
+  const after = await Promise.all(siblings.map((link) => link.boundingBox()))
+  for (let i = 0; i < siblings.length; i += 1) {
+    expect(
+      Math.abs((after[i]?.x ?? 0) - (before[i]?.x ?? 0))
+    ).toBeLessThanOrEqual(0.5)
+    expect(
+      Math.abs((after[i]?.y ?? 0) - (before[i]?.y ?? 0))
+    ).toBeLessThanOrEqual(0.5)
+  }
+})

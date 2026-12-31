@@ -10,12 +10,14 @@ export function ProductPhoto({
   sizes,
   loading = "lazy",
   fetchPriority,
+  variant,
 }: {
   photo: ShopCard["photo"]
   tileScale?: number
   sizes: string
   loading?: "lazy" | "eager"
   fetchPriority?: "high"
+  variant?: "outline" | "plain"
 }) {
   if (!photo) return null
   const source = photoSource(photo, sizes)
@@ -28,6 +30,7 @@ export function ProductPhoto({
       fetchPriority={fetchPriority}
       focusX={photo.focusX}
       focusY={photo.focusY}
+      variant={variant}
     />
   )
 }

@@ -101,6 +101,18 @@ test.describe("with a clipboard", () => {
   })
 })
 
+test("adds all available room items to cart excluding sold-out ones", async ({
+  page,
+}) => {
+  await page.goto(`${shop.origin}/theo-phong/phong-khach`, {
+    waitUntil: "networkidle",
+  })
+  await page.getByRole("button", { name: "Thêm cả 2 món vào giỏ" }).click()
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "Giỏ hàng, 2 món" })
+  ).toBeVisible()
+})
+
 test("a card in a room opens quick view from its photo", async ({ page }) => {
   await page.goto(`${shop.origin}/theo-phong/phong-khach`, {
     waitUntil: "networkidle",
