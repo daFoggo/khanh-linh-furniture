@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -108,10 +107,10 @@ function InputGroupInput({
   ...props
 }: React.ComponentProps<"input">) {
   return (
-    <InputPrimitive
+    <input
       data-slot="input-group-control"
       className={cn(
-        "min-w-0 flex-1 self-stretch px-3.75 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:text-muted-foreground",
+        "min-w-0 flex-1 self-stretch px-3.75 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
         className
       )}
       {...props}

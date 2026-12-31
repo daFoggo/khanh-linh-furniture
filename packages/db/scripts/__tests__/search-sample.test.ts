@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from "vite-plus/test"
 import { prepareSample, sampleProduct } from "../../src/__tests__/sample.ts"
 import { createTestDb } from "../../src/__tests__/test-db.ts"
 import type { Db } from "../../src/client.server.ts"
-import { productCode } from "../../src/product.ts"
+import { productCode } from "../../src/shop.ts"
 import { createProduct } from "../../src/products.server.ts"
 import {
   category,

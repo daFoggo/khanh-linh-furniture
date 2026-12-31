@@ -5,7 +5,7 @@ import { tones, type Tone } from "@workspace/ui/lib/tone"
 import { cn } from "@workspace/ui/lib/utils"
 
 const productTileVariants = cva(
-  "group/product-tile relative flex min-w-0 flex-col *:data-[slot=price]:mt-auto *:data-[slot=price]:pt-1.5",
+  "group/product-tile relative flex min-w-0 flex-col in-data-[surface=tone]:rounded-card in-data-[surface=tone]:bg-background in-data-[surface=tone]:p-2 in-data-[surface=tone]:pb-4 in-data-[surface=tone]:corner in-data-[surface=tone]:*:not-first:mx-2 *:data-[slot=price]:mt-auto *:data-[slot=price]:pt-1.5 md:in-data-[surface=tone]:*:not-first:mx-3",
   {
     variants: {
       span: { normal: "", wide: "md:col-span-2" },
@@ -19,7 +19,7 @@ const productTileVariants = cva(
   }
 )
 
-/* One product in a list such as `ProductGrid`. `wide` takes two of the four columns from `md` on: the app says so only where the row has two left. */
+/* One product in a list such as `ProductGrid`. In a `Section` with a tone it is a white card. `wide` takes two of the four columns from `md` on: the app says so only where the row has two left. */
 function ProductTile({
   className,
   span = "normal",
@@ -38,7 +38,7 @@ function ProductTile({
 
 const productTileMediaVariants = cva(
   /* why: the height of a wide tile is one column of the grid, which only the grid knows */
-  "[container-type:size] relative grid aspect-square shrink-0 justify-items-center overflow-hidden rounded-tile bg-tone text-foreground forced-color-adjust-none [--cutout-height:62cqh] [--cutout-width:1cqh] corner *:data-[slot=badge]:absolute *:data-[slot=badge]:top-2 *:data-[slot=badge]:left-2 *:data-[slot=colour-dots]:absolute *:data-[slot=colour-dots]:bottom-2 *:data-[slot=colour-dots]:left-2 *:data-[slot=photo]:absolute *:data-[slot=photo]:inset-0 md:group-data-[span=wide]/product-tile:aspect-auto md:group-data-[span=wide]/product-tile:h-[calc((100cqw-3*var(--gap))/4)] md:group-data-[span=wide]/product-tile:[--cutout-height:66cqh] md:group-data-[span=wide]/product-tile:[--cutout-width:1.5cqh] lg:*:data-[slot=badge]:top-3 lg:*:data-[slot=badge]:left-3 lg:*:data-[slot=colour-dots]:bottom-4 lg:*:data-[slot=colour-dots]:left-4",
+  "[container-type:size] relative grid aspect-square shrink-0 justify-items-center overflow-hidden rounded-tile bg-tone text-foreground transition-colors duration-200 forced-color-adjust-none [--cutout-height:62cqh] [--cutout-width:1cqh] corner group-hover/product-tile:bg-tone-2 in-data-[surface=tone]:bg-background in-data-[surface=tone]:group-hover/product-tile:bg-background *:data-[slot=badge]:absolute *:data-[slot=badge]:top-2 *:data-[slot=badge]:left-2 *:data-[slot=colour-dots]:absolute *:data-[slot=colour-dots]:bottom-2 *:data-[slot=colour-dots]:left-2 *:data-[slot=cutout]:transition-[translate] *:data-[slot=cutout]:duration-300 *:data-[slot=cutout]:ease-bouncy *:data-[slot=photo]:absolute *:data-[slot=photo]:inset-0 motion-safe:group-hover/product-tile:*:data-[slot=cutout]:-translate-y-1.5 max-md:in-data-[surface=tone]:aspect-square! min-[20rem]:max-md:group-odd/product-tile:group-last/product-tile:aspect-video min-[20rem]:max-md:group-odd/product-tile:group-last/product-tile:[--cutout-width:1.5cqh] md:group-data-[span=wide]/product-tile:aspect-auto md:group-data-[span=wide]/product-tile:h-[calc((100cqw-3*var(--gap))/4)] md:group-data-[span=wide]/product-tile:[--cutout-height:66cqh] md:group-data-[span=wide]/product-tile:[--cutout-width:1.5cqh] lg:*:data-[slot=badge]:top-3 lg:*:data-[slot=badge]:left-3 lg:*:data-[slot=colour-dots]:bottom-4 lg:*:data-[slot=colour-dots]:left-4",
   {
     variants: {
       align: {

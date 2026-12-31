@@ -3,6 +3,7 @@ import type { Locator } from "@playwright/test"
 
 import { findTooWide, setLargeText } from "../../../tooling/large-text"
 import { checkElements, requireElements } from "./helpers/elements"
+import { longName, sofa } from "./helpers/products"
 import { accountMenu, openAs, signIn } from "./helpers/sign-in"
 
 const sizes = [
@@ -31,10 +32,15 @@ const findCutContent = (hiddenWidth: number) =>
           getComputedStyle(element).overflowX !== "visible") &&
           element.clientWidth > hiddenWidth &&
           element.scrollWidth > element.clientWidth &&
+          !element.matches(
+            "[data-slot=shape-nav-list], [data-slot=feature-row]"
+          ) &&
           !(
             window.innerWidth < 390 &&
             element.getAttribute("data-slot") === "table-container"
-          ))
+          ) &&
+          element.getAttribute("data-slot") !== "product-gallery-stage" &&
+          element.getAttribute("data-slot") !== "dock-title")
     )
     .map(
       (element) =>
@@ -60,6 +66,13 @@ for (const viewport of sizes) {
     }
     await visit("/")
     await visit("/danh-muc")
+    await visit("/danh-muc/sofa?mau=den")
+    await visit("/tim-kiem?q=sofa")
+    await visit("/da-luu")
+    await visit(`/san-pham/${sofa}`)
+    await visit(`/san-pham/${longName}`)
+    await visit("/theo-phong/phong-khach")
+    await visit("/ho-tro")
     await visit("/nope")
     await visit("/login")
     await signIn(page, "chu")
@@ -187,7 +200,19 @@ for (const width of [320, 390]) {
     const expectFits = async (what: string) => {
       expect.soft(await findTooWide(page), what).toEqual([])
     }
-    for (const path of ["/", "/danh-muc", "/nope", "/login"]) {
+    for (const path of [
+      "/",
+      "/danh-muc/sofa?mau=den",
+      "/tim-kiem?q=zzzz",
+      "/da-luu",
+      "/danh-muc",
+      `/san-pham/${sofa}`,
+      `/san-pham/${longName}`,
+      "/theo-phong/phong-khach",
+      "/ho-tro",
+      "/nope",
+      "/login",
+    ]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await page.goto(path)
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other

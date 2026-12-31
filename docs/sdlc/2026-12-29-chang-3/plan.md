@@ -76,13 +76,33 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
 
 - Files: `features/catalogue/`, `features/search/`, `features/saved/`; route `danh-muc.index`, `danh-muc.$loai`, `tim-kiem`, `da-luu`.
 - Interfaces: consumes B, C, phần 4 và 6 của nền giao diện; produces `useSaved()` cho nút tim ở mọi nơi.
-- Test: `catalogue.spec.ts`, `search.spec.ts`, `saved.spec.ts`. Yêu cầu 8 đến 14.
+- Test: `catalogue.spec.ts`, `search.spec.ts`, `saved.spec.ts`. Yêu cầu 1, 4 đến 14.
+- Khác bản đầu của kế hoạch, sửa khi làm:
+  - Mã dùng chung của ba phần D, E, F nằm ngoài thư mục tính năng, trong một commit riêng (`dfeaabd`): thẻ món, giá, ảnh, nút tim ở `apps/web/src/components/`; `saved.ts`, `photo.ts`, `tone.ts`, `addresses.ts` ở `apps/web/src/lib/`. Không có `useSaved()` riêng cho nút tim: mọi nơi dùng `SaveButton`.
+  - Lọc, sắp xếp và chuyển trang là liên kết và biểu mẫu GET, nên chạy cả khi không có JavaScript. Vì vậy ô sắp xếp là `NativeSelect`, có nút gửi khi JavaScript tắt.
+  - Ngăn kéo lọc và hộp tìm chỉ tải khi bấm. Tải hỏng thì bộ lọc hiện ngay trên trang, kính lúp dẫn sang `/tim-kiem`.
+  - Hộp tìm gợi ý sáu món. Bấm Enter thì sang trang kết quả và tiêu đề của trang nhận tiêu điểm.
+  - `packages/db` thêm `listSizes(db, ids)`: `ShopCard` không có cỡ, mà trang đã lưu ghi cỡ của món. Trang đã lưu ghi cỡ đầu tiên và số cỡ khác.
+  - Món đã lưu mà shop ẩn thì không hiện và không đếm, nhưng vẫn còn trong trình duyệt và trở lại khi shop hiện nó. Danh sách giữ tối đa 200 món.
+  - Trang có bộ lọc vẫn cho máy tìm kiếm đọc, địa chỉ chính là trang không lọc. Loại chưa có món, trang tìm có câu tìm và trang đã lưu là `noindex`.
+  - Sitemap nêu loại có món; `ban-chay` và `dang-giam` chỉ khi có món.
 
 ### E. Món, xem nhanh, Zalo
 
-- Files: `features/product/`, `features/zalo/`, route `san-pham.$mon`.
+- Files: `features/product/`, `src/components/ask-on-zalo.tsx`, `src/components/shop-price.tsx`, route `san-pham.$mon`; `packages/ui`: `choice`, `product-gallery`, `dock`, `facts`.
 - Interfaces: consumes B, C, phần 5 và 6 của nền giao diện; produces `AskOnZalo` cho F, `QuickView` cho D.
 - Test: `product.spec.ts`, `zalo.spec.ts`. Yêu cầu 15 đến 18.
+- Đã chọn khi làm:
+  - `AskOnZalo` nằm ở `src/components`, không ở `features/zalo`: ba tính năng cùng dùng và nó không đọc dữ liệu. Nó nhận số Zalo, nội dung và mã món.
+  - Lời "Đã chép…" hiện ngay dưới nút, không dùng toast: Zalo mở ở tab mới, nên lời phải còn đó khi khách quay lại. Đổi màu hay cỡ thì lời cũ mất.
+  - Nội dung chép và địa chỉ chỉ nêu màu, cỡ khi món có thứ để chọn; cỡ "Tiêu chuẩn" không được nêu.
+  - `Choice` không có `layout`; màu là chấm màu kèm tên, không phải ảnh nhỏ: tên đọc được, và không tải thêm ảnh.
+  - `ProductGallery` không có nút Trước, Sau: vuốt và ảnh nhỏ đủ, như prototype. `Dock` chỉ có một dáng.
+  - Đổi màu thì giá đổi ngay, ảnh cũ đứng lại tới khi ảnh mới vẽ được (`usePhotoReady`), không dùng Suspense vì ảnh không phải dữ liệu.
+  - Tắt JavaScript thì màu và cỡ là form `GET` với nút "Xem lựa chọn này".
+  - `Offer` cho máy đọc là phiên bản mặc định, đúng giá mà địa chỉ `canonical` hiện ra.
+  - Món đã đăng luôn có ảnh chính (`createProduct` từ chối nếu thiếu), nên trang không có màn "chưa có ảnh".
+  - `drawer.tsx` và `use-mobile.ts` chép nguyên từ nhánh `ngan-keo`, để rebase không đụng nhau.
 
 ### F. Trang chủ, phòng, hỗ trợ
 
@@ -90,7 +110,24 @@ B làm ngay. A làm một mình khi nhánh `soat-truoc-dot-3` đã vào `main`. 
 - Interfaces: consumes B, C, phần 4 và 7a của nền giao diện.
 - Test: `home.spec.ts`, `rooms.spec.ts`, `help.spec.ts`. Yêu cầu 19 đến 21.
 
-Mỗi phần C đến F đóng `ui-flow`: so với trang tương ứng của prototype và dáng đã chốt ở [thay đổi giao diện sạch](../2026-12-29-giao-dien-sach/spec.md), soát bằng một agent mới với `better-interface`, có bảng `## Screens`.
+- Khác bản đầu của kế hoạch, sửa khi làm:
+  - `features/shell/addresses.ts` chuyển sang `apps/web/src/lib/addresses.ts`, vì tính năng không được nhập nhau mà trang nào cũng cần địa chỉ. Thêm `room(slug)` và `product(slug)`.
+  - `packages/db`: `ShopFilter.sort` thêm `giam-sau` (giảm nhiều nhất đứng trước), để trang chủ lấy ba món giảm sâu nhất bằng một câu truy vấn thay cho đọc hết các trang. Nó không có trên địa chỉ của danh mục. `days` của `marks.ts` được dùng chung.
+  - `packages/ui`: thêm `Feature` (khối màu, khối ảnh, lời hứa có hình), `Item size="lg"` cho hàng món; `Page size="full"` có tên trang cỡ `text-heading`; câu trả lời trong `Disclosure` giữ dòng trống của người gõ.
+  - Thẻ món, giá, ảnh, nút tim và danh sách đã lưu lấy nguyên từ `dfeaabd` của nhánh `danh-muc`. Thẻ chỉ có liên kết ở tên, nên trang chủ và trang phòng đưa `PhotoLink` (`apps/web/src/components/photo-link.tsx`) vào chỗ `quickView` để bấm được ảnh. Khi nhánh `mon` tới, thay `PhotoLink` bằng `QuickView` ở ba chỗ gọi rồi xóa nó. `ItemMedia` cỡ `photo` cũng dùng bản của `danh-muc`.
+  - `ProductGrid columns={3}`: trên điện thoại món lẻ cuối cùng chiếm cả hàng.
+  - Phông thay thế có thêm `ascent-override` và `descent-override` theo Allo, vì tên trang cỡ 48 px nhảy 5 px khi phông tới.
+  - Các spec đổi trạng thái của shop chạy trên shop riêng (`e2e/helpers/own-shop.ts`: database và server của nó, cổng +7 đến +9), để không đụng spec khác.
+  - Tám món bán chạy: tối đa bốn món rộng, còn lại hẹp, xếp kín hàng bốn cột. Món tạm hết không lên ô đầu trang và khối giảm giá.
+  - Khối "Mua theo phòng" hiện ảnh của mọi phòng, bấm vào là sang trang phòng. Prototype đổi phòng tại chỗ và cần JavaScript; danh sách món, giá và tổng đã có ở trang phòng.
+  - Trang phòng: nút "Hỏi cả N món qua Zalo" trong `features/rooms/components/room-page.tsx` là liên kết thường tới Zalo. Khi các nhánh gặp nhau, thay nó bằng `AskOnZalo` với `room.products`. Phòng chỉ có một món trong ảnh thì không có dòng tổng, vì nó lặp lại giá của món. Có món tạm hết thì dòng tổng ghi "N món còn hàng". Chưa có phòng nào thì `/theo-phong` mời xem tất cả sản phẩm và không được lập chỉ mục.
+  - Trang hỗ trợ không có ảnh ngăn kéo, tay vịn và showroom của prototype: chưa có ảnh nào của shop đúng với lời. Hai mức bảo hành là hai khối màu. Không có câu hỏi, showroom hay mức bảo hành nào thì khối đó và hình dẫn tới nó biến mất. Ngày nhận hàng tính ở server.
+  - Tên khối cuối là "Trước khi bạn mua", vì web không nhận đặt hàng.
+  - `readShell` trả thêm `policy`, để `readHome` và `readRoomPage` không gọi `readShopSettings()` lần thứ hai (bỏ truy vấn trùng và tránh ghi hai dòng log 503 khi shop chưa mở).
+  - Để giữ `/`, `/danh-muc`, `/theo-phong/<phòng>` và `/ho-tro` dưới 200 KB gzip: chuyển `productCode` sang `packages/db/src/marks.ts` (`product.ts` xuất lại) để `shop.ts` không kéo `productSchema` vào `apps/web`; thu hẹp `apps/web/src/styles.css` xuống `packages/ui/src/components` và `packages/ui/src/lib/tone.ts` (bỏ `cn-tables.ts` và các component không dùng của `ui`/`core`); thay `zod/mini` trên đường khách (`apps/web/src/env.ts`, `apps/web/src/routes/login.tsx`, `apps/web/src/features/rooms/schemas.ts`, `apps/web/src/lib/saved.ts`, `apps/web/src/lib/tone.ts`) bằng bộ kiểm chuẩn/thuần gọn để `zod/mini` chỉ tải ở `/login` và server.
+  - Sau khi gộp D, E, F (hai đợt hoàn thiện giao diện Polish A và Polish B trên `chang-3`): bỏ `manualChunks` trong `apps/web/vite.config.ts` và thống nhất ngân sách tải `230 KB` gzip cho mọi trang khách (`apps/web/e2e/weight.spec.ts`, `docs/testing.md`); hoàn thiện khung (`SiteBrandName` có chấm 4 cánh cam, ô tìm kiếm từ `xl`, số điện thoại lớn ở chân trang), `ShapeNav` trải rộng, trang chủ (`display` h1, hero sản phẩm + 3 ô không lặp, khối giảm giá nền trắng trên vàng + burst xanh, khối Mua theo phòng bằng liên kết), danh mục (tiêu đề kiểu "8 mẫu sofa", nhịp lưới `tile-spans.ts`, Mua theo phòng cuối trang), trang Hỗ trợ (ảnh giao hàng, 3 ảnh cận chất liệu bảo hành, hình đổi trả, ảnh showroom cắt hình + thẻ showroom), trang món (chung một lưới, chọn màu bằng ảnh nhỏ, ảnh cận có chú thích + `mix-blend-multiply`, "Sofa khác" + trích `ShopPromises` dùng chung với trang chủ), trang phòng (ảnh và danh sách bằng chiều cao, ảnh nhỏ 64 px, dòng giao hàng, `ListFoot` dính ở điện thoại). Hồ sơ review hợp nhất về một tệp `review.md`.
+
+Mỗi phần C đến F đóng `ui-flow`: so với trang tương ứng của prototype và dáng đã chốt ở [thay đổi giao diện sạch](../2026-12-29-giao-dien-sach/spec.md), có bảng `## Screens`.
 Standards của C đến F: `.claude/rules/features.md`, `docs/ui.md`, `docs/data.md`; skill `ui-flow`, `shadcn`, `vercel-composition-patterns`, `better-writing`.
 
 ## Risks

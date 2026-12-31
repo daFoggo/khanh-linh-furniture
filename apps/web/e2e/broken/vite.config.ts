@@ -6,11 +6,10 @@ import type { Switches } from "./add-switches"
 
 const switches: Switches = {
   "src/routes/_shop/index.tsx": [
+    ['("/_shop/")({', `$&\n  beforeLoad: () => failAt("beforeLoad"),`],
     [
-      '("/_shop/")({',
-      `$&
-  beforeLoad: () => failAt("beforeLoad"),
-  loader: () => failAt("loader"),`,
+      "  loader: async ({ context: { queryClient }, deps: { phong } }) => {",
+      `$&\n    failAt("loader")`,
     ],
     ["function Home() {", `$&\n  failAt("render")`],
   ],

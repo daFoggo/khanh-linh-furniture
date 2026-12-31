@@ -16,8 +16,11 @@ const buttonVariants = cva(
           "bg-inverse text-inverse-foreground hover:bg-inverse-hover active:bg-inverse-hover busy:bg-inverse",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-field-hover active:bg-field-hover aria-expanded:bg-field-hover busy:bg-secondary chosen:bg-inverse chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
+        /* why: for a colored block, on which a grey fill looks dirty */
+        white:
+          "bg-background text-foreground hover:bg-background/70 active:bg-background/70 busy:bg-background",
         ghost:
-          "hover:bg-field active:bg-field-hover aria-expanded:rounded-lg aria-expanded:bg-field-hover locked:bg-transparent busy:bg-transparent chosen:rounded-lg chosen:bg-field-hover chosen:has-data-[slot=swatch]:bg-transparent",
+          "hover:bg-field active:bg-field-hover aria-expanded:rounded-lg aria-expanded:bg-field-hover locked:bg-transparent busy:bg-transparent chosen:not-has-data-[slot=swatch]:bg-inverse chosen:not-has-data-[slot=swatch]:text-inverse-foreground chosen:not-has-data-[slot=swatch]:hover:bg-inverse-hover chosen:has-data-[slot=swatch]:bg-transparent",
         destructive:
           "bg-destructive/8 text-destructive hover:bg-destructive/13 active:bg-destructive/13 busy:bg-destructive/8",
         link: "border-0 underline underline-offset-2 hover:underline-offset-4 locked:bg-transparent locked:underline-offset-2",

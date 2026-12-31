@@ -1,29 +1,31 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
-import { PageHeading } from "@workspace/core/components/page-heading"
-import { Page } from "@workspace/ui/components/page"
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 
-import { Kinds } from "@/features/shell/components/kinds"
-import { shellQuery } from "@/features/shell/queries"
-import { publicPage } from "@/lib/seo"
-import { m } from "@/paraglide/messages"
+import { CataloguePage } from "@/features/catalogue/components/catalogue-page"
+import { loadProducts } from "@/features/catalogue/load-products"
+import { firstPage, readListSearch } from "@/features/catalogue/address"
+import { catalogueHead } from "@/features/catalogue/titles"
+import { renderQuickView } from "@/features/product/components/quick-view"
+import { KindStrip } from "@/features/shell/components/kinds"
 
 export const Route = createFileRoute("/_shop/danh-muc/")({
-  head: () =>
-    publicPage({
-      path: "/danh-muc",
-      title: m.products_title(),
-      description: m.products_description(),
-    }),
-  component: Products,
+  validateSearch: readListSearch,
+  search: { middlewares: [stripSearchParams(firstPage)] },
+  loaderDeps: ({ search: { mau, gia, xep, trang } }) => ({
+    mau,
+    gia,
+    xep,
+    trang,
+  }),
+  loader: ({ context, deps }) => loadProducts(context.queryClient, deps),
+  head: ({ match, loaderData }) =>
+    catalogueHead({ search: match.search, found: loaderData }),
+  component: Everything,
 })
 
-function Products() {
-  const { data: shell } = useSuspenseQuery(shellQuery)
+function Everything() {
   return (
-    <Page size="full">
-      <PageHeading title={m.products_title()} lead={m.products_description()} />
-      <Kinds shell={shell} />
-    </Page>
+    <CataloguePage search={Route.useLoaderDeps()} quickView={renderQuickView}>
+      <KindStrip />
+    </CataloguePage>
   )
 }

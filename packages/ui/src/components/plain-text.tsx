@@ -5,14 +5,19 @@ import { cn } from "@workspace/ui/lib/utils"
 function PlainText({
   className,
   weight = "normal",
+  size = "default",
   ...props
-}: React.ComponentProps<"p"> & { weight?: "normal" | "medium" }) {
+}: React.ComponentProps<"p"> & {
+  weight?: "normal" | "medium"
+  size?: "default" | "lg"
+}) {
   return (
     <p
       data-slot="plain-text"
       data-weight={weight}
+      data-size={size}
       className={cn(
-        "text-sm wrap-anywhere whitespace-pre-line text-foreground data-[weight=medium]:font-medium",
+        "text-sm wrap-anywhere whitespace-pre-line text-foreground data-[size=lg]:max-w-prose data-[size=lg]:text-base data-[weight=medium]:font-medium",
         className
       )}
       {...props}

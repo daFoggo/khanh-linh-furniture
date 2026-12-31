@@ -1,7 +1,13 @@
 import { expect, test } from "vite-plus/test"
 
 import type { ShopPhoto, ShopVariant } from "../shop.ts"
-import { inRange, pickVariant, priceRanges, zaloText } from "../shop.ts"
+import {
+  inRange,
+  pickVariant,
+  priceRanges,
+  scenePhoto,
+  zaloText,
+} from "../shop.ts"
 
 const million = (value: number) => value * 1_000_000
 
@@ -115,6 +121,23 @@ test("a colour without a main photo borrows the shared one, then another colour'
   const black = photo("black", 10, "main")
   expect(shownPhotos([extra, black])).toEqual(["black", "room"])
   expect(shownPhotos([black, photo("any", null, "main")])).toEqual(["any"])
+})
+
+test("a wide place gets the large photo of the room, never one of another colour or a small one", () => {
+  const seen = (
+    id: string,
+    colourId: number | null,
+    role: "main" | "extra",
+    width: number
+  ) => ({ ...photo(id, colourId, role), width, transparent: false })
+  const main = seen("card", 10, "main", 640)
+  const small = seen("small", 10, "extra", 1000)
+  const other = seen("other colour", 11, "extra", 2400)
+  const large = seen("room", null, "extra", 2400)
+  expect(scenePhoto([main, small, other, large], main)?.id).toBe("room")
+  expect(scenePhoto([main, small, other], main)).toBeUndefined()
+  const cutOut = photo("cut out", 10, "main")
+  expect(scenePhoto([cutOut, large], cutOut)).toBeUndefined()
 })
 
 test("a product without colours has its photos, and all sold out still shows", () => {

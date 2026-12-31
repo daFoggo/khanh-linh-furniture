@@ -1,5 +1,6 @@
 import { z } from "zod/mini"
 
+import { hues } from "./shop.ts"
 import { line, multiline, noControl } from "./text.ts"
 
 const text = line()
@@ -15,8 +16,6 @@ const box = z.object({
   height: permille.check(z.positive()),
 })
 export type Box = z.infer<typeof box>
-
-export const hues = ["nau", "xam", "kem", "den", "xanh", "vang"] as const
 
 const savedId = z.optional(z.int32())
 
@@ -135,5 +134,3 @@ export const productSchema = z
     )
   )
 export type Product = z.infer<typeof productSchema>
-
-export const productCode = (id: number) => `KL-${String(id).padStart(4, "0")}`

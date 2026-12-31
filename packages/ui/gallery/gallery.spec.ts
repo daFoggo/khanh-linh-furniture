@@ -104,7 +104,7 @@ for (const { width, title, heading, display, tile, pad, sec } of [
       const sizes = await Promise.all([
         style(page.locator("[data-size=title]"), "font-size"),
         style(page.locator("[data-size=heading]"), "font-size"),
-        style(page.locator("[data-size=display]"), "font-size"),
+        style(page.locator("p[data-size=display]"), "font-size"),
         style(page.locator("[data-corner=tile]"), "border-top-left-radius"),
         style(page.locator("[data-space=pad]"), "width"),
         style(page.locator("[data-space=sec]"), "width"),
@@ -246,7 +246,7 @@ test("whatever cannot be pressed has the grey of a locked button", async ({
     "color"
   )
   for (const locked of [
-    page.getByRole("link", { name: "Trang trước" }),
+    page.getByRole("link", { name: "Trang trước", disabled: true }),
     page.getByRole("button", { name: "Hết hàng" }),
     page.getByRole("button", { name: "Đang bày" }),
   ]) {
@@ -1079,16 +1079,13 @@ test("an item of a menu shows the mouse, the keyboard, a choice and a lock", asy
   ).toEqual(["faded"])
 })
 
-for (const [name, role] of [
-  ["Mở danh sách chọn", "option"],
-  ["Mở danh sách tìm", "option"],
-] as const) {
+for (const name of ["Mở danh sách chọn", "Mở danh sách tìm"]) {
   test(`the keyboard draws a line in a list, the mouse does not: ${name}`, async ({
     page,
   }) => {
     await stopMotion(page)
     const trigger = page.locator(`[data-opens][aria-label="${name}"]`)
-    const options = page.getByRole(role)
+    const options = page.locator("[role=option]:visible")
     const now = page.locator("[role=option][data-highlighted]")
     await trigger.click()
     await options.nth(1).hover()

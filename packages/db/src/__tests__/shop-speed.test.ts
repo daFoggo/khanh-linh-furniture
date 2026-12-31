@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
 import {
+  listHomeCandidates,
   listProducts,
   listProductsById,
   readShopProduct,
@@ -61,6 +62,7 @@ beforeAll(async () => {
 
 const cases: [string, () => Promise<unknown>][] = [
   ["every product", () => listProducts(db, { page: 1 }, now)],
+  ["home candidates", () => listHomeCandidates(db, now)],
   ["the last page", () => listProducts(db, { page: 42 }, now)],
   [
     "a colour and a price",

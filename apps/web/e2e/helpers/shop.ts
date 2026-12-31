@@ -2,13 +2,16 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
 import { createDb } from "@workspace/db/client"
+import type { Db } from "@workspace/db/client"
 import { storePhoto } from "@workspace/db/photos"
+import type { Product } from "@workspace/db/product"
 import { createProduct } from "@workspace/db/products"
-import { category, room, setting } from "@workspace/db/schema"
+import { category, promotion, room, setting } from "@workspace/db/schema"
 import { settingsSchema } from "@workspace/db/settings"
 import type { Settings } from "@workspace/db/settings"
 
 import { appUrl, emptyAdminUrl, photoDir } from "./database"
+import { addProducts } from "./products"
 
 const db = createDb(appUrl)
 const photos = join(import.meta.dirname, "../../../../prototype/design/img")
@@ -22,7 +25,7 @@ export const seller: Settings["seller"] = {
   zalo: "0900000222",
 }
 
-const settings = settingsSchema.parse({
+export const settings = settingsSchema.parse({
   policy: {
     depositPercent: 30,
     freeShippingFrom: 5_000_000,
@@ -51,24 +54,66 @@ const goods = [
   { slug: "tab-go", name: "Tab Gỗ", kind: "khac", file: "c-tab" },
   { slug: "tu-nhap", name: "Tủ Nháp", kind: "tu", file: "c-tu-dai" },
 ]
-const bestSeller = "ghe-den"
-const draft = "tu-nhap"
 
-async function store(file: string) {
+const million = 1_000_000
+const colours = {
+  Đen: { name: "Đen", hex: "#1c1c1c", hue: "den" },
+  Kem: { name: "Kem", hex: "#efe6d2", hue: "kem" },
+  Xanh: { name: "Xanh", hex: "#3b5f8f", hue: "xanh" },
+} as const
+type Offer = [colour: keyof typeof colours, price: number, soldOut?: "soldOut"]
+
+export const longName =
+  "Sofa góc chữ L bọc vải chống bẩn khung gỗ sồi sấy khô nệm lông vũ tựa đầu gập được"
+const coloured: { slug: string; name: string; offers: Offer[] }[] = [
+  {
+    slug: "sofa-hai-mau",
+    name: "Sofa Hai Màu",
+    offers: [
+      ["Kem", 4 * million],
+      ["Đen", 6 * million],
+    ],
+  },
+  {
+    slug: "sofa-het-den",
+    name: "Sofa Hết Đen",
+    offers: [
+      ["Đen", 3 * million, "soldOut"],
+      ["Kem", 9 * million],
+    ],
+  },
+  {
+    slug: "sofa-can",
+    name: "Sofa Cạn",
+    offers: [["Đen", 5 * million, "soldOut"]],
+  },
+  { slug: "sofa-bien", name: "Sofa Biển", offers: [["Xanh", 12 * million]] },
+  { slug: "sofa-dai", name: longName, offers: [["Đen", 15 * million]] },
+]
+export const stools = Array.from({ length: 26 }, (_, index) => ({
+  slug: `don-${index + 1}`,
+  name: `Đôn ${index + 1}`,
+}))
+export const comesAndGoes = { slug: "ke-an-hien", name: "Kệ Ẩn Hiện" }
+export const cheaper = { slug: "ke-giam-gia", name: "Kệ Giảm Giá" }
+const bestSeller = "ghe-den"
+export const draft = "tu-nhap"
+
+async function store(to: Db, file: string) {
   const bytes = await readFile(join(photos, `${file}.webp`))
-  const stored = await storePhoto(db, photoDir, bytes)
+  const stored = await storePhoto(to, photoDir, bytes)
   if ("error" in stored) throw new Error(`${file}: ${stored.error}`)
   return stored.id
 }
 
-export async function addShop() {
-  const kinds = await db.select().from(category)
+export async function addShop(to: Db = db) {
+  const kinds = await to.select().from(category)
   for (const { slug, name, kind, file } of goods) {
     const categoryId = kinds.find((row) => row.slug === kind)?.id
     if (categoryId === undefined) throw new Error(`no kind ${kind}`)
     // oxlint-disable-next-line no-await-in-loop -- the order of the goods is the order in the shop
     const saved = await createProduct(
-      db,
+      to,
       {
         slug,
         name,
@@ -94,7 +139,7 @@ export async function addShop() {
         photos: [
           {
             // oxlint-disable-next-line no-await-in-loop -- the order of the goods is the order in the shop
-            photoId: await store(file),
+            photoId: await store(to, file),
             colour: null,
             role: "main",
             alt: name,
@@ -108,16 +153,124 @@ export async function addShop() {
     )
     if (typeof saved === "string") throw new Error(`${slug}: ${saved}`)
   }
-  await db.insert(room).values({
+  await addProducts(to, (file) => store(to, file))
+  await addMoreGoods(to, kinds)
+  await to.insert(room).values({
     slug: "phong-khach",
     name: "Phòng khách",
     alt: "Phòng khách xanh",
-    photoId: await store("s-phong-khach-xanh"),
+    photoId: await store(to, "s-phong-khach-xanh"),
     focusX: 50,
     focusY: 50,
     position: 0,
   })
-  await db.insert(setting).values(rowsOf(settings))
+  await to.insert(setting).values(rowsOf(settings))
+}
+
+async function addMoreGoods(to: Db, kinds: { id: number; slug: string }[]) {
+  const idOf = (slug: string) => {
+    const id = kinds.find((row) => row.slug === slug)?.id
+    if (id === undefined) throw new Error(`no kind ${slug}`)
+    return id
+  }
+  const photoId = await store(to, "c-sofa-vang")
+  const plain = (
+    name: string,
+    colour: string | null
+  ): Product["photos"][number] => ({
+    photoId,
+    colour,
+    role: "main",
+    alt: name,
+    focusX: 50,
+    focusY: 50,
+    box: { x: 0, y: 0, width: 1000, height: 1000 },
+  })
+  const common = {
+    description: "",
+    material: "Vải",
+    specs: [],
+    customSize: false,
+    bestSeller: false,
+    wide: false,
+    hanging: false,
+    tileScale: 100,
+  }
+  const products = [
+    ...coloured.map(({ slug, name, offers }) => ({
+      slug,
+      name,
+      categoryId: idOf("sofa"),
+      colours: offers.map(([colour]) => colours[colour]),
+      sizes: [
+        { name: "Nhỏ", width: 160, depth: 80, height: 75 },
+        { name: "Lớn", width: 220, depth: 90, height: 75 },
+      ],
+      variants: offers.flatMap(([colour, price, soldOut]) =>
+        ["Nhỏ", "Lớn"].map((size) => ({
+          colour,
+          size,
+          price,
+          stock: { state: soldOut ? "sold-out" : "in-stock" } as const,
+        }))
+      ),
+      photos: offers.map(([colour]) => plain(`${name} ${colour}`, colour)),
+    })),
+    ...[...stools, comesAndGoes, cheaper].map(({ slug, name }) => ({
+      slug,
+      name,
+      categoryId: idOf("khac"),
+      colours: [],
+      sizes: [{ name: "Tiêu chuẩn", width: 40, depth: 40, height: 45 }],
+      variants: [
+        {
+          colour: null,
+          size: "Tiêu chuẩn",
+          price: million,
+          stock: { state: "in-stock" } as const,
+        },
+      ],
+      photos: [plain(name, null)],
+    })),
+  ]
+  for (const values of products) {
+    // oxlint-disable-next-line no-await-in-loop -- the order of the goods is the order in the shop
+    const saved = await createProduct(
+      to,
+      { ...common, ...values },
+      { userId: null, publish: true }
+    )
+    if (typeof saved === "string") throw new Error(`${values.slug}: ${saved}`)
+  }
+}
+
+export const setHidden = (slug: string, isHidden: boolean) =>
+  db.$client.query("update product set hidden_at = $1 where slug = $2", [
+    isHidden ? new Date() : null,
+    slug,
+  ])
+
+export async function startSale(slug: string, percent: number) {
+  const [sale] = await db
+    .insert(promotion)
+    .values({
+      name: "Giảm",
+      percent,
+      startsOn: "2020-01-01",
+      endsOn: "2099-12-31",
+    })
+    .returning({ id: promotion.id })
+  if (!sale) throw new Error(`no sale for ${slug}`)
+  await db.$client.query(
+    "insert into promotion_product (promotion_id, product_id) select $1, id from product where slug = $2",
+    [sale.id, slug]
+  )
+  return async () => {
+    await db.$client.query(
+      "delete from promotion_product where promotion_id = $1",
+      [sale.id]
+    )
+  }
 }
 
 const rowsOf = (values: Record<string, unknown>) =>

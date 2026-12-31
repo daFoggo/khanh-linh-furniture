@@ -4,4 +4,9 @@ function Form(props: React.ComponentProps<"form">) {
   return <form data-slot="form" {...props} />
 }
 
-export { Form }
+/* A value that goes along with the form and is not shown. An `Input` would bring the script of a field. */
+function FormValue(props: { name: string; value: string }) {
+  return <input type="hidden" data-slot="form-value" {...props} />
+}
+
+export { Form, FormValue }

@@ -1,4 +1,4 @@
-type Source = { src: string; srcSet?: string; sizes?: string }
+export type Source = { src: string; srcSet?: string; sizes?: string }
 
 const asked = new Map<string, Promise<void>>()
 const ready = Promise.resolve()

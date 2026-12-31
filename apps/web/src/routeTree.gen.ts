@@ -15,10 +15,17 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopIndexRouteImport } from './routes/_shop/index'
 import { Route as ShopSplatRouteImport } from './routes/_shop/$'
+import { Route as ShopDaLuuRouteImport } from './routes/_shop/da-luu'
+import { Route as ShopHoTroRouteImport } from './routes/_shop/ho-tro'
+import { Route as ShopTimKiemRouteImport } from './routes/_shop/tim-kiem'
 import { Route as AnhFileRouteImport } from './routes/anh.$file'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ShopDanhMucIndexRouteImport } from './routes/_shop/danh-muc.index'
+import { Route as ShopDanhMucLoaiRouteImport } from './routes/_shop/danh-muc.$loai'
+import { Route as ShopSanPhamMonRouteImport } from './routes/_shop/san-pham.$mon'
+import { Route as ShopTheoPhongIndexRouteImport } from './routes/_shop/theo-phong.index'
+import { Route as ShopTheoPhongPhongRouteImport } from './routes/_shop/theo-phong.$phong'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/_shop',
@@ -49,6 +56,21 @@ const ShopSplatRoute = ShopSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopDaLuuRoute = ShopDaLuuRouteImport.update({
+  id: '/da-luu',
+  path: '/da-luu',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopHoTroRoute = ShopHoTroRouteImport.update({
+  id: '/ho-tro',
+  path: '/ho-tro',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopTimKiemRoute = ShopTimKiemRouteImport.update({
+  id: '/tim-kiem',
+  path: '/tim-kiem',
+  getParentRoute: () => ShopRoute,
+} as any)
 const AnhFileRoute = AnhFileRouteImport.update({
   id: '/anh/$file',
   path: '/anh/$file',
@@ -69,6 +91,26 @@ const ShopDanhMucIndexRoute = ShopDanhMucIndexRouteImport.update({
   path: '/danh-muc/',
   getParentRoute: () => ShopRoute,
 } as any)
+const ShopDanhMucLoaiRoute = ShopDanhMucLoaiRouteImport.update({
+  id: '/danh-muc/$loai',
+  path: '/danh-muc/$loai',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopSanPhamMonRoute = ShopSanPhamMonRouteImport.update({
+  id: '/san-pham/$mon',
+  path: '/san-pham/$mon',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopTheoPhongIndexRoute = ShopTheoPhongIndexRouteImport.update({
+  id: '/theo-phong/',
+  path: '/theo-phong/',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopTheoPhongPhongRoute = ShopTheoPhongPhongRouteImport.update({
+  id: '/theo-phong/$phong',
+  path: '/theo-phong/$phong',
+  getParentRoute: () => ShopRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
@@ -76,21 +118,35 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$': typeof ShopSplatRoute
+  '/da-luu': typeof ShopDaLuuRoute
+  '/ho-tro': typeof ShopHoTroRoute
+  '/tim-kiem': typeof ShopTimKiemRoute
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
+  '/san-pham/$mon': typeof ShopSanPhamMonRoute
+  '/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
   '/danh-muc/': typeof ShopDanhMucIndexRoute
+  '/theo-phong/': typeof ShopTheoPhongIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$': typeof ShopSplatRoute
+  '/da-luu': typeof ShopDaLuuRoute
+  '/ho-tro': typeof ShopHoTroRoute
+  '/tim-kiem': typeof ShopTimKiemRoute
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof ShopIndexRoute
+  '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
+  '/san-pham/$mon': typeof ShopSanPhamMonRoute
+  '/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
   '/danh-muc': typeof ShopDanhMucIndexRoute
+  '/theo-phong': typeof ShopTheoPhongIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -99,11 +155,18 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_shop/$': typeof ShopSplatRoute
+  '/_shop/da-luu': typeof ShopDaLuuRoute
+  '/_shop/ho-tro': typeof ShopHoTroRoute
+  '/_shop/tim-kiem': typeof ShopTimKiemRoute
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/_shop/': typeof ShopIndexRoute
+  '/_shop/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
+  '/_shop/san-pham/$mon': typeof ShopSanPhamMonRoute
+  '/_shop/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
   '/_shop/danh-muc/': typeof ShopDanhMucIndexRoute
+  '/_shop/theo-phong/': typeof ShopTheoPhongIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -113,21 +176,35 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/$'
+    | '/da-luu'
+    | '/ho-tro'
+    | '/tim-kiem'
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
+    | '/danh-muc/$loai'
+    | '/san-pham/$mon'
+    | '/theo-phong/$phong'
     | '/danh-muc/'
+    | '/theo-phong/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/$'
+    | '/da-luu'
+    | '/ho-tro'
+    | '/tim-kiem'
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
     | '/'
+    | '/danh-muc/$loai'
+    | '/san-pham/$mon'
+    | '/theo-phong/$phong'
     | '/danh-muc'
+    | '/theo-phong'
   id:
     | '__root__'
     | '/_shop'
@@ -135,11 +212,18 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_shop/$'
+    | '/_shop/da-luu'
+    | '/_shop/ho-tro'
+    | '/_shop/tim-kiem'
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
     | '/_shop/'
+    | '/_shop/danh-muc/$loai'
+    | '/_shop/san-pham/$mon'
+    | '/_shop/theo-phong/$phong'
     | '/_shop/danh-muc/'
+    | '/_shop/theo-phong/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -196,6 +280,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopSplatRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/_shop/da-luu': {
+      id: '/_shop/da-luu'
+      path: '/da-luu'
+      fullPath: '/da-luu'
+      preLoaderRoute: typeof ShopDaLuuRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/ho-tro': {
+      id: '/_shop/ho-tro'
+      path: '/ho-tro'
+      fullPath: '/ho-tro'
+      preLoaderRoute: typeof ShopHoTroRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/tim-kiem': {
+      id: '/_shop/tim-kiem'
+      path: '/tim-kiem'
+      fullPath: '/tim-kiem'
+      preLoaderRoute: typeof ShopTimKiemRouteImport
+      parentRoute: typeof ShopRoute
+    }
     '/anh/$file': {
       id: '/anh/$file'
       path: '/anh/$file'
@@ -224,19 +329,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopDanhMucIndexRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/_shop/danh-muc/$loai': {
+      id: '/_shop/danh-muc/$loai'
+      path: '/danh-muc/$loai'
+      fullPath: '/danh-muc/$loai'
+      preLoaderRoute: typeof ShopDanhMucLoaiRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/san-pham/$mon': {
+      id: '/_shop/san-pham/$mon'
+      path: '/san-pham/$mon'
+      fullPath: '/san-pham/$mon'
+      preLoaderRoute: typeof ShopSanPhamMonRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/theo-phong/': {
+      id: '/_shop/theo-phong/'
+      path: '/theo-phong'
+      fullPath: '/theo-phong/'
+      preLoaderRoute: typeof ShopTheoPhongIndexRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/theo-phong/$phong': {
+      id: '/_shop/theo-phong/$phong'
+      path: '/theo-phong/$phong'
+      fullPath: '/theo-phong/$phong'
+      preLoaderRoute: typeof ShopTheoPhongPhongRouteImport
+      parentRoute: typeof ShopRoute
+    }
   }
 }
 
 interface ShopRouteChildren {
   ShopSplatRoute: typeof ShopSplatRoute
+  ShopDaLuuRoute: typeof ShopDaLuuRoute
+  ShopHoTroRoute: typeof ShopHoTroRoute
+  ShopTimKiemRoute: typeof ShopTimKiemRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  ShopDanhMucLoaiRoute: typeof ShopDanhMucLoaiRoute
+  ShopSanPhamMonRoute: typeof ShopSanPhamMonRoute
+  ShopTheoPhongPhongRoute: typeof ShopTheoPhongPhongRoute
   ShopDanhMucIndexRoute: typeof ShopDanhMucIndexRoute
+  ShopTheoPhongIndexRoute: typeof ShopTheoPhongIndexRoute
 }
 
 const ShopRouteChildren: ShopRouteChildren = {
   ShopSplatRoute: ShopSplatRoute,
+  ShopDaLuuRoute: ShopDaLuuRoute,
+  ShopHoTroRoute: ShopHoTroRoute,
+  ShopTimKiemRoute: ShopTimKiemRoute,
   ShopIndexRoute: ShopIndexRoute,
+  ShopDanhMucLoaiRoute: ShopDanhMucLoaiRoute,
+  ShopSanPhamMonRoute: ShopSanPhamMonRoute,
+  ShopTheoPhongPhongRoute: ShopTheoPhongPhongRoute,
   ShopDanhMucIndexRoute: ShopDanhMucIndexRoute,
+  ShopTheoPhongIndexRoute: ShopTheoPhongIndexRoute,
 }
 
 const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)

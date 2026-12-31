@@ -9,7 +9,13 @@ import { shellQuery } from "../queries"
 import { ShopFooter } from "./shop-footer"
 import { ShopHeader } from "./shop-header"
 
-export function ShopShell({ children }: { children: ReactNode }) {
+export function ShopShell({
+  search,
+  children,
+}: {
+  search: ReactNode
+  children: ReactNode
+}) {
   const { data: shell } = useSuspenseQuery(shellQuery)
   return (
     <>
@@ -21,7 +27,7 @@ export function ShopShell({ children }: { children: ReactNode }) {
             : m.notice_free()}
         </AlertDescription>
       </Alert>
-      <ShopHeader shell={shell} />
+      <ShopHeader shell={shell} search={search} />
       {children}
       <ShopFooter shell={shell} />
     </>

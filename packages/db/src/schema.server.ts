@@ -18,7 +18,8 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { actions, entities } from "./history.ts"
-import { type Box, hues, type Product } from "./product.ts"
+import type { Box, Product } from "./product.ts"
+import { hues } from "./shop.ts"
 import { roles } from "./user.ts"
 
 const id = () => integer().primaryKey().generatedAlwaysAsIdentity()

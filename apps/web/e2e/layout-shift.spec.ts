@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { holdRequests } from "./helpers/hold-requests"
+import { sofa } from "./helpers/products"
 import { openAs } from "./helpers/sign-in"
 
 declare global {
@@ -95,6 +96,12 @@ for (const width of [390, 1440]) {
     }
     await visit("/")
     await visit("/danh-muc")
+    await visit("/danh-muc/sofa?mau=den")
+    await visit("/tim-kiem?q=sofa")
+    await visit("/da-luu")
+    await visit(`/san-pham/${sofa}`)
+    await visit("/theo-phong/phong-khach")
+    await visit("/ho-tro")
     await visit("/login")
     await openAs(page, "chu", "/dashboard/password")
     for (const path of ["/", "/faqs", "/accounts", "/password"]) {

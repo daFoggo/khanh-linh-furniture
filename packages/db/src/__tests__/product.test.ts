@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test"
 
-import { type Product, productCode, productSchema } from "../product.ts"
+import { type Product, productSchema } from "../product.ts"
+import { productCode } from "../shop.ts"
 import { sampleProduct } from "./sample.ts"
 
 const errorsOf = (change: Partial<Product>) =>

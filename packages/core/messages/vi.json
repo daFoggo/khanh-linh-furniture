@@ -25,5 +25,7 @@
   "form_unanswered": "Dịch vụ không phản hồi. Có thể nội dung đã được lưu, nên hãy kiểm tra trước khi thử lại. Phần bạn nhập vẫn còn nguyên.",
   "logout": "Đăng xuất",
   "logout_failed": "Không đăng xuất được. Hãy thử lại.",
-  "nav_label": "Menu chính"
+  "nav_label": "Menu chính",
+  "toast_close": "Đóng thông báo",
+  "toast_region": "Thông báo"
 }

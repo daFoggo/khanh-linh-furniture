@@ -1,9 +1,5 @@
-import { createEnv } from "@t3-oss/env-core"
-import { z } from "zod/mini"
+const title: unknown = import.meta.env.VITE_APP_TITLE
 
-export const env = createEnv({
-  clientPrefix: "VITE_",
-  client: { VITE_APP_TITLE: z._default(z.string(), "Khánh Linh") },
-  runtimeEnv: import.meta.env,
-  emptyStringAsUndefined: true,
-})
+export const env = {
+  VITE_APP_TITLE: typeof title === "string" && title ? title : "Khánh Linh",
+}

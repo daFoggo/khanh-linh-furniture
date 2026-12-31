@@ -29,7 +29,7 @@ function DisclosureTitle({
       )}
       {...props}
     >
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
       <IconPlus
         aria-hidden="true"
         className="size-6 shrink-0 transition-[rotate] duration-200 group-open/disclosure:rotate-45"
@@ -45,7 +45,10 @@ function DisclosureContent({
   return (
     <div
       data-slot="disclosure-content"
-      className={cn("max-w-prose pr-10 pb-6 text-muted-foreground", className)}
+      className={cn(
+        "max-w-prose pr-10 pb-6 wrap-anywhere whitespace-pre-line text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )

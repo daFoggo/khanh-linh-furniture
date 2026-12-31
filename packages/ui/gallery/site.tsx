@@ -1,6 +1,7 @@
 import { IconHeart, IconSearch } from "@tabler/icons-react"
+import { Badge } from "@workspace/ui/components/badge"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button, ButtonLink } from "@workspace/ui/components/button"
+import { ButtonLink } from "@workspace/ui/components/button"
 import { Cutout } from "@workspace/ui/components/cutout"
 import {
   Disclosure,
@@ -17,6 +18,8 @@ import { Photo } from "@workspace/ui/components/photo"
 import {
   Section,
   SectionActions,
+  SectionChoice,
+  SectionChoices,
   SectionHeader,
   SectionTitle,
 } from "@workspace/ui/components/section"
@@ -31,16 +34,19 @@ import {
   SiteFooter,
   SiteFooterEnd,
   SiteFooterGroup,
+  SiteFooterNumber,
 } from "@workspace/ui/components/site-footer"
 import {
   SiteBrand,
+  SiteBrandName,
   SiteHeader,
   SiteHeaderActions,
   SiteNav,
   SiteNavLink,
+  SiteSearchLink,
 } from "@workspace/ui/components/site-header"
 import type { Tone } from "@workspace/ui/lib/tone"
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { Block } from "./block"
 import roundTable from "./img/ban-tron.webp"
@@ -224,7 +230,7 @@ function Kinds({
   label: string
   items: Kind[]
   chosen?: string
-  size?: "lg"
+  size?: ComponentProps<typeof ShapeNav>["size"]
 }) {
   return (
     <ShapeNav aria-label={label} size={size}>
@@ -246,12 +252,15 @@ function Kinds({
 function Header({ name, children }: { name: string; children?: ReactNode }) {
   return (
     <SiteHeader>
-      <SiteBrand href="#khung-trang">{name}</SiteBrand>
+      <SiteBrand href="#khung-trang">
+        <SiteBrandName>{name}</SiteBrandName>
+      </SiteBrand>
       {children}
       <SiteHeaderActions>
-        <Button variant="ghost" size="icon-sm" aria-label="Tìm kiếm">
+        <SiteSearchLink href="#khung-trang">
           <IconSearch aria-hidden="true" />
-        </Button>
+          <span>Tìm kiếm</span>
+        </SiteSearchLink>
         <ButtonLink
           variant="ghost"
           size="icon-sm"
@@ -351,8 +360,31 @@ export function Site() {
           <Section surface="tone" tone="butter">
             <SectionHeader>
               <SectionTitle>Đang giảm tới hết tháng</SectionTitle>
+              <Badge variant="burst" render={<div />}>
+                <div>đến</div>
+                −30%
+              </Badge>
             </SectionHeader>
             <p>Khối có tông, cho đợt giảm giá.</p>
+          </Section>
+          <Kinds
+            label="Loại món, cỡ lớn nhất"
+            items={[...kinds, everything]}
+            size="xl"
+          />
+          <Section>
+            <SectionTitle>Mua theo phòng</SectionTitle>
+            <SectionChoices aria-label="Chọn phòng">
+              {["Phòng khách", "Phòng ăn", "Phòng ngủ"].map((name, index) => (
+                <SectionChoice
+                  key={name}
+                  href="#khung-trang"
+                  aria-current={index === 0 ? "true" : undefined}
+                >
+                  {name}
+                </SectionChoice>
+              ))}
+            </SectionChoices>
           </Section>
           <Section id="hoi-dap">
             <SectionTitle size="title">Hỏi đáp</SectionTitle>
@@ -370,7 +402,9 @@ export function Site() {
         </div>
         <SiteFooter>
           <SiteFooterGroup label="Hỏi và đặt qua Zalo">
-            <a href="#khung-trang">0900 000 000</a>
+            <SiteFooterNumber href="#khung-trang">
+              0900 000 000
+            </SiteFooterNumber>
             <span>9:00 đến 20:30, cả cuối tuần</span>
           </SiteFooterGroup>
           <SiteFooterGroup label="Sản phẩm">
@@ -392,7 +426,9 @@ export function Site() {
             </a>
           </SiteFooterGroup>
           <SiteFooterEnd>
-            <SiteBrand href="#khung-trang">Khánh Linh</SiteBrand>
+            <SiteBrand href="#khung-trang">
+              <SiteBrandName>Khánh Linh</SiteBrandName>
+            </SiteBrand>
             <span>Bản thử. Địa chỉ và số điện thoại là dữ liệu mẫu.</span>
           </SiteFooterEnd>
         </SiteFooter>

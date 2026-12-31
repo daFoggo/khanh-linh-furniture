@@ -4,7 +4,7 @@ type Policy = Settings["policy"]
 
 export const money = (value: number) =>
   `${value.toLocaleString("vi-VN")}\u00A0₫`
-const days = ([from, to]: [number, number]) =>
+export const days = ([from, to]: [number, number]) =>
   from === to ? String(from) : `${from} đến ${to}`
 
 export const marks = ["coc", "ngay", "xa", "phi", "free", "tra"] as const

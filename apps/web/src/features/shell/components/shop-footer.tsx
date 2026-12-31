@@ -4,23 +4,39 @@ import {
   SiteFooter,
   SiteFooterEnd,
   SiteFooterGroup,
+  SiteFooterNumber,
 } from "@workspace/ui/components/site-footer"
-import { SiteBrand } from "@workspace/ui/components/site-header"
+import { SiteBrand, SiteBrandName } from "@workspace/ui/components/site-header"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
-import { help, kind, mail, phone, readablePhone, zalo } from "../addresses"
+import { help, kind, mail, phone, readablePhone, zalo } from "@/lib/addresses"
 import type { Shell } from "../queries"
 
 const column = "basis-[10em]"
 
 export function ShopFooter({
-  shell: { kinds, seller },
+  shell: { kinds, seller, policy },
 }: {
-  shell: Pick<Shell, "kinds" | "seller">
+  shell: Pick<Shell, "kinds" | "seller" | "policy">
 }) {
   return (
     <SiteFooter className="mt-auto">
+      <SiteFooterGroup
+        className="basis-full lg:grow-2 lg:basis-[16em]"
+        label={m.footer_contact()}
+      >
+        <SiteFooterNumber render={<Link {...phone(seller.phone)} />}>
+          {readablePhone(seller.phone)}
+        </SiteFooterNumber>
+        <div>{m.help_hours({ from: policy.opensAt, to: policy.closesAt })}</div>
+        <Link {...zalo(seller.zalo)}>{m.footer_zalo()}</Link>
+        <Link {...mail(seller.email)}>
+          <div>
+            <EmailText>{seller.email}</EmailText>
+          </div>
+        </Link>
+      </SiteFooterGroup>
       {kinds.length > 0 && (
         <SiteFooterGroup className={column} label={m.nav_products()}>
           {kinds.map(({ slug, name }) => (
@@ -37,15 +53,6 @@ export function ShopFooter({
         <Link {...help("hoi-dap")}>{m.footer_questions()}</Link>
         <Link {...help("showroom")}>{m.footer_showrooms()}</Link>
       </SiteFooterGroup>
-      <SiteFooterGroup className={column} label={m.footer_contact()}>
-        <Link {...phone(seller.phone)}>{readablePhone(seller.phone)}</Link>
-        <Link {...mail(seller.email)}>
-          <div>
-            <EmailText>{seller.email}</EmailText>
-          </div>
-        </Link>
-        <Link {...zalo(seller.zalo)}>{m.footer_zalo()}</Link>
-      </SiteFooterGroup>
       <SiteFooterGroup className={column} label={m.footer_seller()}>
         <div>{seller.name}</div>
         {seller.address && <div>{seller.address}</div>}
@@ -56,7 +63,9 @@ export function ShopFooter({
         <Link {...help("khieu-nai")}>{m.footer_complaints()}</Link>
       </SiteFooterGroup>
       <SiteFooterEnd>
-        <SiteBrand render={<Link to="/" />}>{env.VITE_APP_TITLE}</SiteBrand>
+        <SiteBrand render={<Link to="/" />}>
+          <SiteBrandName>{env.VITE_APP_TITLE}</SiteBrandName>
+        </SiteBrand>
       </SiteFooterEnd>
     </SiteFooter>
   )

@@ -12,7 +12,7 @@ export const photoWidths = (original: number) => [
 export const photoFile = (id: string, width: number) => `${id}-${width}.webp`
 
 export const photoUrl = (id: string, width: number) =>
-  `/anh/${photoFile(id, width)}`
+  `/anh/${photoFile(id, width)}` as const
 
 export function isPhotoFile(file: string) {
   const match = photoFilePattern.exec(file)

@@ -41,6 +41,20 @@ const openFunctions: Record<string, string> = {
   "apps/dashboard/src/features/sidebar/functions.ts:getSidebarOpen":
     "reads a setting of this browser",
   "apps/web/src/features/auth/functions.ts:signIn": "the sign-in itself",
+  "apps/web/src/features/catalogue/functions.ts:getProducts":
+    "visitors look at the goods on show",
+  "apps/web/src/features/saved/functions.ts:getSavedProducts":
+    "visitors see the goods they saved",
+  "apps/web/src/features/search/functions.ts:getSuggestions":
+    "visitors search the goods on show",
+  "apps/web/src/features/product/functions.ts:getProduct":
+    "the page of a product is open to every visitor",
+  "apps/web/src/features/help/functions.ts:getHelp":
+    "visitors read how the shop delivers and where it is",
+  "apps/web/src/features/home/functions.ts:getHome":
+    "visitors open the home page",
+  "apps/web/src/features/rooms/functions.ts:getRoom":
+    "visitors open a room; a hidden one is not found",
   "apps/web/src/features/shell/functions.ts:getShell":
     "visitors see the header and the footer",
   "packages/auth/src/functions.ts:getCurrentUser":

@@ -1,10 +1,29 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
+import { db } from "@workspace/db/instance"
+import { listProducts, listSitemap } from "@workspace/db/shop-reader"
 
 import { readShopSettings } from "./settings.server"
 
-// shortcut: only the pages that exist, add each kind of page with the route that opens it; `listSitemap` and `listProducts` say which of them have goods
 export const readSitemap = () =>
   orUnavailable(async () => {
-    await readShopSettings()
-    return ["", "danh-muc"]
+    const now = new Date()
+    const [{ categories, rooms, products }, best, sale] = await Promise.all([
+      listSitemap(db),
+      listProducts(db, { bestSeller: true, page: 1 }, now),
+      listProducts(db, { onSale: true, page: 1 }, now),
+      readShopSettings(),
+    ])
+    const kinds = [
+      ...categories,
+      ...(best.total > 0 ? ["ban-chay"] : []),
+      ...(sale.total > 0 ? ["dang-giam"] : []),
+    ]
+    return [
+      "",
+      "danh-muc",
+      "ho-tro",
+      ...kinds.map((kind) => `danh-muc/${kind}`),
+      ...rooms.map((slug) => `theo-phong/${slug}`),
+      ...products.map((slug) => `san-pham/${slug}`),
+    ]
   })
