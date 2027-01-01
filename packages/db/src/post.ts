@@ -14,6 +14,8 @@ export const maxPostTableRows = 50
 export const maxPostTableColumns = 6
 
 const controlInText = /(?![\t\r\n])\p{Cc}|\p{Cs}/u
+const uncountedNodes = 2 * maxPostTableColumns * maxPostBlocks
+const maxPostNodes = maxPostBlocks + maxPostCharacters + uncountedNodes
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null
 
@@ -33,7 +35,7 @@ export function measurePost(content: unknown) {
       else if (!isRow && !(isCell && place === 0)) size.blocks += 1
       if (type === "productCard") size.cards += 1
       nodes.push(child)
-      if (nodes.length > maxPostBlocks + maxPostCharacters + 1) return size
+      if (nodes.length > maxPostNodes + 1) return size
     }
   }
   return size

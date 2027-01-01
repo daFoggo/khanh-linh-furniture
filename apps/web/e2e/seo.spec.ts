@@ -488,6 +488,7 @@ test("every icon that a page names is there, in the type and size it says", asyn
   expect(icons).toEqual({
     "/favicon.ico": "icon",
     "/icon.svg": "icon",
+    "/icon-96.png": "icon",
     "/apple-touch-icon.png": "apple-touch-icon",
   })
   expect((await read("/icon.svg")).type).toContain("image/svg+xml")

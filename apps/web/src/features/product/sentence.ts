@@ -15,16 +15,19 @@ const cities: [RegExp, string][] = [
   [/đà nẵng/i, "Đà Nẵng"],
   [/cần thơ/i, "Cần Thơ"],
 ]
-const startsWithWord = /^\p{Lu}(?!\p{Lu})/u
 
-const citiesOf = (showrooms: { name: string; address: string }[]) =>
-  cities.flatMap(([pattern, city]) =>
-    showrooms.some(({ name, address }) =>
-      pattern.test(`${name}, ${address}`.normalize("NFC"))
-    )
-      ? [city]
-      : []
+const cityIn = (place: string) =>
+  cities.find(([pattern]) => pattern.test(place.normalize("NFC")))?.[1]
+
+function citiesOf(showrooms: { name: string; address: string }[]) {
+  const found = new Set(
+    showrooms.map(({ name, address }) => {
+      const [, ...afterStreet] = address.split(",")
+      return cityIn(afterStreet.at(-1) ?? "") ?? cityIn(name)
+    })
   )
+  return cities.flatMap(([, city]) => (found.has(city) ? [city] : []))
+}
 
 export function factSentence(
   product: ShopProduct,
@@ -38,9 +41,7 @@ export function factSentence(
       ? material
       : m.fact_kind({
           kind,
-          material: startsWithWord.test(material)
-            ? insideSentence(material)
-            : material,
+          material: insideSentence(material),
         }),
     m.fact_size(size),
     ...(colours.length > 1 ? [m.fact_colours({ count: colours.length })] : []),

@@ -35,10 +35,29 @@ function shapePoints(name: string) {
     .join(" ")
 }
 
-function drawGround({ tint, shape }: Pick<ShareSource, "tint" | "shape">) {
+async function isFaint(cutout: Buffer) {
+  const alpha = await sharp(cutout)
+    .ensureAlpha()
+    .extractChannel("alpha")
+    .raw()
+    .toBuffer()
+  let seen = 0
+  let faint = 0
+  for (const value of alpha) {
+    if (value < 30) continue
+    seen += 1
+    if (value < 225) faint += 1
+  }
+  return faint * 2 > seen
+}
+
+function drawGround(
+  { tint, shape }: Pick<ShareSource, "tint" | "shape">,
+  hasShape: boolean
+) {
   const [pale, deep] = grounds[tint && isTint(tint) ? tint : "none"]
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><rect width="100%" height="100%" fill="${pale}"/><polygon fill="${deep}" points="${shapePoints(shape ?? "cookie4")}"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><rect width="100%" height="100%" fill="${pale}"/>${hasShape ? `<polygon fill="${deep}" points="${shapePoints(shape ?? "cookie4")}"/>` : ""}</svg>`
   )
 }
 
@@ -91,10 +110,11 @@ export async function drawShareImage(
   const standing = Math.round(
     Math.min(floor, (canvas.height + fitted.height) / 2 + 40) - fitted.height
   )
-  return sharp(drawGround({ tint, shape }))
+  const input = await cut.webp({ lossless: true, effort: 0 }).toBuffer()
+  return sharp(drawGround({ tint, shape }, !(await isFaint(input))))
     .composite([
       {
-        input: await cut.webp({ lossless: true, effort: 0 }).toBuffer(),
+        input,
         left: Math.round((canvas.width - fitted.width) / 2),
         top: hanging ? 0 : standing,
       },

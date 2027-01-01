@@ -70,6 +70,16 @@ test("a product stands whole on the shape of its kind, with air around it", asyn
   expect(at(600, 5)).toBe("ground")
 })
 
+test("nothing shows through a product that was cut out badly", async () => {
+  const faint = await sharp(await cutout())
+    .ensureAlpha(1)
+    .linear([1, 1, 1, 0.6], [0, 0, 0, 0])
+    .webp()
+    .toBuffer()
+  const { at } = await look(source({ photo: { id, box } }), faint)
+  expect(at(420, 315)).toBe("ground")
+})
+
 test("a lamp hangs from the top edge", async () => {
   const lamp = source({ photo: { id, box }, hanging: true })
   const { at } = await look(lamp, await cutout())

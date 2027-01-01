@@ -245,6 +245,39 @@ test("very deep, very wide and repeated content is refused without harm", () => 
   expect(accepts(bomb)).toBe(false)
 })
 
+test("text behind the cells of many tables still counts", () => {
+  const letter = { type: "text", text: "a" }
+  const row = (type: string, last: object[] = [letter]) => ({
+    type: "tableRow",
+    content: Array.from({ length: 6 }, (_, place) => ({
+      type,
+      content: [{ type: "paragraph", content: place === 5 ? last : [letter] }],
+    })),
+  })
+  const fullTable = (last?: object[]) => ({
+    type: "table",
+    content: [
+      row("tableHeader"),
+      ...Array.from({ length: 48 }, () => row("tableCell")),
+      row("tableCell", last),
+    ],
+  })
+  const hidden = [
+    ...Array.from({ length: 98_500 }, () => letter),
+    { type: "text", text: "a".repeat(3_000_000) },
+  ]
+  const content = [
+    ...Array.from({ length: 8 }, () => fullTable()),
+    fullTable(hidden),
+  ]
+  expect(postContentSchema.safeParse({ type: "doc", content }).success).toBe(
+    false
+  )
+  expect(
+    postContentSchema.safeParse({ type: "doc", content: [fullTable()] }).success
+  ).toBe(true)
+})
+
 test.each([
   "https://khanhlinh.vn",
   "HTTPS://khanhlinh.vn/a?b=c#d",

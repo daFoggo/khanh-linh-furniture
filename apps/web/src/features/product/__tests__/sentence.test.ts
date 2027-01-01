@@ -55,3 +55,18 @@ test("a city is named only when a showroom stands in it", () => {
   )
   expect(where("Showroom chính")).toBe("Có sẵn, giao và lắp tận nhà.")
 })
+
+test.each([
+  ["Showroom 1", "120 Phố Huế, Hai Bà Trưng, Hà Nội", "ở Hà Nội"],
+  ["Showroom 2", "300 Xa lộ Hà Nội, Thủ Đức, TP.HCM", "ở TP.HCM"],
+  ["Xa lộ Hà Nội", "300 Xa lộ Hà Nội, TP.HCM", "ở TP.HCM"],
+  ["Hà Nội", "12 Phố Huế", "ở Hà Nội"],
+  ["Showroom 3", "12 Phố Huế", ""],
+])(
+  "a street named after a city is not that city: %s, %s",
+  (name, address, place) => {
+    expect(
+      sentence(only("in-stock"), "Sofa", [{ name, address }]).split(". ")[1]
+    ).toBe(`Có sẵn, giao và lắp tận nhà${place && " "}${place}.`)
+  }
+)

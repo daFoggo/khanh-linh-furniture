@@ -99,7 +99,7 @@ export function PostSummary({
       <PlainText weight="medium">{post.title}</PlainText>
       <PlainText>{address}</PlainText>
       {post.summary && <PlainText>{post.summary}</PlainText>}
-      {(post.authorName ?? post.authorNote) && (
+      {(post.authorName || post.authorNote) && (
         <PlainText>
           {[
             m.posts_author_line({

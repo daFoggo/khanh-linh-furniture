@@ -35,6 +35,12 @@ export const Route = createRootRouteWithContext<{
       },
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      {
+        rel: "icon",
+        href: "/icon-96.png",
+        type: "image/png",
+        sizes: "96x96",
+      },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],

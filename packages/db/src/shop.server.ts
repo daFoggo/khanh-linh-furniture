@@ -60,7 +60,7 @@ export const isShown = and(
   isNull(product.hiddenAt)
 )
 const isSold = sql`exists (select from ${variant} where ${variant.colourId} = ${colour.id})`
-const hasSoldColour = sql`(${productPhoto.colourId} is null or exists (select from ${variant} where ${variant.colourId} = ${productPhoto.colourId}))`
+export const hasSoldColour = sql`(${productPhoto.colourId} is null or exists (select from ${variant} where ${variant.colourId} = ${productPhoto.colourId}))`
 const isSoldOut = sql<boolean>`${variant.stock} = 'sold-out'`
 
 const offers = (db: Db, now: Date, where?: SQL) => {

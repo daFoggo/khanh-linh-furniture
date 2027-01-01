@@ -9,7 +9,12 @@ import {
   revision,
   room,
 } from "./schema.server.ts"
-import { isShown, isShownPost, listCategories } from "./shop.server.ts"
+import {
+  hasSoldColour,
+  isShown,
+  isShownPost,
+  listCategories,
+} from "./shop.server.ts"
 
 const readLastWrites = async (db: Db) => {
   const rows = await db
@@ -42,6 +47,7 @@ export async function listSitemap(db: Db) {
         })
         .from(productPhoto)
         .innerJoin(photo, eq(photo.id, productPhoto.photoId))
+        .where(hasSoldColour)
         .orderBy(productPhoto.position, productPhoto.id),
       db
         .select({

@@ -486,6 +486,10 @@ test("a colour or a size without a variant is not shown, found, counted or pictu
   ])
   const shown = (await listCategories(db)).find((item) => item.slug === slug)
   expect(shown?.photo?.id).toBe(photoId("b"))
+  const mapped = (await listSitemap(db)).products.find(
+    (item) => item.slug === "thieu-phien-ban"
+  )
+  expect(mapped?.photos.map((item) => item.id)).toEqual([photoId("b")])
 })
 
 test("a first colour without a photo shows the same photo on the card and the page", async () => {

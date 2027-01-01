@@ -1,6 +1,6 @@
 # Review: Được tìm thấy, và đẹp khi được gửi đi
 
-Base: the branch `thong-ke`. The review has not run yet.
+Base: the branch `thong-ke`. R1 (full), `Snapshot: b5b66965`, split over two reviewers because the change is large: must 2, should 3, minor 4, all fixed.
 
 Built by: three Opus agents after one shared step, as the plan says; the join, requirements 1 and 18 and the last measurement by the main agent.
 
@@ -40,6 +40,21 @@ Lighthouse 13 mobile, median of five, Linux container, HTTP/2, GPU off, before a
 | Sofa    | 1331 → 1455 | 113 → 84  | 617 → 621 | 228,868          |
 
 CLS is at most 0.004. Differences of LCP and TBT are within the noise of the machine. The two seconds that the room and help pages were busy in an earlier measurement were headless Chrome starting a software GPU, not our code; the real gain is the smaller photos of the help page.
+
+## Findings
+
+Pages and images:
+
+- R1.1 Must, fixed: a street named after a city counted as that city, so "120 Phố Huế, Hà Nội" promised delivery in Huế. The city comes from the last part of the address now, else from the name of the showroom. Five addresses in `sentence.test.ts` were red first.
+- R1.2 Should, fixed: the shape showed through a product that was cut out badly ("Sofa góc Bến"). Such a cutout stands on the plain ground. Red first in `draw-share-image.server.test.ts`.
+- R1.3 Should, fixed: the sitemap listed photos of a colour that nobody can buy. Red first in `shop.test.ts`.
+- R1.4 to R1.6 Minor, fixed: a function without a caller, a rule written twice, and an icon that no page named.
+
+Articles and IndexNow:
+
+- R1.7 Must, fixed: an old version hid the introduction when the writer's name was empty. Red first in `post-summary.test.tsx`.
+- R1.8 Should, fixed: text behind the cells of many tables passed the limit of characters. Red first in `post.test.ts`.
+- R1.9 Minor, fixed: a test that proved nothing is gone.
 
 ## Departures from the plan
 
