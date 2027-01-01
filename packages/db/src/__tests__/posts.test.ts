@@ -21,7 +21,8 @@ import {
 } from "../products.server.ts"
 import { createPromotion } from "../promotions.server.ts"
 import { photo, post, revision } from "../schema.server.ts"
-import { listPosts, listSitemap, readPost } from "../shop.server.ts"
+import { listPosts, readPost } from "../shop.server.ts"
+import { listSitemap } from "../sitemap.server.ts"
 import { prepareSample, samplePost, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -425,6 +426,7 @@ test("a visitor reads photos with their size and cards with the price of now", a
     summary: values.summary,
     publishedAt: expect.any(Date),
     updatedAt: expect.any(Date),
+    sharePath: expect.stringContaining(`/anh/chia-se/bai-viet/${values.slug}-`),
     cover: {
       id: "a".repeat(32),
       width: 100,

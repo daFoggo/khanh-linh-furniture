@@ -43,15 +43,6 @@ make_large_photo() {
   ' "$1")
 }
 
-check_no_sharp() {
-  local cid=$1 found
-  found=$(docker exec "$cid" find /app -name sharp 2>/dev/null || true)
-  [ -z "$found" ] || {
-    echo "FAIL: web image contains sharp: $found" >&2
-    exit 1
-  }
-}
-
 check_photos() {
   local web_image=${1:?usage: tooling/check-image.sh photos <web-image> <dashboard-image> [ops-image]}
   local dash_image=${2:?usage: tooling/check-image.sh photos <web-image> <dashboard-image> [ops-image]}
@@ -161,13 +152,20 @@ SQL
     [ "${upload_res: -3}" = "201" ] || fail_photos "a $kind of 50 MP answered ${upload_res: -3}: $upload_res"
   done
 
+  psql_pg -d "$name" -c "insert into room (slug, name, alt, photo_id, focus_x, focus_y, position)
+    values ('phong-thu', 'Phòng thử', 'Bàn tròn', '$photo_id', 50, 50, 0)" >/dev/null
+
+  # Memory and processes as in deploy/compose.yaml
   web_id=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1::3000 \
+    --memory 384m --pids-limit 128 \
+    --network "$pg_net" \
     --env-file apps/web/.env.example \
+    -e "NODE_OPTIONS=--max-old-space-size=200" \
+    -e "DATABASE_URL=$app_url" \
     -e "DATA_DIR=/data" \
     -v "$vol:/data:ro" \
     "$web_image")
   wait_healthy "$web_id"
-  check_no_sharp "$web_id"
 
   local web_url="http://$(docker port "$web_id" 3000/tcp)"
   tmp_webp=$(mktemp)
@@ -197,6 +195,14 @@ SQL
   head_status=$(curl -sS -I -o "$curl_null" -w "%{http_code}" \
     "$web_url/anh/${photo_id}-400.webp") || fail_photos "HEAD /anh failed"
   [ "$head_status" = "200" ] || fail_photos "HEAD /anh answered $head_status"
+
+  local share
+  share=$(curl -sSL -o "$curl_webp" -w "%{http_code} %{content_type}" \
+    "$web_url/anh/chia-se/theo-phong/phong-thu-00000000.jpg") || fail_photos "GET of a share image failed"
+  [ "$share" = "200 image/jpeg" ] || fail_photos "the share image answered $share"
+  magic=$(od -An -tx1 -N3 "$tmp_webp" | tr -d ' \n\r')
+  [ "$magic" = "ffd8ff" ] || fail_photos "the share image is not a jpeg (magic=$magic)"
+  [ "$(wc -c <"$tmp_webp")" -gt 10000 ] || fail_photos "the share image is empty"
 
   local orig_status trav_status
   orig_status=$(curl -sS -o "$curl_null" -w "%{http_code}" "$web_url/anh/${photo_id}")
@@ -243,9 +249,6 @@ for asset in $assets; do
   curl -fsS "$url$asset" | wc -c >/dev/null || fail "the page links a missing file: $asset"
 done
 [ "$(docker exec "$id" id -u)" = 1000 ] || fail "wrong user"
-if [ "$app" = "web" ]; then
-  check_no_sharp "$id"
-fi
 
 extra=$(docker exec "$id" find / -xdev \( -name '.env*' -o -name '*.tsx' -o -path /repo -o -path /pnpm \) -not -path '/proc/*' 2>/dev/null || true)
 [ -z "$extra" ] || fail "extra files: $extra"

@@ -1,4 +1,5 @@
 import { money } from "./marks.ts"
+import type { SharePath } from "./photo-sizes.ts"
 import type { Box, Product } from "./product.ts"
 
 export const pageSize = 24
@@ -53,6 +54,7 @@ export type ShopCard = ShopPrice & {
   photo: ShopPhoto | null
   scene?: ShopPhoto
   colours: ShopColour[]
+  openingColourId: number | null
   isFrom: boolean
   isSoldOut: boolean
 }
@@ -72,6 +74,7 @@ export type ShopVariant = ShopPrice & {
 }
 export type ShopProduct = ShopCard & {
   code: string
+  kindName: string
   description: string
   specs: Product["specs"]
   customSize: boolean
@@ -80,6 +83,7 @@ export type ShopProduct = ShopCard & {
   variants: ShopVariant[]
   related: ShopCard[]
   kindTotal: number
+  sharePath: SharePath | null
 }
 export type ShopCartProduct = {
   id: number

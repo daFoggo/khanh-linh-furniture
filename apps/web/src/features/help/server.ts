@@ -11,6 +11,7 @@ import {
 import { readShopSettings } from "@/lib/settings.server"
 import { dayName } from "@/lib/day-name"
 import { daysOff } from "./days-off"
+import { describeHelp } from "./facts"
 import { pickDelivered } from "./pick-delivered"
 
 export const readHelp = () =>
@@ -37,6 +38,7 @@ export const readHelp = () =>
         answer: fillMarks(answer, policy),
       })),
       showrooms,
+      page: describeHelp({ policy, seller, showrooms }),
       delivered: pickDelivered(best.items),
     }
   })

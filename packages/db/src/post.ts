@@ -1,6 +1,7 @@
 import { z } from "zod/mini"
 
 import { isSafeHref } from "./href.ts"
+import type { SharePath } from "./photo-sizes.ts"
 import type { ShopCard } from "./shop.ts"
 import { line, optionalLine } from "./text.ts"
 
@@ -228,5 +229,6 @@ export type ShownPostSummary = {
 }
 export type ShownPost = ShownPostSummary & {
   updatedAt: Date
+  sharePath: SharePath
   content: ShownPostBlock[]
 }

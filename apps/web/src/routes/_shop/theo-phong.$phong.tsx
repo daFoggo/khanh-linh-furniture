@@ -3,14 +3,14 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { renderQuickView } from "@/features/product/components/quick-view"
 import { RoomPage } from "@/features/rooms/components/room-page"
-import { roomHead } from "@/features/rooms/head"
 import { roomQuery } from "@/features/rooms/queries"
 import { shellQuery } from "@/features/shell/queries"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_shop/theo-phong/$phong")({
   loader: ({ context, params }) =>
     context.queryClient.query(roomQuery(params.phong)),
-  head: ({ loaderData }) => roomHead(loaderData),
+  head: ({ loaderData }) => pageHead(loaderData?.page),
   component: Room,
 })
 

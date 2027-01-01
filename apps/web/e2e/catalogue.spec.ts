@@ -164,7 +164,7 @@ test("only a page without filters stands for itself in a search engine", async (
     await page.goto(asked)
     // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
     expect(await headOf(page), asked).toEqual({
-      robots: "index, follow",
+      robots: "index, follow, max-image-preview:large",
       canonical: [`${baseURL}${canonical}`],
     })
   }

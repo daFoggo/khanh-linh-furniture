@@ -13,12 +13,10 @@ import { readProduct } from "../../src/products.server.ts"
 import { discounts, salePrice } from "../../src/sale-price.server.ts"
 import * as tables from "../../src/schema.server.ts"
 import { readSettings } from "../../src/settings.server.ts"
+import { isSampleValue } from "../../src/sample-values.ts"
 import { settingSchemas } from "../../src/settings.ts"
-import {
-  listProducts,
-  listSitemap,
-  readShopProduct,
-} from "../../src/shop.server.ts"
+import { listProducts, readShopProduct } from "../../src/shop.server.ts"
+import { listSitemap } from "../../src/sitemap.server.ts"
 import { importSample } from "../import-sample.ts"
 import { readPrototype } from "../prototype.ts"
 
@@ -179,7 +177,7 @@ test("goods seen only in a room photo are shown to visitors", async () => {
   const { products } = await listSitemap(db)
   await Promise.all(
     rows.map(async ({ slug, kind }) => {
-      expect(products).toContain(slug)
+      expect(products.map((item) => item.slug)).toContain(slug)
       expect(await readShopProduct(db, slug, now)).toMatchObject({
         photo: { transparent: false, box: null },
         isSoldOut: false,
@@ -262,6 +260,22 @@ test("answers take their numbers from the settings", async () => {
     returnDays: 7,
   })
   expect(settingSchemas.seller.parse(values["seller"]).zalo).toBe("0900000000")
+})
+
+test("what the import makes up for the shop is known as a sample", async () => {
+  const { settings } = await readSettings(db)
+  if (!settings) throw new Error("no settings")
+  const { seller, legal } = settings
+  const showrooms = await db.select().from(tables.showroom)
+  const values = [
+    seller.phone,
+    seller.zalo,
+    seller.email,
+    legal.privacy,
+    legal.complaints,
+    ...showrooms.map(({ address }) => address),
+  ]
+  expect(values.filter((value) => !isSampleValue(value))).toEqual([])
 })
 
 test("no text of the sample speaks of an order on the site", async () => {
