@@ -66,6 +66,8 @@ services:
     mem_limit: 512m
     pids_limit: 128
     read_only: true
+    # libvips writes a large photo there, decoded
+    tmpfs: ["/tmp:size=256m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     logging: *logging

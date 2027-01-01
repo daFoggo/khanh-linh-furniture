@@ -15,13 +15,16 @@ import { type Box, boxSchema } from "./product.ts"
 import { photo } from "./schema.server.ts"
 
 const maxPixels = 100_000_000
-const maxRunning = 2
+const maxUploadPixels = 52_000_000
+const maxRunning = 1
+const sharpThreads = 2
 const maxCutoutSide = 2048
 
 const storeAt = (store: PhotoStore | string) =>
   typeof store === "string" ? localPhotoStore(store) : store
 
-sharp.concurrency(maxRunning)
+sharp.concurrency(sharpThreads)
+sharp.cache({ files: 0 }) // why: a cached photo keeps its temp file, and /tmp is small, https://sharp.pixelplumbing.com/api-utility/#cache
 
 let running = 0
 const waiting: (() => void)[] = []
@@ -156,10 +159,10 @@ function analyzeAlphaRaw(
   }
 }
 
-async function analyzeAlpha(bytes: Uint8Array) {
+async function analyzeAlpha(bytes: Uint8Array, limitInputPixels = maxPixels) {
   const { data, info } = await sharp(bytes, {
     failOn: "error",
-    limitInputPixels: maxPixels,
+    limitInputPixels,
   })
     .autoOrient()
     .toColourspace("srgb")
@@ -217,11 +220,11 @@ export async function cropPhoto(
 async function resize(bytes: Uint8Array, precomputedBox?: Box | null) {
   try {
     const open = () =>
-      sharp(bytes, { failOn: "error", limitInputPixels: maxPixels })
+      sharp(bytes, { failOn: "error", limitInputPixels: maxUploadPixels })
     const { autoOrient, width, height } = await sharp(bytes, {
       limitInputPixels: false,
     }).metadata()
-    if (width * height > maxPixels) return "too-many-pixels" as const
+    if (width * height > maxUploadPixels) return "too-many-pixels" as const
     const { isOpaque } = await open().stats()
     const files = await Array.fromAsync(
       photoWidths(autoOrient.width),
@@ -239,7 +242,7 @@ async function resize(bytes: Uint8Array, precomputedBox?: Box | null) {
       precomputedBox !== undefined
         ? precomputedBox
         : transparent
-          ? (await analyzeAlpha(bytes)).box
+          ? (await analyzeAlpha(bytes, maxUploadPixels)).box
           : null
     return { ...autoOrient, transparent, box, files }
   } catch (error) {

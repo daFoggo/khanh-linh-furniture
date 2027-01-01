@@ -157,7 +157,7 @@ function RoomRow({
         <div className="flex items-center gap-3">
           <div className="size-12 shrink-0 overflow-hidden rounded-md bg-muted">
             <Photo
-              src={photoUrl(photoId, 400)}
+              src={photoUrl(photoId, Math.min(400, photo.width))}
               alt={alt}
               width={photo.width}
               height={photo.height}

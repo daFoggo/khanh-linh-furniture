@@ -2,6 +2,7 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { ApiError } from "@workspace/core/errors/api-error"
 import { db } from "@workspace/db/instance"
+import { readPhotoMeta } from "@workspace/db/photo-meta"
 import { productSchema } from "@workspace/db/product"
 import type { AdminProductFilter } from "@workspace/db/product"
 import {
@@ -90,7 +91,13 @@ export async function readOldProduct({ id, version }: ProductVersion) {
   )
   const old = productSchema.safeParse(data)
   if (!old.success) throw unreadable()
-  return old.data
+  const photoMeta = await orUnavailable(() =>
+    readPhotoMeta(
+      db,
+      old.data.photos.map(({ photoId }) => photoId)
+    )
+  )
+  return { product: old.data, photoMeta }
 }
 
 export async function addProduct(

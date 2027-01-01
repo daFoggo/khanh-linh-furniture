@@ -22,7 +22,7 @@ export const getAccounts = createServerFn({ method: "GET" })
 export const createAccount = createServerFn({ method: "POST" })
   .middleware([requireOwner])
   .validator(newAccountSchema)
-  .handler(({ data }) => addAccount(data))
+  .handler(({ context, data }) => addAccount(context.user, data))
 
 export const updateAccount = createServerFn({ method: "POST" })
   .middleware([requireOwner])

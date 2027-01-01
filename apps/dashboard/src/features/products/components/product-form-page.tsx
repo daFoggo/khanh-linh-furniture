@@ -144,7 +144,8 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
     enabled: isEdit,
   })
   const activeError = isEdit ? update.error : create.error
-  const isBusy = isEdit ? update.isPending : create.isPending
+  const isSaving = create.isPending || update.isPending
+  const isBusy = isSaving || create.isSuccess
   const isLocked = !hydrated || isBusy
   const isUnsure = useUnsure(activeError)
   const isDirty = draftSignature(draft) !== baseline
@@ -216,7 +217,7 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
         setHasEnded(true)
         return true
       }
-      if (!isBusy) setAskDiscard(true)
+      if (!isSaving) setAskDiscard(true)
       return true
     },
     withResolver: true,
@@ -388,7 +389,10 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                 {hasEnded && <EndedNotice />}
                 {isEdit && seen && seen.version !== loadedVersion && (
                   <NewerVersion key={seen.version}>
-                    <ProductSummary product={seen.product} />
+                    <ProductSummary
+                      product={seen.product}
+                      photoMeta={seen.photoMeta}
+                    />
                   </NewerVersion>
                 )}
 
@@ -604,7 +608,7 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                   </div>
                 </FieldSet>
 
-                <FieldSet>
+                <FieldSet data-invalid={Boolean(specsError) || undefined}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <FieldLegend>{m.products_specs()}</FieldLegend>
                     <Button
@@ -629,9 +633,10 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                   {draft.specs.length > 0 && (
                     <div className="flex flex-col gap-3">
                       {draft.specs.map((spec, index) => (
-                        <div
+                        <FieldSet
                           key={spec.key}
-                          className="flex flex-wrap items-end gap-2"
+                          aria-label={m.products_spec_at({ place: index + 1 })}
+                          className="min-w-0 flex-row flex-wrap items-end gap-2"
                         >
                           <div className="flex min-w-36 flex-1 flex-col gap-1">
                             <FieldLabel htmlFor={`spec-label-${index}`}>
@@ -689,7 +694,7 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                           >
                             <IconTrash aria-hidden="true" />
                           </Button>
-                        </div>
+                        </FieldSet>
                       ))}
                     </div>
                   )}
@@ -747,7 +752,7 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                   <Button type="submit" disabled={isLocked}>
                     {isPublished ? m.save() : m.products_save_draft()}
                   </Button>
-                  {!isPublished && (
+                  {!isPublished && !seen?.hiddenAt && (
                     <Button
                       variant="secondary"
                       disabled={isLocked}
@@ -785,6 +790,7 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
               <AlertDialogAction
                 onClick={() => {
                   setAskDiscard(false)
+                  create.reset()
                   blocker.proceed?.()
                 }}
               >

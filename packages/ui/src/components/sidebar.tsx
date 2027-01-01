@@ -147,10 +147,10 @@ function Sidebar({
   className,
   children,
   dir,
-  label = "Sidebar",
+  label,
   ...props
 }: React.ComponentProps<"div"> & {
-  label?: string
+  label: string
   side?: "left" | "right"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
@@ -243,9 +243,9 @@ function Sidebar({
 function SidebarTrigger({
   className,
   onClick,
-  label = "Toggle Sidebar",
+  label,
   ...props
-}: React.ComponentProps<typeof Button> & { label?: string }) {
+}: React.ComponentProps<typeof Button> & { label: string }) {
   const { isMobile, open, openMobile, toggleSidebar } = useSidebar()
 
   return (

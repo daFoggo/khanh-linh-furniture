@@ -24,6 +24,7 @@ import {
   type Save,
   saveWithHistory,
 } from "./history.server.ts"
+import { readPhotoMeta } from "./photo-meta.server.ts"
 import {
   type AdminCategory,
   type AdminProductDetail,
@@ -134,27 +135,10 @@ export async function readAdminProduct(
   const run = async (tx: Tx): Promise<AdminProductDetail | undefined> => {
     const saved = await readParts(tx, id)
     if (!saved) return undefined
-    const photoIds = [...new Set(saved.product.photos.map((p) => p.photoId))]
-    const metaRows =
-      photoIds.length > 0
-        ? await tx
-            .select({
-              id: photo.id,
-              width: photo.width,
-              height: photo.height,
-              transparent: photo.transparent,
-            })
-            .from(photo)
-            .where(inArray(photo.id, photoIds))
-        : []
-    const photoMeta: Record<string, PhotoMeta> = {}
-    for (const row of metaRows) {
-      photoMeta[row.id] = {
-        width: row.width,
-        height: row.height,
-        transparent: row.transparent,
-      }
-    }
+    const photoMeta = await readPhotoMeta(
+      tx,
+      saved.product.photos.map(({ photoId }) => photoId)
+    )
     const variants = await tx
       .select({
         id: variant.id,

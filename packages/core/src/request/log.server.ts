@@ -97,7 +97,7 @@ export function logError(
     kind,
     method: request.method,
     path: new URL(request.url).pathname,
-    status: typeof status === "number" ? status : undefined,
+    status: typeof status === "number" ? status : 500,
     ...describeError(error),
     cause: describeCause(error.cause),
     note,

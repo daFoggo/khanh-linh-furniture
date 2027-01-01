@@ -262,6 +262,24 @@ test("a machine reads what the article is about, and only shown ones are in the 
   expect(sitemap).not.toContain(hiddenArticle)
 })
 
+test("the header marks the guide on each of its pages, and the way back does not look like the open page", async ({
+  page,
+}) => {
+  const inHeader = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Cẩm nang" })
+  await page.goto(shop.origin)
+  await expect(inHeader).not.toHaveAttribute("aria-current")
+  await inHeader.click()
+  await expect(page).toHaveURL(`${shop.origin}/bai-viet`)
+  await expect(inHeader).toHaveAttribute("aria-current", "page")
+  await page.goto(at(article))
+  await expect(inHeader).toHaveAttribute("aria-current", "page")
+  await expect(
+    main(page).getByRole("link", { name: "Cẩm nang" })
+  ).not.toHaveAttribute("aria-current")
+})
+
 test("long words stay inside the page at 320 px, and an empty list says so", async ({
   page,
 }) => {

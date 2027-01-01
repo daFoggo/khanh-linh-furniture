@@ -31,6 +31,7 @@ test("writes one line for an error, without request secrets", () => {
       kind: "function",
       method: "POST",
       path: "/notes",
+      status: 500,
       name: "Error",
       message: "boom",
       stack: error.stack,
@@ -80,6 +81,12 @@ test("gives errors a status, so that Start does not print them again", () => {
   )
   const known = new ApiError(503)
   expect(logError("route", request, known)).toHaveProperty("status", 503)
+})
+
+test("writes status 500 when an error has none, and keeps an existing status", () => {
+  logError("route", request, new Error("boom"))
+  logError("route", request, new ApiError(503))
+  expect(lines()).toMatchObject([{ status: 500 }, { status: 503 }])
 })
 
 test("hides the start of an answer that is not JSON", () => {

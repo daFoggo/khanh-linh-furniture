@@ -46,6 +46,7 @@ test("a visitor on a computer finds every page from the header", async ({
   expect(await links(page, "header")).toEqual([
     "Khánh Linh /",
     ...pages,
+    "Cẩm nang /bai-viet",
     "Hỗ trợ /ho-tro",
     "Tìm kiếm /tim-kiem",
     `Zalo ${zalo}`,
@@ -84,6 +85,7 @@ test.describe("without JavaScript", () => {
         ...kindsWithGoods,
         "Tất cả /danh-muc",
         ...pages,
+        "Cẩm nang /bai-viet",
         "Hỗ trợ /ho-tro",
         "Đã lưu /da-luu",
         `Zalo ${zalo}`,
@@ -114,6 +116,24 @@ test("a phone has Zalo in the header, in one line with the rest", async ({
       await ask.boundingBox(),
     ]
     expect(box?.y, `${width}`).toBe(menu?.y)
+  }
+})
+
+test("the header of a computer is one line, on the narrowest window too", async ({
+  page,
+}) => {
+  for (const width of [1440, 1280, 1024]) {
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.setViewportSize({ width, height: 844 })
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.goto("/bai-viet")
+    const [first, last] = [
+      // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+      await button(page, "Sản phẩm").boundingBox(),
+      // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+      await header(page).getByRole("link", { name: "Đã lưu" }).boundingBox(),
+    ]
+    expect(last?.y, `${width}`).toBe(first?.y)
   }
 })
 
@@ -168,7 +188,7 @@ test("the footer follows the settings, and an empty one leaves no line", async (
     "Đổi trả /ho-tro#doi-tra",
     "Câu hỏi thường gặp /ho-tro#hoi-dap",
     "Showroom /ho-tro#showroom",
-    "Bài viết /bai-viet",
+    "Cẩm nang /bai-viet",
     "Quyền riêng tư /ho-tro#quyen-rieng-tu",
     "Khiếu nại /ho-tro#khieu-nai",
     "Khánh Linh /",

@@ -6,16 +6,23 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Label } from "@workspace/ui/components/label"
 import { IconAlertCircle } from "@tabler/icons-react"
 
+const LegendId = React.createContext<string | undefined>(undefined)
+
+/* A group of fields with its `FieldLegend`, which names it wherever it stands in the group, or with an `aria-label`. `data-invalid` turns the legend red. */
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
+  const legendId = React.useId()
   return (
-    <fieldset
-      data-slot="field-set"
-      className={cn(
-        "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
-        className
-      )}
-      {...props}
-    />
+    <LegendId value={legendId}>
+      <fieldset
+        data-slot="field-set"
+        aria-labelledby={props["aria-label"] ? undefined : legendId}
+        className={cn(
+          "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
+          className
+        )}
+        {...props}
+      />
+    </LegendId>
   )
 }
 
@@ -26,10 +33,11 @@ function FieldLegend({
 }: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }) {
   return (
     <legend
+      id={React.use(LegendId)}
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "mb-1.5 font-medium in-data-[invalid=true]:text-destructive data-[variant=label]:text-sm data-[variant=legend]:text-base",
         className
       )}
       {...props}
