@@ -13,7 +13,14 @@ import {
   photoUrl,
   photoWidths,
 } from "../photo-sizes.ts"
-import { storePhoto } from "../photos.server.ts"
+import {
+  computeAlphaBox,
+  cropPhoto,
+  cutoutPhoto,
+  readOriginalPhoto,
+  storePhoto,
+} from "../photos.server.ts"
+import { boxSchema } from "../product.ts"
 import { photo } from "../schema.server.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -99,9 +106,281 @@ test("a phone photo stands upright and tells visitors nothing else", async () =>
 test("a cut-out photo stays transparent", async () => {
   const stored = await store(await blank(500, 500, 0).png().toBuffer())
   expect(stored.transparent).toBe(true)
+  expect(stored.box).toBeNull()
   expect((await sharp(await small(stored.id, 400)).stats()).isOpaque).toBe(
     false
   )
+})
+
+async function makeRgbaPng(
+  width: number,
+  height: number,
+  paint: (x: number, y: number) => [number, number, number, number]
+) {
+  const raw = Buffer.alloc(width * height * 4)
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = (y * width + x) * 4
+      const [r, g, b, a] = paint(x, y)
+      raw[offset] = r
+      raw[offset + 1] = g
+      raw[offset + 2] = b
+      raw[offset + 3] = a
+    }
+  }
+  return sharp(raw, { raw: { width, height, channels: 4 } })
+    .png()
+    .toBuffer()
+}
+
+test("boxSchema rejects out-of-bounds, negative and non-integer boxes", () => {
+  expect(
+    boxSchema.safeParse({ x: 0, y: 0, width: 1000, height: 1000 }).success
+  ).toBe(true)
+  expect(
+    boxSchema.safeParse({ x: 500, y: 500, width: 501, height: 100 }).success
+  ).toBe(false)
+  expect(
+    boxSchema.safeParse({ x: 100, y: 900, width: 100, height: 101 }).success
+  ).toBe(false)
+  expect(
+    boxSchema.safeParse({ x: -1, y: 0, width: 100, height: 100 }).success
+  ).toBe(false)
+  expect(
+    boxSchema.safeParse({ x: 1.5, y: 0, width: 100, height: 100 }).success
+  ).toBe(false)
+  expect(
+    boxSchema.safeParse({ x: 0, y: 0, width: 0, height: 100 }).success
+  ).toBe(false)
+})
+
+test("computeAlphaBox computes tight permille bounds and ignores faint fringe pixels", async () => {
+  const centered = await makeRgbaPng(100, 100, (x, y) => {
+    if (x === 0 && y === 0) return [255, 255, 255, 10]
+    if (x >= 20 && x < 70 && y >= 30 && y < 80) return [120, 80, 40, 255]
+    return [0, 0, 0, 0]
+  })
+  expect(await computeAlphaBox(centered)).toEqual({
+    x: 200,
+    y: 300,
+    width: 500,
+    height: 500,
+  })
+
+  const faintOnly = await makeRgbaPng(100, 100, (x, y) =>
+    x >= 10 && x < 30 && y >= 40 && y < 60 ? [10, 20, 30, 8] : [0, 0, 0, 0]
+  )
+  expect(await computeAlphaBox(faintOnly)).toEqual({
+    x: 100,
+    y: 400,
+    width: 200,
+    height: 200,
+  })
+
+  const singlePixel = await makeRgbaPng(100, 100, (x, y) =>
+    x === 99 && y === 0 ? [10, 20, 30, 255] : [0, 0, 0, 0]
+  )
+  expect(await computeAlphaBox(singlePixel)).toEqual({
+    x: 990,
+    y: 0,
+    width: 10,
+    height: 10,
+  })
+
+  const opaque = await makeRgbaPng(50, 50, () => [80, 90, 100, 255])
+  expect(await computeAlphaBox(opaque)).toBeNull()
+
+  const noisyOpaque = await makeRgbaPng(50, 50, (x, y) =>
+    x === 0 && y === 0 ? [80, 90, 100, 254] : [80, 90, 100, 255]
+  )
+  expect(await computeAlphaBox(noisyOpaque)).toBeNull()
+
+  const empty = await makeRgbaPng(50, 50, () => [0, 0, 0, 0])
+  expect(await computeAlphaBox(empty)).toBeNull()
+})
+
+test("computeAlphaBox respects EXIF orientation", async () => {
+  const raw = await makeRgbaPng(100, 50, (x, y) =>
+    x >= 20 && x < 40 && y >= 10 && y < 40 ? [120, 80, 40, 255] : [0, 0, 0, 0]
+  )
+  const rotated = await sharp(raw)
+    .webp()
+    .withMetadata({ orientation: 6 })
+    .toBuffer()
+  const meta = await sharp(rotated).metadata()
+  expect(meta.autoOrient).toMatchObject({ width: 50, height: 100 })
+  expect(await computeAlphaBox(rotated)).toEqual({
+    x: 200,
+    y: 200,
+    width: 600,
+    height: 200,
+  })
+})
+
+test("storePhoto returns box for new and duplicate transparent uploads, and null for opaque", async () => {
+  const cutoutBytes = await makeRgbaPng(100, 100, (x, y) =>
+    x >= 10 && x < 60 && y >= 25 && y < 85 ? [140, 90, 50, 255] : [0, 0, 0, 0]
+  )
+  const first = await store(cutoutBytes)
+  const second = await store(cutoutBytes)
+  expect(first.box).toEqual({ x: 100, y: 250, width: 500, height: 600 })
+  expect(second).toEqual(first)
+
+  const opaque = await store(await blank(120, 80).png().toBuffer())
+  expect(opaque.box).toBeNull()
+})
+
+test("readOriginalPhoto guards against traversal and returns null when missing", async () => {
+  expect(await readOriginalPhoto(dataDir, "../secret")).toBeNull()
+  expect(await readOriginalPhoto(dataDir, "not-hex")).toBeNull()
+  expect(await readOriginalPhoto(dataDir, "f".repeat(32))).toBeNull()
+  const stored = await store(await blank(90, 60).png().toBuffer())
+  expect(await readOriginalPhoto(dataDir, stored.id)).not.toBeNull()
+})
+
+test("cropPhoto applies permille crop after EXIF orientation and clamps tiny images to 1px", async () => {
+  const raw = await blank(200, 100)
+    .jpeg()
+    .withMetadata({ orientation: 6 })
+    .toBuffer()
+  const cropped = await cropPhoto(raw, {
+    x: 100,
+    y: 200,
+    width: 500,
+    height: 400,
+  })
+  const meta = await sharp(cropped).metadata()
+  expect(meta).toMatchObject({ format: "png", width: 50, height: 80 })
+
+  const tiny = await blank(2, 2).png().toBuffer()
+  const tinyCropped = await cropPhoto(tiny, {
+    x: 999,
+    y: 999,
+    width: 1,
+    height: 1,
+  })
+  const tinyMeta = await sharp(tinyCropped).metadata()
+  expect(tinyMeta).toMatchObject({ format: "png", width: 1, height: 1 })
+})
+
+test("cutoutPhoto crops, calls provider, validates alpha before storing, and propagates aborts", async () => {
+  const src = await store(await blank(200, 200).png().toBuffer())
+  const fakeCutout = await makeRgbaPng(100, 100, (x, y) =>
+    x >= 20 && x < 80 && y >= 10 && y < 90 ? [200, 100, 50, 255] : [0, 0, 0, 0]
+  )
+
+  const ok = await cutoutPhoto(db, dataDir, {
+    photoId: src.id,
+    crop: { x: 100, y: 100, width: 500, height: 500 },
+    removeBackground: async (croppedPng) => {
+      const m = await sharp(croppedPng).metadata()
+      expect(m).toMatchObject({ format: "png", width: 100, height: 100 })
+      return fakeCutout
+    },
+  })
+  expect(ok).toMatchObject({
+    transparent: true,
+    width: 100,
+    height: 100,
+    box: { x: 200, y: 100, width: 600, height: 800 },
+  })
+
+  expect(
+    await cutoutPhoto(db, dataDir, {
+      photoId: "e".repeat(32),
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      removeBackground: async () => fakeCutout,
+    })
+  ).toEqual({ error: "not-found" })
+
+  const beforeOpaque = await db.select().from(photo)
+  const beforeFiles = await readdir(dataDir, { recursive: true })
+  const opaquePng = await makeRgbaPng(80, 80, (x, y) =>
+    x === 0 && y === 0 ? [10, 20, 30, 254] : [10, 20, 30, 255]
+  )
+  expect(
+    await cutoutPhoto(db, dataDir, {
+      photoId: src.id,
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      removeBackground: async () => opaquePng,
+    })
+  ).toEqual({ error: "cutout-opaque" })
+  expect(await db.select().from(photo)).toEqual(beforeOpaque)
+  expect(await readdir(dataDir, { recursive: true })).toEqual(beforeFiles)
+
+  expect(
+    await cutoutPhoto(db, dataDir, {
+      photoId: src.id,
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      removeBackground: async () => Buffer.alloc(25 * 1024 * 1024 + 1, 1),
+    })
+  ).toEqual({ error: "cutout-failed" })
+
+  expect(
+    await cutoutPhoto(db, dataDir, {
+      photoId: src.id,
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      removeBackground: async () => Buffer.from("not an image"),
+    })
+  ).toEqual({ error: "cutout-failed" })
+
+  const duringController = new AbortController()
+  await expect(
+    cutoutPhoto(db, dataDir, {
+      photoId: src.id,
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      signal: duringController.signal,
+      removeBackground: async (_png, signal) => {
+        duringController.abort()
+        if (signal?.aborted) throw new DOMException("aborted", "AbortError")
+        return fakeCutout
+      },
+    })
+  ).rejects.toMatchObject({ name: "AbortError" })
+  expect(await db.select().from(photo)).toEqual(beforeOpaque)
+
+  let releaseProviders: (() => void) | undefined
+  const gate = new Promise<void>((resolve) => {
+    releaseProviders = resolve
+  })
+  let entered = 0
+  let markBothEntered: (() => void) | undefined
+  const bothEntered = new Promise<void>((resolve) => {
+    markBothEntered = resolve
+  })
+  const waitInProvider = async () => {
+    entered += 1
+    if (entered === 2) markBothEntered?.()
+    await gate
+    return fakeCutout
+  }
+  const firstCutout = cutoutPhoto(db, dataDir, {
+    photoId: src.id,
+    crop: { x: 0, y: 0, width: 1000, height: 1000 },
+    removeBackground: waitInProvider,
+  })
+  const secondCutout = cutoutPhoto(db, dataDir, {
+    photoId: src.id,
+    crop: { x: 0, y: 0, width: 1000, height: 1000 },
+    removeBackground: waitInProvider,
+  })
+  await bothEntered
+  const concurrentStore = await store(await blank(110, 90).png().toBuffer())
+  expect(concurrentStore.width).toBe(110)
+  releaseProviders?.()
+  expect(await firstCutout).toMatchObject({ transparent: true })
+  expect(await secondCutout).toMatchObject({ transparent: true })
+
+  const controller = new AbortController()
+  controller.abort()
+  await expect(
+    cutoutPhoto(db, dataDir, {
+      photoId: src.id,
+      crop: { x: 0, y: 0, width: 1000, height: 1000 },
+      signal: controller.signal,
+      removeBackground: async () => fakeCutout,
+    })
+  ).rejects.toMatchObject({ name: "AbortError" })
 })
 
 test.each(["jpeg", "png", "webp", "avif"] as const)(

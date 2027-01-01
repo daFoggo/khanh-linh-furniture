@@ -9,13 +9,22 @@ const centimetres = z.int().check(z.positive(), z.maximum(2000))
 const percent = z.int().check(z.gte(0), z.lte(100))
 const permille = z.int().check(z.gte(0), z.lte(1000))
 
-const box = z.object({
-  x: permille,
-  y: permille,
-  width: permille.check(z.positive()),
-  height: permille.check(z.positive()),
-})
-export type Box = z.infer<typeof box>
+export const boxSchema = z
+  .object({
+    x: permille,
+    y: permille,
+    width: permille.check(z.positive()),
+    height: permille.check(z.positive()),
+  })
+  .check(
+    z.refine(
+      ({ x, y, width, height }) => x + width <= 1000 && y + height <= 1000,
+      {
+        error: "box-out-of-bounds",
+      }
+    )
+  )
+export type Box = z.infer<typeof boxSchema>
 
 const savedId = z.optional(z.int32())
 
@@ -66,7 +75,7 @@ export const productPhotoSchema = z.object({
   alt: text,
   focusX: percent,
   focusY: percent,
-  box: z.nullable(box),
+  box: z.nullable(boxSchema),
 })
 
 const isUnique = (values: string[]) => new Set(values).size === values.length

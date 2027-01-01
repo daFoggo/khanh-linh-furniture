@@ -8,6 +8,7 @@ const stored = {
   width: 800,
   height: 600,
   transparent: false,
+  box: null,
   createdAt: new Date("2026-12-29T00:00:00Z"),
 }
 
@@ -52,9 +53,30 @@ test("stores a valid photo and answers 201 with only the public fields", async (
     width: 800,
     height: 600,
     transparent: false,
+    box: null,
   })
   expect(store).toHaveBeenCalledOnce()
   expect(Array.from(store.mock.calls[0]?.[0] ?? [])).toEqual([1, 2, 3, 4])
+})
+
+test("returns computed box for transparent pre-cutout uploads", async () => {
+  const cutoutStored = {
+    ...stored,
+    transparent: true,
+    box: { x: 120, y: 80, width: 760, height: 840 },
+  }
+  const receive = createPhotoUploadHandler({
+    store: async () => cutoutStored,
+  })
+  const response = await receive(uploadRequest(new Uint8Array([1, 2, 3])))
+  expect(response.status).toBe(201)
+  expect(await response.json()).toEqual({
+    id: cutoutStored.id,
+    width: 800,
+    height: 600,
+    transparent: true,
+    box: { x: 120, y: 80, width: 760, height: 840 },
+  })
 })
 
 test.each([

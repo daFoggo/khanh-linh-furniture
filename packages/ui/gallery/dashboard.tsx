@@ -20,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { CropFrame } from "@workspace/ui/components/crop-frame"
 import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import {
   ItemContent,
@@ -57,8 +58,10 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
+import { useState } from "react"
 
 import { Block } from "./block"
+import roomChair from "./img/ghe-trong-phong.webp"
 
 const people = [
   { name: "Lan", email: "lan@example.test", isLocked: false },
@@ -211,7 +214,29 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>Nội dung của thẻ.</CardContent>
         </Card>
+        <CropFrameDemo />
       </div>
     </Block>
+  )
+}
+
+function CropFrameDemo() {
+  const [box, setBox] = useState({ x: 100, y: 100, width: 800, height: 800 })
+  return (
+    <CropFrame
+      src={roomChair}
+      width={1200}
+      height={1200}
+      alt="Ghế trong phòng"
+      value={box}
+      labels={{
+        frame: "Khung cắt món đồ",
+        nw: "Góc trên trái",
+        ne: "Góc trên phải",
+        sw: "Góc dưới trái",
+        se: "Góc dưới phải",
+      }}
+      onChange={setBox}
+    />
   )
 }

@@ -260,6 +260,10 @@ const allowedLines = [
     why: "a bar at the top of the window, only while a page is on its way",
   },
   {
+    selector: "[data-slot=crop-frame], [data-slot=crop-guide]",
+    why: "the crop rectangle and thirds guides are the interactive tool itself",
+  },
+  {
     selector:
       "[data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=dropdown-menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=toast]",
     why: "the hairline that shadcn gives a floating layer",

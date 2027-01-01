@@ -708,6 +708,15 @@ export function ProductFormPage({ detail }: { detail?: AdminProductDetail }) {
                   colours={draft.colours}
                   photos={draft.photos}
                   photoMeta={photoMeta}
+                  tileScale={(() => {
+                    const parsed = Number(draft.tileScale.trim())
+                    return Number.isInteger(parsed) &&
+                      parsed >= 10 &&
+                      parsed <= 100
+                      ? parsed
+                      : 100
+                  })()}
+                  hanging={draft.hanging}
                   disabled={isBusy}
                   error={photosError}
                   onChange={(updater) =>

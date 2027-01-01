@@ -8,6 +8,8 @@ const baseURL = originOf("web")
 const dashboardOrigin = originOf("dashboard")
 const brokenOrigin = originOf("brokenWeb")
 const brokenDashboardOrigin = originOf("brokenDashboard")
+const fakeCutoutUrl = `${originOf("fakeCutout")}/cutout`
+const fakeCutoutToken = "e2e-cutout-token"
 
 const nowhere = "postgres://nobody@localhost:1/none"
 const app = {
@@ -111,9 +113,23 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: "node e2e/helpers/fake-cutout-server.mjs",
+      env: {
+        CUTOUT_PORT: String(ports.fakeCutout),
+        CUTOUT_TOKEN: fakeCutoutToken,
+      },
+      url: `${originOf("fakeCutout")}/health`,
+      reuseExistingServer: false,
+    },
+    {
       command: "vp build && node .output/server/index.mjs 2> .output/error.log",
       cwd: "../dashboard",
-      env: { PORT: String(ports.dashboard), ...app },
+      env: {
+        PORT: String(ports.dashboard),
+        CUTOUT_URL: fakeCutoutUrl,
+        CUTOUT_TOKEN: fakeCutoutToken,
+        ...app,
+      },
       url: `${dashboardOrigin}/dashboard`,
       reuseExistingServer: false,
     },

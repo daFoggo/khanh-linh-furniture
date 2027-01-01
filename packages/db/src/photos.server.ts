@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
 import { existsSync } from "node:fs"
-import { mkdir, rename, rm, writeFile } from "node:fs/promises"
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 
 import { eq } from "drizzle-orm"
@@ -8,10 +8,13 @@ import sharp from "sharp"
 
 import type { Db } from "./client.server.ts"
 import { maxPhotoBytes, photoFile, photoWidths } from "./photo-sizes.ts"
+import { type Box, boxSchema } from "./product.ts"
 import { photo } from "./schema.server.ts"
 
 const maxPixels = 100_000_000
 const maxRunning = 2
+const maxCutoutSide = 2048
+const photoIdPattern = /^[0-9a-f]{32}$/
 
 sharp.concurrency(maxRunning)
 
@@ -80,6 +83,14 @@ function typeOf(bytes: Uint8Array) {
   return isobmffType(bytes)
 }
 
+function isAbortError(error: unknown) {
+  return error instanceof Error && error.name === "AbortError"
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) throw new DOMException("aborted", "AbortError")
+}
+
 async function writeWhole(file: string, bytes: Uint8Array) {
   const partial = `${file}.${randomUUID()}`
   try {
@@ -94,7 +105,140 @@ async function writeWhole(file: string, bytes: Uint8Array) {
   }
 }
 
-async function resize(bytes: Uint8Array) {
+function analyzeAlphaRaw(
+  data: Buffer,
+  width: number,
+  height: number
+): { hasTransparent: boolean; box: Box | null } {
+  let hasTransparent = false
+  let minX = width
+  let minY = height
+  let maxX = -1
+  let maxY = -1
+  let fMinX = width
+  let fMinY = height
+  let fMaxX = -1
+  let fMaxY = -1
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOffset = y * width
+    for (let x = 0; x < width; x += 1) {
+      const alpha = data[rowOffset + x] ?? 255
+      if (alpha <= 240) hasTransparent = true
+      if (alpha > 15) {
+        if (x < minX) minX = x
+        if (y < minY) minY = y
+        if (x > maxX) maxX = x
+        if (y > maxY) maxY = y
+      }
+      if (alpha > 0) {
+        if (x < fMinX) fMinX = x
+        if (y < fMinY) fMinY = y
+        if (x > fMaxX) fMaxX = x
+        if (y > fMaxY) fMaxY = y
+      }
+    }
+  }
+
+  if (!hasTransparent) return { hasTransparent: false, box: null }
+  if (maxX < 0) {
+    if (fMaxX < 0) return { hasTransparent: true, box: null }
+    minX = fMinX
+    minY = fMinY
+    maxX = fMaxX
+    maxY = fMaxY
+  }
+
+  const x = Math.min(999, Math.max(0, Math.floor((minX * 1000) / width)))
+  const y = Math.min(999, Math.max(0, Math.floor((minY * 1000) / height)))
+  const x2 = Math.min(
+    1000,
+    Math.max(x + 1, Math.ceil(((maxX + 1) * 1000) / width))
+  )
+  const y2 = Math.min(
+    1000,
+    Math.max(y + 1, Math.ceil(((maxY + 1) * 1000) / height))
+  )
+  return {
+    hasTransparent: true,
+    box: { x, y, width: x2 - x, height: y2 - y },
+  }
+}
+
+async function analyzeAlpha(bytes: Uint8Array) {
+  const { data, info } = await sharp(bytes, {
+    failOn: "error",
+    limitInputPixels: maxPixels,
+  })
+    .autoOrient()
+    .toColourspace("srgb")
+    .ensureAlpha()
+    .extractChannel("alpha")
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  return analyzeAlphaRaw(data, info.width, info.height)
+}
+
+export async function computeAlphaBox(bytes: Uint8Array): Promise<Box | null> {
+  return (await analyzeAlpha(bytes)).box
+}
+
+export async function readOriginalPhoto(
+  dataDir: string,
+  photoId: string
+): Promise<Uint8Array | null> {
+  if (!photoIdPattern.test(photoId)) return null
+  try {
+    return await readFile(join(dataDir, "originals", photoId))
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return null
+    }
+    throw error
+  }
+}
+
+export async function cropPhoto(
+  bytes: Uint8Array,
+  crop: Box
+): Promise<Uint8Array> {
+  const validCrop = boxSchema.parse(crop)
+  const open = () =>
+    sharp(bytes, { failOn: "error", limitInputPixels: maxPixels })
+  const meta = await open().metadata()
+  const fullWidth = meta.autoOrient.width
+  const fullHeight = meta.autoOrient.height
+  const left = Math.min(
+    fullWidth - 1,
+    Math.max(0, Math.floor((validCrop.x * fullWidth) / 1000))
+  )
+  const top = Math.min(
+    fullHeight - 1,
+    Math.max(0, Math.floor((validCrop.y * fullHeight) / 1000))
+  )
+  const width = Math.min(
+    fullWidth - left,
+    Math.max(1, Math.round((validCrop.width * fullWidth) / 1000))
+  )
+  const height = Math.min(
+    fullHeight - top,
+    Math.max(1, Math.round((validCrop.height * fullHeight) / 1000))
+  )
+  return open()
+    .autoOrient()
+    .toColourspace("srgb")
+    .extract({ left, top, width, height })
+    .resize({
+      width: maxCutoutSide,
+      height: maxCutoutSide,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .png()
+    .toBuffer()
+}
+
+async function resize(bytes: Uint8Array, precomputedBox?: Box | null) {
   try {
     const open = () =>
       sharp(bytes, { failOn: "error", limitInputPixels: maxPixels })
@@ -114,25 +258,58 @@ async function resize(bytes: Uint8Array) {
           .toBuffer(),
       })
     )
-    return { ...autoOrient, transparent: !isOpaque, files }
+    const transparent = !isOpaque
+    const box =
+      precomputedBox !== undefined
+        ? precomputedBox
+        : transparent
+          ? (await analyzeAlpha(bytes)).box
+          : null
+    return { ...autoOrient, transparent, box, files }
   } catch (error) {
     console.error("[db] unreadable photo", error)
     return "broken" as const
   }
 }
 
-export async function storePhoto(db: Db, dataDir: string, bytes: Uint8Array) {
-  if (bytes.length > maxPhotoBytes) return { error: "too-large" as const }
+export type StorePhotoOutput =
+  | {
+      id: string
+      width: number
+      height: number
+      transparent: boolean
+      box: Box | null
+      createdAt: Date
+    }
+  | {
+      error: "too-large" | "heic" | "unsupported" | "too-many-pixels" | "broken"
+    }
+
+async function storePhotoInternal(
+  db: Db,
+  dataDir: string,
+  bytes: Uint8Array,
+  precomputedBox?: Box | null
+): Promise<StorePhotoOutput> {
+  if (bytes.length > maxPhotoBytes) return { error: "too-large" }
   const type = typeOf(bytes)
-  if (!type) return { error: "unsupported" as const }
-  if (type === "heic") return { error: "heic" as const }
+  if (!type) return { error: "unsupported" }
+  if (type === "heic") return { error: "heic" }
 
   const id = createHash("sha256").update(bytes).digest("hex").slice(0, 32)
   const [known] = await db.select().from(photo).where(eq(photo.id, id))
-  if (known) return known
+  if (known) {
+    const box =
+      precomputedBox !== undefined
+        ? precomputedBox
+        : known.transparent
+          ? await inTurn(() => computeAlphaBox(bytes))
+          : null
+    return { ...known, box }
+  }
 
   const values = await inTurn(async () => {
-    const resized = await resize(bytes)
+    const resized = await resize(bytes, precomputedBox)
     if (typeof resized === "string") return resized
     const { files, ...meta } = resized
     const original = join(dataDir, "originals", id)
@@ -149,11 +326,98 @@ export async function storePhoto(db: Db, dataDir: string, bytes: Uint8Array) {
     return meta
   })
   if (typeof values === "string") return { error: values }
+  const { box, ...row } = values
   await db
     .insert(photo)
-    .values({ id, ...values })
+    .values({ id, ...row })
     .onConflictDoNothing()
   const [stored] = await db.select().from(photo).where(eq(photo.id, id))
   if (!stored) throw new Error(`photo ${id} was not stored`)
-  return stored
+  return { ...stored, box }
+}
+
+export function storePhoto(
+  db: Db,
+  dataDir: string,
+  bytes: Uint8Array
+): Promise<StorePhotoOutput> {
+  return storePhotoInternal(db, dataDir, bytes)
+}
+
+export type CutoutPhotoOutput =
+  | {
+      id: string
+      width: number
+      height: number
+      transparent: true
+      box: Box
+    }
+  | { error: "not-found" | "cutout-opaque" | "cutout-failed" }
+
+export async function cutoutPhoto(
+  db: Db,
+  dataDir: string,
+  {
+    photoId,
+    crop,
+    removeBackground,
+    signal,
+  }: {
+    photoId: string
+    crop: Box
+    removeBackground: (
+      pngBytes: Uint8Array,
+      signal?: AbortSignal
+    ) => Promise<Uint8Array>
+    signal?: AbortSignal
+  }
+): Promise<CutoutPhotoOutput> {
+  if (!photoIdPattern.test(photoId)) return { error: "not-found" }
+  const [known] = await db.select().from(photo).where(eq(photo.id, photoId))
+  if (!known) return { error: "not-found" }
+  const original = await readOriginalPhoto(dataDir, photoId)
+  if (!original) return { error: "not-found" }
+
+  throwIfAborted(signal)
+  const croppedPng = await inTurn(() => cropPhoto(original, crop))
+
+  throwIfAborted(signal)
+  let resultBytes: Uint8Array
+  try {
+    resultBytes = await removeBackground(croppedPng, signal)
+  } catch (error) {
+    if (isAbortError(error) || signal?.aborted) {
+      throw new DOMException("aborted", "AbortError")
+    }
+    console.error("[db] cutout provider failed", error)
+    return { error: "cutout-failed" }
+  }
+
+  throwIfAborted(signal)
+  if (resultBytes.length === 0 || resultBytes.length > maxPhotoBytes) {
+    return { error: "cutout-failed" }
+  }
+  const type = typeOf(resultBytes)
+  if (!type || type === "heic") return { error: "cutout-failed" }
+
+  let check: { hasTransparent: boolean; box: Box | null }
+  try {
+    check = await inTurn(() => analyzeAlpha(resultBytes))
+  } catch (error) {
+    console.error("[db] cutout output unreadable", error)
+    return { error: "cutout-failed" }
+  }
+  if (!check.hasTransparent || !check.box) return { error: "cutout-opaque" }
+
+  throwIfAborted(signal)
+  const stored = await storePhotoInternal(db, dataDir, resultBytes, check.box)
+  if ("error" in stored) return { error: "cutout-failed" }
+  if (!stored.transparent || !stored.box) return { error: "cutout-opaque" }
+  return {
+    id: stored.id,
+    width: stored.width,
+    height: stored.height,
+    transparent: true,
+    box: stored.box,
+  }
 }
