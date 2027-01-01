@@ -183,6 +183,24 @@ test.describe("without JavaScript", () => {
   })
 })
 
+async function type(page: Page, words: string) {
+  await field(page).fill(words)
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const { port1, port2 } = new MessageChannel()
+        let turns = 0
+        port1.addEventListener("message", () => {
+          turns += 1
+          if (turns === 3) done()
+          else port2.postMessage(turns)
+        })
+        port1.start()
+        port2.postMessage(turns)
+      })
+  )
+}
+
 async function openBoxOnAStoppedClock(page: Page) {
   await page.clock.install()
   await openBox(page)
@@ -199,9 +217,9 @@ test("words typed without a pause are asked once, 250 ms after the last key", as
   page,
 }) => {
   const asked = await openBoxOnAStoppedClock(page)
-  for (const key of "sofa góc") {
+  for (const end of "sofa góc".split("").keys()) {
     // oxlint-disable-next-line no-await-in-loop -- one key after the other
-    await field(page).pressSequentially(key)
+    await type(page, "sofa góc".slice(0, end + 1))
     // oxlint-disable-next-line no-await-in-loop -- the clock moves between two keys
     await page.clock.runFor(60)
   }
@@ -215,9 +233,9 @@ test("words typed without a pause are asked once, 250 ms after the last key", as
 
 test("typing again within 250 ms starts the wait again", async ({ page }) => {
   const asked = await openBoxOnAStoppedClock(page)
-  await field(page).fill("đèn")
+  await type(page, "đèn")
   await page.clock.runFor(200)
-  await field(page).fill("đôn")
+  await type(page, "đôn")
   await page.clock.runFor(200)
   expect(asked).toEqual([])
   await page.clock.runFor(100)
@@ -231,7 +249,7 @@ test("a box closed before the 250 ms are over asks nothing", async ({
   page,
 }) => {
   const asked = await openBoxOnAStoppedClock(page)
-  await field(page).fill("đèn")
+  await type(page, "đèn")
   await page.clock.runFor(100)
   await page.keyboard.press("Escape")
   await page.clock.runFor(1000)
@@ -244,7 +262,7 @@ test("Enter leads to the results before the 250 ms are over", async ({
   page,
 }) => {
   const asked = await openBoxOnAStoppedClock(page)
-  await field(page).fill("đèn")
+  await type(page, "đèn")
   await field(page).press("Enter")
   await expect(page).toHaveURL(/\/tim-kiem\?q=/)
   await page.clock.runFor(1000)

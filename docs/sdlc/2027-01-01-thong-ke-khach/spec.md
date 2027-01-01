@@ -53,7 +53,7 @@ Yêu cầu nói "y hệt". Spec này cố ý làm ít hơn: bỏ doanh thu, hồ
 - Đường nhận chỉ thêm dòng, không đọc ra gì, và web bỏ qua mọi lỗi của nó.
 - Người lạ gửi được số giả trong giới hạn của yêu cầu 10, và phải dùng ít nhất 25 địa chỉ mới làm đầy một ngày: số liệu để tham khảo, không để tính tiền.
 - Giữ được bản sao lưu cũng không thử ngược ra địa chỉ IP, vì muối không có trong đó.
-- Một ngày đủ 50.000 dòng cộng mất 35 ms trên Postgres giới hạn 384 MB (đo 02/01/2027 với 18 triệu dòng, 2 GB). Cộng thẳng 30 ngày mất 2,3 giây và 12 tháng mất 18,6 giây, nên phải có bảng `visit_day`.
+- Một ngày đủ 50.000 dòng cộng mất 35 ms trên Postgres giới hạn 384 MB (đo 02/01/2027 với 18 triệu dòng, 2 GB; bản đã làm đếm khách theo sáu cách nên mất 0,7 đến 1,9 giây, một lần cho mỗi ngày). Cộng thẳng 30 ngày mất 2,3 giây và 12 tháng mất 18,6 giây, nên phải có bảng `visit_day`.
 
 ## Areas of concern
 

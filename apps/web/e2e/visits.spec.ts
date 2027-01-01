@@ -104,7 +104,7 @@ test.describe("a visitor", () => {
 
     const found = await shop.db.select().from(visit).orderBy(visit.at)
     expect(found[0]).toMatchObject({
-      source: "www.facebook.com",
+      source: "Facebook",
       utmSource: "fanpage",
       utmCampaign: "tet",
       device: "desktop",
@@ -216,6 +216,42 @@ test.describe("a visitor", () => {
     await press(page, "Hỏi qua Zalo", page.getByRole("main"))
     expect(errors).toEqual([])
     expect(await rows()).toEqual([])
+  })
+
+  test("a browser without beacons opens a quick look and Zalo as before", async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Navigator.prototype, "sendBeacon")
+    })
+    await open(page, "/theo-phong/phong-khach")
+    await page
+      .getByRole("button", { name: "Xem nhanh Đèn Xanh", exact: true })
+      .click()
+    const view = page.getByRole("dialog", { name: "Đèn Xanh" })
+    await press(page, "Hỏi qua Zalo", view)
+    await expect(view).toBeVisible()
+    await expect(page).toHaveURL(/phong-khach$/)
+    expect(errors).toEqual([])
+    expect(await rows()).toEqual([])
+  })
+
+  test("Zalo opened with the middle button counts, its menu does not", async ({
+    page,
+  }) => {
+    await open(page, "/san-pham/ban-tron")
+    const ask = page
+      .getByRole("main")
+      .getByRole("link", { name: "Hỏi qua Zalo" })
+      .first()
+    await ask.click({ button: "right" })
+    await ask.dispatchEvent("auxclick", { button: 1, bubbles: true })
+    await expectRows([
+      "view /san-pham/ban-tron ban-tron",
+      "zalo /san-pham/ban-tron ban-tron",
+    ])
   })
 
   test("somebody signed in is not counted", async ({ page, context }) => {

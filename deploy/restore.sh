@@ -84,6 +84,10 @@ main() {
   compose up -d --wait --wait-timeout "$WAIT_TIMEOUT"
   RESTORE_STAGE=""
 
+  # The nightly cleaning does not reach the database that is kept, and its salt would undo the anonymous visitors.
+  sql -d "$RESTORE_OLD" -c "DO 'BEGIN IF to_regclass(''visit_salt'') IS NOT NULL THEN TRUNCATE visit_salt; END IF; END'" ||
+    printf 'warn: could not empty visit_salt in %s\n' "$RESTORE_OLD" >&2
+
   printf 'restored %s; the database of before is kept as %s\n' "$dump" "$RESTORE_OLD"
 }
 

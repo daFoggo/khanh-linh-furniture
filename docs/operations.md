@@ -107,6 +107,16 @@ It prints, for each kind of page, the number of views, p50 and p95, failed views
 
 A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before.
 
+On 2027-01-02 scene `a` gave a p95 under 0.4 seconds for every kind of page, and 50 views at the same moment took up to 4 seconds. [All numbers](sdlc/2027-01-01-ganh-tai/review.md#measurement).
+
+## When the site is flooded
+
+About 20 searches each second make everyone wait, but nothing dies, and the site is quick again within 10 seconds after they stop. When it goes on and visitors complain:
+
+1. Open the domain in the Cloudflare dashboard and turn on **Under Attack Mode** under **Quick Actions**. Every visitor waits up to five seconds while Cloudflare checks the browser. What runs no JavaScript does not pass: the outside watcher reports the site as down, and do not count on Google or the link previews of Zalo and Facebook either.
+2. See who it is in **Security → Events**. One address, country or path can be blocked with a custom rule, which hurts nobody else.
+3. Turn **Under Attack Mode** off as soon as the flood ends.
+
 ## Docker image
 
 The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).
@@ -184,7 +194,7 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Router patch
 
-`patches/` changes three packages of the router. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
+`patches/` changes three packages of the router, [Drizzle](database.md#drizzle-patch) and [h3](#proxy-patch). pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
 
 **`@tanstack/react-router`**: without the patch, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. Its test is "the browser keeps the page the server sent" in `e2e/errors.spec.ts`. Check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
 
@@ -195,6 +205,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 - It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
 - It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
+
+## Proxy patch
+
+Web forwards `/dashboard` with `proxyRequest` of **`h3`**. Without the patch, an answer that comes before the end of the body, such as a 403 or a 413, leaves the rest of the body on the connection: the next request there waits six seconds or gets a 502, also when a proxy gives that connection to somebody else. The patch reads the body to its end and throws it away, and closes the connection after a 408. The test is `apps/web/src/__tests__/forwarding.test.ts`. For a new version, take the patch out and run the test: when it passes, delete the patch and its line in `pnpm-workspace.yaml`; when it fails, make the same change with `pnpm patch h3`.
 
 ## Updates
 

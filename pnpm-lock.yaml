@@ -198,6 +198,7 @@ patchedDependencies:
   '@tanstack/react-start-client@1.168.48': 86efff12057f814339d209767d349efdd566727188769752c3004c105ac84313
   '@tanstack/router-core@1.173.1': 1cdf4d314ac26b97db2b748747327aeb28d10002050c2856872e6e202b1a80dc
   drizzle-orm@0.45.4: cde9d7336acc2ba9faa750983fc7a73a40b97e934840ce27a860fbd3cc06f0fa
+  h3@2.1.2: 3b007e9783340fdd4dc431e2d33a8be5b16e1717956c663f7110c2a66049b74e
 
 importers:
 
@@ -8192,7 +8193,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  h3@2.1.2(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3):
+  h3@2.1.2(patch_hash=3b007e9783340fdd4dc431e2d33a8be5b16e1717956c663f7110c2a66049b74e)(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3):
     dependencies:
       rou3: 1.0.0
       srvx: 1.0.11
@@ -8475,7 +8476,7 @@ snapshots:
     dependencies:
       crossws: 0.4.17(srvx@1.0.11)
       env-runner: 0.3.15
-      h3: 2.1.2(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3)
+      h3: 2.1.2(patch_hash=3b007e9783340fdd4dc431e2d33a8be5b16e1717956c663f7110c2a66049b74e)(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3)
       ocache: 0.3.3
       rou3: 1.0.0
       srvx: 1.0.11

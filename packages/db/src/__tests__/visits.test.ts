@@ -3,7 +3,14 @@ import { afterEach, beforeAll, beforeEach, expect, test } from "vite-plus/test"
 
 import { createDb, type Db } from "../client.server.ts"
 import { createProduct } from "../products.server.ts"
-import { visit, visitDay, visitSalt } from "../schema.server.ts"
+import {
+  category,
+  post,
+  room,
+  visit,
+  visitDay,
+  visitSalt,
+} from "../schema.server.ts"
 import {
   addVisit,
   countVisitsToday,
@@ -125,7 +132,7 @@ test("an empty shop reads as nothing, in every range", async () => {
   )
   expect(today).toEqual({
     total: none,
-    before: none,
+    before: undefined,
     chart: Array.from({ length: 10 }, (_, hour) => ({
       at: `2027-01-02T0${hour}:00`,
       ...none,
@@ -216,6 +223,76 @@ test("longer ranges add up the visitors of each day, and compare with the days b
   expect(year.chart.at(-1)).toMatchObject({ at: "2027-01", visitors: 3 })
 })
 
+test.each([
+  ["today", "2027-01-01T00:00:00"],
+  ["week", "2026-12-20T00:00:00"],
+  ["month", "2026-11-04T00:00:00"],
+] as const)(
+  "%s has nothing to compare with when counting began inside the period before",
+  async (range, start) => {
+    const now = at("2027-01-02T09:00:00")
+    await add(db, "2027-01-02T08:00:00")
+    const second = (count: number) => new Date(at(start).getTime() + count)
+    const begin = (time: Date) =>
+      db.insert(visit).values({
+        at: time,
+        visitor: 1n,
+        kind: "view",
+        path: "/",
+        products: [],
+        device: "phone",
+      })
+    await begin(second(1000))
+    expect((await readVisits(db, range, now)).before).toBeUndefined()
+    await begin(second(0))
+    expect((await readVisits(db, range, now)).before).toMatchObject({
+      visitors: 1,
+    })
+  }
+)
+
+test("a page of the shop has the name of what it shows, hidden or not", async () => {
+  const [sofa] = await admin
+    .select({ name: category.name })
+    .from(category)
+    .where(sql`slug = 'sofa'`)
+  await admin.insert(room).values({
+    slug: "phong-khach-nho",
+    name: "Phòng khách nhỏ",
+    photoId: "a".repeat(32),
+    alt: "",
+    focusX: 50,
+    focusY: 50,
+    position: 99,
+    hiddenAt: new Date(),
+  })
+  await admin.insert(post).values({
+    slug: "chon-sofa",
+    title: "Chọn sofa",
+    summary: "",
+    content: { type: "doc", content: [] },
+  })
+  const named = [
+    ["/san-pham/sofa-an", "product", "sofa-an"],
+    ["/danh-muc/sofa", "category", sofa?.name],
+    ["/theo-phong/phong-khach-nho", "room", "Phòng khách nhỏ"],
+    ["/bai-viet/chon-sofa", "post", "Chọn sofa"],
+  ] as const
+  const unknown = [
+    "/san-pham/da-xoa",
+    "/san-pham/sofa-an/x",
+    "/danh-muc",
+    "//x",
+  ]
+  for (const path of [...named.map(([page]) => page), ...unknown])
+    await add(db, "2027-01-02T08:00:00", { path }) // oxlint-disable-line no-await-in-loop -- one salt for all
+  const { pages } = await readVisits(db, "today", at("2027-01-02T09:00:00"))
+  const found = new Map(pages.map(({ key, kind, name }) => [key, [kind, name]]))
+  for (const [path, kind, name] of named)
+    expect(found.get(path)).toEqual([kind, name])
+  for (const path of unknown) expect(found.get(path)).toEqual([null, null])
+})
+
 test("a finished day is added up once, also when two people open the page", async () => {
   await addAll(db, [["2026-12-30T10:00:00"], ["2027-01-01T10:00:00"]])
   const now = at("2027-01-02T09:00:00")
@@ -260,8 +337,14 @@ test("lists count pages, products, the first source and the device, and survive 
   )
   const expected = (days: number) => ({
     pages: [
-      { key: "/", visitors: 3 * days, views: 3 * days, asks: 0 },
-      { key: product.path, visitors: days, views: days, asks: 0 },
+      { key: "/", name: null, visitors: 3 * days, views: 3 * days },
+      {
+        key: product.path,
+        kind: "product",
+        name: "sofa-an",
+        visitors: days,
+        views: days,
+      },
     ],
     products: [
       {

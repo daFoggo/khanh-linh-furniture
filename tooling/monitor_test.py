@@ -226,6 +226,11 @@ class Releases(Rules):
         self.watch(5, seen())
         self.assertEqual(self.watch(200, self.dead, releasing=True), [])
 
+    def test_the_five_minutes_begin_with_the_fault(self):
+        self.watch(360, seen(), releasing=True)
+        self.assertEqual(self.watch(300, self.dead, releasing=True), [])
+        self.assertEqual(len(self.watch(60, self.dead, releasing=True)), 1)
+
     def test_a_short_gap_of_a_release_is_silent(self):
         self.assertEqual(self.watch(60, self.dead, releasing=True), [])
         self.assertEqual(self.watch(60, seen("b")), [])
@@ -365,6 +370,12 @@ class Lines(Rules):
         self.assertEqual(self.read(error_line(kind="browser")), [])
         self.assertEqual(self.read(error_line(status=409)), [])
         self.assertEqual(self.state["errors"], [])
+
+    def test_a_shop_that_is_not_open_yet_is_no_error(self):
+        line = error_line(message="Request failed: 503 not-open", path="/")
+        self.assertEqual(self.read(line), [])
+        self.assertEqual(self.state["hours"], {})
+        self.assertEqual(len(self.read(error_line())), 1)
 
     def test_lines_that_are_no_error(self):
         deep = "[" * 200_000

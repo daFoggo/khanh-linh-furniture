@@ -1,11 +1,11 @@
 import { createHash, randomBytes } from "node:crypto"
 
-import { and, asc, eq, gte, lt, ne, sql, type SQL } from "drizzle-orm"
+import { and, asc, eq, gte, lt, lte, ne, sql, type SQL } from "drizzle-orm"
 
 import type { Db } from "./client.server.ts"
 import { vietnamToday } from "./promotions.server.ts"
 import { visit, visitDay, visitSalt } from "./schema.server.ts"
-import type { VisitRange } from "./visit.ts"
+import type { PageKind, VisitRange } from "./visit.ts"
 
 export const maxVisitsPerDay = 50_000
 const maxKeysPerDay = 200
@@ -155,11 +155,17 @@ type Line = Counts & {
   key: string
   name: string | null
   slug: string | null
+  kind: PageKind | null
 }
 
 const readLines = async (db: Db, start: string, today: string, now: Date) => {
   const { rows } = await db.execute<Line>(sql`
-    with added as (
+    with page (kind, path, name) as (
+      select 'product', '/san-pham/' || slug, name from product
+      union all select 'category', '/danh-muc/' || slug, name from category
+      union all select 'room', '/theo-phong/' || slug, name from room
+      union all select 'post', '/bai-viet/' || slug, title from post
+    ), added as (
       select part, key, sum(visitors)::int as visitors,
         sum(views)::int as views, sum(asks)::int as asks
       from (
@@ -180,7 +186,10 @@ const readLines = async (db: Db, start: string, today: string, now: Date) => {
       left join product on part = 'product' and product.id::text = key
       where part <> 'product' or product.id is not null
     )
-    select part, key, visitors, views, asks, name, slug from ranked
+    select part, key, visitors, views, asks, slug, page.kind,
+      coalesce(ranked.name, page.name) as name
+    from ranked
+    left join page on part = 'path' and page.path = key
     where place <= ${listLength}
       or (part = 'product' and asks > 0 and place_asked <= ${listLength})
     order by part, place`)
@@ -237,35 +246,49 @@ export async function readVisits(db: Db, range: VisitRange, now: Date) {
   await addUpDays(db, from, today)
 
   const isToday = range === "today"
-  const [days, { rows: rowsToday, ...totalToday }, hours, yesterday, lines] =
-    await Promise.all([
-      db
-        .select({
-          at: visitDay.day,
-          visitors: visitDay.visitors,
-          views: visitDay.views,
-          asks: visitDay.asks,
-        })
-        .from(visitDay)
-        .where(
-          and(
-            eq(visitDay.part, "total"),
-            gte(visitDay.day, from),
-            lt(visitDay.day, today)
-          )
+  const beforeStart = isToday ? addDays(today, -1) : before
+  const [
+    days,
+    { rows: rowsToday, ...totalToday },
+    hours,
+    yesterday,
+    lines,
+    earlier,
+  ] = await Promise.all([
+    db
+      .select({
+        at: visitDay.day,
+        visitors: visitDay.visitors,
+        views: visitDay.views,
+        asks: visitDay.asks,
+      })
+      .from(visitDay)
+      .where(
+        and(
+          eq(visitDay.part, "total"),
+          gte(visitDay.day, from),
+          lt(visitDay.day, today)
         )
-        .orderBy(asc(visitDay.day)),
-      readTotals(db, midnight(today), now),
-      isToday ? readHours(db, midnight(today), now) : [],
-      isToday
-        ? readTotals(
-            db,
-            midnight(addDays(today, -1)),
-            new Date(now.getTime() - dayLength)
-          )
-        : undefined,
-      readLines(db, start, today, now),
-    ])
+      )
+      .orderBy(asc(visitDay.day)),
+    readTotals(db, midnight(today), now),
+    isToday ? readHours(db, midnight(today), now) : [],
+    isToday
+      ? readTotals(
+          db,
+          midnight(addDays(today, -1)),
+          new Date(now.getTime() - dayLength)
+        )
+      : undefined,
+    readLines(db, start, today, now),
+    beforeStart
+      ? db
+          .select({ at: visit.at })
+          .from(visit)
+          .where(lte(visit.at, midnight(beforeStart)))
+          .limit(1)
+      : [],
+  ])
 
   const inRange = [
     ...days.filter(({ at }) => at >= start),
@@ -283,7 +306,7 @@ export async function readVisits(db: Db, range: VisitRange, now: Date) {
   return {
     total,
     before:
-      yesterday || before
+      earlier.length > 0
         ? add(yesterday ? [yesterday] : days.filter(({ at }) => at < start))
         : undefined,
     chart: chartSlots(range, start, now).map((at) =>
@@ -291,7 +314,15 @@ export async function readVisits(db: Db, range: VisitRange, now: Date) {
         at,
       })
     ),
-    pages: linesOf("path"),
+    pages: lines
+      .filter(({ part }) => part === "path")
+      .map(({ key, kind, name, visitors, views }) => ({
+        key,
+        kind,
+        name,
+        visitors,
+        views,
+      })),
     products: lines.flatMap(({ key, name, slug, visitors, views, asks }) =>
       name !== null && slug !== null
         ? [{ id: Number(key), name, slug, visitors, views, asks }]
