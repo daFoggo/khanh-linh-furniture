@@ -84,3 +84,17 @@ test("photos on R2 need all of its variables, and then no DATA_DIR", async () =>
   vi.resetModules()
   await expect(load(r2)).resolves.toBeDefined()
 })
+
+test("shared data is kept 15 seconds, unless SHARED_DATA_SECONDS says otherwise", async () => {
+  await expect(load({ SHARED_DATA_SECONDS: "" })).resolves.toMatchObject({
+    sharedDataSeconds: 15,
+  })
+  vi.resetModules()
+  await expect(load({ SHARED_DATA_SECONDS: "0" })).resolves.toMatchObject({
+    sharedDataSeconds: 0,
+  })
+  vi.resetModules()
+  await expect(load({ SHARED_DATA_SECONDS: "-1" })).rejects.toThrow(
+    "SHARED_DATA_SECONDS"
+  )
+})

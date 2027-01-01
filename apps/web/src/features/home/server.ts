@@ -1,4 +1,5 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
+import { shared } from "@workspace/core/request/shared"
 import { db } from "@workspace/db/instance"
 import {
   listHomeCandidates,
@@ -7,11 +8,12 @@ import {
   listShowrooms,
 } from "@workspace/db/shop-reader"
 
+import { sharedDataSeconds } from "@/env.server"
 import { pickBest, pickHeroes, pickLead } from "./picks"
 
 const onSale = 3
 
-export const readHome = () =>
+const read = () =>
   orUnavailable(async () => {
     const now = new Date()
     const [goods, best, sale, inRooms, showrooms] = await Promise.all([
@@ -42,3 +44,5 @@ export const readHome = () =>
       showrooms: showrooms.map(({ name }) => name),
     }
   })
+
+export const readHome = shared(read, sharedDataSeconds)

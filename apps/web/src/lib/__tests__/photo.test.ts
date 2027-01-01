@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test"
 
-import { sharedPhoto } from "../photo"
+import { photoSource, sharedPhoto } from "../photo"
 
 test("a shared photo caps width at 1200 and keeps its aspect ratio", () => {
   expect(
@@ -30,4 +30,10 @@ test("a shared photo caps width at 1200 and keeps its aspect ratio", () => {
     height: 600,
     alt: "Ghế",
   })
+})
+
+test("no photo address that we write has a query, which the server refuses", () => {
+  const photo = { id: "abc", width: 2400, height: 1600, alt: "Sofa" }
+  const { src, srcSet } = photoSource(photo, "100vw")
+  expect([src, srcSet, sharedPhoto(photo).path].join(" ")).not.toContain("?")
 })

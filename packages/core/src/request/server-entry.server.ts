@@ -1,3 +1,5 @@
+import type { Server } from "node:http"
+
 import { createServerEntry } from "@tanstack/react-start/server-entry"
 
 import { readRequestId } from "../errors/api-error"
@@ -13,6 +15,24 @@ type EntryOptions = { ownBodyLimit?: string[] }
 const maxBodyBytes = 2 * 1024 * 1024
 const bodyTimeoutMs = 30_000
 
+// why: a proxy that sends a request on a connection at the moment when it is closed answers 502, https://developers.cloudflare.com/tunnel/reference/origin-parameters/#keepalivetimeout
+const idleConnectionMs = 95_000
+
+type ServedRequest = Request & {
+  runtime?: { node?: { req: { socket: { server?: Partial<Server> } } } }
+}
+
+function keepIdleConnections(request: ServedRequest) {
+  const server = request.runtime?.node?.req.socket.server
+  if (server) server.keepAliveTimeout = idleConnectionMs
+}
+
+function closing(response: Response) {
+  // why: the rest of a slow body would be read as the next request, https://www.rfc-editor.org/rfc/rfc9110#name-408-request-timeout
+  response.headers.set("Connection", "close")
+  return response
+}
+
 export function createEntry(
   errorPage: ErrorPage,
   { ownBodyLimit = [] }: EntryOptions = {}
@@ -23,6 +43,7 @@ export function createEntry(
   return createServerEntry({
     fetch: (request, options) =>
       currentRequest.run({ id: crypto.randomUUID(), request }, async () => {
+        keepIdleConnections(request)
         const moved = movedAddress(request.url)
         if (moved) {
           return new Response(null, {
@@ -40,7 +61,8 @@ export function createEntry(
           const hadBody = request.body !== null
           const body = await readBody(request, maxBodyBytes, bodyTimeoutMs)
           if (body === "too_large") return new Response(null, { status: 413 })
-          if (body === "too_slow") return new Response(null, { status: 408 })
+          if (body === "too_slow")
+            return closing(new Response(null, { status: 408 }))
           if (body === "aborted") return new Response(null, { status: 499 })
           if (hadBody) {
             const headers = new Headers(request.headers)
@@ -54,7 +76,8 @@ export function createEntry(
           }
         }
         try {
-          return await renderPage(incoming, options)
+          const response = await renderPage(incoming, options)
+          return response.status === 408 ? closing(response) : response
         } catch (error) {
           if (
             import.meta.env.DEV ||

@@ -122,7 +122,7 @@ test("rejects 2 MB + 1 byte with Content-Length without reading or calling handl
   expect(output).not.toHaveBeenCalled()
 })
 
-test("rejects 2 MB + 1 byte streamed without Content-Length and stops reading early", async () => {
+test("rejects 2 MB + 1 byte streamed without Content-Length after reading the rest, so the connection can be used again", async () => {
   let pulled = 0
   let cancelled = false
   const chunkSize = 64 * 1024
@@ -148,8 +148,8 @@ test("rejects 2 MB + 1 byte streamed without Content-Length and stops reading ea
 
   expect(response.status).toBe(413)
   expect(renderPage).not.toHaveBeenCalled()
-  await expect.poll(() => cancelled).toBe(true)
-  expect(pulled).toBeLessThan(maxBodyBytes + 512 * 1024)
+  expect(pulled).toBe(12 * 1024 * 1024)
+  expect(cancelled).toBe(false)
   expect(output).not.toHaveBeenCalled()
 })
 
@@ -173,6 +173,7 @@ test("answers 408 for a slow body using a 30 second timeout without logging", as
 
   expect(timeoutSpy).toHaveBeenCalledWith(30_000)
   expect(response.status).toBe(408)
+  expect(response.headers.get("Connection")).toBe("close")
   expect(renderPage).not.toHaveBeenCalled()
   await expect.poll(() => cancelled).toBe(true)
   expect(output).not.toHaveBeenCalled()
@@ -236,6 +237,15 @@ test("exempt paths keep their stream unread, including a 20 MB photo upload", as
   expect(output).not.toHaveBeenCalled()
 })
 
+test("a slow body on an exempt path closes the connection too", async () => {
+  renderPage.mockResolvedValue(new Response(null, { status: 408 }))
+  const entry = createEntry(errorPage, { ownBodyLimit: ["/api/photos"] })
+  const response = await entry.fetch(
+    streamRequest("https://app.test/api/photos", bytesStream(new Uint8Array(1)))
+  )
+  expect(response.headers.get("Connection")).toBe("close")
+})
+
 test("rebuilt request keeps the original AbortSignal after reading the body", async () => {
   const controller = new AbortController()
   let abortedBefore = true
@@ -278,4 +288,14 @@ test("GET, HEAD and empty POST pass straight to the handler", async () => {
   }
   expect(renderPage).toHaveBeenCalledTimes(3)
   expect(output).not.toHaveBeenCalled()
+})
+
+test("an idle connection outlives those of a tunnel, which closes its own after 90 seconds", async () => {
+  renderPage.mockResolvedValue(new Response("ok"))
+  const server = { keepAliveTimeout: 5000 }
+  const request = Object.assign(new Request("http://web/"), {
+    runtime: { node: { req: { socket: { server } } } },
+  })
+  await createEntry(errorPage).fetch(request)
+  expect(server.keepAliveTimeout).toBe(95_000)
 })

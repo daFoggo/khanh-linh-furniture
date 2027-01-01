@@ -77,6 +77,36 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 `GET /api/health` answers `{"ok":true}` when the server runs. It does not ask the database, so an outage there does not restart this app.
 
+## Data that every visitor gets alike
+
+Web keeps the data of the frame, the home page and the sitemap in memory for 15 seconds, so a price or a setting can be that old there. `SHARED_DATA_SECONDS` changes the time, and `0` reads each time, as the e2e tests do.
+
+## Load test
+
+`tooling/load/` asks how many visitors the shop carries. It starts the three images with `deploy/compose.yaml` as a project of its own, with web, the dashboard and Postgres on two CPUs, fills it with the [sample data](database.md#start) of this checkout and sends visitors with k6 from its image. It needs Docker with at least 8 CPUs and a few minutes. It sends nothing outside this machine: never point it at the server.
+
+```bash
+docker build -t web --build-arg VITE_APP_TITLE="Khánh Linh" --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 .
+docker build -t dashboard --build-arg VITE_APP_TITLE="Khánh Linh" --build-arg APP=dashboard .
+docker build -t ops --target ops .
+bash tooling/load/run.sh a # or b, c, d; other image names follow: web dashboard ops
+```
+
+A view is one full HTML load and the photos at the top of the page, without scripts and styles.
+
+| Scene | Visitors                                                                           | Length                  |
+| ----- | ---------------------------------------------------------------------------------- | ----------------------- |
+| `a`   | 50, who wait 3 to 8 seconds between two pages                                      | `DURATION`, 5m          |
+| `b`   | 50 views of the home page at the same moment, and 60 seconds later 50 of all kinds | one view each           |
+| `c`   | 2 more views each second in every step, until the p95 of a step passes 1 second    | `STEP`, 30s, 25 at most |
+| `d`   | those of `a`, and 20 searches each second with changing words                      | `DURATION`, 5m          |
+
+Set a variable in front of the command: `DURATION=1m bash tooling/load/run.sh a`. `STEP_RATE` and `STEPS` change the steps of `c`.
+
+It prints, for each kind of page, the number of views, p50 and p95, failed views and 5xx answers, then the highest CPU and memory of each container. The line `after` is one view of the home page 10 seconds after the load ended. The command fails when a container restarted or died.
+
+A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before.
+
 ## Docker image
 
 The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).
@@ -154,7 +184,7 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Router patch
 
-`patches/` changes three packages of the router. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
+`patches/` changes three packages of the router, [Drizzle](database.md#drizzle-patch) and [h3](#proxy-patch). pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
 
 **`@tanstack/react-router`**: without the patch, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. Its test is "the browser keeps the page the server sent" in `e2e/errors.spec.ts`. Check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
 
@@ -165,6 +195,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 - It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
 - It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
+
+## Proxy patch
+
+Web forwards `/dashboard` with `proxyRequest` of **`h3`**. Without the patch, an answer that comes before the end of the body, such as a 403 or a 413, leaves the rest of the body on the connection: the next request there waits six seconds or gets a 502, also when a proxy gives that connection to somebody else. The patch reads the body to its end and throws it away, and closes the connection after a 408. The test is `apps/web/src/__tests__/forwarding.test.ts`. For a new version, take the patch out and run the test: when it passes, delete the patch and its line in `pnpm-workspace.yaml`; when it fails, make the same change with `pnpm patch h3`.
 
 ## Updates
 

@@ -89,7 +89,7 @@ test("PostError shows a too-long message on 413 and fallback on 500", () => {
   ).toContain(m.save_failed())
 })
 
-test("PostFormPage keeps what the writer typed when saving returns 413", () => {
+test("PostFormPage shows the message of a 413 beside the form, not in place of it", () => {
   mutation.isError = true
   mutation.error = new ConnectionError(413)
   const html = renderToStaticMarkup(<PostFormPage detail={detail} />)

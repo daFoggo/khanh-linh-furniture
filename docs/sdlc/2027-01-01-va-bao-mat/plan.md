@@ -48,7 +48,7 @@ Files: `packages/auth/src/attempts.server.ts`, `auth.server.ts`, their tests.
 
 Files: new `packages/auth/src/events.server.ts`, `auth.server.ts`, `apps/dashboard/src/features/accounts/server.ts`, `packages/core/src/request/log.server.ts`, `docs/operations.md`.
 
-- `authEvents` is the one list of names, from the spec. `createAuth` returns `log(event, { actor?, account? })`, which adds the address and writes with `writeLine`, `kind: "auth"`.
+- The type `AuthEvent` is the one list of names, from the spec. `createAuth` returns `log(event, { actor?, account? })`, which adds the address and writes with `writeLine`, `kind: "auth"`.
 - `sign-in-blocked` is written by the try that fills a count, not by the refused ones.
 - The account functions write only after the change succeeded. Ids only.
 - `logError` writes `status: 500` when the error has none.
