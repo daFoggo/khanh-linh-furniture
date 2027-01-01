@@ -567,7 +567,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   [ "$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps --services --status running | sort | tr '\n' ' ')" = "dashboard postgres web " ] ||
     fail "interrupted restore left the site stopped"
 
-  db_sql khanh_linh "INSERT INTO visit_salt (day, salt) VALUES (1, 'salt-before-the-restore')" >/dev/null
+  db_sql khanh_linh "INSERT INTO visit_salt (day, salt) VALUES (current_date - 1, 'salt-before-the-restore')" >/dev/null
   KL_ROOT="$kl_root" KL_WAIT_TIMEOUT=45 "$kl_root/current/restore.sh" "$dump_path" >/dev/null || fail "restore.sh failed"
   [ "$(count_rows)" = "$src_counts" ] || fail "restored row counts differ"
   old_dbs=$(databases | grep -c '^khanh_linh_before_' || true)
