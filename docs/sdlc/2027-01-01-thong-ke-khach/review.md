@@ -29,6 +29,8 @@ R1, full, `Snapshot: 58413bd8`, base `911aca1a`.
 - R1.2 Minor, fixed: Zalo opened with the middle button was not counted. The e2e case was red on the old code.
 - R1.3 Minor, fixed: the database that `restore.sh` keeps still held the salts. It empties them now, and `tooling/check-deploy.sh` looks.
 
+R2, scoped, since that snapshot: ship, no Must, no Should, no Minor.
+
 ## Departures from the plan
 
 - A list shows ten lines. The products also hold the ten that were asked about most, so there may be up to twenty.
