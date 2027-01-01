@@ -39,3 +39,7 @@ The verifier beside R2 failed requirement 1 again: through `/dashboard` the same
 Behind Caddy, a client that stops in the middle of its body gets no answer itself, because Caddy waits for the rest. Other visitors are answered, and the server lets go after 30 s.
 
 R3, scoped, since `2c1bd3f7`: ship, nothing open. The reviewer ran a probe of their own on both versions of `h3`: without the patch the next request got no answer within 8 s, with it the answer came in 11 to 16 ms.
+
+The verifier again, on the images with the patch: the three failures are gone. Ten refusals for each case, each followed by three visitors: all answered, the slowest in 31 ms; 408 closes its connection on every path; 401 and 403 of the photo routes come before the end of a body of 5 MB and the next request is answered. The verdict was still FAIL for something new:
+
+Ruling: a chunked body that pauses for more than 5 s behind a proxy can get 502 on `/dashboard` — it is no limit of requirement 1 and harms only the client that pauses: `fetch` sends nothing before the first piece of the body, and the dashboard closes the idle connection after 5 s, the default of Node. Browsers send a length, and with a length every pause up to 20 s was answered. It is fixed at its cause, the idle time of both servers, in the stage `ganh-tai` — cost if wrong: an unusual client has to send its request again.
