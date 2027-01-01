@@ -890,6 +890,7 @@ test("a table is made, filled by keyboard, changed, and read on the web", async 
     await expect(
       page.getByRole("menuitem", { name: "Thêm cột bên phải" })
     ).toHaveAttribute("aria-disabled", "true")
+    await expect(page.locator("[role=menu]:focus-within")).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(writing(page)).toBeFocused()
 
@@ -982,9 +983,40 @@ test("a table from Word or Google Docs keeps its rows and columns, and one that 
         ],
       ])
 
+    const grid =
+      "<table><tr><td><div>a</div></td><td><div><p>b</p></div></td></tr><tr><td>c</td><td>d</td></tr></table>"
+    await pasteAlone(`<table><tr><td>${grid}</td></tr></table>`)
+    await expect(writing(page).getByRole("row")).toHaveCount(2)
+    await save(page)
+    await expect
+      .poll(() => savedRows(slug))
+      .toEqual([
+        [
+          ["a", "b"],
+          ["c", "d"],
+        ],
+      ])
+
+    await pasteAlone(
+      "<table><tr><td><h2>Lưu ý</h2><ul><li>Lau khô</li><li>Lót nồi</li></ul></td></tr></table><table><tr><td>Hết</td></tr></table>"
+    )
+    await expect(
+      writing(page).getByRole("heading", { name: "Lưu ý" })
+    ).toBeVisible()
+    await expect(writing(page).getByRole("listitem")).toHaveCount(2)
+    await expect(writing(page).getByRole("table")).toHaveCount(0)
+
+    const tooBig = page.getByText("Bảng dán vào có hơn 50 hàng, hơn 6 cột")
+    await expect(tooBig).toHaveCount(0)
+    await pasteAlone(
+      `<table><tr><td>${grid}</td><td>e</td></tr><tr><td>g</td><td>h</td></tr></table>`
+    )
+    await expect(tooBig).toBeVisible()
+    await expect(writing(page).getByRole("row")).toHaveCount(2)
+
     await pasteAlone(tall(51))
     await expect(
-      page.getByText("Bảng dán vào có hơn 50 hàng hoặc 6 cột")
+      page.getByText("Bảng dán vào có hơn 50 hàng, hơn 6 cột")
     ).toBeVisible()
     await expect(writing(page)).toContainText("h50")
     await expect(writing(page).getByRole("table")).toHaveCount(0)

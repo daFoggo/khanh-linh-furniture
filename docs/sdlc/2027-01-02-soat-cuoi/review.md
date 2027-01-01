@@ -1,26 +1,26 @@
 # Review: Last look over the whole repo
 
-Base: the branch `seo` at `2b0650ed`. The main agent sends the review; this file holds what the builder ran.
+Base: the branch `seo`. Built by one Opus agent; the fixes after the review, the joins and the records by the main agent. This branch also carries the second release of the [search stage](../2027-01-02-seo/review.md): the table button of the editor.
 
 ## Proof
 
-Red first means that the test was seen failing on the code of `2b0650ed`.
+The verifier used a build of this branch with databases of its own.
 
-| Requirement             | Status  | Evidence                                                                                                                                                                                                                                                       |
-| ----------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Optional parts       | NOT RUN | `product.spec.ts` aborts the script of the parts below the product and the one of "Hỏi nhanh": price, choices and Zalo stay. Red first, when the parts still had three scripts. `catalogue.spec.ts` does it for the text of a kind; that one was not seen red. |
-| 2. Editor not loaded    | NOT RUN | `posts.spec.ts`: the notice, a reload that is refused keeps the title, the draft is saved, and after the reload the editor is there. Looked at in 1440 and 390 px.                                                                                             |
-| 3. Sign-in from a /48   | NOT RUN | `auth.server.test.ts`: 59 blocks and a right password pass, the 60th wrong one says "blocked" once, the 61st asks no database, the next /48 still signs in. Red with the new counter switched off.                                                             |
-| 4. 300 reports a day    | NOT RUN | `browser-errors.server.test.ts`. Red first.                                                                                                                                                                                                                    |
-| 5. Unknown photos       | NOT RUN | `serve-photo.server.test.ts`: no read of the store, and the photo comes when the lookup fails. Red first. `photos.test.ts`: id and width.                                                                                                                      |
-| 6. Address of a room    | NOT RUN | `rooms.test.ts`. Red first.                                                                                                                                                                                                                                    |
-| 7. Docs and CI          | NOT RUN | `docs-links.test.ts` and `ci-scope.test.ts` pass. The step that built web for Vercel is gone; the e2e tests open the dashboard through web.                                                                                                                    |
-| 8. Price drawer         | NOT RUN | `products.spec.ts`. Red first.                                                                                                                                                                                                                                 |
-| 9. 5,000 products       | NOT RUN | `promotions.test.ts` adds 5,000 products, then creates, saves, restores and lists the sale: 2.3 s together on a busy PC. The ids are about 30 KB; the body of a request may have 2 MB.                                                                         |
-| 10. Too long            | NOT RUN | `draft.test.ts`, for an empty text, 201 characters and a control character. Red first. The same helper serves the specs, colours, sizes and photos.                                                                                                            |
-| 11. Unused texts        | NOT RUN | `messages.test.ts` found the four that the audit named, and no other. They are gone.                                                                                                                                                                           |
-| 12. "Việt Nam"          | NOT RUN | `sentence.test.ts`. Red first.                                                                                                                                                                                                                                 |
-| 13. Details of a server | NOT RUN | `git grep` over `docs/` for the words of the three sentences; one more was in `2027-01-01-ganh-tai/spec.md`. The older text stays in the history of git.                                                                                                       |
+| Requirement             | Status | Evidence                                                                                                                                                                                                      |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Optional parts       | PASS   | `product.spec.ts` and `catalogue.spec.ts` pass with a script taken away; on pictures `s1-*.png` of the verifier name, price, colours and Zalo stay. `weight.spec.ts` passes.                                  |
+| 2. Editor not loaded    | PASS   | Pictures `s2-missing.png` and `s2-saved.png` of the verifier: the notice, a draft that was saved, and the editor back after the reload. `posts.spec.ts` passes.                                               |
+| 3. Sign-in from a /48   | PASS   | Requests over HTTP of the verifier: 59 wrong tries across one /48 and the right password still works, the 61st is refused in 51 ms, another /48 signs in, one line for the bot. `auth.server.test.ts` passes. |
+| 4. 300 reports a day    | PASS   | The verifier sent 61 reports a minute: `web.log` and `dash.log` stopped at 300 lines each. `browser-errors.server.test.ts` passes.                                                                            |
+| 5. Unknown photos       | PASS   | Built web, requests over HTTP: a real photo 200, a made-up id or width 404 though a file of that name lay in the store, and 200 with the database away. `serve-photo.server.test.ts` passes.                  |
+| 6. Address of a room    | PASS   | The verifier renamed a room and restored its first version: the address stayed, 200, and the old one answers 404. `rooms.test.ts` passes.                                                                     |
+| 7. Docs and CI          | PASS   | `docs-links.test.ts` and `ci-scope.test.ts`: 149 passed. The names of the CI jobs are unchanged.                                                                                                              |
+| 8. Price drawer         | PASS   | `products.spec.ts` passes with a size that is gone and with sizes made anew, both red first. Picture `s8-drawer.png` of the verifier.                                                                         |
+| 9. 5,000 products       | PASS   | `promotions.test.ts` passes: 5,000 products, then a sale with them is created, saved, restored and listed in 2.3 s.                                                                                           |
+| 10. Too long            | PASS   | Pictures `s10-201.png` and `s10-0.png` of the verifier: "Dùng tối đa 200 ký tự" and "Hãy điền ô này". `draft.test.ts` passes.                                                                                 |
+| 11. Unused texts        | PASS   | `messages.test.ts` passes; a search of the verifier over 1,084 keys found none unused.                                                                                                                        |
+| 12. "Việt Nam"          | PASS   | `sentence.test.ts` passes, 14 cases; the verifier saw "ở Hà Nội và TP.HCM" with two such addresses.                                                                                                           |
+| 13. Details of a server | PASS   | `git grep` over `docs/` finds none of the sentences; one more in the record of the security stage is gone. The older text stays in the history of git.                                                        |
 
 ## What ran
 
@@ -36,3 +36,18 @@ Red first means that the test was seen failing on the code of `2b0650ed`.
 - The reload in the editor's notice asks first when something is unsaved, as every reload there does.
 - `.claude/sdlc.json` still asks before a production command of Vercel. It is a guard, so the builder left it to the owner of the settings.
 - In the test "room refuses …" the case "slug-taken" of a restore is gone: a restore cannot change the address any more.
+
+## Findings
+
+R1, full, `Snapshot: f79246f8`, base `2b0650ed`: one Must, one Should, one Minor, all fixed.
+
+- Must, the price drawer could end up without a row when every size was made anew, and "Lưu giá" did nothing: it shows the sizes of the newer version and keeps what was typed for those that stayed. Red first in `products.spec.ts`.
+- Should, a part that did not load left no trace: all three places report it, and `product.spec.ts` waits for the report.
+- Minor, `docs/operations.md` names the 300 reports a day.
+
+The verifier of the search stage found a bar for moving down beside a table that fits. It is gone, red first in `articles.spec.ts`.
+
+R2, full over this stage and the table button, `Snapshot: f60a9a15`, base `seo`: the three are addressed; one Should and one Minor in the pasting of tables, both fixed, red first in `posts.spec.ts`.
+
+- Should, a pasted frame of one cell lost the headings, the list or the table inside it without a word: the frame goes first now. A table inside a cell of a real table is still taken apart, and the notice says so.
+- Minor, a `div` in a cell gave an empty line above and below its text: it becomes a paragraph.

@@ -58,17 +58,22 @@ function flattenTable(table: Element) {
   )
 }
 
+function removeFrame(table: HTMLTableElement) {
+  const cells = Array.from(table.rows).flatMap((row) => Array.from(row.cells))
+  if (cells.length > 1) return
+  table.replaceWith(
+    ...[table.caption, ...cells].flatMap((part) =>
+      Array.from(part?.childNodes ?? [])
+    )
+  )
+}
+
 function evenOutTable(table: HTMLTableElement) {
   const grid = spreadCells(
     Array.from(table.rows, (row) => Array.from(row.cells)),
     maxPostTableColumns
   )
   const columns = grid[0]?.length ?? 0
-  const isOneBox = grid.length * columns <= 1
-  if (isOneBox) {
-    flattenTable(table)
-    return true
-  }
   if (grid.length > maxPostTableRows || columns > maxPostTableColumns) {
     flattenTable(table)
     return false
@@ -102,12 +107,15 @@ export function cleanPastedHtml(html: string): {
 
   for (const title of root.querySelectorAll("h1")) rename(title, "h2")
   for (const title of root.querySelectorAll("h4, h5, h6")) rename(title, "h3")
+  for (const box of findAll(root, ":is(caption, td, th) div"))
+    if (!box.querySelector(`div, ${ownBlocks}`)) rename(box, "p")
   for (const cell of root.querySelectorAll("caption, td, th")) {
     if (cell.querySelector(ownBlocks)) continue
     const text = root.createElement("p")
     text.append(...cell.childNodes)
     cell.append(text)
   }
+  for (const table of root.querySelectorAll("table")) removeFrame(table)
   for (const title of findAll(root, ":is(td, th) :is(h2, h3)"))
     rename(title, "p")
   for (const item of findAll(root, ":is(td, th) li")) {
@@ -119,9 +127,9 @@ export function cleanPastedHtml(html: string): {
   buildWordLists(root)
   for (const list of findAll(root, ":is(td, th) :is(ul, ol, li)"))
     list.replaceWith(...list.childNodes)
-  for (const inner of findAll(root, "table table").toReversed())
-    flattenTable(inner)
+  const inner = findAll(root, "table table")
+  for (const table of inner.toReversed()) flattenTable(table)
   const fits = Array.from(root.querySelectorAll("table"), evenOutTable)
-  if (fits.includes(false)) dropped.push("tables")
+  if (inner.length > 0 || fits.includes(false)) dropped.push("tables")
   return { html: root.body.innerHTML, dropped }
 }
