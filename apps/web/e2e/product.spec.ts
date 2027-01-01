@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
+import sharp from "sharp"
 
 import { holdRequests } from "./helpers/hold-requests"
 import { recordProblems } from "./helpers/problems"
@@ -215,7 +216,14 @@ test("a machine reads the code, the price, the stock and a photo that opens", as
     .locator('meta[property="og:image"]')
     .getAttribute("content")
   expect(found.image).toEqual([shared])
-  expect((await page.request.get(shared ?? "")).status()).toBe(200)
+  const response = await page.request.get(shared ?? "")
+  expect(response.status()).toBe(200)
+  const { width, height } = await sharp(await response.body()).metadata()
+  for (const [side, size] of Object.entries({ width, height }))
+    // oxlint-disable-next-line no-await-in-loop -- a failure names one side
+    await expect(
+      page.locator(`meta[property="og:image:${side}"]`)
+    ).toHaveAttribute("content", String(size))
 })
 
 test.describe("without JavaScript", () => {

@@ -1,3 +1,4 @@
+import { TableKit } from "@tiptap/extension-table"
 import { Node } from "@tiptap/pm/model"
 import { EditorState, TextSelection } from "@tiptap/pm/state"
 import { sinkListItem } from "@tiptap/pm/schema-list"
@@ -49,6 +50,13 @@ const outline = (node: JSONContent, level = 0): string[] =>
       ? [`${level} ${child.content?.[0]?.text ?? ""}`]
       : outline(child, child.type === "listItem" ? level + 1 : level)
   )
+
+test("the editor takes the blocks of a table beside its own", () => {
+  const { nodes } = getSchema([...postExtensions, TableKit])
+  expect(Object.keys(nodes)).toEqual(
+    expect.arrayContaining(["table", "tableRow", "tableHeader", "tableCell"])
+  )
+})
 
 test("a list of more than three levels keeps its lines and its order", () => {
   const state = paste(

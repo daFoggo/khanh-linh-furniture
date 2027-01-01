@@ -33,9 +33,15 @@ test("the photo to share has a full address, its size and its words", () => {
   )
 })
 
-test("facts for a machine go along as they are", () => {
-  const facts = { "@context": "https://schema.org", "@type": "Product" }
-  expect(publicPage({ ...page, facts }).meta).toContainEqual({
-    "script:ld+json": facts,
-  })
+test("each block of facts is a record of its own, in the words of schema.org", () => {
+  const facts = [
+    { "@type": "Product", name: "Sofa Mây" },
+    { "@type": "BreadcrumbList" },
+  ]
+  const { meta } = publicPage({ ...page, facts })
+  expect(meta.filter((tag) => "script:ld+json" in tag)).toEqual(
+    facts.map((block) => ({
+      "script:ld+json": { "@context": "https://schema.org", ...block },
+    }))
+  )
 })

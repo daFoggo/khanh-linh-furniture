@@ -1,6 +1,7 @@
 import { siteOrigin } from "@workspace/core/request/site-origin"
 
 type Address = `/${string}`
+export type Facts = { "@type": string; [name: string]: unknown }
 
 export const siteUrl = (path: Address) => siteOrigin() + path
 
@@ -9,14 +10,14 @@ export function publicPage({
   title,
   description,
   image,
-  facts,
+  facts = [],
   type = "website",
 }: {
   path: Address
   title: string
   description: string
   image?: { path: Address; width: number; height: number; alt: string }
-  facts?: Record<string, unknown>
+  facts?: Facts[]
   type?: "website" | "article"
 }) {
   const url = siteUrl(path)
@@ -38,7 +39,9 @@ export function publicPage({
             { property: "og:image:alt", content: image.alt },
           ]
         : []),
-      ...(facts ? [{ "script:ld+json": facts }] : []),
+      ...facts.map((block): { title?: undefined; "script:ld+json": Facts } => ({
+        "script:ld+json": { "@context": "https://schema.org", ...block },
+      })),
     ],
     links: [{ rel: "canonical", href: url }],
   }

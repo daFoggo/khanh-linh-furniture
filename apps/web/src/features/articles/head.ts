@@ -30,19 +30,20 @@ export function describeArticle({
     title,
     description: summary,
     image,
-    facts: {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: title,
-      description: summary,
-      image: siteUrl(image.path),
-      datePublished: publishedAt.toISOString(),
-      dateModified: updatedAt.toISOString(),
-      publisher: {
-        "@type": "Organization",
-        name: env.VITE_APP_TITLE,
-        url: siteUrl("/"),
+    facts: [
+      {
+        "@type": "Article",
+        headline: title,
+        description: summary,
+        image: siteUrl(image.path),
+        datePublished: publishedAt.toISOString(),
+        dateModified: updatedAt.toISOString(),
+        publisher: {
+          "@type": "Organization",
+          name: env.VITE_APP_TITLE,
+          url: siteUrl("/"),
+        },
       },
-    },
+    ],
   }
 }

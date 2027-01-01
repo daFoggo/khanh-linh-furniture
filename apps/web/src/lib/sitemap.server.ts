@@ -1,7 +1,8 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { shared } from "@workspace/core/request/shared"
 import { db } from "@workspace/db/instance"
-import { listProducts, listSitemap } from "@workspace/db/shop-reader"
+import { listProducts } from "@workspace/db/shop-reader"
+import { listSitemap } from "@workspace/db/sitemap"
 
 import { sharedDataSeconds } from "@/env.server"
 import { readShopSettings } from "./settings.server"

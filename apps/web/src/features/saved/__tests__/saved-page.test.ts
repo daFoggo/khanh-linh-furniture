@@ -26,6 +26,7 @@ const card: ShopCard = {
   hanging: false,
   tileScale: 80,
   price: 5_000_000,
+  openingColourId: 1,
   isFrom: false,
   isSoldOut: false,
   photo: mainPhoto,
