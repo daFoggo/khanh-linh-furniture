@@ -21,7 +21,7 @@ export function TextTable({
       role="group"
       aria-label={label}
       tabIndex={0}
-      className="relative scroll-fade-r overflow-x-auto overscroll-x-contain rounded-xl focus-visible:mask-none focus-visible:outline-offset-2"
+      className="relative scroll-fade-r overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-xl focus-visible:mask-none focus-visible:outline-offset-2"
     >
       <table
         aria-label={label}

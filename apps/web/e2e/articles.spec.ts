@@ -226,6 +226,7 @@ test("a wide table moves sideways in its own frame, by keyboard too, and its fir
     expect(await findTooWide(page), `${width}`).toEqual([])
   }
   const frames = main(page).locator("[data-slot=text-table]")
+  await expect(frames.first()).toHaveCSS("overflow-y", "hidden")
   const roomLeft = (place: number) =>
     frames.nth(place).evaluate((frame) => frame.scrollWidth - frame.clientWidth)
   expect(await roomLeft(0)).toBe(0)
