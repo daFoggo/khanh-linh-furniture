@@ -41,6 +41,7 @@ test("staff uploads a real photo through web and anyone can read the resized web
     width: 720,
     height: 720,
     transparent: true,
+    box: { x: 59, y: 283, width: 882, height: 617 },
   })
   const id: string = upload.body.id
 
