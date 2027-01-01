@@ -30,6 +30,19 @@ stop_clean() {
   }
 }
 
+make_large_photo() {
+  (cd packages/db && node --input-type=module -e '
+    import sharp from "sharp"
+    const [kind] = process.argv.slice(1)
+    const background = { r: 200, g: 90, b: 40, alpha: 0.5 }
+    const photo = sharp({ create: { width: 8192, height: 6144, channels: 4, background } })
+    const file = kind === "clear-png"
+      ? photo.png()
+      : photo.flatten().withMetadata({ orientation: 6 }).jpeg()
+    process.stdout.write(await file.toBuffer())
+  ' "$1")
+}
+
 check_no_sharp() {
   local cid=$1 found
   found=$(docker exec "$cid" find /app -name sharp 2>/dev/null || true)
@@ -100,7 +113,9 @@ select encode(sha256('check-session-token'::bytea), 'hex'), id, now() + interval
 from "user" where email = 'check@example.test';
 SQL
 
+  # Memory and /tmp as in deploy/compose.yaml
   dash_id=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1::3000 \
+    --memory 512m --tmpfs /tmp:size=256m,mode=1777 \
     --network "$pg_net" \
     --env-file apps/web/.env.example \
     -e "APP_URL=http://localhost:3000" \
@@ -134,6 +149,17 @@ SQL
   grep -q '"width":720' <<<"$upload_body" || fail_photos "wrong width in $upload_body"
   grep -q '"height":720' <<<"$upload_body" || fail_photos "wrong height in $upload_body"
   grep -q '"transparent":true' <<<"$upload_body" || fail_photos "wrong transparency in $upload_body"
+
+  # Decoded, both are over 100 MB, so libvips needs /tmp. The second fails when the first is still there.
+  local kind
+  for kind in turned-jpeg clear-png; do
+    upload_res=$(make_large_photo "$kind" | curl -sS -w "%{http_code}" -X POST \
+      -H "Origin: http://localhost:3000" \
+      -H "Cookie: session=check-session-token" \
+      --data-binary @- \
+      "$dash_url/dashboard/api/photos") || fail_photos "upload of $kind failed"
+    [ "${upload_res: -3}" = "201" ] || fail_photos "a $kind of 50 MP answered ${upload_res: -3}: $upload_res"
+  done
 
   web_id=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1::3000 \
     --env-file apps/web/.env.example \

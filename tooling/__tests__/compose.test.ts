@@ -157,6 +157,12 @@ test("deploy/compose.yaml defines hardened, bounded services without ports or en
   expect(dashboard).toMatch(/- photos:\/data$|"photos:\/data"/m)
   expect(dashboard).not.toContain("photos:/data:ro")
   expect(web).toContain("photos:/data:ro")
+
+  const temp = Number(
+    /^ {4}tmpfs:\s*\["\/tmp:size=(\d+)m,mode=1777"\]$/m.exec(dashboard)?.[1]
+  )
+  const largestPhoto = 52_000_000 * 4
+  expect(temp * 1024 * 1024).toBeGreaterThan(largestPhoto)
 })
 
 test("deploy/compose.yaml passes only needed variables to web and dashboard", () => {

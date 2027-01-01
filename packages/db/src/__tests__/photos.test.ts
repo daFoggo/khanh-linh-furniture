@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -494,3 +495,63 @@ test("a file that is no good photo leaves nothing", async () => {
   expect(await db.select().from(photo)).toEqual(rows)
   expect(await readdir(dataDir, { recursive: true })).toEqual(files)
 })
+
+test("uploads accept 8192x6144, reject over 52 MP, and stored larger originals still crop and cut out", async () => {
+  const fiftyMp = await blank(8192, 6144)
+    .png({ compressionLevel: 1 })
+    .toBuffer()
+  expect(await store(fiftyMp)).toMatchObject({ width: 8192, height: 6144 })
+
+  const smallPng = await blank(300, 300).png().toBuffer()
+  expect(
+    await storePhoto(db, dataDir, claimSize(smallPng, 8000, 6501))
+  ).toEqual({ error: "too-many-pixels" })
+
+  const storedLarge = await blank(7500, 7000)
+    .png({ compressionLevel: 1 })
+    .toBuffer()
+  expect(await storePhoto(db, dataDir, storedLarge)).toEqual({
+    error: "too-many-pixels",
+  })
+
+  const cropped = await cropPhoto(storedLarge, {
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 200,
+  })
+  expect(await sharp(cropped).metadata()).toMatchObject({
+    format: "png",
+    width: 1500,
+    height: 1400,
+  })
+
+  const existingId = createHash("sha256")
+    .update(storedLarge)
+    .digest("hex")
+    .slice(0, 32)
+  await localPhotoStore(dataDir).putOriginal(existingId, storedLarge)
+  await db
+    .insert(photo)
+    .values({
+      id: existingId,
+      width: 7500,
+      height: 7000,
+      transparent: false,
+    })
+    .onConflictDoNothing()
+  const fakeCutout = await makeRgbaPng(100, 100, (x, y) =>
+    x >= 20 && x < 80 && y >= 10 && y < 90 ? [200, 100, 50, 255] : [0, 0, 0, 0]
+  )
+  const cutout = await cutoutPhoto(db, dataDir, {
+    photoId: existingId,
+    crop: { x: 100, y: 100, width: 200, height: 200 },
+    removeBackground: async () => fakeCutout,
+  })
+  expect(cutout).toMatchObject({
+    transparent: true,
+    width: 100,
+    height: 100,
+    box: { x: 200, y: 100, width: 600, height: 800 },
+  })
+}, 60_000)

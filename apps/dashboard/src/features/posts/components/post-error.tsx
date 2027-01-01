@@ -25,14 +25,17 @@ export function PostError({
 }) {
   const isUnsure = use(UnsureContext)
   const code = error instanceof ApiError ? error.code : undefined
+  const tooLarge = error instanceof ApiError && error.status === 413
   const staleText = isUnsure ? m.stale_again_unsure() : m.stale_again()
   return (
     <FormError
       error={error}
       fallback={
-        code === "stale"
-          ? staleText
-          : (refusedTexts[code ?? ""] ?? m.save_failed)()
+        tooLarge
+          ? m.posts_too_large()
+          : code === "stale"
+            ? staleText
+            : (refusedTexts[code ?? ""] ?? m.save_failed)()
       }
       unanswered={unanswered}
     />
