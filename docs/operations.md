@@ -107,6 +107,16 @@ It prints, for each kind of page, the number of views, p50 and p95, failed views
 
 A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before.
 
+On 2027-01-02 scene `a` gave a p95 under 0.4 seconds for every kind of page, and 50 views at the same moment took up to 4 seconds. [All numbers](sdlc/2027-01-01-ganh-tai/review.md#measurement).
+
+## When the site is flooded
+
+About 20 searches each second make everyone wait, but nothing dies, and the site is quick again within 10 seconds after they stop. When it goes on and visitors complain:
+
+1. Open the domain in the Cloudflare dashboard and turn on **Under Attack Mode** under **Quick Actions**. Every visitor waits up to five seconds while Cloudflare checks the browser. What runs no JavaScript does not pass: the outside watcher reports the site as down, and do not count on Google or the link previews of Zalo and Facebook either.
+2. See who it is in **Security → Events**. One address, country or path can be blocked with a custom rule, which hurts nobody else.
+3. Turn **Under Attack Mode** off as soon as the flood ends.
+
 ## Docker image
 
 The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).
