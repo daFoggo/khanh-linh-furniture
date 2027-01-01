@@ -37,3 +37,5 @@ R2, scoped, since that snapshot: ship, nothing open. The reviewer ran `readBody`
 The verifier beside R2 failed requirement 1 again: through `/dashboard` the same stall came after every answer that is earlier than the end of the body, such as 413 and 403, and a 408 lost its `Connection: close`. The cause is in `h3`: when `fetch` has its answer it cancels the body that `proxyRequest` passes on. Fixed with `patches/h3@2.1.2.patch`; `apps/web/src/__tests__/forwarding.test.ts` failed 5 of 5 before and passes. With the probes of the verifier on the images, `node next.mjs`: the next visitor behind Caddy is answered in 8 to 18 ms, before it took 6 s or got 502. `node probe.mjs slow`: 408 after 30 s with `Connection: close` on web, the dashboard and through web.
 
 Behind Caddy, a client that stops in the middle of its body gets no answer itself, because Caddy waits for the rest. Other visitors are answered, and the server lets go after 30 s.
+
+R3, scoped, since `2c1bd3f7`: ship, nothing open. The reviewer ran a probe of their own on both versions of `h3`: without the patch the next request got no answer within 8 s, with it the answer came in 11 to 16 ms.
