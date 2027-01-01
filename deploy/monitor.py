@@ -221,9 +221,9 @@ def check_results(state, now, deploy, backup):
     memory = state["backup"]
     for kind, seen in sorted(backup.items(), key=lambda item: number(item[1].get("time"))):
         when = number(seen.get("time"))
-        if not when or when == memory["seen"].get(kind):
+        if not when or seen == memory["seen"].get(kind):
             continue
-        memory["seen"][kind] = when
+        memory["seen"][kind] = seen
         dumped = seen.get("dump") == "ok"
         good = dumped and seen.get("upload") in ("ok", "off")
         memory["last"] = [when, good]

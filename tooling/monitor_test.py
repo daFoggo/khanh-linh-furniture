@@ -301,6 +301,12 @@ class Backups(Rules):
         [message] = self.results(daily=self.at(dict(dump="failed", upload="off"), 3))
         self.assertIn("Sao lưu hỏng", message.text)
 
+    def test_a_copy_that_fails_in_the_second_of_a_good_one(self):
+        self.assertEqual(self.results(daily=self.at(self.good, 0)), [])
+        bad = self.at(dict(dump="failed", upload="off"), 0)
+        self.assertEqual(len(self.results(daily=bad)), 1)
+        self.assertEqual(self.results(daily=bad), [])
+
     def test_no_good_daily_copy_for_26_hours(self):
         self.assertEqual(self.results(daily=self.at(self.good, 0)), [])
         before = self.at(dict(dump="ok", upload="off"), 25)
