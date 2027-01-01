@@ -171,6 +171,11 @@ test.each([
   "update revision set action = 'saved'",
   "update revision set version = 9",
   "truncate product",
+  "update visit set path = '/'",
+  "delete from visit",
+  "update visit_day set views = 9",
+  "delete from visit_day",
+  "update visit_salt set salt = 'x'",
 ])("the account of the apps may not %s", async (statement) => {
   const { db } = await createTestDb()
   await expect(db.$client.query(statement)).rejects.toMatchObject({
