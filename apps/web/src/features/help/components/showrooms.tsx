@@ -16,6 +16,7 @@ import { Status } from "@workspace/ui/components/status"
 import { directions } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
 import photo from "../img/showroom-640.webp"
+import photoMiddle from "../img/showroom-800.webp"
 import photoLarge from "../img/showroom-1200.webp"
 import type { Help } from "../queries"
 
@@ -50,8 +51,8 @@ function InShowroom(hours: Hours) {
       <Shape variant="clip" shape="cookie4">
         <Photo
           src={photo}
-          srcSet={`${photo} 640w, ${photoLarge} 1200w`}
-          sizes="(width < 64rem) 100vw, 45vw"
+          srcSet={`${photo} 640w, ${photoMiddle} 800w, ${photoLarge} 1200w`}
+          sizes="(width < 42rem) calc(100vw - 2rem), (width < 64rem) 40rem, 45vw"
           width={1200}
           height={1200}
           alt={m.help_photo_showroom()}

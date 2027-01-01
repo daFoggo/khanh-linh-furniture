@@ -10,6 +10,7 @@ import { m } from "@/paraglide/messages"
 import fabric from "../img/vai-640.webp"
 import lamp from "../img/den-640.webp"
 import wood from "../img/go-640.webp"
+import woodMiddle from "../img/go-800.webp"
 import woodLarge from "../img/go-1200.webp"
 import type { Help } from "../queries"
 
@@ -26,8 +27,8 @@ export function Warranty({ policy }: Pick<Help, "policy">) {
       of: m.help_warranty_frame(),
       photo: {
         src: wood,
-        srcSet: `${wood} 640w, ${woodLarge} 1200w`,
-        sizes: "(width < 48rem) 100vw, 50vw",
+        srcSet: `${wood} 640w, ${woodMiddle} 800w, ${woodLarge} 1200w`,
+        sizes: "(width < 48rem) calc(100vw - 2rem), 50vw",
         width: 1200,
         height: 1200,
         alt: m.help_photo_wood(),

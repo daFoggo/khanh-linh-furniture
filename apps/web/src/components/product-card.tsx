@@ -53,6 +53,7 @@ export function ProductCard({
   product,
   span = "normal",
   loading,
+  fetchPriority,
   quickView,
   note,
   onUnsave,
@@ -60,6 +61,7 @@ export function ProductCard({
   product: ShopCard
   span?: "normal" | "wide"
   loading?: "lazy" | "eager"
+  fetchPriority?: "high"
   quickView?: ReactNode
   note?: ReactNode
   onUnsave?: () => void
@@ -77,6 +79,7 @@ export function ProductCard({
           photo={shown}
           tileScale={product.tileScale}
           loading={loading}
+          fetchPriority={fetchPriority}
           sizes={
             span === "wide"
               ? "(min-width: 48rem) 50vw, 50vw"

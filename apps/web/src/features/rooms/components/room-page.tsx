@@ -88,6 +88,7 @@ function Rooms({ rooms, room }: { rooms: RoomPageData["rooms"]; room: Room }) {
               focusX={photo.focusX}
               focusY={photo.focusY}
               loading="eager"
+              fetchPriority="low"
             />
           </ShapeNavFigure>
           <ShapeNavLabel>{name}</ShapeNavLabel>
