@@ -79,6 +79,8 @@ type Draft = {
   title: string
   slug: string
   summary: string
+  authorName: string
+  authorNote: string
   photoId: string | undefined
   alt: string
   focusX: string
@@ -90,6 +92,8 @@ const fields = [
   "title",
   "slug",
   "summary",
+  "authorName",
+  "authorNote",
   "cover",
   "alt",
   "focusX",
@@ -103,6 +107,8 @@ const invalidTexts: Record<FieldName, () => string> = {
   title: m.posts_title_invalid,
   slug: m.posts_slug_invalid,
   summary: m.posts_summary_invalid,
+  authorName: m.posts_author_invalid,
+  authorNote: m.posts_author_note_invalid,
   cover: m.form_invalid,
   alt: m.form_required,
   focusX: m.products_focus_invalid,
@@ -117,6 +123,8 @@ const toDraft = (post: Post | undefined): Draft => ({
   title: post?.title ?? "",
   slug: post?.slug ?? "",
   summary: post?.summary ?? "",
+  authorName: post?.authorName ?? "",
+  authorNote: post?.authorNote ?? "",
   photoId: post?.cover?.photoId,
   alt: post?.cover?.alt ?? "",
   focusX: String(post?.cover?.focusX ?? 50),
@@ -398,6 +406,8 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
     isPublished ? m.posts_slug_locked() : m.posts_slug_hint()
   )
   const summary = aboutField("summary", m.posts_summary_hint())
+  const authorName = aboutField("authorName", m.posts_author_hint())
+  const authorNote = aboutField("authorNote", m.posts_author_note_hint())
   const cover = aboutField("cover", m.posts_cover_hint())
   const alt = aboutField("alt", m.posts_photo_alt_hint())
   const focusX = aboutField("focusX")
@@ -528,6 +538,44 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
                     />
                     {summary.note}
                   </Field>
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <Field data-invalid={authorName.invalid}>
+                      <FieldLabel htmlFor="post-authorName">
+                        {m.posts_author()}
+                      </FieldLabel>
+                      <Input
+                        id="post-authorName"
+                        value={draft.authorName}
+                        disabled={isBusy}
+                        autoComplete="off"
+                        placeholder={m.posts_author_example()}
+                        aria-invalid={authorName.invalid}
+                        aria-describedby={authorName.describedBy}
+                        onChange={(event) => {
+                          change({ authorName: event.target.value })
+                        }}
+                      />
+                      {authorName.note}
+                    </Field>
+                    <Field data-invalid={authorNote.invalid}>
+                      <FieldLabel htmlFor="post-authorNote">
+                        {m.posts_author_note()}
+                      </FieldLabel>
+                      <Input
+                        id="post-authorNote"
+                        value={draft.authorNote}
+                        disabled={isBusy}
+                        autoComplete="off"
+                        placeholder={m.posts_author_note_example()}
+                        aria-invalid={authorNote.invalid}
+                        aria-describedby={authorNote.describedBy}
+                        onChange={(event) => {
+                          change({ authorNote: event.target.value })
+                        }}
+                      />
+                      {authorNote.note}
+                    </Field>
+                  </div>
                 </FieldGroup>
 
                 <FieldSet data-invalid={cover.invalid}>
@@ -633,6 +681,7 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
                 </FieldSet>
 
                 <FieldSet
+                  className="min-w-0"
                   aria-labelledby="post-content-label"
                   data-invalid={isContentInvalid || undefined}
                 >

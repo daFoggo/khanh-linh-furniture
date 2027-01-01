@@ -26,6 +26,9 @@ vi.mock("@workspace/db/instance", () => ({
     return shared.db
   },
 }))
+vi.mock("@workspace/core/env", () => ({
+  env: { APP_URL: "http://localhost:3000" },
+}))
 vi.mock("@tanstack/react-start/server", () => ({
   setResponseHeader: () => undefined,
 }))

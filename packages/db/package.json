@@ -26,6 +26,7 @@
     "./product": "./src/product.ts",
     "./products": "./src/products.server.ts",
     "./promotions": "./src/promotions.server.ts",
+    "./public-address": "./src/public-address.server.ts",
     "./rooms": "./src/rooms.server.ts",
     "./sale-price": "./src/sale-price.server.ts",
     "./sample-values": "./src/sample-values.ts",

@@ -6,6 +6,7 @@ import { isSafeHref } from "@workspace/db/href"
 import { PhotoView, ProductCardView } from "./components/post-blocks"
 import { readAttrs } from "./content"
 import { ListLevels } from "./list-levels"
+import { tableExtensions } from "./table"
 
 const Photo = Node.create({
   name: "photo",
@@ -72,5 +73,6 @@ export const postExtensions = [
   }),
   Photo,
   ProductCard,
+  ...tableExtensions,
   ListLevels,
 ]

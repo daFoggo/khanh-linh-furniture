@@ -5,17 +5,21 @@ import type {
   PostInline,
   PostList,
   PostParagraph,
+  PostTable,
   ShownPostPhoto,
 } from "@workspace/db/post"
 import type { ShopCard } from "@workspace/db/shop"
 import { Photo, PhotoFigure } from "@workspace/ui/components/photo"
 import { ProductGrid } from "@workspace/ui/components/product-grid"
+import { TextTable } from "@workspace/ui/components/text-table"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
 
 import { ProductCard } from "@/components/product-card"
 import { photoSource } from "@/lib/photo"
 import { siteUrl } from "@/lib/seo"
+import { m } from "@/paraglide/messages"
+import { plainText } from "../blocks"
 import type { ArticlePart } from "../blocks"
 
 type QuickView = (product: ShopCard) => ReactNode
@@ -57,15 +61,20 @@ const Paragraph = ({ content }: PostParagraph) =>
   ) : null
 
 function Heading({
+  id,
   level,
   content,
 }: {
+  id?: string | undefined
   level: 2 | 3
   content?: PostInline[] | undefined
 }) {
   if (!content?.length) return null
   return level === 2 ? (
-    <h2 className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-balance first:mt-0">
+    <h2
+      id={id}
+      className="mt-4 scroll-mt-4 text-2xl leading-tight font-semibold tracking-tight text-balance first:mt-0"
+    >
       <Words content={content} />
     </h2>
   ) : (
@@ -98,6 +107,29 @@ function List({ list }: { list: PostList }) {
     </ol>
   ) : (
     <ul className="flex list-disc flex-col gap-2 pl-6">{items}</ul>
+  )
+}
+
+const cellsOf = (row: PostTable["content"][number] | undefined) =>
+  row?.content.map(({ content }, column) => (
+    <div key={column} className="flex flex-col gap-2">
+      {content.map((text, inside) => (
+        <Paragraph key={inside} {...text} />
+      ))}
+    </div>
+  )) ?? []
+
+function ArticleTable({ rows }: { rows: PostTable["content"] }) {
+  const [head, ...others] = rows
+  const columns = head?.content.map(plainText).filter(Boolean) ?? []
+  return (
+    <div className="my-3 min-w-0">
+      <TextTable
+        label={[m.article_table(), ...columns].join(", ")}
+        head={cellsOf(head)}
+        rows={others.map(cellsOf)}
+      />
+    </div>
   )
 }
 
@@ -153,10 +185,14 @@ function Part({
     case "paragraph":
       return <Paragraph {...part} />
     case "heading":
-      return <Heading level={part.attrs.level} content={part.content} />
+      return (
+        <Heading id={part.id} level={part.attrs.level} content={part.content} />
+      )
     case "bulletList":
     case "orderedList":
       return <List list={part} />
+    case "table":
+      return <ArticleTable rows={part.content} />
     case "photo":
       return <Picture photo={part.photo} />
     case "products":

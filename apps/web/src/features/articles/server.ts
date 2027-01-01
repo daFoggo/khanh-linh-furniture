@@ -5,6 +5,7 @@ import { postPageSize } from "@workspace/db/post"
 import { listPosts, readPost } from "@workspace/db/shop-reader"
 
 import { lastPage } from "@/lib/pages"
+import { addAnchors } from "./anchors"
 import { describeArticle } from "./head"
 
 export const readArticles = (page: number) =>
@@ -15,7 +16,8 @@ export const readArticles = (page: number) =>
 
 export const readArticle = (slug: string) =>
   orUnavailable(async () => {
-    const article = await readPost(db, slug, new Date())
-    if (!article) throw notFound()
+    const found = await readPost(db, slug, new Date())
+    if (!found) throw notFound()
+    const article = { ...found, content: addAnchors(found.content) }
     return { article, page: describeArticle(article) }
   })

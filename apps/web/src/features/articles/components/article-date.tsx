@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 const format = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
   day: "2-digit",
@@ -5,11 +7,17 @@ const format = new Intl.DateTimeFormat("vi-VN", {
   year: "numeric",
 })
 
-export const ArticleDate = ({ date }: { date: Date }) => (
+export const ArticleDate = ({
+  date,
+  children,
+}: {
+  date: Date
+  children?: (day: string) => ReactNode
+}) => (
   <time
     dateTime={date.toISOString()}
     className="text-sm text-muted-foreground tabular-nums"
   >
-    {format.format(date)}
+    {children ? children(format.format(date)) : format.format(date)}
   </time>
 )
