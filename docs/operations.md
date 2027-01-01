@@ -33,7 +33,7 @@ Each error is one JSON line on stderr:
 
 `cause` says why the database did not answer. A session that could not be read writes a line with the `note` `[auth] could not read the session`.
 
-Redirects, not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status`, because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, and no sentence. Keep personal data out of your own error messages.
+Redirects, not-found results, rejected input and visitors who leave early write nothing. The line never has the query string, headers or the request body. `logError` in `packages/core/src/request/log.server.ts` also gives the error a `status` (defaulting to `500` when it has none, both in the log line and on the error), because Start prints every error without one a second time, unfiltered, and the `requestId` that the page shows. An `ApiError` holds the status and the code, and no sentence. Keep personal data out of your own error messages.
 
 Watch this log, not only HTTP status codes: when the browser calls a server function that fails, Start still answers 200 and puts the error in the body. A page that crashes while the server renders it does answer 500.
 
@@ -42,6 +42,9 @@ Watch this log, not only HTTP status codes: when the browser calls a server func
 | `function`, `loader`, `route` | in a server function, a loader, a server route                                                                                                                         |
 | `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when it cannot read a session. `note` holds the text printed with it. Only in production |
 | `browser`                     | in the browser                                                                                                                                                         |
+| `auth`                        | sign-in and account changes; `event` is listed in `packages/auth/src/events.server.ts`                                                                                 |
+
+`auth` lines carry `time`, `requestId`, `address` when known, and `event`: `sign-in-failed`, `sign-in-blocked`, `signed-in`, `password-changed`, `password-reset`, `account-created`, `account-locked`, `account-unlocked` or `role-changed`. Account events and `password-changed` carry numeric `actor` and `account` ids; `signed-in` carries `account`. None ever carries an email, a password or a token. `sign-in-blocked` is written once when an email or address limit fills, not on refused tries.
 
 ### Follow one request
 
@@ -94,9 +97,9 @@ Each app compresses its own scripts and styles, but web unpacks the files that i
 
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
-Both apps require a place for photos: `DATA_DIR`, or [R2](#photos-on-r2). With `DATA_DIR`, mount one shared folder (owned by UID 1000) writable on the dashboard (`-v <volume>:/data -e DATA_DIR=/data`) and read-only on web (`-v <volume>:/data:ro -e DATA_DIR=/data`), so only the dashboard writes uploaded and resized photos while web serves `DATA_DIR/photos`.
+Both apps require a place for photos: `DATA_DIR`, or [R2](#photos-on-r2). With `DATA_DIR`, mount one shared folder (owned by UID 1000) writable on the dashboard (`-v <volume>:/data -e DATA_DIR=/data`) and read-only on web (`-v <volume>:/data:ro -e DATA_DIR=/data`), so only the dashboard writes uploaded and resized photos while web serves `DATA_DIR/photos`. With `--read-only`, also give the dashboard `--tmpfs /tmp:size=256m,mode=1777`: a photo that takes over 100 MB when decoded, like 48 MP from a phone, is written there, and is refused as broken without it.
 
-The image runs as user 1000, writes nothing to disk outside `DATA_DIR`, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web`, `bash tooling/check-image.sh dashboard dashboard`, and `bash tooling/check-image.sh photos web dashboard ops` prove all of this (including sending a real photo through the dashboard image and reading it back through the web image read-only), and CI runs all three on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+The image runs as user 1000, writes nothing outside `DATA_DIR` and `/tmp`, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web`, `bash tooling/check-image.sh dashboard dashboard`, and `bash tooling/check-image.sh photos web dashboard ops` prove all of this (including sending a real photo through the dashboard image and reading it back through the web image read-only), and CI runs all three on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
 
 ## Photos on R2
 
@@ -110,7 +113,7 @@ With these variables both apps and `import-sample` keep photos in a bucket of Cl
 
 - All four set: R2 is used, and `DATA_DIR` is not read. Only some of them, or neither R2 nor `DATA_DIR`: every request fails with `Invalid environment variables`, and the log names what is missing. An empty value counts as not set.
 - Keep the bucket private: no `r2.dev` address and no domain of its own. `originals/` can hold the place where a photo was taken. Visitors get photos from web at `/anh/*`, which reads only `photos/`.
-- In production, give web a token that only reads, and the dashboard one that reads and writes.
+- In production, web has a token that only reads, and the dashboard one that reads and writes. On [the server](deploy.md#change-a-setting) the token of web is in `R2_WEB_ACCESS_KEY_ID` and `R2_WEB_SECRET_ACCESS_KEY`, and `deploy/compose.yaml` gives it to web under the names above.
 - Each photo that a browser does not have goes from R2 through web. Let the proxy in front of web cache `/anh/*`: those answers never change, and an error has no `Cache-Control` that lasts.
 - A read may take 10 seconds and a write 120. After that, or when R2 refuses, the [error log](#error-log) has a line that starts with `R2`, without the key or the signature.
 - The apps do not copy photos that are already in `DATA_DIR`. Copy `originals/` and `photos/` to the bucket before you set the variables.
@@ -151,7 +154,7 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Router patch
 
-`patches/` changes three packages of the router. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
+`patches/` changes three packages of the router, [Drizzle](database.md#drizzle-patch) and [h3](#proxy-patch). pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
 
 **`@tanstack/react-router`**: without the patch, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. Its test is "the browser keeps the page the server sent" in `e2e/errors.spec.ts`. Check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
 
@@ -162,6 +165,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 - It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
 - It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
+
+## Proxy patch
+
+Web forwards `/dashboard` with `proxyRequest` of **`h3`**. Without the patch, an answer that comes before the end of the body, such as a 403 or a 413, leaves the rest of the body on the connection: the next request there waits six seconds or gets a 502, also when a proxy gives that connection to somebody else. The patch reads the body to its end and throws it away, and closes the connection after a 408. The test is `apps/web/src/__tests__/forwarding.test.ts`. For a new version, take the patch out and run the test: when it passes, delete the patch and its line in `pnpm-workspace.yaml`; when it fails, make the same change with `pnpm patch h3`.
 
 ## Updates
 

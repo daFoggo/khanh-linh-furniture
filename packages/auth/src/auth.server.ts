@@ -8,6 +8,7 @@ import {
   setCookie,
   setResponseHeader,
 } from "@tanstack/react-start/server"
+import { writeLine } from "@workspace/core/request/log"
 import type { Db } from "@workspace/db/client"
 import {
   endSessions,
@@ -18,8 +19,9 @@ import {
 import type { User } from "@workspace/db/user"
 import { changePassword, checkSignIn } from "@workspace/db/users"
 
-import { createAttempts } from "./attempts.server"
+import { addressKey, createAttempts } from "./attempts.server"
 import type { Attempts } from "./attempts.server"
+import type { AuthEvent } from "./events.server"
 import { orUnavailable } from "./unavailable.server"
 
 type Session = User | "unavailable" | null
@@ -57,10 +59,28 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
     path: "/",
   } as const
   const attempts = createAttempts()
+  const addressAttempts = createAttempts(20)
   const loaded = new WeakMap<Request, Promise<Session>>()
   const activeCookie = new WeakMap<Request, { name: string; token: string }>()
   const deadCookies = new WeakMap<Request, string[]>()
   const ended = new WeakSet<Request>()
+
+  const readAddress = () => {
+    const value = clientIpHeader ? getRequestHeader(clientIpHeader)?.trim() : ""
+    return value || undefined
+  }
+  const log = (
+    event: AuthEvent,
+    details?: { actor?: number; account?: number }
+  ) => {
+    writeLine({
+      kind: "auth",
+      event,
+      address: readAddress(),
+      actor: details?.actor,
+      account: details?.account,
+    })
+  }
 
   const sessionCookies = () =>
     Object.entries(getCookies())
@@ -124,14 +144,33 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
       for (const name of names) deleteCookie(name, cookieOptions)
     },
 
+    log,
+
     signIn(email: string, password: string) {
-      const address = clientIpHeader && getRequestHeader(clientIpHeader)
+      const address = readAddress()
+      const ipKey = address ? addressKey(address) : undefined
+      const emailKey = `${email} ${ipKey ?? ""}`
       const previous = sessionCookies()
-      return orUnavailable(() =>
-        count(attempts, `${email} ${address ?? ""}`, async () => {
+      return orUnavailable(async () => {
+        const giveBackEmail = attempts.take(emailKey)
+        if (!giveBackEmail) return "blocked" as const
+        const giveBackAddress = ipKey ? addressAttempts.take(ipKey) : undefined
+        if (ipKey && !giveBackAddress) {
+          giveBackEmail()
+          return "blocked" as const
+        }
+        try {
           const user = await checkSignIn(db, email, password)
           const token = user && (await startSession(db, user))
-          if (!token) return undefined
+          if (!token) {
+            log("sign-in-failed")
+            const emailBlocked = attempts.justBlocked(emailKey)
+            const addressBlocked = ipKey
+              ? addressAttempts.justBlocked(ipKey)
+              : false
+            if (emailBlocked || addressBlocked) log("sign-in-blocked")
+            return "rejected" as const
+          }
           if (previous.length > 0) {
             await endSessions(
               db,
@@ -147,9 +186,16 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
               maxAge: sessionDays * 24 * 60 * 60,
             }
           )
+          attempts.clear(emailKey)
+          giveBackAddress?.()
+          log("signed-in", { account: user.id })
           return "done" as const
-        })
-      )
+        } catch (error) {
+          giveBackEmail()
+          giveBackAddress?.()
+          throw error
+        }
+      })
     },
 
     async signOut() {
@@ -180,6 +226,9 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
             ended.add(request)
             const name = active?.name ?? sessionCookies()[0]?.[0]
             if (name) deadCookies.set(request, [name])
+          }
+          if (result === "changed") {
+            log("password-changed", { actor: id, account: id })
           }
           return result === "wrong" ? undefined : result
         })

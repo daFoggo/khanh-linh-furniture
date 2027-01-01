@@ -24,7 +24,7 @@ Only the timers and their services are not replaced by a release. After you chan
 
 ## Set up a server
 
-It needs Docker, an account in the group `docker`, and about 2 GB of memory with swap. As root, once, so that the timers run while nobody is signed in:
+It needs Docker, an account in the group `docker`, and about 2 GB of memory with swap. Restart the server after you add the account to the group: signing in again is not enough for the timers, which then fail with `permission denied` on `docker.sock`. As root, once, so that the timers run while nobody is signed in:
 
 ```bash
 loginctl enable-linger <account>
@@ -52,6 +52,27 @@ bash ~/khanh-linh-setup/deploy.sh
 It prints the password once. On Cloudflare, the tunnel sends the address to `http://web:3000`, and never to the dashboard.
 
 The package on GitHub must be public, like the repository, or the server cannot pull it.
+
+### Close what a server does not need open
+
+Each of these is a setting outside the code, so nothing in CI sees when one is undone:
+
+| Setting                                                                                            | Check                                                                                 |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| GitHub: `main` takes only a pull request with a green `check`, from anyone; no push, no force push | `gh api repos/<owner>/<repo>/rules/branches/main`                                     |
+| GitHub: Dependabot security updates                                                                | `gh api repos/<owner>/<repo> --jq .security_and_analysis.dependabot_security_updates` |
+| Cloudflare: Always Use HTTPS, and TLS 1.2 as the lowest version                                    | `curl -sI http://<address>` answers 301; `curl --tls-max 1.1 https://<address>` fails |
+
+The account gets in over SSH with a key only. First add the key and sign in with it in a second window. Keep the first window open until the last command below answers `Permission denied (publickey)`. As root:
+
+```bash
+printf 'Match User <account>\n  PasswordAuthentication no\n  KbdInteractiveAuthentication no\n' > /etc/ssh/sshd_config.d/90-<account>.conf
+sshd -t && systemctl reload ssh
+```
+
+```bash
+ssh -o PubkeyAuthentication=no <server>
+```
 
 ## See how it is
 
@@ -83,6 +104,8 @@ Edit `~/khanh-linh/.env`, then start the same release again:
 ```
 
 Write values without quotes. Write `$` as `$$`, except in `BACKUP_R2_*`.
+
+Photos on [R2](operations.md#photos-on-r2) need two tokens for the photo bucket: one that reads and writes in `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, and one that only reads in `R2_WEB_ACCESS_KEY_ID` and `R2_WEB_SECRET_ACCESS_KEY`, because web is what strangers reach. Without the second, `compose.sh` stops and says so, and the running version stays.
 
 A new variable also needs a line in `deploy/compose.yaml`: a service gets only the variables named there.
 

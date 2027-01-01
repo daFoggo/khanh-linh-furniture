@@ -3,7 +3,12 @@ import { EditorState, TextSelection } from "@tiptap/pm/state"
 import { sinkListItem } from "@tiptap/pm/schema-list"
 import { getSchema } from "@tiptap/react"
 import type { JSONContent } from "@tiptap/react"
-import { postContentSchema } from "@workspace/db/post"
+import {
+  maxPostCharacters,
+  measurePost,
+  postContentSchema,
+  postSchema,
+} from "@workspace/db/post"
 import { expect, test, vi } from "vite-plus/test"
 
 import { toPostContent } from "../content"
@@ -183,4 +188,47 @@ test("only the agreed blocks and marks exist", () => {
     "italic",
     "link",
   ])
+})
+
+test("an article of 100,000 Vietnamese characters and 200 links fits under 2 MB", () => {
+  const paragraphs = 200
+  const linkText = "xem thêm sofa"
+  const spacerLength = maxPostCharacters / paragraphs - linkText.length
+  const unit = "Ghế gỗ sồi "
+  const spacer = unit
+    .repeat(Math.ceil(spacerLength / unit.length))
+    .slice(0, spacerLength)
+  const content = doc(
+    ...Array.from({ length: paragraphs }, (_, index) => ({
+      type: "paragraph",
+      content: [
+        { type: "text", text: spacer },
+        {
+          type: "text",
+          text: linkText,
+          marks: [
+            {
+              type: "link",
+              attrs: {
+                href: `https://khanhlinh.vn/san-pham/sofa-mau-${index}`,
+              },
+            },
+          ],
+        },
+      ],
+    }))
+  )
+  const post = {
+    slug: "bai-viet-dai",
+    title: "Bài viết dài",
+    summary: "Tóm tắt bài viết dài.",
+    cover: null,
+    content,
+  }
+  const parsed = postSchema.safeParse(post)
+  expect(parsed.success).toBe(true)
+  expect(measurePost(post.content).characters).toBe(maxPostCharacters)
+  expect(
+    Buffer.byteLength(JSON.stringify({ data: { post, publish: true } }), "utf8")
+  ).toBeLessThan(2 * 1024 * 1024)
 })

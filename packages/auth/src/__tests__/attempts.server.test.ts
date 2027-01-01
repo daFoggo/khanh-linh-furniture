@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test"
 
-import { createAttempts } from "../attempts.server"
+import { addressKey, createAttempts } from "../attempts.server"
 
 const minute = 60_000
 
@@ -82,4 +82,74 @@ test("tries that were all given back take no room", () => {
   const attempts = createAttempts()
   attempts.take("a")?.()
   expect(attempts.clear("a")).toBe(false)
+})
+
+test("createAttempts accepts a custom limit and defaults to 5", () => {
+  const defaultAttempts = createAttempts()
+  expect(takeMany(defaultAttempts, "a", 6)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+  ])
+
+  const addressAttempts = createAttempts(20)
+  expect(takeMany(addressAttempts, "ip", 21)).toEqual([
+    ...Array<boolean>(20).fill(true),
+    false,
+  ])
+  vi.advanceTimersByTime(14 * minute)
+  expect(addressAttempts.take("ip")).toBeUndefined()
+  vi.advanceTimersByTime(minute)
+  expect(addressAttempts.take("ip")).toBeDefined()
+})
+
+test("justBlocked reports once when the limit is reached and resets after expiry or giveBack", () => {
+  const attempts = createAttempts(2)
+  attempts.take("a")
+  expect(attempts.justBlocked("a")).toBe(false)
+
+  const second = attempts.take("a")
+  expect(attempts.justBlocked("a")).toBe(true)
+  expect(attempts.justBlocked("a")).toBe(false)
+
+  second?.()
+  expect(attempts.justBlocked("a")).toBe(false)
+  attempts.take("a")
+  expect(attempts.justBlocked("a")).toBe(true)
+  expect(attempts.justBlocked("a")).toBe(false)
+
+  vi.advanceTimersByTime(15 * minute)
+  attempts.take("a")
+  attempts.take("a")
+  expect(attempts.justBlocked("a")).toBe(true)
+  expect(attempts.justBlocked("a")).toBe(false)
+})
+
+test("addressKey keeps IPv4, unwraps IPv4-mapped IPv6, and groups IPv6 by /64", () => {
+  expect(addressKey("1.2.3.4")).toBe("1.2.3.4")
+  expect(addressKey(" 192.168.0.1 ")).toBe("192.168.0.1")
+
+  for (const mapped of [
+    "::ffff:1.2.3.4",
+    "::FFFF:1.2.3.4",
+    "0:0:0:0:0:ffff:1.2.3.4",
+    "::ffff:0102:0304",
+  ]) {
+    expect(addressKey(mapped)).toBe("1.2.3.4")
+  }
+
+  const sameSubnet = [
+    "2001:0db8:0000:0001::1",
+    "2001:DB8:0:1:abcd:ef01:2345:6789",
+    "2001:db8:0:1:0:0:0:2",
+  ].map(addressKey)
+  expect(new Set(sameSubnet).size).toBe(1)
+  expect(addressKey("2001:db8:0:2::1")).not.toBe(sameSubnet[0])
+
+  expect(addressKey("::1")).toBe(addressKey("::"))
+  expect(addressKey("::ffff")).toBe(addressKey("::"))
+  expect(addressKey("fe80::1%eth0")).toBe(addressKey("fe80::2"))
 })

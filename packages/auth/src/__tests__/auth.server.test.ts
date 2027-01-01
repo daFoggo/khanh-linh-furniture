@@ -1,4 +1,5 @@
 import { ApiError } from "@workspace/core/errors/api-error"
+import { currentRequest } from "@workspace/core/request/log"
 import { createDb } from "@workspace/db/client"
 import type { Db } from "@workspace/db/client"
 import { createTestDb } from "@workspace/db/testing"
@@ -336,4 +337,416 @@ test("changing a password keeps this session, and has its own limit", async () =
   )
   expect(wrong.toSorted()).toEqual(["blocked", ...Array(5).fill("rejected")])
   expect(await auth.signIn(email, "mat khau moi")).toBe("done")
+}, 30_000)
+
+test("20 wrong passwords from one address block different emails before querying", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { email } = await person()
+  jar.sent.set("X-Address", "10.0.0.1")
+
+  const filled = await Promise.all(
+    Array.from({ length: 20 }, (_, i) =>
+      auth.signIn(`u${i}@test.vn`, "sai mat khau")
+    )
+  )
+  expect(filled).toEqual(Array(20).fill("rejected"))
+
+  const query = vi.spyOn(db.$client, "query")
+  try {
+    expect(await auth.signIn(email, password)).toBe("blocked")
+    jar.sent.set("X-Address", "::ffff:10.0.0.1")
+    expect(await auth.signIn(email, password)).toBe("blocked")
+    expect(query).not.toHaveBeenCalled()
+  } finally {
+    query.mockRestore()
+  }
+
+  jar.sent.set("X-Address", "10.0.0.2")
+  expect(await auth.signIn(email, password)).toBe("done")
+}, 30_000)
+
+test("a right password after 19 wrong ones succeeds and does not clear the address count", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { email } = await person()
+  jar.sent.set("X-Address", "10.0.0.3")
+
+  const filled = await Promise.all(
+    Array.from({ length: 19 }, (_, i) =>
+      auth.signIn(`r${i}@test.vn`, "sai mat khau")
+    )
+  )
+  expect(filled).toEqual(Array(19).fill("rejected"))
+
+  expect(await auth.signIn(email, password)).toBe("done")
+  expect(await auth.signIn("r19@test.vn", "sai mat khau")).toBe("rejected")
+  expect(await auth.signIn(email, password)).toBe("blocked")
+}, 30_000)
+
+test("refused tries from an email limit do not take slots from the address limit", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  jar.sent.set("X-Address", "10.0.0.4")
+
+  const emailFill = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      auth.signIn("locked-email@test.vn", "sai mat khau")
+    )
+  )
+  expect(emailFill).toEqual(Array(5).fill("rejected"))
+
+  for (let i = 0; i < 10; i += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- refused tries must not consume address slots
+    expect(await auth.signIn("locked-email@test.vn", "sai mat khau")).toBe(
+      "blocked"
+    )
+  }
+  const rest = await Promise.all(
+    Array.from({ length: 15 }, (_, i) =>
+      auth.signIn(`other${i}@test.vn`, "sai mat khau")
+    )
+  )
+  expect(rest).toEqual(Array(15).fill("rejected"))
+  expect(await auth.signIn("other-final@test.vn", "sai mat khau")).toBe(
+    "blocked"
+  )
+}, 30_000)
+
+test("refused tries from an address limit do not take slots from the email limit", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  jar.sent.set("X-Address", "10.0.0.5")
+
+  const filled = await Promise.all(
+    Array.from({ length: 20 }, (_, i) =>
+      auth.signIn(`fill${i}@test.vn`, "sai mat khau")
+    )
+  )
+  expect(filled).toEqual(Array(20).fill("rejected"))
+  expect(await auth.signIn("fresh@test.vn", "sai mat khau")).toBe("blocked")
+
+  vi.useFakeTimers({ toFake: ["Date"] })
+  try {
+    vi.advanceTimersByTime(15 * 60_000)
+    const afterExpiry = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        auth.signIn("fresh@test.vn", "sai mat khau")
+      )
+    )
+    expect(afterExpiry.toSorted()).toEqual([
+      "blocked",
+      ...Array(5).fill("rejected"),
+    ])
+  } finally {
+    vi.useRealTimers()
+  }
+}, 30_000)
+
+test("IPv6 addresses share one /64 limit across forms", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { email } = await person()
+
+  const filled = await Promise.all(
+    Array.from({ length: 20 }, (_, i) => {
+      jar.sent.set("X-Address", `2001:db8:abcd:1::${(i + 1).toString(16)}`)
+      return auth.signIn(`v6-${i}@test.vn`, "sai mat khau")
+    })
+  )
+  expect(filled).toEqual(Array(20).fill("rejected"))
+
+  jar.sent.set("X-Address", "2001:0DB8:ABCD:0001::9999")
+  expect(await auth.signIn(email, password)).toBe("blocked")
+
+  jar.sent.set("X-Address", "2001:db8:abcd:2::1")
+  expect(await auth.signIn(email, password)).toBe("done")
+}, 30_000)
+
+test("requests without an address header skip the address limit", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+
+  const first = await Promise.all(
+    Array.from({ length: 13 }, (_, i) => {
+      jar.sent.delete("X-Address")
+      return auth.signIn(`noip-${i}@test.vn`, "sai mat khau")
+    })
+  )
+  const second = await Promise.all(
+    Array.from({ length: 12 }, (_, i) => {
+      jar.sent.set("X-Address", "   ")
+      return auth.signIn(`noip-${i + 13}@test.vn`, "sai mat khau")
+    })
+  )
+  expect([...first, ...second]).toEqual(Array(25).fill("rejected"))
+
+  jar.sent.delete("X-Address")
+  const sameEmail = await Promise.all(
+    Array.from({ length: 6 }, () =>
+      auth.signIn("same-noip@test.vn", "sai mat khau")
+    )
+  )
+  expect(sameEmail.toSorted()).toEqual([
+    "blocked",
+    ...Array(5).fill("rejected"),
+  ])
+}, 30_000)
+
+test("25 concurrent wrong tries from one address query at most 20 times", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  jar.sent.set("X-Address", "10.0.0.9")
+
+  const query = vi.spyOn(db.$client, "query")
+  try {
+    const results = await Promise.all(
+      Array.from({ length: 25 }, (_, i) =>
+        auth.signIn(`burst-${i}@test.vn`, "sai mat khau")
+      )
+    )
+    expect(results.filter((result) => result === "rejected")).toHaveLength(20)
+    expect(results.filter((result) => result === "blocked")).toHaveLength(5)
+    expect(query.mock.calls.length).toBeLessThanOrEqual(20)
+  } finally {
+    query.mockRestore()
+  }
+}, 30_000)
+
+function captureAuthLines() {
+  const spy = vi.spyOn(console, "error").mockReturnValue()
+  return {
+    spy,
+    lines: () => spy.mock.calls.map(([line]) => JSON.parse(String(line))),
+    printed: () => spy.mock.calls.join("\n"),
+    clear: () => spy.mockClear(),
+    restore: () => spy.mockRestore(),
+  }
+}
+
+const inLoggedRequest = <T>(id: string, run: () => Promise<T>) =>
+  currentRequest.run({ id, request: jar.request }, run)
+
+test("sign-in logs failures, one block on email limit, and success without secrets", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { id, email } = await person()
+  const log = captureAuthLines()
+  try {
+    jar.sent.set("X-Address", "1.2.3.4")
+    const firstFour = await inLoggedRequest("req-email", () =>
+      Promise.all(
+        Array.from({ length: 4 }, () => auth.signIn(email, "sai mat khau"))
+      )
+    )
+    expect(firstFour).toEqual(Array(4).fill("rejected"))
+    expect(log.lines()).toEqual(
+      Array.from({ length: 4 }, () => ({
+        time: expect.any(String),
+        requestId: "req-email",
+        kind: "auth",
+        event: "sign-in-failed",
+        address: "1.2.3.4",
+      }))
+    )
+
+    log.clear()
+    expect(
+      await inLoggedRequest("req-email-5", () =>
+        auth.signIn(email, "sai mat khau")
+      )
+    ).toBe("rejected")
+    expect(log.lines()).toEqual([
+      {
+        time: expect.any(String),
+        requestId: "req-email-5",
+        kind: "auth",
+        event: "sign-in-failed",
+        address: "1.2.3.4",
+      },
+      {
+        time: expect.any(String),
+        requestId: "req-email-5",
+        kind: "auth",
+        event: "sign-in-blocked",
+        address: "1.2.3.4",
+      },
+    ])
+
+    log.clear()
+    expect(await auth.signIn(email, "sai mat khau")).toBe("blocked")
+    expect(await auth.signIn(email, password)).toBe("blocked")
+    expect(log.lines()).toEqual([])
+
+    jar.sent.set("X-Address", "5.6.7.8")
+    expect(
+      await inLoggedRequest("req-ok", () => auth.signIn(email, password))
+    ).toBe("done")
+    const token = onlyCookie().value
+    expect(log.lines()).toEqual([
+      {
+        time: expect.any(String),
+        requestId: "req-ok",
+        kind: "auth",
+        event: "signed-in",
+        address: "5.6.7.8",
+        account: id,
+      },
+    ])
+    expect(log.printed()).not.toContain(email)
+    expect(log.printed()).not.toContain(password)
+    expect(log.printed()).not.toContain(token)
+  } finally {
+    log.restore()
+  }
+}, 30_000)
+
+test("sign-in logs sign-in-blocked once when the address limit fills", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  jar.sent.set("X-Address", "10.0.0.10")
+  const log = captureAuthLines()
+  try {
+    await inLoggedRequest("req-ip-19", () =>
+      Promise.all(
+        Array.from({ length: 19 }, (_, i) =>
+          auth.signIn(`logip-${i}@test.vn`, "sai mat khau")
+        )
+      )
+    )
+    expect(
+      log.lines().filter((line) => line.event === "sign-in-blocked")
+    ).toEqual([])
+
+    log.clear()
+    expect(
+      await inLoggedRequest("req-ip-20", () =>
+        auth.signIn("logip-19@test.vn", "sai mat khau")
+      )
+    ).toBe("rejected")
+    expect(log.lines()).toEqual([
+      {
+        time: expect.any(String),
+        requestId: "req-ip-20",
+        kind: "auth",
+        event: "sign-in-failed",
+        address: "10.0.0.10",
+      },
+      {
+        time: expect.any(String),
+        requestId: "req-ip-20",
+        kind: "auth",
+        event: "sign-in-blocked",
+        address: "10.0.0.10",
+      },
+    ])
+
+    log.clear()
+    expect(
+      await inLoggedRequest("req-ip-21", () =>
+        auth.signIn("logip-20@test.vn", "sai mat khau")
+      )
+    ).toBe("blocked")
+    expect(log.lines()).toEqual([])
+  } finally {
+    log.restore()
+  }
+}, 30_000)
+
+test("auth logs omit address when missing and write nothing on database outage", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const log = captureAuthLines()
+  try {
+    jar.sent.delete("X-Address")
+    expect(
+      await inLoggedRequest("req-noaddr", () =>
+        auth.signIn("nobody@test.vn", "sai mat khau")
+      )
+    ).toBe("rejected")
+    expect(log.lines()).toHaveLength(1)
+    expect(log.lines()[0]).toMatchObject({
+      requestId: "req-noaddr",
+      kind: "auth",
+      event: "sign-in-failed",
+    })
+    expect("address" in log.lines()[0]).toBe(false)
+
+    log.clear()
+    const offlineAuth = createAuth({
+      db: createDb("postgres://nobody@localhost:1/none"),
+      appUrl,
+    })
+    await expect(
+      inLoggedRequest("req-down", () =>
+        offlineAuth.signIn("a@test.vn", password)
+      )
+    ).rejects.toMatchObject({ status: 503 })
+    expect(log.lines()).toEqual([])
+  } finally {
+    log.restore()
+  }
+}, 30_000)
+
+test("changePassword logs password-changed only on success, and auth.log handles optional address", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { id, email } = await person()
+  await auth.signIn(email, password)
+  const token = onlyCookie().value
+  const log = captureAuthLines()
+  try {
+    jar.sent.set("X-Address", "1.2.3.4")
+    expect(
+      await inLoggedRequest("req-pw-wrong", () =>
+        auth.changePassword(id, "sai mat khau", "mat khau moi")
+      )
+    ).toBe("rejected")
+    expect(log.lines()).toEqual([])
+
+    expect(
+      await inLoggedRequest("req-pw-ok", () =>
+        auth.changePassword(id, password, "mat khau moi")
+      )
+    ).toBe("changed")
+    expect(log.lines()).toEqual([
+      {
+        time: expect.any(String),
+        requestId: "req-pw-ok",
+        kind: "auth",
+        event: "password-changed",
+        address: "1.2.3.4",
+        actor: id,
+        account: id,
+      },
+    ])
+    expect(log.printed()).not.toContain(password)
+    expect(log.printed()).not.toContain("mat khau moi")
+    expect(log.printed()).not.toContain(token)
+
+    await endSession(db, token)
+    log.clear()
+    expect(
+      await inLoggedRequest("req-pw-ended", () =>
+        auth.changePassword(id, "mat khau moi", "mat khau khac")
+      )
+    ).toBe("ended")
+    expect(log.lines()).toEqual([])
+
+    await inLoggedRequest("req-direct", async () => {
+      auth.log("account-created", { actor: 1, account: 2 })
+      jar.sent.delete("X-Address")
+      auth.log("account-locked", { actor: 1, account: 2 })
+    })
+    expect(log.lines()).toEqual([
+      {
+        time: expect.any(String),
+        requestId: "req-direct",
+        kind: "auth",
+        event: "account-created",
+        address: "1.2.3.4",
+        actor: 1,
+        account: 2,
+      },
+      {
+        time: expect.any(String),
+        requestId: "req-direct",
+        kind: "auth",
+        event: "account-locked",
+        actor: 1,
+        account: 2,
+      },
+    ])
+  } finally {
+    log.restore()
+  }
 }, 30_000)

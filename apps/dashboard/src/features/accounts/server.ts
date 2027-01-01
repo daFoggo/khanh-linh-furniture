@@ -1,4 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
+import { auth } from "@workspace/auth/instance"
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { ApiError } from "@workspace/core/errors/api-error"
 import { db } from "@workspace/db/instance"
@@ -22,11 +23,15 @@ export function readAccounts() {
   return orUnavailable(() => listUsers(db))
 }
 
-export async function addAccount(account: z.output<typeof newAccountSchema>) {
+export async function addAccount(
+  owner: User,
+  account: z.output<typeof newAccountSchema>
+) {
   const result = await orUnavailable(() => createUser(db, account))
   if (result === "email-taken") {
     throw new ApiError(409, { code: "email_taken", fields: ["email"] })
   }
+  auth.log("account-created", { actor: owner.id, account: result })
 }
 
 function refuseOwn(owner: User, id: number) {
@@ -39,28 +44,42 @@ async function change(run: () => ReturnType<typeof changeUser>) {
   if (result === "missing") throw new ApiError(404)
 }
 
-export function changeAccount(
+export async function changeAccount(
   owner: User,
   { id, name, role }: z.output<typeof accountChangeSchema>
 ) {
   if (role !== owner.role) refuseOwn(owner, id)
-  return change(() =>
+  const before =
+    owner.id === id
+      ? owner
+      : (await orUnavailable(() => listUsers(db))).find(
+          (person) => person.id === id
+        )
+  await change(() =>
     changeUser(db, id, owner.id === id ? { name } : { name, role })
   )
+  if (owner.id !== id && before && before.role !== role) {
+    auth.log("role-changed", { actor: owner.id, account: id })
+  }
 }
 
-export function lockAccount(
+export async function lockAccount(
   owner: User,
   { id, isLocked }: z.output<typeof accountLockSchema>
 ) {
   refuseOwn(owner, id)
-  return change(() => changeUser(db, id, { isDisabled: isLocked }))
+  await change(() => changeUser(db, id, { isDisabled: isLocked }))
+  auth.log(isLocked ? "account-locked" : "account-unlocked", {
+    actor: owner.id,
+    account: id,
+  })
 }
 
-export function replacePassword(
+export async function replacePassword(
   owner: User,
   { id, password }: z.output<typeof passwordResetSchema>
 ) {
   refuseOwn(owner, id)
-  return change(() => resetPassword(db, id, password))
+  await change(() => resetPassword(db, id, password))
+  auth.log("password-reset", { actor: owner.id, account: id })
 }

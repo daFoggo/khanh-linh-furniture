@@ -52,6 +52,9 @@ R2_BUCKET=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_ENDPOINT=
+# Web has a key of its own, which only reads this bucket. Required with the key above.
+R2_WEB_ACCESS_KEY_ID=
+R2_WEB_SECRET_ACCESS_KEY=
 
 # Database backups on Cloudflare R2 (leave all empty for local-only backups).
 BACKUP_R2_ACCOUNT_ID=

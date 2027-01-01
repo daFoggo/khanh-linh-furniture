@@ -24,12 +24,14 @@ const tracker = vi.hoisted<{
   active: number
   peak: number
   started: number
+  concurrency: number[]
   gates: Deferred[]
   failIndex: number
 }>(() => ({
   active: 0,
   peak: 0,
   started: 0,
+  concurrency: [],
   gates: [],
   failIndex: -1,
 }))
@@ -66,7 +68,13 @@ const fakeSharp = vi.hoisted(() =>
       },
       toBuffer: async () => Buffer.from("RIFF\0\0\0\0WEBP"),
     }),
-    { concurrency: () => 2 }
+    {
+      cache: () => {},
+      concurrency: (threads?: number) => {
+        if (threads !== undefined) tracker.concurrency.push(threads)
+        return 2
+      },
+    }
   )
 )
 
@@ -97,7 +105,8 @@ const flush = async () => {
   }
 }
 
-test("at most two photos resize at once, and a broken one gives back its place", async () => {
+test("at most one photo resizes at once while sharp keeps concurrency 2, and a broken one gives back its place", async () => {
+  expect(tracker.concurrency).toEqual([2])
   tracker.active = 0
   tracker.peak = 0
   tracker.started = 0
@@ -109,22 +118,28 @@ test("at most two photos resize at once, and a broken one gives back its place",
   )
 
   await vi.waitFor(() => {
-    expect(tracker.started).toBe(2)
+    expect(tracker.started).toBe(1)
   })
   await flush()
-  expect(tracker.active).toBe(2)
-  expect(tracker.peak).toBe(2)
+  expect(tracker.active).toBe(1)
+  expect(tracker.peak).toBe(1)
+
+  tracker.gates[0]?.resolve()
+  await vi.waitFor(() => {
+    expect(tracker.started).toBe(2)
+  })
+  expect(tracker.peak).toBe(1)
 
   tracker.gates[1]?.resolve()
   await vi.waitFor(() => {
     expect(tracker.started).toBe(3)
   })
-  expect(tracker.peak).toBe(2)
+  expect(tracker.peak).toBe(1)
 
   for (const gate of tracker.gates) gate.resolve()
   const results = await Promise.all(jobs)
 
-  expect(tracker.peak).toBe(2)
+  expect(tracker.peak).toBe(1)
   expect(tracker.active).toBe(0)
   const broken = results.filter((result) => "error" in result)
   expect(broken).toEqual([{ error: "broken" }])

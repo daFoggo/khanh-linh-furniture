@@ -157,6 +157,12 @@ test("deploy/compose.yaml defines hardened, bounded services without ports or en
   expect(dashboard).toMatch(/- photos:\/data$|"photos:\/data"/m)
   expect(dashboard).not.toContain("photos:/data:ro")
   expect(web).toContain("photos:/data:ro")
+
+  const temp = Number(
+    /^ {4}tmpfs:\s*\["\/tmp:size=(\d+)m,mode=1777"\]$/m.exec(dashboard)?.[1]
+  )
+  const largestPhoto = 52_000_000 * 4
+  expect(temp * 1024 * 1024).toBeGreaterThan(largestPhoto)
 })
 
 test("deploy/compose.yaml passes only needed variables to web and dashboard", () => {
@@ -197,6 +203,13 @@ test("deploy/compose.yaml passes only needed variables to web and dashboard", ()
   const web = services.get("web") ?? ""
   expect(web).not.toContain("CUTOUT_")
   const dashEnv = environmentOf(services.get("dashboard") ?? "")
+  const webEnv = environmentOf(web)
+  for (const name of ["ACCESS_KEY_ID", "SECRET_ACCESS_KEY"]) {
+    expect(webEnv).toContain(
+      `      R2_${name}: \${R2_${name}:+\${R2_WEB_${name}:?`
+    )
+    expect(dashEnv).not.toContain("R2_WEB_")
+  }
   expect(dashEnv).toMatch(/^ {6}CUTOUT_URL:/m)
   expect(dashEnv).toMatch(/^ {6}CUTOUT_TOKEN:/m)
 })
