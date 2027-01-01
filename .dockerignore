@@ -2,6 +2,7 @@
 !apps/**
 !packages/**
 !patches/**
+!deploy/**
 !.gitignore
 !package.json
 !pnpm-lock.yaml

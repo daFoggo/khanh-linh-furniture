@@ -1,0 +1,139 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    command:
+      ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+    restart: unless-stopped
+    mem_limit: 384m
+    pids_limit: 128
+    logging: *logging
+    environment:
+      POSTGRES_DB: khanh_linh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d khanh_linh"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  web:
+    image: ${KL_IMAGE:-ghcr.io/dafoggo/khanh-linh-furniture}:web-${KL_SHA:?KL_SHA is required}
+    restart: unless-stopped
+    mem_limit: 384m
+    pids_limit: 128
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    environment:
+      NODE_OPTIONS: --max-old-space-size=200
+      APP_URL: ${APP_URL:?APP_URL is required}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      DATA_DIR: /data
+      CLIENT_IP_HEADER: CF-Connecting-IP
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+    volumes:
+      - photos:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+
+  dashboard:
+    image: ${KL_IMAGE:-ghcr.io/dafoggo/khanh-linh-furniture}:dashboard-${KL_SHA:?KL_SHA is required}
+    restart: unless-stopped
+    mem_limit: 512m
+    pids_limit: 128
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_OPTIONS: --max-old-space-size=256
+      APP_URL: ${APP_URL:?APP_URL is required}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      DATA_DIR: /data
+      CLIENT_IP_HEADER: CF-Connecting-IP
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      CUTOUT_URL: ${CUTOUT_URL:-}
+      CUTOUT_TOKEN: ${CUTOUT_TOKEN:-}
+    volumes:
+      - photos:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO /dev/null http://127.0.0.1:3000/dashboard/api/health",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    restart: unless-stopped
+    mem_limit: 128m
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+
+  ops:
+    image: ${KL_IMAGE:-ghcr.io/dafoggo/khanh-linh-furniture}:ops-${KL_SHA:?KL_SHA is required}
+    profiles: [ops]
+    restart: "no"
+    mem_limit: 256m
+    pids_limit: 64
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_OPTIONS: --max-old-space-size=192
+      DATABASE_ADMIN_URL: ${DATABASE_ADMIN_URL:?DATABASE_ADMIN_URL is required}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+
+volumes:
+  postgres:
+  photos:

@@ -67,7 +67,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.images == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - *checkout
       - *pnpm
@@ -78,10 +78,11 @@ jobs:
           NITRO_PRESET: vercel
           DASHBOARD_ORIGIN: https://dashboard.test
       - *postgres
-      - run: docker build -t web . && bash tooling/check-image.sh web
-      - run: docker build -t dashboard --build-arg APP=dashboard . && bash tooling/check-image.sh dashboard dashboard
+      - run: docker build -t web --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh web
+      - run: docker build -t dashboard --build-arg APP=dashboard --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh dashboard dashboard
       - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
       - run: bash tooling/check-image.sh photos web dashboard ops
+      - run: bash tooling/check-deploy.sh web dashboard ops
 
   gallery:
     needs: scope
@@ -144,3 +145,103 @@ jobs:
     steps:
       - run: exit 1
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+
+  release:
+    needs: check
+    # !cancelled(): without it GitHub skips this job whenever a job before `check` was skipped, as after every tested merge
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: release-production
+      cancel-in-progress: false
+    steps:
+      - *checkout
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push release images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          sha="$GITHUB_SHA"
+          docker buildx build --provenance=false --sbom=false --load \
+            --label "org.opencontainers.image.revision=$sha" \
+            --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 \
+            --build-arg VITE_APP_TITLE="Khánh Linh" \
+            -t "$image:web-$sha" .
+          docker buildx build --provenance=false --sbom=false --load \
+            --label "org.opencontainers.image.revision=$sha" \
+            --build-arg APP=dashboard \
+            --build-arg VITE_APP_TITLE="Khánh Linh" \
+            -t "$image:dashboard-$sha" .
+          docker buildx build --provenance=false --sbom=false --load \
+            --target ops \
+            --label "org.opencontainers.image.revision=$sha" \
+            -t "$image:ops-$sha" .
+          docker push "$image:web-$sha"
+          docker push "$image:dashboard-$sha"
+          docker push "$image:ops-$sha"
+          head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [ "$head_sha" = "$sha" ]; then
+            docker tag "$image:ops-$sha" "$image:production"
+            docker push "$image:production"
+          else
+            echo "main moved to $head_sha; leaving production tag untouched"
+          fi
+      - name: Clean up old package versions
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          pkg="${GITHUB_REPOSITORY#*/}"
+          owner_type=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.owner.type')
+          if [ "$owner_type" = "Organization" ]; then
+            base="orgs/${owner}/packages/container/${pkg}/versions"
+          else
+            base="users/${owner}/packages/container/${pkg}/versions"
+          fi
+          versions=$(gh api --paginate "${base}?per_page=100" | jq -s 'add // []')
+          keep_shas=$(printf '%s' "$versions" | jq -r --arg cur "$GITHUB_SHA" '
+            (
+              [ .[]
+                | select((.metadata.container.tags // []) | index("production"))
+                | (.metadata.container.tags // [])[]
+                | select(startswith("ops-"))
+                | sub("^ops-"; "")
+              ]
+              + [$cur]
+              + (
+                [ .[]
+                  | select([(.metadata.container.tags // [])[] | startswith("ops-")] | length > 0)
+                ]
+                | sort_by(.created_at) | reverse
+                | [ .[] | (.metadata.container.tags // [])[] | select(startswith("ops-")) | sub("^ops-"; "") ]
+                | reduce .[] as $s ([]; if index($s) then . else . + [$s] end)
+                | .[:10]
+              )
+            ) | unique | .[]
+          ')
+          delete_ids=$(printf '%s' "$versions" | jq -r --arg keep "$keep_shas" '
+            ($keep | split("\n") | map(select(length > 0))) as $shas |
+            .[] | select(
+              ((.metadata.container.tags // []) | index("production") | not)
+              and (
+                [ (.metadata.container.tags // [])[]
+                  | . as $t
+                  | any($shas[]; $t == "web-\(.)" or $t == "dashboard-\(.)" or $t == "ops-\(.)")
+                ] | any | not
+              )
+            ) | .id
+          ')
+          for id in $delete_ids; do
+            gh api --method DELETE "${base}/${id}" >/dev/null && echo "Deleted package version $id"
+          done

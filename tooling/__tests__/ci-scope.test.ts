@@ -150,6 +150,12 @@ test.each([
   "packages/db/scripts/create-owner.ts",
   "packages/db/src/users.server.ts",
   "packages/db/src/sessions.server.ts",
+  "deploy/compose.yaml",
+  "deploy/deploy.sh",
+  "deploy/backup.sh",
+  "deploy/compose.sh",
+  "deploy/install.sh",
+  "tooling/check-deploy.sh",
 ])("the images are built after a change of %s", (file) => {
   expect(needsImages(() => "1", "base", [...code, file])).toBe(true)
 })
@@ -175,8 +181,10 @@ const imagesOf = (text: string) =>
   [...text.matchAll(/^\s+image: (\S+)/gm)].map(([, image]) => image)
 
 test("the slow jobs of CI ask for the scope, and the records are always read", () => {
-  const slow = [...jobs].filter(([, text]) =>
-    /docker build|playwright|test:e2e|web build/.test(text)
+  const slow = [...jobs].filter(
+    ([name, text]) =>
+      name !== "release" &&
+      /docker build|playwright|test:e2e|web build/.test(text)
   )
   expect(slow.map(([name]) => name)).toEqual(["images", "gallery", "browsers"])
   for (const [name, text] of slow)
@@ -193,12 +201,42 @@ test("the slow jobs of CI ask for the scope, and the records are always read", (
 })
 
 test("the job check waits for every other job, and is red when one failed or was cancelled", () => {
-  const others = [...jobs.keys()].filter((name) => name !== "check")
+  const others = [...jobs.keys()].filter(
+    (name) => name !== "check" && name !== "release"
+  )
   expect(job("check")).toContain(`needs: [${others.join(", ")}]\n`)
   expect(job("check")).toMatch(/^ {4}if: always\(\)/m)
   expect(job("check")).toContain(
     "- run: exit 1\n        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')\n"
   )
+})
+
+test("images checks deploy and release builds and publishes safely on main", () => {
+  const header = workflow.slice(0, workflow.indexOf("\njobs:\n"))
+  expect(header).not.toContain("packages: write")
+  for (const [, text] of [...jobs].filter(([name]) => name !== "release")) {
+    expect(text).not.toContain("packages: write")
+  }
+
+  expect(job("images")).toContain("tooling/check-deploy.sh")
+  expect(job("images")).toContain("DASHBOARD_ORIGIN=http://dashboard:3000")
+  expect(job("images")).toContain('VITE_APP_TITLE="Khánh Linh"')
+
+  const release = job("release")
+  expect(release).toMatch(/^ {4}needs: check$/m)
+  expect(release).toContain(
+    "if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' }}\n"
+  )
+  expect(release).toMatch(/^ {6}contents: read$/m)
+  expect(release).toMatch(/^ {6}packages: write$/m)
+  expect(release).toMatch(/^ {6}cancel-in-progress: false$/m)
+  expect(release).toContain("DASHBOARD_ORIGIN=http://dashboard:3000")
+  expect(release).toContain('VITE_APP_TITLE="Khánh Linh"')
+  expect(release).toContain("--provenance=false")
+  expect(release).toContain("--sbom=false")
+  expect(release).toContain("org.opencontainers.image.revision")
+  expect(release).toContain("git/ref/heads/main")
+  expect(release).toContain("continue-on-error: true")
 })
 
 test("the shards of the browser tests are all of the suite", () => {
