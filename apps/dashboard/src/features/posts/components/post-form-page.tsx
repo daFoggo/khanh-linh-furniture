@@ -462,7 +462,7 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
                 {hasEnded && <EndedNotice />}
                 {seen && seen.version !== loadedVersion && (
                   <NewerVersion key={seen.version}>
-                    <PostSummary post={seen.post} />
+                    <PostSummary post={seen.post} photoMeta={photoMeta} />
                   </NewerVersion>
                 )}
 
@@ -530,7 +530,7 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
                   </Field>
                 </FieldGroup>
 
-                <FieldSet>
+                <FieldSet data-invalid={cover.invalid}>
                   <FieldLegend>{m.posts_cover()}</FieldLegend>
                   <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
                     <Field data-invalid={cover.invalid}>
@@ -632,7 +632,10 @@ export function PostFormPage({ detail }: { detail?: PostDetail }) {
                   </div>
                 </FieldSet>
 
-                <FieldSet>
+                <FieldSet
+                  aria-labelledby="post-content-label"
+                  data-invalid={isContentInvalid || undefined}
+                >
                   <FieldLegend id="post-content-label">
                     {m.posts_content()}
                   </FieldLegend>

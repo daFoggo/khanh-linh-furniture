@@ -124,7 +124,7 @@ const pages = [
 function Menu() {
   return (
     <SidebarProvider className="min-h-0">
-      <Sidebar collapsible="none">
+      <Sidebar collapsible="none" label="Điều hướng">
         <SidebarHeader>
           <SidebarTitle>Khánh Linh</SidebarTitle>
         </SidebarHeader>

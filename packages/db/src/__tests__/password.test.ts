@@ -1,10 +1,32 @@
-import { expect, test } from "vite-plus/test"
+import type * as Crypto from "node:crypto"
+
+import { expect, test, vi } from "vite-plus/test"
 
 import {
   checkPassword,
   hashPassword,
   HashQueueFull,
 } from "../password.server.ts"
+
+const hashing = vi.hoisted(() => ({ now: 0, most: 0 }))
+vi.mock("node:crypto", async (importOriginal) => {
+  const crypto = await importOriginal<typeof Crypto>()
+  const scrypt = (
+    password: Crypto.BinaryLike,
+    salt: Crypto.BinaryLike,
+    length: number,
+    options: Crypto.ScryptOptions,
+    done: (error: Error | null, key: Buffer) => void
+  ) => {
+    hashing.now += 1
+    hashing.most = Math.max(hashing.most, hashing.now)
+    crypto.scrypt(password, salt, length, options, (error, key) => {
+      hashing.now -= 1
+      done(error, key)
+    })
+  }
+  return { ...crypto, scrypt }
+})
 
 const password = "Ghế gỗ sồi 1987"
 
@@ -31,6 +53,18 @@ test("a hash made at another cost still matches", async () => {
       .scryptSync("old password", Buffer.alloc(16), 32)
       .toString("hex")
   expect(await checkPassword("old password", stored)).toBe(true)
+})
+
+test("no more than two passwords are hashed at the same time", async () => {
+  hashing.most = 0
+  const stored = await hashPassword(password)
+  expect(hashing.most).toBe(1)
+  const results = await Promise.all([
+    ...Array.from({ length: 4 }, () => checkPassword(password, stored)),
+    ...Array.from({ length: 2 }, () => hashPassword(password)),
+  ])
+  expect(results.slice(0, 4)).toEqual([true, true, true, true])
+  expect(hashing).toEqual({ now: 0, most: 2 })
 })
 
 test("the 23rd check at once is refused, and there is room again after", async () => {

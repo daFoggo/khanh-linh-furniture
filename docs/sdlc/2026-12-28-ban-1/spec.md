@@ -15,7 +15,9 @@ Ràng buộc chủ dự án đã chốt:
 - Cả chủ shop và nhân viên cùng sửa nội dung, trên máy tính.
 - Có phần bài viết, và ảnh chính của mọi món đều tách nền.
 
-Ngoài phạm vi bản 1: giỏ hàng, đặt hàng, thanh toán, tài khoản khách, bản nháp cho món hay bài đang hiện, hẹn giờ đăng, thêm loại hàng mới từ trang quản trị, dựng trang kéo thả, tiếng Anh, giao diện tối. Cách đưa web ra internet, sao lưu tự động và cập nhật bản mới trên PC nằm ở spec vận hành riêng. Nhân viên chỉ bắt đầu nhập liệu thật khi spec đó đã xong phần sao lưu.
+Đổi ngày 31/12/2026 theo yêu cầu của chủ dự án, ghi ở [ui-motion-cart](../2026-12-31-ui-motion-cart/spec.md): có giỏ hàng nằm trong trình duyệt của khách, gửi qua Zalo; giới hạn tải của mục 24 là 230 KB. Mục 1, 3 và 24 dưới đây ghi theo lần đổi đó.
+
+Ngoài phạm vi bản 1: đặt hàng, thanh toán, tài khoản khách, bản nháp cho món hay bài đang hiện, hẹn giờ đăng, thêm loại hàng mới từ trang quản trị, dựng trang kéo thả, tiếng Anh, giao diện tối. Cách đưa web ra internet, sao lưu tự động và cập nhật bản mới trên PC nằm ở spec vận hành riêng. Nhân viên chỉ bắt đầu nhập liệu thật khi spec đó đã xong phần sao lưu.
 
 ## Nghiệp vụ
 
@@ -40,9 +42,9 @@ Quyết định:
 
 ### Khách xem web
 
-1. Trang chủ, danh mục, theo phòng, sản phẩm, hỗ trợ và bài viết dựng sẵn từ máy chủ, đọc dữ liệu từ database, theo `prototype/design/DESIGN.md` và `prototype/docs/so-do-trang.md`. Phần giỏ và thanh toán trong hai tài liệu đó không làm; nút thay thế ở mục 3. Công cụ tìm kiếm được phép lập chỉ mục (kit đang chặn), có sitemap. Proved by: e2e mở từng loại trang khi tắt JavaScript, thấy tên và giá món; so ảnh chụp với prototype ở 1440, 820, 390, 320px, trừ phần nút mua và trang bài viết.
+1. Trang chủ, danh mục, theo phòng, sản phẩm, hỗ trợ và bài viết dựng sẵn từ máy chủ, đọc dữ liệu từ database, theo `prototype/design/DESIGN.md` và `prototype/docs/so-do-trang.md`. Giỏ hàng chỉ gửi qua Zalo, phần thanh toán trong hai tài liệu đó không làm; xem mục 3. Công cụ tìm kiếm được phép lập chỉ mục (kit đang chặn), có sitemap. Proved by: e2e mở từng loại trang khi tắt JavaScript, thấy tên và giá món; so ảnh chụp với prototype ở 1440, 820, 390, 320px, trừ phần nút mua và trang bài viết.
 2. Lọc màu, khoảng giá, sắp xếp và tìm kiếm nằm trên đường dẫn; tải lại và Back ra đúng màn hình. Món chỉ hiện khi có một phiên bản khớp cùng lúc mọi bộ lọc: lọc đen và dưới 5 triệu thì chính bản màu đen phải dưới 5 triệu. Proved by: e2e.
-3. Trang sản phẩm có mã món dạng `KL-0001`, không đổi và không dùng lại. Khách chọn màu và cỡ; giá, kích thước, tình trạng hàng, ảnh và đường dẫn đổi theo. Cặp không bán thì không chọn được. Trong lưới, món có nhiều giá ghi "Từ" giá thấp nhất trong các phiên bản chưa hết hàng; khi đang lọc màu hay giá thì chỉ tính các phiên bản khớp bộ lọc, để thẻ không ghi giá mà bản đó không có. Món hết mọi phiên bản vẫn hiện, ghi "Tạm hết". Nút chính "Hỏi qua Zalo" màu xanh `primary`, chép tên, mã, màu và cỡ đang chọn, giá và đường dẫn món vào bộ nhớ tạm, báo "Đã chép thông tin món. Dán vào khung chat Zalo nhé." rồi mở `zalo.me/<số>`. Chép thất bại thì vẫn mở Zalo và hiện mã món để khách tự gõ. Nút này thay nút mua ở trang món, hộp xem nhanh và thanh dính trên điện thoại. Ở trang phòng, "Thêm cả 3 món" thành "Hỏi cả 3 món qua Zalo", chép tên, mã, giá như trong lưới và đường dẫn từng món, không kèm màu; món đã ẩn thì bỏ ra và số trên nút giảm theo. Thẻ món bỏ nút cộng, giữ nút lưu. Proved by: e2e đọc bộ nhớ tạm ở cả bốn chỗ, và một lượt chặn quyền chép.
+3. Trang sản phẩm có mã món dạng `KL-0001`, không đổi và không dùng lại. Khách chọn màu và cỡ; giá, kích thước, tình trạng hàng, ảnh và đường dẫn đổi theo. Cặp không bán thì không chọn được. Trong lưới, món có nhiều giá ghi "Từ" giá thấp nhất trong các phiên bản chưa hết hàng; khi đang lọc màu hay giá thì chỉ tính các phiên bản khớp bộ lọc, để thẻ không ghi giá mà bản đó không có. Món hết mọi phiên bản vẫn hiện, ghi "Tạm hết". Nút chính "Hỏi qua Zalo" màu xanh `primary`, chép tên, mã, màu và cỡ đang chọn, giá và đường dẫn món vào bộ nhớ tạm, báo "Đã chép thông tin món. Dán vào khung chat Zalo nhé." rồi mở `zalo.me/<số>`. Chép thất bại thì vẫn mở Zalo và hiện mã món để khách tự gõ. Cạnh nó có nút phụ "Thêm vào giỏ". Nút này thay nút mua ở trang món, hộp xem nhanh và thanh dính trên điện thoại. Ở trang phòng, "Thêm cả 3 món" thành "Hỏi cả 3 món qua Zalo", chép tên, mã, giá như trong lưới và đường dẫn từng món, không kèm màu; món đã ẩn thì bỏ ra và số trên nút giảm theo. Thẻ món có nút cộng để thêm vào giỏ và nút lưu. Proved by: e2e đọc bộ nhớ tạm ở cả bốn chỗ, và một lượt chặn quyền chép.
 4. Món chưa đăng hoặc đã ẩn trả 404 cho khách, và không có trong danh mục, tìm kiếm, sitemap. Proved by: e2e gọi thẳng đường dẫn và server function khi chưa đăng nhập.
 5. Khách lưu được món yêu thích trên trình duyệt của mình. Proved by: e2e tải lại trang.
 6. Chân trang và trang hỗ trợ hiện tên người bán, địa chỉ, mã số thuế, cách liên hệ, chính sách riêng tư và cách khiếu nại, lấy từ phần cài đặt. Proved by: e2e.
@@ -72,7 +74,7 @@ Quyết định:
 21. Đổi cấu trúc database bằng tệp SQL được commit, chạy bằng một lệnh riêng trước khi hai app khởi động. Lệnh dừng khi có lỗi và không để lại thay đổi dở dang. Proved by: test chạy hai lần, và một tệp SQL hỏng giữa chừng.
 22. Hai app dùng tài khoản database chỉ đọc ghi dữ liệu, không đổi được cấu trúc. Cổng Postgres không mở ra ngoài máy. Proved by: test `CREATE TABLE` bằng tài khoản của app bị từ chối; kiểm cấu hình compose.
 23. Postgres ngừng thì trang khách báo dịch vụ tạm gián đoạn với mã 503, và tự chạy lại khi Postgres trở lại, không cần khởi động app. Proved by: e2e tắt rồi bật Postgres.
-24. Trang danh mục lần đầu tải không quá 200 KB JavaScript và CSS sau nén. Proved by: script đo trên bản production.
+24. Trang danh mục lần đầu tải không quá 230 KB (230.000 byte) JavaScript và CSS sau nén. Proved by: script đo trên bản production.
 
 ### Bài viết
 
@@ -115,7 +117,7 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 
 **Bài viết.** Trình soạn dùng Tiptap, chỉ tải ở dashboard. Trang khách tự dựng HTML từ JSON theo danh sách khối cho phép, không chèn HTML thô. Trang bài viết chưa có trong prototype nên cần thiết kế ở chặng 7.
 
-**Đăng nhập.** `packages/auth/src/providers/local.server.ts` là `PasswordProvider` của kit; `accessToken` và `refreshToken` cùng là một mã phiên ngẫu nhiên, database chỉ giữ bản băm, `refresh` luôn từ chối. Hai lớp kiểm mới `requireStaff` và `requireOwner` tra phiên và tài khoản trong database ở mỗi lần gọi; không hợp lệ thì xóa cookie rồi mới chuyển về đăng nhập. Khung dashboard và trang đăng nhập cũng đọc người dùng theo cách này, không đọc từ cookie. Dashboard không dùng `requireRole` của kit. Bài kiểm lớp quyền có sẵn ở `tooling/__tests__/server-functions.test.ts` đang chấp nhận cả `requireUser`, là lớp tin cookie, và không xét server route; với dashboard, sửa để chỉ nhận hai lớp mới và xét cả server route. Lời "Phiên đã kết thúc" sửa ở câu có sẵn trong `apps/web/messages/vi.json`. Địa chỉ mạng của khách đọc từ một header khai trong cấu hình; không khai thì chỉ giới hạn theo email.
+**Đăng nhập.** `packages/auth/src/auth.server.ts` thay phần đăng nhập Keycloak của kit; cookie giữ một mã phiên ngẫu nhiên, database chỉ giữ bản băm (`packages/db/src/sessions.server.ts`). Hai lớp kiểm mới `requireStaff` và `requireOwner` tra phiên và tài khoản trong database ở mỗi lần gọi; không hợp lệ thì xóa cookie rồi mới chuyển về đăng nhập. Khung dashboard và trang đăng nhập cũng đọc người dùng theo cách này, không đọc từ cookie. Dashboard không dùng `requireRole` của kit. Bài kiểm lớp quyền có sẵn ở `tooling/__tests__/server-functions.test.ts` đang chấp nhận cả `requireUser`, là lớp tin cookie, và không xét server route; với dashboard, sửa để chỉ nhận hai lớp mới và xét cả server route. Lời "Phiên đã kết thúc" sửa ở câu có sẵn trong `apps/web/messages/vi.json`. Địa chỉ mạng của khách đọc từ một header khai trong cấu hình; không khai thì chỉ giới hạn theo email.
 
 **Lệnh máy chủ.** `Dockerfile` thêm một đích `ops` chứa lệnh đổi cấu trúc database và tạo chủ shop. Lệnh nhập dữ liệu mẫu chỉ chạy từ mã nguồn trên máy phát triển.
 
@@ -145,12 +147,12 @@ Ràng buộc quan trọng nằm trong database chứ không chỉ trong mã: kh�
 
 ## Safe because
 
-- Lưu bản cũ bị từ chối, khôi phục lại được, khóa tài khoản mất quyền ngay: mới chạy trên bản thử SQLite ngoài kit. Trên Postgres và trong kit: `unproven`, kiểm bằng test ở chặng 1, 2 và e2e của mục 14, 17.
-- Hai người lưu cùng lúc trên Postgres chỉ một người thắng: `unproven`, kiểm ở chặng 1 bằng test hai kết nối.
-- Server function của kit đọc được database trong bản production: đã chạy với SQLite, trang 24 món trả 200. Với `pg`: `unproven`, kiểm ở chặng 1.
-- Server function của dashboard nằm dưới `/dashboard`: `unproven`, kiểm ở chặng 2 bằng cách xem yêu cầu mạng.
-- `sharp` chạy trong image Docker của kit (Alpine, Node 26): `unproven`, kiểm ở chặng 1.
-- Tách nền tự động đủ tốt: `unproven`, kiểm ở chặng 5. Đã thử 6 ảnh phòng trong prototype: cả hai mô hình đều giữ lại đồ đứng cạnh, một ảnh mất nửa chiếc sofa. Vì vậy mới có bước kéo khung và ảnh chụp riêng từng món.
+- Lưu bản cũ bị từ chối, khôi phục lại được, khóa tài khoản mất quyền ngay: mới chạy trên bản thử SQLite ngoài kit. Trên Postgres: proved, `products.test.ts`, `posts.test.ts` và `session.test.ts`; trên trang: `stale.spec.ts` và `accounts.spec.ts`.
+- Hai người lưu cùng lúc trên Postgres chỉ một người thắng: proved, test hai kết nối trong `packages/db`.
+- Server function của kit đọc được database trong bản production: đã chạy với SQLite, trang 24 món trả 200. Với `pg`: proved, e2e chạy trên bản production với Postgres.
+- Server function của dashboard nằm dưới `/dashboard`: proved ở chặng 2.
+- `sharp` chạy trong image Docker của kit (Alpine, Node 26): proved, `tooling/check-image.sh` trong CI.
+- Tách nền tự động đủ tốt: `unproven`, chờ chủ dự án bật dịch vụ tách nền và ảnh thật của shop. Thử ở chặng 5 với ảnh mẫu: 5 trên 20 ảnh dùng được ngay. Người sửa vẫn tải được PNG đã tách sẵn. Đã thử 6 ảnh phòng trong prototype: cả hai mô hình đều giữ lại đồ đứng cạnh, một ảnh mất nửa chiếc sofa. Vì vậy mới có bước kéo khung và ảnh chụp riêng từng món.
 - Ai có thể lạm dụng: người lạ dò mật khẩu (mục 19), nhân viên cũ (17), nhân viên gọi thẳng hàm của chủ shop (16), tệp tải lên độc hại (10), nội dung bài chèn mã (26).
 
 ## Areas of concern

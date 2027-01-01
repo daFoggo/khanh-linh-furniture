@@ -48,6 +48,7 @@ import { useState, useSyncExternalStore } from "react"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ListPager, ListSearch, StatusSelect } from "@/components/list-tools"
+import { isStale, NewerVersion, StaleNotice } from "@/components/stale-notice"
 import { useWork } from "@/components/use-work"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
@@ -63,6 +64,8 @@ import { ProductError } from "./product-error"
 import { ProductHistoryDialog } from "./product-history-dialog"
 import { ProductPriceDrawer } from "./product-price-drawer"
 import { ProductStatus, SaleBadge } from "./product-status"
+import { UnsavedPrice } from "./unsaved-price"
+import type { TypedPrice } from "./unsaved-price"
 
 type Work =
   | { action: "prices"; row: AdminProductRow }
@@ -89,31 +92,64 @@ const useIsCompact = () =>
     () => false
   )
 
+const priceText = ({ minPrice, maxPrice }: AdminProductRow) => {
+  if (minPrice === null) return m.products_no_price()
+  const price = money(minPrice)
+  return minPrice === maxPrice ? price : m.products_price_from({ price })
+}
+
+const isOtherPrice = ({ minPrice, maxPrice }: AdminProductRow, price: string) =>
+  minPrice !== maxPrice || price !== String(minPrice)
+
 function InlinePriceCell({
   row,
+  typed,
+  onType,
+  onReload,
   onOpenDrawer,
 }: {
   row: AdminProductRow
+  typed: TypedPrice | undefined
+  onType: (typed?: TypedPrice) => void
+  onReload: () => Promise<AdminProductRow | undefined>
   onOpenDrawer: () => void
 }) {
   const hydrated = useHydrated()
-  const isSinglePrice =
-    row.minPrice !== null &&
-    row.maxPrice !== null &&
-    row.minPrice === row.maxPrice
-  const [draft, setDraft] = useState(
-    row.minPrice !== null ? String(row.minPrice) : ""
-  )
-  const [seenPrice, setSeenPrice] = useState(row.minPrice)
+  const [draft, setDraft] = useState(typed?.price ?? String(row.minPrice ?? ""))
+  const [seen, setSeen] = useState(typed?.row ?? row)
+  const [newer, setNewer] = useState<AdminProductRow>()
+  const [isUnread, setIsUnread] = useState(false)
   const [invalid, setInvalid] = useState(false)
-  const save = useMutation(updateProductPricesMutation)
+  const save = useMutation({
+    ...updateProductPricesMutation,
+    onSuccess: () => onType(),
+  })
 
-  const hasUnsaved = draft !== String(seenPrice ?? "")
-  if (row.minPrice !== seenPrice) {
-    setSeenPrice(row.minPrice)
-    if (!hasUnsaved && !save.isError) {
-      setDraft(row.minPrice !== null ? String(row.minPrice) : "")
+  const hasUnsaved = typed !== undefined || save.isPending
+  const hasSamePrice =
+    row.minPrice === seen.minPrice && row.maxPrice === seen.maxPrice
+  if (
+    row.version > seen.version &&
+    save.isIdle &&
+    (hasSamePrice || !hasUnsaved)
+  ) {
+    setSeen(row)
+    if (!hasUnsaved) {
+      setDraft(String(row.minPrice ?? ""))
+      setNewer(undefined)
     }
+  }
+
+  const showNewer = async () => {
+    const latest = (await onReload()) ?? seen
+    setIsUnread(latest.version === seen.version)
+    if (latest.version === seen.version) return
+    save.reset()
+    setSeen(latest)
+    setNewer(latest)
+    onType(
+      isOtherPrice(latest, draft) ? { row: latest, price: draft } : undefined
+    )
   }
 
   if (row.minPrice === null) {
@@ -122,12 +158,10 @@ function InlinePriceCell({
     )
   }
 
-  if (!isSinglePrice) {
+  if (row.minPrice !== row.maxPrice && !hasUnsaved) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="tabular-nums">
-          {m.products_price_from({ price: money(row.minPrice) })}
-        </span>
+        <span className="tabular-nums">{priceText(row)}</span>
         <SaleBadge hasActiveSale={row.hasActiveSale} />
         <Button
           variant="secondary"
@@ -141,6 +175,15 @@ function InlinePriceCell({
     )
   }
 
+  const drop = () => {
+    save.reset()
+    setSeen(row)
+    setDraft(String(row.minPrice ?? ""))
+    setNewer(undefined)
+    setInvalid(false)
+    onType()
+  }
+
   const submitPrice = () => {
     save.reset()
     setInvalid(false)
@@ -150,17 +193,23 @@ function InlinePriceCell({
       setInvalid(true)
       return
     }
-    if (parsed.data === row.minPrice) return
+    if (!hasUnsaved) {
+      setNewer(undefined)
+      return
+    }
     save.mutate(
       {
         id: row.id,
-        version: row.version,
+        version: seen.version,
         update: { mode: "all", price: parsed.data },
       },
       {
-        onSuccess: () => {
-          setSeenPrice(parsed.data)
-          setDraft(String(parsed.data))
+        onSuccess: ({ version }) => {
+          const { data: price } = parsed
+          setSeen({ ...seen, version, minPrice: price, maxPrice: price })
+          setDraft(String(price))
+          setNewer(undefined)
+          save.reset()
           toast.add({ type: "success", title: m.products_price_saved() })
         },
       }
@@ -169,6 +218,11 @@ function InlinePriceCell({
 
   return (
     <div className="flex flex-col gap-1">
+      {newer && (
+        <NewerVersion key={newer.version}>
+          <span className="tabular-nums">{priceText(newer)}</span>
+        </NewerVersion>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Form
           className="flex flex-wrap items-center gap-1.5"
@@ -186,8 +240,14 @@ function InlinePriceCell({
             className="w-28 min-w-28"
             onChange={(event) => {
               setInvalid(false)
-              save.reset()
-              setDraft(event.target.value)
+              if (!isStale(save.error)) save.reset()
+              const price = event.target.value
+              setDraft(price)
+              onType(
+                isOtherPrice(seen, price) || isOtherPrice(row, price)
+                  ? { row: seen, price }
+                  : undefined
+              )
             }}
           />
           <Button
@@ -198,6 +258,16 @@ function InlinePriceCell({
           >
             {m.save()}
           </Button>
+          {row.minPrice !== row.maxPrice && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={save.isPending}
+              onClick={drop}
+            >
+              {m.products_price_drop()}
+            </Button>
+          )}
         </Form>
         <SaleBadge hasActiveSale={row.hasActiveSale} />
       </div>
@@ -206,20 +276,39 @@ function InlinePriceCell({
           {m.products_price_invalid()}
         </span>
       )}
-      {save.isError && <ProductError error={save.error} />}
+      {save.isError &&
+        (isStale(save.error) ? (
+          <StaleNotice
+            isUnread={isUnread}
+            onShow={() => {
+              void showNewer()
+            }}
+          />
+        ) : (
+          <ProductError error={save.error} />
+        ))}
     </div>
   )
 }
 
 export function ProductsPage({ filter }: { filter: ProductsSearch }) {
-  const { data } = useSuspenseQuery(productsQuery(filter))
+  const { data, refetch } = useSuspenseQuery(productsQuery(filter))
   const { data: categories } = useSuspenseQuery(productCategoriesQuery)
   const navigate = useNavigate()
   const hydrated = useHydrated()
   const isCompact = useIsCompact()
+  const [typed, setTyped] = useState<TypedPrice[]>([])
   const [workWindow, open] = useWork((work: Work, onClose) => (
     <ProductWork work={work} onClose={onClose} />
   ))
+
+  const keepTyped = (id: number, one?: TypedPrice) =>
+    setTyped((current) => [
+      ...current.filter(({ row }) => row.id !== id),
+      ...(one ? [one] : []),
+    ])
+  const readRow = async (id: number) =>
+    (await refetch()).data?.items.find((item) => item.id === id)
 
   const goFilter = (patch: Partial<ProductsSearch>) => {
     void navigate({
@@ -288,6 +377,19 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
               </div>
             </div>
 
+            {typed
+              .filter(
+                ({ row, price }) =>
+                  price.trim() !== "" &&
+                  data.items.every(({ id }) => id !== row.id)
+              )
+              .map((one) => (
+                <UnsavedPrice
+                  key={one.row.id}
+                  typed={one}
+                  onDrop={() => keepTyped(one.row.id)}
+                />
+              ))}
             {data.items.length === 0 ? (
               <Empty>
                 <EmptyHeader>
@@ -366,6 +468,11 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
                               <div className="pt-2 lg:hidden">
                                 <InlinePriceCell
                                   row={row}
+                                  typed={typed.find(
+                                    (one) => one.row.id === row.id
+                                  )}
+                                  onType={(one) => keepTyped(row.id, one)}
+                                  onReload={() => readRow(row.id)}
                                   onOpenDrawer={() =>
                                     open({ action: "prices", row })
                                   }
@@ -388,6 +495,9 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
                         {!isCompact && (
                           <InlinePriceCell
                             row={row}
+                            typed={typed.find((one) => one.row.id === row.id)}
+                            onType={(one) => keepTyped(row.id, one)}
+                            onReload={() => readRow(row.id)}
                             onOpenDrawer={() => open({ action: "prices", row })}
                           />
                         )}

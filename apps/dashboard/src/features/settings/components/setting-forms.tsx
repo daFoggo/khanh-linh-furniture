@@ -239,7 +239,11 @@ export function PolicySettingsCard({
         onHistory={onHistory}
       />
       <CardContent>
-        <Form onSubmit={handleSubmit} noValidate>
+        <Form
+          aria-label={m.settings_policy_title()}
+          onSubmit={handleSubmit}
+          noValidate
+        >
           <FieldGroup>
             {newerEntry && (
               <NewerVersion key={newerEntry.version}>
@@ -643,7 +647,11 @@ export function SellerSettingsCard({
         onHistory={onHistory}
       />
       <CardContent>
-        <Form onSubmit={handleSubmit} noValidate>
+        <Form
+          aria-label={m.settings_seller_title()}
+          onSubmit={handleSubmit}
+          noValidate
+        >
           <FieldGroup>
             {newerEntry && (
               <NewerVersion key={newerEntry.version}>
@@ -837,7 +845,11 @@ export function LegalSettingsCard({
         onHistory={onHistory}
       />
       <CardContent>
-        <Form onSubmit={handleSubmit} noValidate>
+        <Form
+          aria-label={m.settings_legal_title()}
+          onSubmit={handleSubmit}
+          noValidate
+        >
           <FieldGroup>
             {newerEntry && (
               <NewerVersion key={newerEntry.version}>

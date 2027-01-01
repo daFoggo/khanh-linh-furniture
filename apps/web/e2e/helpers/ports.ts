@@ -17,6 +17,7 @@ export const ports = {
   dashboardWithoutDatabase: base + 13,
   dashboardNotOpen: base + 14,
   fakeCutout: base + 15,
+  sellerShop: base + 16,
 }
 
 export const notOpenLog = ".output/not-open.log"
