@@ -1,5 +1,3 @@
-const TOO_LARGE = Symbol("too_large")
-
 export async function readBody(
   request: Request,
   maxBytes: number,
@@ -17,11 +15,8 @@ export async function readBody(
     {
       transform(chunk, controller) {
         total += chunk.byteLength
-        if (total > maxBytes) {
-          controller.error(TOO_LARGE)
-          return
-        }
-        controller.enqueue(chunk)
+        // why: a body that is not read to its end blocks the next request on the same connection, https://nodejs.org/api/http.html#class-httpincomingmessage
+        if (total <= maxBytes) controller.enqueue(chunk)
       },
     },
     { highWaterMark: 1 },
@@ -32,9 +27,8 @@ export async function readBody(
     const buffer = await new Response(
       request.body.pipeThrough(limiter, { signal })
     ).arrayBuffer()
-    return new Uint8Array(buffer)
-  } catch (error) {
-    if (error === TOO_LARGE) return "too_large"
+    return total > maxBytes ? "too_large" : new Uint8Array(buffer)
+  } catch {
     if (timedOut.aborted) return "too_slow"
     return "aborted"
   }

@@ -4,8 +4,8 @@
   "ignore": [".agents/**", "prototype/**"],
   "workspaces": {
     ".": {
-      "entry": [".claude/hooks/*.mjs"],
-      "ignoreDependencies": ["@commitlint/cli"]
+      "entry": [".claude/hooks/*.mjs", "tooling/load/shop.js"],
+      "ignoreDependencies": ["@commitlint/cli", "k6"]
     },
     "packages/ui": {
       "entry": ["gallery/main.tsx"]

@@ -1,0 +1,37 @@
+# Added to deploy/compose.yaml by run.sh: the shop on two CPUs, its visitors on others.
+services:
+  postgres:
+    cpuset: ${KL_SHOP_CPUS:-0,1}
+  web:
+    cpuset: ${KL_SHOP_CPUS:-0,1}
+  dashboard:
+    cpuset: ${KL_SHOP_CPUS:-0,1}
+
+  # The products of prototype/. It is not in any image, so it comes from this checkout.
+  import:
+    image: ${KL_IMAGE}:ops-${KL_SHA}
+    profiles: [load]
+    user: "1000:1000"
+    command: ["node", "scripts/import-sample.ts"]
+    environment:
+      DATABASE_ADMIN_URL: ${DATABASE_ADMIN_URL}
+      DATABASE_URL: ${DATABASE_URL}
+      DATA_DIR: /data
+    volumes:
+      - photos:/data
+      - ${KL_CHECKOUT}/prototype:/prototype:ro
+
+  k6:
+    image: grafana/k6:2.4.0
+    working_dir: /load
+    profiles: [load]
+    cpuset: ${KL_K6_CPUS:-4-7}
+    environment:
+      SCENE: ${SCENE:-}
+      SUGGEST_ID: ${SUGGEST_ID:-}
+      DURATION: ${DURATION:-}
+      STEP: ${STEP:-}
+      STEP_RATE: ${STEP_RATE:-}
+      STEPS: ${STEPS:-}
+    volumes:
+      - ${KL_CHECKOUT}/tooling/load/shop.js:/load/shop.js:ro
