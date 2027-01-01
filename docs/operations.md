@@ -79,7 +79,7 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 ## Data that every visitor gets alike
 
-Web keeps the data of the frame, the home page and the sitemap in memory for 15 seconds, so a price or a setting can be that old there. `SHARED_DATA_SECONDS` changes the time, and `0` reads each time, as the e2e tests do.
+Web keeps the data of the frame, the home page and the sitemap in memory for 15 seconds, so a price or a setting can be that old there. `SHARED_DATA_SECONDS` changes the time, and `0` reads each time, as the e2e tests do. The server has no such switch: `deploy/compose.yaml` does not pass the variable.
 
 ## Load test
 
@@ -105,7 +105,7 @@ Set a variable in front of the command: `DURATION=1m bash tooling/load/run.sh a`
 
 It prints, for each kind of page, the number of views, p50 and p95, failed views and 5xx answers, then the highest CPU and memory of each container. The line `after` is one view of the home page 10 seconds after the load ended. The command fails when a container restarted or died.
 
-A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before.
+A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before, twice each and in turns: beside other work, three rounds of scene `d` once gave three different answers.
 
 On 2027-01-02 scene `a` gave a p95 under 0.4 seconds for every kind of page, and 50 views at the same moment took up to 4 seconds. [All numbers](sdlc/2027-01-01-ganh-tai/review.md#measurement).
 
