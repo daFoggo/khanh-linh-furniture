@@ -113,3 +113,17 @@ test("writes at most 60 a minute", async () => {
   vi.advanceTimersByTime(60_000)
   expect((await send(report)).status).toBe(204)
 })
+
+test("writes at most 300 a day", async () => {
+  vi.setSystemTime("2027-01-02T00:00:00Z")
+  for (let minute = 0; minute < 5; minute += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- one minute after the other
+    await Promise.all(Array.from({ length: 60 }, () => send(report)))
+    vi.advanceTimersByTime(60_000)
+  }
+  expect(output).toHaveBeenCalledTimes(300)
+  expect((await send(report)).status).toBe(429)
+  expect(output).toHaveBeenCalledTimes(300)
+  vi.setSystemTime("2027-01-03T00:00:00Z")
+  expect((await send(report)).status).toBe(204)
+})

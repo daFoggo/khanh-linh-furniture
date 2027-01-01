@@ -11,18 +11,26 @@ import {
 } from "@workspace/ui/components/empty"
 import { Page } from "@workspace/ui/components/page"
 import { lazy, Suspense } from "react"
-import type { ReactNode } from "react"
+import type { ComponentProps, ComponentType, ReactNode } from "react"
 
+import { reportError } from "@workspace/core/errors/report-error"
 import type { ShopCard } from "@workspace/db/shop"
 import { RoomPhotos } from "@/components/room-photos"
 import { m } from "@/paraglide/messages"
 import { productsQuery } from "../queries"
 import type { ListSearch } from "../address"
 import { headingOf } from "../titles"
+import type { AboutKind as AboutPart } from "./about-kind"
 import { ProductList } from "./product-list"
 
-const AboutKind = lazy(() =>
-  import("./about-kind").then((mod) => ({ default: mod.AboutKind }))
+const AboutKind = lazy<ComponentType<ComponentProps<typeof AboutPart>>>(() =>
+  import("./about-kind").then(
+    (mod) => ({ default: mod.AboutKind }),
+    (error) => {
+      reportError(error)
+      return { default: () => null }
+    }
+  )
 )
 
 function NothingYet({ isSale }: { isSale: boolean }) {

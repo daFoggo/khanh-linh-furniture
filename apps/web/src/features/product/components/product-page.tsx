@@ -5,6 +5,7 @@ import type { Settings } from "@workspace/db/settings"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Note } from "@workspace/ui/components/facts"
+import { reportError } from "@workspace/core/errors/report-error"
 import { Feature, FeaturePanel } from "@workspace/ui/components/feature"
 import { Form } from "@workspace/ui/components/form"
 import { Page } from "@workspace/ui/components/page"
@@ -27,7 +28,10 @@ import { Conditions, Details } from "./terms"
 
 const optional = <P extends object>(load: () => Promise<ComponentType<P>>) =>
   lazy(async () => ({
-    default: await load().catch((): ComponentType<P> => () => null),
+    default: await load().catch((error): ComponentType<P> => {
+      reportError(error)
+      return () => null
+    }),
   }))
 const QuickAsk = optional(() =>
   import("./quick-ask").then((mod) => mod.QuickAsk)

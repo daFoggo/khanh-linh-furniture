@@ -242,7 +242,15 @@ export async function restoreRoom(
 ) {
   const saved = roomSchema.safeParse(await readRevision(db, "room", id, from))
   if (!saved.success) return "unreadable" as const
-  return write(db, { id, version, userId, action: "restored" }, saved.data)
+  const [address] = await db
+    .select({ slug: room.slug })
+    .from(room)
+    .where(eq(room.id, id))
+  return write(
+    db,
+    { id, version, userId, action: "restored" },
+    { ...saved.data, ...address }
+  )
 }
 
 export const moveRoom = (db: Db, id: number, direction: "up" | "down") =>

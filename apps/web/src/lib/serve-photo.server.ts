@@ -17,9 +17,11 @@ export async function servePhoto(
   store: PhotoStore,
   file: string,
   method: "GET" | "HEAD",
-  url: string
+  url: string,
+  isKnown: (file: string) => Promise<boolean>
 ) {
   if (url.includes("?") || !isPhotoFile(file)) return notFound()
+  if (!(await isKnown(file).catch(() => true))) return notFound()
   if (method === "HEAD") {
     const info = await store.statPhoto(file)
     return info ? found(info.size, null) : notFound()

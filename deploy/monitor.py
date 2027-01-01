@@ -288,7 +288,7 @@ def read_line(state, now, service, text):
             if now - blocked["told"].get(address, 0) >= HOUR:
                 blocked["told"].pop(address, None)
                 blocked["told"][address] = now
-                # shortcut: an address may be told twice in an hour once 1,000 others came after it
+                # shortcut: an address may be told twice in an hour once 1,000 others came after it, raise the limit when that happens
                 while len(blocked["told"]) > 1000:
                     del blocked["told"][next(iter(blocked["told"]))]
                 blocked["count"] += 1

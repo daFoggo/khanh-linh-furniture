@@ -55,7 +55,7 @@ Ngoài phạm vi: bộ nhớ đệm cho trang chủ (10 người mở liên tụ
 - Yêu cầu 7 áp cho cả hai phiên đang làm việc và cho chủ dự án. Nếu CI của GitHub hỏng thì không merge gấp được, trừ khi chủ dự án tắt luật.
 - Yêu cầu 6 cần tạo một khóa R2 mới; yêu cầu 7 và 8 đổi cài đặt của repo và của cả tên miền. Cả ba chờ chủ dự án đồng ý bằng việc duyệt spec này.
 - Chủ dự án tự kiểm xác thực hai lớp của GitHub và Cloudflare: chiếm được tài khoản GitHub là đưa được mã lên máy chủ.
-- Máy chủ nằm trên máy của người khác. Yêu cầu 9 chỉ đụng tới tài khoản của dự án; `root` vẫn vào được bằng mật khẩu, và chỉ đổi khi người đó đồng ý. SSH chỉ tới được từ mạng trong và Tailscale.
+- Yêu cầu 9 chỉ đụng tới tài khoản của dự án. Phần còn lại của máy chủ không thuộc dự án này, và chủ dự án theo dõi riêng, ngoài repo.
 - Nhiều địa chỉ cùng dò một tài khoản vẫn lọt giới hạn; mật khẩu tối thiểu 12 ký tự và tin báo của bot là lớp chắn còn lại.
 
 ## Fresh read

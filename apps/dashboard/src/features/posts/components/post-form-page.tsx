@@ -9,6 +9,7 @@ import {
 import type { JSONContent } from "@tiptap/react"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { ApiError } from "@workspace/core/errors/api-error"
+import { reportError } from "@workspace/core/errors/report-error"
 import { isLoadingForOther } from "@workspace/core/request/load-for-other"
 import {
   hasContent,
@@ -32,6 +33,7 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
+import { FailureAlert } from "@workspace/ui/components/failure-alert"
 import {
   Field,
   FieldDescription,
@@ -70,10 +72,32 @@ import { PostHistoryDialog } from "./post-history-dialog"
 import { PostStatus } from "./post-status"
 import { PostSummary } from "./post-summary"
 
-const PostEditor = lazy(async () => {
-  const { PostEditor: Editor } = await import("./post-editor")
-  return { default: Editor }
-})
+function EditorMissing() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <FailureAlert>{m.posts_editor_missing()}</FailureAlert>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          location.reload()
+        }}
+      >
+        {m.posts_editor_reload()}
+      </Button>
+    </div>
+  )
+}
+
+const PostEditor = lazy(() =>
+  import("./post-editor").then(
+    (mod) => ({ default: mod.PostEditor }),
+    (error) => {
+      reportError(error)
+      return { default: EditorMissing }
+    }
+  )
+)
 
 type Draft = {
   title: string

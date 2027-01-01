@@ -116,7 +116,7 @@ test("a room keeps product order, inPhoto flags, photo size, history, and reflec
 
   expect(await restoreRoom(db, { id, version: 3, from: 1 }, null)).toBe(4)
   expect(await read(id)).toMatchObject({
-    slug: "phong-khach",
+    slug: "phong-khach-moi",
     alt: "Ảnh phòng khách",
     focusX: 35,
     focusY: 65,
@@ -202,13 +202,6 @@ test("room refuses duplicate slug, missing photo, missing product, stale version
 
   expect(await saveRoom(db, { id, version: 99 }, base, null)).toBe("stale")
 
-  await admin
-    .update(revision)
-    .set({ data: { ...base, slug: "phong-lam-viec" } })
-    .where(eq(revision.entityId, id))
-  expect(await restoreRoom(db, { id, version: 1, from: 1 }, null)).toBe(
-    "slug-taken"
-  )
   await admin
     .update(revision)
     .set({ data: { ...base, photoId: "d".repeat(32) } })

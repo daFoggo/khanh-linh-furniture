@@ -24,7 +24,7 @@ Chủ dự án, trong chat ngày 01/01/2027, theo thứ tự đó. Phiên kia gi
 
 Hôm nay web chỉ chạy tạm từ PC của chủ dự án, tắt PC là mất. Sau thay đổi này, merge vào `main` là bản mới tự lên VPS, bản hỏng tự quay về bản trước, database có bản sao lưu, và cách vận hành nằm trong `docs/deploy.md`.
 
-Ràng buộc: repo **công khai**, không bí mật nào nằm trong git; chỉ dùng gói miễn phí; VPS 2 nhân, 1,9 GB RAM, không có `cron`, `jq`; 2 GB swap và `linger` đã bật; tài khoản deploy thuộc nhóm `docker` nhưng không có `sudo` không mật khẩu; VPS nằm trên máy của người khác và chỉ vào được qua Tailscale.
+Ràng buộc: repo **công khai**, không bí mật nào nằm trong git; chỉ dùng gói miễn phí; VPS 2 nhân, 1,9 GB RAM, không có `cron`, `jq`; 2 GB swap và `linger` đã bật; script chạy bằng tài khoản thường, không dùng `sudo`; không có đường vào VPS từ internet.
 
 Ngoài phạm vi: code đọc ghi ảnh trên R2 (nhánh `r2-photos`, PR 28), dịch vụ tách nền, mở địa chỉ chính `noi-that-khanh-linh.com` (chờ chủ dự án), cảnh báo khi web sập, nhiều máy chủ, bản sao ảnh ngoài Cloudflare, khóa xóa của bucket R2.
 
@@ -57,7 +57,7 @@ Ngoài phạm vi: code đọc ghi ảnh trên R2 (nhánh `r2-photos`, PR 28), d�
 ## Approaches considered
 
 - **VPS tự kéo (chọn)**: GitHub không giữ đường vào VPS; chậm tối đa 5 phút.
-- GitHub Actions đẩy qua SSH và Tailscale: nhanh hơn, nhưng GitHub phải giữ khóa SSH và khóa Tailscale; lộ là mất máy. VPS lại là máy được chia sẻ từ tailnet khác.
+- GitHub Actions đẩy qua SSH: nhanh hơn, nhưng GitHub phải giữ khóa vào máy; lộ là mất máy.
 - Runner tự chạy trên VPS: ai đẩy được một nhánh là chạy được lệnh trên máy production, GitHub khuyên không dùng với repo công khai vì pull request lạ chạy được mã trên máy, và runner chiếm thêm RAM.
 - Build trên VPS: 1,9 GB RAM không chắc đủ, và làm chậm web đang chạy.
 

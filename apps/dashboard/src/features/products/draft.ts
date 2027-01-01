@@ -81,6 +81,7 @@ type ProductField =
 export type DraftErrorCode =
   | "required"
   | "invalid"
+  | "too_long"
   | "slug_invalid"
   | "slug_taken"
   | "tile_scale_invalid"
@@ -104,13 +105,13 @@ export function nextDraftKey(prefix: string): string {
   return `${prefix}-${keyCounter}`
 }
 
-const parseStrictInt = (raw: string): number => {
+export const parseStrictInt = (raw: string): number => {
   const cleaned = raw.trim()
   if (!/^\d+$/.test(cleaned)) return Number.NaN
   return Number(cleaned)
 }
 
-const parseDigitsInt = (raw: string): number => {
+export const parseDigitsInt = (raw: string): number => {
   const cleaned = raw.replaceAll(/\D/g, "")
   if (!cleaned) return Number.NaN
   return Number(cleaned)
@@ -534,6 +535,12 @@ function buildProductPayload(draft: ProductDraft): Product {
   }
 }
 
+function textError(issue: { code?: string; origin?: string }): DraftErrorCode {
+  if (issue.code === "too_small") return "required"
+  const isTooLong = issue.code === "too_big" && issue.origin === "string"
+  return isTooLong ? "too_long" : "invalid"
+}
+
 export function parseDraft(
   draft: ProductDraft
 ):
@@ -548,22 +555,22 @@ export function parseDraft(
     if (root === "slug") {
       fieldErrors.slug ??= "slug_invalid"
     } else if (root === "name") {
-      fieldErrors.name ??= "required"
+      fieldErrors.name ??= textError(issue)
     } else if (root === "material") {
-      fieldErrors.material ??= "required"
+      fieldErrors.material ??= textError(issue)
     } else if (root === "description") {
       fieldErrors.description ??= "invalid"
     } else if (root === "tileScale") {
       fieldErrors.tileScale ??= "tile_scale_invalid"
     } else if (root === "specs") {
-      fieldErrors.specs ??= "required"
+      fieldErrors.specs ??= textError(issue)
     } else if (root === "colours") {
       if (issue.code === "custom" && issue.message === "duplicate-name") {
         fieldErrors.colours ??= "colour_duplicate"
       } else if (nested === "hex") {
         fieldErrors.colours ??= "colour_hex_invalid"
       } else {
-        fieldErrors.colours ??= "required"
+        fieldErrors.colours ??= textError(issue)
       }
     } else if (root === "sizes") {
       if (issue.code === "custom" && issue.message === "duplicate-name") {
@@ -575,7 +582,7 @@ export function parseDraft(
       ) {
         fieldErrors.sizes ??= "dimension_invalid"
       } else {
-        fieldErrors.sizes ??= "required"
+        fieldErrors.sizes ??= textError(issue)
       }
     } else if (root === "variants") {
       if (nested === "price") {
@@ -593,7 +600,7 @@ export function parseDraft(
       } else if (nested === "focusX" || nested === "focusY") {
         fieldErrors.photos ??= "focus_invalid"
       } else {
-        fieldErrors.photos ??= "required"
+        fieldErrors.photos ??= textError(issue)
       }
     }
   }

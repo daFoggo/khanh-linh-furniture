@@ -12,7 +12,7 @@ Chủ dự án, trong chat ngày 01/01/2027. Phần bảo mật là [spec riêng
 
 Chưa ai biết web chịu được bao nhiêu khách, và mỗi lượt xem đều đọc lại cùng một dữ liệu từ đầu. Sau thay đổi này có một bài đo chạy lại được, một mức đã đạt, và các chỗ tốn nhất được sửa theo số đo.
 
-Ràng buộc: chỉ gói miễn phí; một máy chủ 2 CPU, 2 GB của người khác, nên không đo nặng trên đó; không nới CSP.
+Ràng buộc: chỉ gói miễn phí; một máy chủ nhỏ, 2 CPU, 2 GB, nên không đo nặng trên đó; không nới CSP.
 
 Ngoài phạm vi: máy chủ thứ hai, chạy hai tiến trình web, cho Cloudflare giữ HTML.
 

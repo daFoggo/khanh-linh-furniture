@@ -65,6 +65,17 @@ test("no text stands in two places", () => {
   }
 })
 
+test("every text is used", () => {
+  const code = globSync("{apps,packages}/*/{src,e2e}/**/*.{ts,tsx}")
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n")
+  const used = new Set(code.match(/(?<=\bm\.)\w+/g))
+  const keys = [shared, ...folders].flatMap((folder) =>
+    Array.from(readTexts(folder).keys())
+  )
+  expect(keys.filter((key) => !used.has(key))).toEqual([])
+})
+
 const oldTone = /(?<!\p{L})(?!q)\p{L}*(?:o[áàảãạéèẻẽẹ]|u[ýỳỷỹỵ])(?!\p{L})/iu
 
 test("the texts put the tone mark in one place: khóa, not khoá", () => {

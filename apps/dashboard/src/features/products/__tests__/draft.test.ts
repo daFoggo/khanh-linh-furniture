@@ -193,6 +193,20 @@ test("parseDraft reports Vietnamese error codes for empty numeric inputs and inv
   expect(isDraftUniform(d0)).toBe(false)
 })
 
+test("a text that is too long or holds a control character is not called empty", () => {
+  const d0 = toDraft(baseProduct)
+  const errorsOf = (text: string) => {
+    const parsed = parseDraft({ ...d0, name: text, material: text })
+    return parsed.ok ? {} : parsed.fieldErrors
+  }
+  expect(errorsOf("a".repeat(201))).toEqual({
+    name: "too_long",
+    material: "too_long",
+  })
+  expect(errorsOf("a\u0007b")).toEqual({ name: "invalid", material: "invalid" })
+  expect(errorsOf(" ")).toEqual({ name: "required", material: "required" })
+})
+
 test("apiFieldErrors maps server error codes to field keys", () => {
   expect(apiFieldErrors(new ApiError(409, { code: "slug_taken" }))).toEqual({
     slug: "slug_taken",

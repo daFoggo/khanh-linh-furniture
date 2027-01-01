@@ -33,7 +33,7 @@ When the same mistake happens twice, stop it with the first of these that can: a
 
 ## Where we differ from TanStack's advice
 
-- **Environment variables are read when the server starts**, not in each request. A missing one then fails every request at once, with its name in the log. This works on Node.js and Vercel. An edge runtime such as Cloudflare Workers has no variables at that moment, so change `env.server.ts` before you deploy there.
+- **Environment variables are read when the server starts**, not in each request. A missing one then fails every request at once, with its name in the log. This works on Node.js. An edge runtime such as Cloudflare Workers has no variables at that moment, so change `env.server.ts` before you deploy there.
 - **We do not use `useServerFn`.** Calls go through TanStack Query, which follows redirects. [Details](data.md#call-server-functions-through-queries).
 
 ## Decided against

@@ -35,7 +35,7 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /
-    # Change the Node major by hand, with .nvmrc and Vercel's Node.js Version
+    # Change the Node major by hand, with .nvmrc and @types/node
     ignore:
       - dependency-name: node
         update-types: ["version-update:semver-major"]

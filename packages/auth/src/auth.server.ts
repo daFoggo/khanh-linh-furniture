@@ -19,7 +19,7 @@ import {
 import type { User } from "@workspace/db/user"
 import { changePassword, checkSignIn } from "@workspace/db/users"
 
-import { addressKey, createAttempts } from "./attempts.server"
+import { addressKey, createAttempts, networkKey } from "./attempts.server"
 import type { Attempts } from "./attempts.server"
 import type { AuthEvent } from "./events.server"
 import { orUnavailable } from "./unavailable.server"
@@ -60,6 +60,7 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
   } as const
   const attempts = createAttempts()
   const addressAttempts = createAttempts(20)
+  const networkAttempts = createAttempts(60)
   const loaded = new WeakMap<Request, Promise<Session>>()
   const activeCookie = new WeakMap<Request, { name: string; token: string }>()
   const deadCookies = new WeakMap<Request, string[]>()
@@ -150,26 +151,36 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
     signIn(email: string, password: string) {
       const address = readAddress()
       const ipKey = address ? addressKey(address) : undefined
+      const network = ipKey && networkKey(ipKey)
       const emailKey = `${email} ${ipKey ?? ""}`
+      const counters = [
+        { tries: attempts, key: emailKey },
+        ...(ipKey ? [{ tries: addressAttempts, key: ipKey }] : []),
+        ...(network ? [{ tries: networkAttempts, key: network }] : []),
+      ]
       const previous = sessionCookies()
       return orUnavailable(async () => {
-        const giveBackEmail = attempts.take(emailKey)
-        if (!giveBackEmail) return "blocked" as const
-        const giveBackAddress = ipKey ? addressAttempts.take(ipKey) : undefined
-        if (ipKey && !giveBackAddress) {
-          giveBackEmail()
-          return "blocked" as const
+        const taken: (() => void)[] = []
+        const giveBack = () => {
+          for (const undo of taken) undo()
+        }
+        for (const { tries, key } of counters) {
+          const undo = tries.take(key)
+          if (!undo) {
+            giveBack()
+            return "blocked" as const
+          }
+          taken.push(undo)
         }
         try {
           const user = await checkSignIn(db, email, password)
           const token = user && (await startSession(db, user))
           if (!token) {
             log("sign-in-failed")
-            const emailBlocked = attempts.justBlocked(emailKey)
-            const addressBlocked = ipKey
-              ? addressAttempts.justBlocked(ipKey)
-              : false
-            if (emailBlocked || addressBlocked) log("sign-in-blocked")
+            const filled = counters.filter(({ tries, key }) =>
+              tries.justBlocked(key)
+            )
+            if (filled.length > 0) log("sign-in-blocked")
             return "rejected" as const
           }
           if (previous.length > 0) {
@@ -188,12 +199,11 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
             }
           )
           attempts.clear(emailKey)
-          giveBackAddress?.()
+          giveBack()
           log("signed-in", { account: user.id })
           return "done" as const
         } catch (error) {
-          giveBackEmail()
-          giveBackAddress?.()
+          giveBack()
           throw error
         }
       })

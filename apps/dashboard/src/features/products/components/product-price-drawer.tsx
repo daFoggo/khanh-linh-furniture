@@ -31,6 +31,7 @@ import {
 } from "@/components/work-drawer"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
+import { parseDigitsInt, parseStrictInt } from "../draft"
 import { productDetailQuery, updateProductPricesMutation } from "../queries"
 import { ProductError } from "./product-error"
 import { SaleBadge } from "./product-status"
@@ -66,18 +67,6 @@ const stockLabels: Record<StockState, () => string> = {
   "in-stock": m.products_stock_in_stock,
   "made-to-order": m.products_stock_made_to_order,
   "sold-out": m.products_stock_sold_out,
-}
-
-const parseStrictInt = (raw: string): number => {
-  const cleaned = raw.trim()
-  if (!/^\d+$/.test(cleaned)) return Number.NaN
-  return Number(cleaned)
-}
-
-const parseDigitsInt = (raw: string): number => {
-  const cleaned = raw.replaceAll(/\D/g, "")
-  if (!cleaned) return Number.NaN
-  return Number(cleaned)
 }
 
 function PricesForm({
@@ -121,6 +110,15 @@ function PricesForm({
     if (newer.version === seen.version) return
     save.reset()
     setSeen(newer)
+    setRows((current) =>
+      toEditable(newer.variantRows).map((row) =>
+        Object.assign(
+          row,
+          current.find(({ id }) => id === row.id),
+          { label: row.label }
+        )
+      )
+    )
   }
 
   const handleSubmit = () => {

@@ -9,6 +9,7 @@ import type { DraftErrorCode } from "../draft"
 const draftMessages: Record<DraftErrorCode, () => string> = {
   required: m.form_required,
   invalid: m.form_invalid,
+  too_long: () => m.form_too_long({ max: 200 }),
   slug_invalid: m.products_slug_invalid,
   slug_taken: m.products_slug_taken,
   tile_scale_invalid: m.products_tile_scale_invalid,
