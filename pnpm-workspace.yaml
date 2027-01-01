@@ -23,3 +23,5 @@ patchedDependencies:
   "@tanstack/router-core@1.173.1": patches/@tanstack__router-core.patch
   # Gives a connection back when `begin` fails. See docs/database.md#drizzle-patch.
   drizzle-orm@0.45.4: patches/drizzle-orm@0.45.4.patch
+  # Reads a body to its end when the dashboard answers early. See docs/operations.md#proxy-patch.
+  h3@2.1.2: patches/h3@2.1.2.patch
