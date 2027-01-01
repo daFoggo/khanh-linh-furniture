@@ -4,11 +4,13 @@ import { sinkListItem } from "@tiptap/pm/schema-list"
 import { getSchema } from "@tiptap/react"
 import type { JSONContent } from "@tiptap/react"
 import { postContentSchema } from "@workspace/db/post"
-import { expect, test } from "vite-plus/test"
+import { expect, test, vi } from "vite-plus/test"
 
 import { toPostContent } from "../content"
 import { postExtensions } from "../extensions"
 import { listLevelsPlugin } from "../list-levels"
+
+vi.mock("../queries", () => ({}))
 
 const schema = getSchema(postExtensions)
 const text = (value: string): JSONContent => ({
