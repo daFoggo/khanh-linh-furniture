@@ -1,65 +1,33 @@
 import {
   adminProductFilterSchema,
-  adminProductStatuses,
   productSchema,
   updateProductPricesSchema,
 } from "@workspace/db/product"
 import { z } from "zod/mini"
 
+import {
+  defaultListSearch,
+  readListSearch,
+  readText,
+  type UrlSearch,
+} from "@/lib/list-search"
+
 const id = z.int32().check(z.positive())
 
 export const productsSearchSchema = adminProductFilterSchema
 export type ProductsSearch = z.infer<typeof productsSearchSchema>
-type ProductSearchWord = string | number | boolean
-export type ProductsUrlSearch = Omit<ProductsSearch, "q"> & {
-  q: ProductSearchWord
-}
 
-const readText = (value: unknown, max: number) =>
-  typeof value === "string" ||
-  typeof value === "number" ||
-  typeof value === "boolean"
-    ? String(value).trim().slice(0, max)
-    : ""
-
-export const defaultProductsSearch: ProductsUrlSearch = {
-  q: "",
+export const defaultProductsSearch: UrlSearch<ProductsSearch> = {
+  ...defaultListSearch,
   category: "",
-  status: "all",
-  page: 1,
 }
 
-export function readProductsSearch(
+export const readProductsSearch = (
   search: Partial<Record<keyof ProductsSearch, unknown>>
-): ProductsUrlSearch {
-  const status = adminProductStatuses.find((one) => one === search.status)
-  const rawPage = Number(search.page)
-  const page =
-    Number.isSafeInteger(rawPage) && rawPage >= 1 && rawPage <= 100_000
-      ? rawPage
-      : 1
-  const q: ProductSearchWord =
-    typeof search.q === "number" || typeof search.q === "boolean"
-      ? search.q
-      : typeof search.q === "string"
-        ? search.q.trim().slice(0, 200)
-        : ""
-  return {
-    q,
-    category: readText(search.category, 100),
-    status: status ?? "all",
-    page,
-  }
-}
-
-export function normalizeProductsSearch(
-  search: ProductsUrlSearch
-): ProductsSearch {
-  return {
-    ...search,
-    q: String(search.q).trim().slice(0, 200),
-  }
-}
+): UrlSearch<ProductsSearch> => ({
+  ...readListSearch(search),
+  category: readText(search.category, 100),
+})
 
 export const productIdSchema = z.object({ id })
 export const productVersionSchema = z.object({ id, version: id })

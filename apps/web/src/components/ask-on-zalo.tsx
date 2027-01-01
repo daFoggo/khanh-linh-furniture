@@ -1,9 +1,10 @@
-import { IconCheck, IconMessageCircle } from "@tabler/icons-react"
+import { IconCheck } from "@tabler/icons-react"
 import { ButtonLink } from "@workspace/ui/components/button"
 import { NoteStatus } from "@workspace/ui/components/facts"
 import { cn } from "@workspace/ui/lib/utils"
 import { useState } from "react"
 import type { ReactNode, Ref } from "react"
+import { ZaloIcon } from "./zalo-icon"
 
 import { m } from "@/paraglide/messages"
 
@@ -59,7 +60,7 @@ export function AskOnZalo({
             isSwapped && "-translate-y-1 opacity-0"
           )}
         >
-          <IconMessageCircle data-icon="inline-start" aria-hidden="true" />
+          <ZaloIcon />
           {children}
         </span>
         <span

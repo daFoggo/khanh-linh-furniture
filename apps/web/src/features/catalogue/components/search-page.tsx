@@ -28,7 +28,7 @@ function NothingFound() {
         <EmptyTitle>{m.search_none()}</EmptyTitle>
         <EmptyDescription>{m.search_none_text()}</EmptyDescription>
       </EmptyHeader>
-      <SearchExamples />
+      <SearchExamples className="justify-center" />
     </Empty>
   )
 }

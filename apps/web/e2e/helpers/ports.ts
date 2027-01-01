@@ -13,6 +13,7 @@ export const ports = {
   helpShop: base + 9,
   dashboard: base + 10,
   brokenDashboard: base + 11,
+  articlesShop: base + 12,
   dashboardWithoutDatabase: base + 13,
   dashboardNotOpen: base + 14,
   fakeCutout: base + 15,

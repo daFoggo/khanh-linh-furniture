@@ -57,10 +57,14 @@ function ItemLinks({ className, ...props }: React.ComponentProps<"ul">) {
   )
 }
 
-function ItemLink({ children, ...props }: React.ComponentProps<typeof Item>) {
+function ItemLink({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof Item>) {
   return (
     <li>
-      <Item {...props}>
+      <Item className={cn("flex-nowrap", className)} {...props}>
         {children}
         <ItemActions>
           <IconChevronRight aria-hidden="true" />

@@ -198,36 +198,35 @@ function Shown({
                   ? m.room_ask_one()
                   : m.room_ask({ count: products.length })}
               </AskOnZalo>
-              {products.some(({ isSoldOut }) => !isSoldOut) && (
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  disabled={!hydrated}
-                  onClick={() => {
-                    const available = products.filter(
-                      ({ isSoldOut }) => !isSoldOut
-                    )
-                    void import("@/lib/cart-actions").then(
-                      ({ addRoomToCart }) =>
-                        addRoomToCart(
-                          available.map((item) => ({
-                            productId: item.id,
-                            colourId: item.photo?.colourId ?? null,
-                            sizeId: null,
-                          }))
-                        )
-                    )
-                  }}
-                >
-                  {products.filter(({ isSoldOut }) => !isSoldOut).length === 1
-                    ? m.cart_room_add_one()
-                    : m.cart_room_add({
-                        count: products.filter(({ isSoldOut }) => !isSoldOut)
-                          .length,
-                      })}
-                </Button>
-              )}
             </ListFoot>
+            {products.some(({ isSoldOut }) => !isSoldOut) && (
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={!hydrated}
+                onClick={() => {
+                  const available = products.filter(
+                    ({ isSoldOut }) => !isSoldOut
+                  )
+                  void import("@/lib/cart-actions").then(({ addRoomToCart }) =>
+                    addRoomToCart(
+                      available.map((item) => ({
+                        productId: item.id,
+                        colourId: item.photo?.colourId ?? null,
+                        sizeId: null,
+                      }))
+                    )
+                  )
+                }}
+              >
+                {products.filter(({ isSoldOut }) => !isSoldOut).length === 1
+                  ? m.cart_room_add_one()
+                  : m.cart_room_add({
+                      count: products.filter(({ isSoldOut }) => !isSoldOut)
+                        .length,
+                    })}
+              </Button>
+            )}
             {total !== null && <Note>{deliveryText(total, policy)}</Note>}
           </>
         )}

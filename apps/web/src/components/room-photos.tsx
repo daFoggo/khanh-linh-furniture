@@ -50,7 +50,9 @@ export function RoomPhotos({ rooms }: { rooms: Room[] }) {
                 </FeatureLink>
               </FeatureTitle>
               {count > 0 && (
-                <FeatureText>{m.products_count({ count })}</FeatureText>
+                <FeatureText className="max-sm:hidden">
+                  {m.products_count({ count })}
+                </FeatureText>
               )}
             </FeatureCaption>
           </Feature>

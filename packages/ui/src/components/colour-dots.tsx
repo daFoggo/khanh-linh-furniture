@@ -14,7 +14,7 @@ function ColourDots({
       role="img"
       aria-label={label}
       className={cn(
-        "flex w-fit items-center gap-1 rounded-full bg-background/90 p-1 *:data-[slot=swatch]:size-3",
+        "flex w-fit items-center gap-0.5 rounded-full bg-background/90 p-1 *:data-[slot=swatch]:size-3",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ function ColourDotsMore({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="colour-dots-more"
-      className={cn("pr-1 text-xs leading-none font-semibold", className)}
+      className={cn("text-xs leading-none font-semibold", className)}
       {...props}
     />
   )

@@ -3,7 +3,6 @@ import { useHydrated } from "@tanstack/react-router"
 import { Button } from "@workspace/ui/components/button"
 import { CountBadge } from "@workspace/ui/components/count-badge"
 import { useRef, useState } from "react"
-import type { RefObject } from "react"
 
 import { subscribeOpenCart, useCart } from "@/lib/cart"
 import { notify } from "@/lib/notify"
@@ -25,16 +24,12 @@ export function CartButton({
   const hydrated = useHydrated()
   const { count } = useCart()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const [opener, setOpener] = useState<RefObject<HTMLButtonElement | null>>(
-    () => buttonRef
-  )
   const [drawer, setDrawer] = useState<{
     Part: typeof CartDrawer
     isOpen: boolean
   }>()
 
-  const open = async (requestedBy?: RefObject<HTMLButtonElement | null>) => {
-    setOpener(requestedBy ?? buttonRef)
+  const open = async () => {
     try {
       const { CartDrawer: Part } = await loadDrawer()
       setDrawer({ Part, isOpen: true })
@@ -49,19 +44,18 @@ export function CartButton({
         ref={(node) => {
           buttonRef.current = node
           return node
-            ? subscribeOpenCart((requestedBy) => {
-                void open(requestedBy)
+            ? subscribeOpenCart(() => {
+                void open()
               })
             : undefined
         }}
         variant="ghost"
         size="icon-sm"
-        className="max-xs:hidden"
         disabled={!hydrated}
         aria-label={count > 0 ? m.cart_count({ count }) : m.cart_title()}
         onPointerEnter={warmUp}
         onFocus={warmUp}
-        onClick={() => void open(buttonRef)}
+        onClick={() => void open()}
       >
         <IconShoppingBag aria-hidden="true" />
         {count > 0 && <CountBadge>{count}</CountBadge>}
@@ -70,7 +64,7 @@ export function CartButton({
         <drawer.Part
           isOpen={drawer.isOpen}
           onOpenChange={(isOpen) => setDrawer({ ...drawer, isOpen })}
-          opener={opener}
+          opener={buttonRef}
           zalo={zalo}
           freeShippingFrom={freeShippingFrom}
         />

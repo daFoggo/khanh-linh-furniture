@@ -1,5 +1,6 @@
 import {
   and,
+  desc,
   eq,
   inArray,
   isNotNull,
@@ -10,12 +11,20 @@ import {
 } from "drizzle-orm"
 
 import type { Db } from "./client.server.ts"
+import {
+  postContentSchema,
+  postPageSize,
+  type ShownPost,
+  type ShownPostBlock,
+  type ShownPostSummary,
+} from "./post.ts"
 import { discounts, salePrice } from "./sale-price.server.ts"
 import {
   category,
   colour,
   faq,
   photo,
+  post,
   product,
   productPhoto,
   room,
@@ -836,8 +845,102 @@ export const listShowrooms = (db: Db) =>
     .where(isNull(showroom.hiddenAt))
     .orderBy(showroom.position, showroom.id)
 
+const isShownPost = and(isNotNull(post.publishedAt), isNull(post.hiddenAt))
+
+const postColumns = {
+  slug: post.slug,
+  title: post.title,
+  summary: post.summary,
+  publishedAt: sql`${post.publishedAt}`.mapWith(post.publishedAt),
+  cover: {
+    id: photo.id,
+    width: photo.width,
+    height: photo.height,
+    alt: sql<string>`${post.coverAlt}`,
+    focusX: post.coverFocusX,
+    focusY: post.coverFocusY,
+  },
+}
+
+export async function listPosts(
+  db: Db,
+  page: number
+): Promise<{ items: ShownPostSummary[]; total: number }> {
+  const pageNumber = Math.max(1, Math.floor(page) || 1)
+  const [total, items] = await Promise.all([
+    db.$count(post, isShownPost),
+    db
+      .select(postColumns)
+      .from(post)
+      .innerJoin(photo, eq(photo.id, post.coverPhotoId))
+      .where(isShownPost)
+      .orderBy(desc(post.publishedAt), desc(post.id))
+      .limit(postPageSize)
+      .offset(Math.min((pageNumber - 1) * postPageSize, 2 ** 31)),
+  ])
+  return { items, total }
+}
+
+export async function readPost(
+  db: Db,
+  slug: string,
+  now: Date
+): Promise<ShownPost | undefined> {
+  const [row] = await db
+    .select({
+      ...postColumns,
+      id: post.id,
+      updatedAt: post.updatedAt,
+      content: post.content,
+    })
+    .from(post)
+    .innerJoin(photo, eq(photo.id, post.coverPhotoId))
+    .where(and(isShownPost, hasSlug(post.slug, slug)))
+  if (!row) return undefined
+  const { id, content: stored, ...shown } = row
+  const parsed = postContentSchema.safeParse(stored)
+  if (!parsed.success) {
+    console.error(`[db] unreadable post ${id}`, parsed.error)
+    throw new Error(`post ${id} is unreadable`)
+  }
+  const blocks = parsed.data.content
+  const [photos, cards] = await Promise.all([
+    db
+      .select({ id: photo.id, width: photo.width, height: photo.height })
+      .from(photo)
+      .where(
+        inArray(
+          photo.id,
+          blocks.flatMap((block) =>
+            block.type === "photo" ? [block.attrs.photoId] : []
+          )
+        )
+      ),
+    listProductsById(
+      db,
+      blocks.flatMap((block) =>
+        block.type === "productCard" ? [block.attrs.productId] : []
+      ),
+      now
+    ),
+  ])
+  const photoOf = new Map(photos.map((item) => [item.id, item]))
+  const cardOf = new Map(cards.map((item) => [item.id, item]))
+  const content = blocks.flatMap((block): ShownPostBlock[] => {
+    if (block.type === "productCard") {
+      const card = cardOf.get(block.attrs.productId)
+      return card ? [{ type: "productCard", product: card }] : []
+    }
+    if (block.type !== "photo") return [block]
+    const found = photoOf.get(block.attrs.photoId)
+    if (!found) throw new Error(`post ${id} has a photo that does not exist`)
+    return [{ type: "photo", photo: { ...found, alt: block.attrs.alt } }]
+  })
+  return { ...shown, content }
+}
+
 export async function listSitemap(db: Db) {
-  const [categories, products, rooms] = await Promise.all([
+  const [categories, products, rooms, posts] = await Promise.all([
     listCategories(db),
     db
       .select({ slug: product.slug })
@@ -845,6 +948,11 @@ export async function listSitemap(db: Db) {
       .where(isShown)
       .orderBy(product.id),
     listRooms(db),
+    db
+      .select({ slug: post.slug })
+      .from(post)
+      .where(isShownPost)
+      .orderBy(post.id),
   ])
   return {
     categories: categories.flatMap(({ slug, count }) =>
@@ -852,5 +960,6 @@ export async function listSitemap(db: Db) {
     ),
     products: products.map(({ slug }) => slug),
     rooms: rooms.map(({ slug }) => slug),
+    posts: posts.map(({ slug }) => slug),
   }
 }

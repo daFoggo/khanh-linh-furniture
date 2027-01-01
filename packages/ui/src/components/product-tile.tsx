@@ -42,7 +42,7 @@ const productTileMediaVariants = cva(
   {
     variants: {
       align: {
-        bottom: "items-end *:data-[slot=cutout]:mb-[max(15cqh,--spacing(9))]",
+        bottom: "items-end *:data-[slot=cutout]:mb-[max(15cqh,--spacing(11))]",
         top: "items-start",
       },
     },
@@ -100,7 +100,7 @@ function ProductTileActions({
     <div
       data-slot="product-tile-actions"
       className={cn(
-        "absolute top-1 right-1 flex flex-col gap-1 transition-opacity duration-200 ease-out *:focus-visible:ring-6 *:focus-visible:ring-background md:top-3 md:right-3 [@media(hover:hover)]:not-group-hover/product-tile:not-focus-within:not-has-aria-pressed:opacity-0",
+        "absolute top-1 right-1 flex flex-col gap-1 transition-opacity duration-200 ease-out *:focus-visible:ring-6 *:focus-visible:ring-background lg:top-3 lg:right-3 [@media(hover:hover)]:not-group-hover/product-tile:not-focus-within:not-has-aria-pressed:opacity-0",
         className
       )}
       {...props}

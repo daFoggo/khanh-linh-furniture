@@ -34,6 +34,7 @@ import {
 } from "@workspace/ui/components/shape-nav"
 import type { ReactNode } from "react"
 
+import { ZaloIcon } from "@/components/zalo-icon"
 import { ProductPhoto } from "@/components/product-photo"
 import { help as part, mail, phone, readablePhone, zalo } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
@@ -294,7 +295,7 @@ export function HelpPage({ help }: { help: Help }) {
               size="lg"
               render={<Link {...zalo(seller.zalo)} />}
             >
-              <IconMessageCircle data-icon="inline-start" aria-hidden="true" />
+              <ZaloIcon />
               {m.footer_zalo()}
             </ButtonLink>
           </PageHeading>

@@ -26,12 +26,17 @@ export function QuickAsk({
       aria-label={m.product_quick_ask({ name: product.name })}
       after={after}
     >
-      <div className="min-w-0 flex-1 pl-2">
+      <div className="min-w-0 flex-1 basis-28 pl-2">
         <DockTitle>{product.name}</DockTitle>
         {names.length > 0 && <Note>{names.join(", ")}</Note>}
         <ProductPrice size="sm" of={{ price: picked.variant.price }} />
       </div>
-      <AskAboutProduct zalo={zalo} product={product} picked={picked} />
+      <AskAboutProduct
+        className="max-xs:grow"
+        zalo={zalo}
+        product={product}
+        picked={picked}
+      />
     </Dock>
   )
 }

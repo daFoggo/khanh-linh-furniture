@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm"
 
 import type { Db } from "../client.server.ts"
+import type { Post } from "../post.ts"
 import type { Product } from "../product.ts"
 import { category, photo } from "../schema.server.ts"
 
@@ -79,3 +80,31 @@ export const sampleProduct = (categoryId: number): Product => ({
     },
   ],
 })
+
+export const samplePost: Post = {
+  slug: "chon-sofa",
+  title: "Chọn sofa cho phòng nhỏ",
+  summary: "Ba điều cần đo trước khi mua.",
+  cover: { photoId, alt: "Phòng khách nhỏ", focusX: 40, focusY: 60 },
+  content: {
+    type: "doc",
+    content: [
+      {
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: "Đo phòng trước" }],
+      },
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "Xem " },
+          {
+            type: "text",
+            text: "các mẫu sofa",
+            marks: [{ type: "link", attrs: { href: "/san-pham" } }],
+          },
+        ],
+      },
+    ],
+  },
+}

@@ -129,7 +129,7 @@ function Scene({
         <Shape
           variant="clip"
           shape="cookie9"
-          className="aspect-square h-3/4 w-auto"
+          className="mb-8 aspect-square h-3/5 w-auto"
         >
           {picture}
         </Shape>

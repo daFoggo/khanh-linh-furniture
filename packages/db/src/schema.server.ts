@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { actions, entities } from "./history.ts"
+import type { PostContent } from "./post.ts"
 import type { Box, Product } from "./product.ts"
 import { hues } from "./shop.ts"
 import { roles } from "./user.ts"
@@ -325,6 +326,40 @@ export const setting = pgTable("setting", {
   version: version(),
 })
 
+export const post = pgTable(
+  "post",
+  {
+    id: id(),
+    slug: text().notNull().unique(),
+    title: text().notNull(),
+    summary: text().notNull(),
+    coverPhotoId: char({ length: 32 }).references(() => photo.id),
+    coverAlt: text(),
+    coverFocusX: focus(),
+    coverFocusY: focus(),
+    content: jsonb().$type<PostContent>().notNull(),
+    publishedAt: time(),
+    updatedAt: time().notNull().defaultNow(),
+    hiddenAt: time(),
+    version: version(),
+  },
+  (t) => [
+    index().on(t.coverPhotoId),
+    check(
+      "post_published_has_cover",
+      sql`${t.publishedAt} is null or ${t.coverPhotoId} is not null`
+    ),
+    check(
+      "post_cover_has_alt",
+      sql`(${t.coverPhotoId} is null) = (${t.coverAlt} is null)`
+    ),
+    check(
+      "post_cover_focus",
+      sql`${t.coverFocusX} between 0 and 100 and ${t.coverFocusY} between 0 and 100`
+    ),
+  ]
+)
+
 export const revision = pgTable(
   "revision",
   {
@@ -342,7 +377,7 @@ export const revision = pgTable(
     index().on(t.userId),
     check(
       "revision_entity_known",
-      sql`${t.entity} in ('product', 'room', 'promotion', 'faq', 'showroom', 'setting')`
+      sql`${t.entity} in ('product', 'room', 'promotion', 'faq', 'showroom', 'setting', 'post')`
     ),
     check(
       "revision_action_known",

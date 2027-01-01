@@ -93,7 +93,7 @@ export function SuggestionList({
             <EmptyTitle>{m.search_none()}</EmptyTitle>
             <EmptyDescription>{m.search_none_text()}</EmptyDescription>
           </EmptyHeader>
-          <SearchExamples onPick={onPick} />
+          <SearchExamples className="justify-center" onPick={onPick} />
         </Empty>
       ) : (
         <ItemLinks>

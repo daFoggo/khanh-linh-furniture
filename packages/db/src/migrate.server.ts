@@ -23,6 +23,7 @@ const grants = {
   faq: keep,
   showroom: keep,
   setting: keep,
+  post: keep,
   revision: "select, insert",
 }
 

@@ -1,6 +1,5 @@
-import { IconMessageCircle } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
-import { Button, ButtonLink } from "@workspace/ui/components/button"
+import { ButtonLink } from "@workspace/ui/components/button"
 import {
   Drawer,
   DrawerBody,
@@ -11,14 +10,12 @@ import {
 import {
   SiteBrandName,
   SiteNavLink,
-  siteNavLinkVariants,
 } from "@workspace/ui/components/site-header"
-import { cn } from "@workspace/ui/lib/utils"
 import type { RefObject } from "react"
 
+import { ZaloIcon } from "@/components/zalo-icon"
 import { env } from "@/env"
 import { help, onSale, rooms, saved, zalo } from "@/lib/addresses"
-import { requestOpenCart, useCart } from "@/lib/cart"
 import { m } from "@/paraglide/messages"
 import type { Shell } from "../queries"
 import { Kinds } from "./kinds"
@@ -34,7 +31,6 @@ export function MobileMenuDrawer({
   onOpenChange: (isOpen: boolean) => void
   opener: RefObject<HTMLButtonElement | null>
 }) {
-  const { count } = useCart()
   const close = () => onOpenChange(false)
   return (
     <Drawer
@@ -69,17 +65,6 @@ export function MobileMenuDrawer({
               <SiteNavLink render={<Link {...saved} />} onClick={close}>
                 {m.nav_saved()}
               </SiteNavLink>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(siteNavLinkVariants(), "xs:hidden")}
-                onClick={() => {
-                  close()
-                  requestOpenCart(opener)
-                }}
-              >
-                {count > 0 ? m.cart_count({ count }) : m.cart_title()}
-              </Button>
             </div>
             <ButtonLink
               variant="tint"
@@ -88,7 +73,7 @@ export function MobileMenuDrawer({
               render={<Link {...zalo(shell.seller.zalo)} />}
               onClick={close}
             >
-              <IconMessageCircle data-icon="inline-start" aria-hidden="true" />
+              <ZaloIcon />
               {m.nav_zalo()}
             </ButtonLink>
           </div>

@@ -23,6 +23,12 @@ export const help = (part?: string) =>
     hash: part,
     activeOptions: { includeHash: part !== undefined },
   })
+export const articles = linkOptions({
+  to: "/bai-viet",
+  activeOptions: { exact: true, includeSearch: false },
+})
+export const article = (slug: string) =>
+  linkOptions({ to: "/bai-viet/$slug", params: { slug } })
 export const search = linkOptions({ to: "/tim-kiem" })
 export const saved = linkOptions({ to: "/da-luu" })
 const digits = (number: string) => number.replaceAll(/\D/g, "")

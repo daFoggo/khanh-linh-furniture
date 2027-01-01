@@ -30,7 +30,9 @@ const answers = (origin: string, server: ChildProcess) =>
     )
     .toBe(true)
 
-export async function openShop(name: "homeShop" | "roomsShop" | "helpShop") {
+export async function openShop(
+  name: "homeShop" | "roomsShop" | "helpShop" | "articlesShop"
+) {
   const origin = originOf(name)
   if (await fetch(origin).catch(() => undefined))
     throw new Error(`another server answers at ${origin}`)

@@ -1,5 +1,6 @@
 import { z } from "zod/mini"
 
+import { adminFilterSchema } from "./admin-list.ts"
 import { hues } from "./shop.ts"
 import { line, multiline, noControl } from "./text.ts"
 
@@ -146,21 +147,8 @@ export const productSchema = z
   )
 export type Product = z.infer<typeof productSchema>
 
-export const adminProductStatuses = [
-  "all",
-  "published",
-  "draft",
-  "hidden",
-] as const
-export type AdminProductStatus = (typeof adminProductStatuses)[number]
-
-export const adminProductPageSize = 24
-
-export const adminProductFilterSchema = z.object({
-  q: z._default(z.string().check(z.trim(), z.maxLength(200)), ""),
+export const adminProductFilterSchema = z.extend(adminFilterSchema, {
   category: z._default(z.string().check(z.trim(), z.maxLength(100)), ""),
-  status: z._default(z.enum(adminProductStatuses), "all"),
-  page: z._default(z.int().check(z.positive(), z.maximum(100_000)), 1),
 })
 export type AdminProductFilter = z.infer<typeof adminProductFilterSchema>
 

@@ -62,9 +62,19 @@ Then repeat [Start](#start) from `migrate`.
 - `offers` holds the variants that count, with their price after the discount. While one variant is for sale, sold-out ones count for no price and no filter. A card, a filter and a product page take their price from the same `salePrice`, and their main photo from the same `mainPhoto`. A colour without a variant is left out everywhere, in the search and with its photos too.
 - `now` is a parameter of everything that depends on the day.
 - A product stays in a search only when it has every word. `parseSearch` takes the price and the sale out of the sentence; each spelling of a price is a line in `packages/db/src/__tests__/search.test.ts`, and a range that makes no sense is dropped, not turned around. A typed accent has to fit, unless nothing fits; the last word may be the start of a word. The rank is: whole words, then the name, the category, the material and the colours.
+- An article shows while it is published and not hidden, the one condition `isShownPost`. A draft, a hidden one and an unknown address give the same answer.
 - What the browser needs too is in `@workspace/db/shop`, `@workspace/db/search` and `@workspace/db/opening`, without the database.
 
 `packages/db/src/__tests__/shop-speed.test.ts` measures the reads with 1,000 products, after all other tests of the package. It tries again when the machine is busy, and shows the query plan when a read stays above 100 ms. The text for the search is made in each query; store it in a column when that test gets near its limit.
+
+## Articles
+
+`post.content` is the JSON of the editor. `packages/db/src/post.ts` is the one list of what it may hold, and refuses anything else instead of dropping it: blocks, marks, attributes, and the limits of blocks, characters, product cards and list levels. `isSafeHref` in `packages/db/src/href.ts` decides which links are allowed, when an article is saved and again when it is shown.
+
+- A new kind of block needs a line in the schema, in the editor of `apps/dashboard/src/features/posts`, and in `article-text.tsx` of `apps/web`. No HTML is stored or rendered.
+- Photos and products in the text are ids without a foreign key. That holds because neither is ever deleted. A save refuses an id that does not exist, and a reader sees the price of the moment, without the cards of hidden goods.
+- Content in the table that no longer fits the schema is an error with the id of the article in the log, not a 404.
+- The address is fixed at the first publishing; a restore does not change it.
 
 ## Photos
 

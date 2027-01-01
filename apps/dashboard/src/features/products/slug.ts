@@ -1,5 +1,4 @@
 export { photoUploadErrorKey, toSlug } from "@/lib/slug"
-export type { PhotoUploadErrorKey } from "@/lib/slug"
 
 const tileScalePresets: Record<string, number> = {
   sofa: 90,

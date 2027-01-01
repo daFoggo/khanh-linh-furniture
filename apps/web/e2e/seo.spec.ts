@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 
 import { originOf } from "./helpers/ports"
 import { hidden, sofa } from "./helpers/products"
-import { draft } from "./helpers/shop"
+import { article, draft } from "./helpers/shop"
 
 const site = originOf("web")
 
@@ -41,6 +41,7 @@ for (const path of [
   "/danh-muc/missing",
   "/tim-kiem?q=sofa",
   "/da-luu",
+  "/bai-viet/missing",
 ]) {
   test(`${path} is not indexed`, async ({ page }) => {
     await page.goto(path)
@@ -104,6 +105,8 @@ test("robots.txt leads to the sitemap", async ({ request }) => {
       `${site}/ho-tro`,
       `${site}/theo-phong/phong-khach`,
       `${site}/san-pham/${sofa}`,
+      `${site}/bai-viet`,
+      `${site}/bai-viet/${article}`,
       ...["sofa", "ghe", "ban", "giuong", "den", "khac", "ban-chay"].map(
         (kind) => `${site}/danh-muc/${kind}`
       ),
@@ -131,6 +134,8 @@ for (const address of [
   `${site}/ho-tro`,
   `${site}/theo-phong/phong-khach`,
   `${site}/san-pham/${sofa}`,
+  `${site}/bai-viet`,
+  `${site}/bai-viet/${article}`,
 ]) {
   test(`${address} can be indexed`, async ({ page }) => {
     const response = await page.goto(address)

@@ -6,7 +6,8 @@ import { PageDescription } from "@workspace/ui/components/page"
 import { useRef, useState } from "react"
 
 import { m } from "@/paraglide/messages"
-import { choicesOf, hasFilter } from "../filters"
+import { hasFilter } from "../address"
+import { choicesOf } from "../filters"
 import { hueNames, priceName } from "../labels"
 import type { Products } from "../queries"
 import type { ListSearch } from "../address"
@@ -121,7 +122,7 @@ export function FilterBar({
             )}
             {choices.prices.length > 0 && (
               <div className="flex items-center gap-3 md:max-xl:order-1">
-                <PageDescription aria-hidden="true">
+                <PageDescription className="shrink-0" aria-hidden="true">
                   {m.filter_price()}
                 </PageDescription>
                 <PriceChips choices={choices.prices} />

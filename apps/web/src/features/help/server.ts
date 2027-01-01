@@ -9,7 +9,7 @@ import {
 } from "@workspace/db/shop-reader"
 
 import { readShopSettings } from "@/lib/settings.server"
-import { dayName } from "./day-name"
+import { dayName } from "@/lib/day-name"
 import { daysOff } from "./days-off"
 import { pickDelivered } from "./pick-delivered"
 

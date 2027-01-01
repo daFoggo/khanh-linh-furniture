@@ -92,7 +92,7 @@ function SectionChoices({ className, ...props }: React.ComponentProps<"nav">) {
     <nav
       data-slot="section-choices"
       className={cn(
-        "grid grid-cols-[repeat(auto-fill,minmax(min(8.5rem,100%),1fr))] gap-x-4 md:grid-cols-1 md:justify-items-start",
+        "grid grid-cols-[repeat(auto-fill,minmax(min(8.5rem,100%),1fr))] gap-x-3 xs:gap-x-4 md:grid-cols-1 md:justify-items-start",
         className
       )}
       {...props}
@@ -111,7 +111,7 @@ function SectionChoice({
     props: mergeProps<"a">(
       {
         className: cn(
-          "relative flex min-h-11 items-center py-1 text-title text-muted-foreground transition-[color,padding] duration-300 ease-bouncy before:absolute before:left-0 before:size-[0.8em] before:scale-0 before:-rotate-90 before:bg-primary before:transition-[scale,rotate] before:duration-300 before:ease-springy before:shape-cookie4 hover:text-foreground nth-[2]:before:shape-sunny nth-[3]:before:shape-clover nth-[4]:before:shape-gem chosen:pl-[1.08em] chosen:text-foreground chosen:before:scale-100 chosen:before:rotate-0 forced-colors:chosen:before:bg-[Highlight]",
+          "relative flex min-h-11 items-center py-1 text-title text-muted-foreground transition-[color,padding] duration-300 ease-bouncy before:absolute before:left-0 before:size-[0.8em] before:scale-0 before:-rotate-90 before:bg-primary before:transition-[scale,rotate] before:duration-300 before:ease-springy before:shape-cookie4 hover:text-foreground nth-[2]:before:shape-sunny nth-[3]:before:shape-clover nth-[4]:before:shape-gem max-xs:text-xl chosen:pl-[1.08em] chosen:text-foreground chosen:before:scale-100 chosen:before:rotate-0 forced-colors:chosen:before:bg-[Highlight]",
           className
         ),
       },

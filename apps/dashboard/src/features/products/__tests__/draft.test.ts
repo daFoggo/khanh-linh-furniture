@@ -2,6 +2,7 @@ import { ApiError } from "@workspace/core/errors/api-error"
 import type { Product } from "@workspace/db/product"
 import { expect, test } from "vite-plus/test"
 
+import { normalizeListSearch } from "@/lib/list-search"
 import {
   addColourToDraft,
   apiFieldErrors,
@@ -11,7 +12,7 @@ import {
   removeColourFromDraft,
   toDraft,
 } from "../draft"
-import { normalizeProductsSearch, readProductsSearch } from "../schemas"
+import { readProductsSearch } from "../schemas"
 
 const baseProduct: Product = {
   slug: "sofa-thu",
@@ -208,7 +209,7 @@ test("apiFieldErrors maps server error codes to field keys", () => {
   expect(apiFieldErrors(new ApiError(409, { code: "stale" }))).toEqual({})
 })
 
-test("readProductsSearch preserves numeric q and normalizeProductsSearch converts it to string", () => {
+test("readProductsSearch preserves numeric q and normalizeListSearch converts it to string", () => {
   const parsed = readProductsSearch({
     q: 190_210,
     category: 12,
@@ -221,7 +222,7 @@ test("readProductsSearch preserves numeric q and normalizeProductsSearch convert
     status: "all",
     page: 1,
   })
-  expect(normalizeProductsSearch(parsed)).toEqual({
+  expect(normalizeListSearch(parsed)).toEqual({
     q: "190210",
     category: "12",
     status: "all",

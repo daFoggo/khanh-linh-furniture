@@ -4,6 +4,7 @@ import type { Locator } from "@playwright/test"
 import { findTooWide, setLargeText } from "../../../tooling/large-text"
 import { checkElements, requireElements } from "./helpers/elements"
 import { longName, sofa } from "./helpers/products"
+import { article } from "./helpers/shop"
 import { accountMenu, openAs, signIn } from "./helpers/sign-in"
 
 const sizes = [
@@ -74,6 +75,8 @@ for (const viewport of sizes) {
     await visit(`/san-pham/${longName}`)
     await visit("/theo-phong/phong-khach")
     await visit("/ho-tro")
+    await visit("/bai-viet")
+    await visit(`/bai-viet/${article}`)
     await visit("/nope")
     await visit("/login")
     await signIn(page, "chu")
@@ -219,6 +222,8 @@ for (const width of [320, 390]) {
       `/san-pham/${longName}`,
       "/theo-phong/phong-khach",
       "/ho-tro",
+      "/bai-viet",
+      `/bai-viet/${article}`,
       "/nope",
       "/login",
     ]) {

@@ -12,9 +12,15 @@ const examples = [
   m.search_example_5,
 ]
 
-export function SearchExamples({ onPick }: { onPick?: () => void }) {
+export function SearchExamples({
+  onPick,
+  className,
+}: {
+  onPick?: () => void
+  className?: string
+}) {
   return (
-    <ButtonGroup aria-label={m.search_try()}>
+    <ButtonGroup className={className} aria-label={m.search_try()}>
       {examples.map((example) => (
         <ButtonLink
           key={example()}

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
+import { createPost, setPostHidden } from "../posts.server.ts"
 import type { Product } from "../product.ts"
 import { createProduct } from "../products.server.ts"
 import {
@@ -20,6 +21,7 @@ import {
   listCartProducts,
   listCategories,
   listHomeCandidates,
+  listPosts,
   listProductIdsInRooms,
   listProducts,
   listProductsById,
@@ -28,11 +30,12 @@ import {
   listSizes,
   listShowrooms,
   listSitemap,
+  readPost,
   readRoom,
   readShopProduct,
 } from "../shop.server.ts"
 import { pickVariant, productCode, type ShopFilter } from "../shop.ts"
-import { sampleProduct } from "./sample.ts"
+import { samplePost, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
 const million = 1_000_000
@@ -211,6 +214,40 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
     { name: "Lộ showroom", address: "X", position: 0, hiddenAt: new Date() },
   ])
 
+  const content = {
+    type: "doc" as const,
+    content: [draft, hidden, alone, shown].map((productId) => ({
+      type: "productCard" as const,
+      attrs: { productId },
+    })),
+  }
+  const addPost = (postSlug: string, title: string, publish: boolean) =>
+    createPost(
+      db,
+      { ...samplePost, slug: postSlug, title, content },
+      { userId: null, publish }
+    )
+  await addPost("lo-bai-nhap", "Lộ bài nháp", false)
+  const hiddenPost = await addPost("lo-bai-an", "Lộ bài ẩn", true)
+  await addPost("bai-hien", "Bài hiện", true)
+  if (typeof hiddenPost === "string") throw new Error(hiddenPost)
+  await setPostHidden(db, { id: hiddenPost, version: 1, isHidden: true }, null)
+
+  expect(await readPost(db, "lo-bai-nhap", now)).toBeUndefined()
+  expect(await readPost(db, "lo-bai-an", now)).toBeUndefined()
+  expect(await readPost(db, "khong-co", now)).toBeUndefined()
+  expect(await readPost(db, "\0", now)).toBeUndefined()
+  const shownPost = await readPost(db, "bai-hien", now)
+  expect(shownPost?.content).toMatchObject([
+    { type: "productCard", product: { id: shown } },
+  ])
+  const posts = await listPosts(db, 1)
+  expect(posts.total).toBe(1)
+  const postText = JSON.stringify([shownPost, posts])
+  expect(postText).toContain("Bài hiện")
+  expect(postText).not.toMatch(/lộ |lo-nhap|lo-an|lo-bai/i)
+  expect(postText).not.toMatch(/version|hiddenAt|position/)
+
   expect(await readShopProduct(db, "lo-nhap", now)).toBeUndefined()
   expect(await readShopProduct(db, "lo-an", now)).toBeUndefined()
   expect(await readShopProduct(db, "khong-co", now)).toBeUndefined()
@@ -240,6 +277,7 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
   })
   const sitemap = await listSitemap(db)
   expect(sitemap.products).toContain("mon-hien")
+  expect(sitemap.posts).toEqual(["bai-hien"])
   expect(sitemap.categories).toContain(slug)
   expect(sitemap.categories).not.toContain(other.slug)
   expect(sitemap.rooms).toContain(roomSlug)

@@ -18,9 +18,11 @@ export async function holdRequests(
         return
       }
     }
-    await route.continue()
+    await route.fallback()
   })
   return () => gate.emit("release")
 }
 
 export const holdScripts = (page: Page) => holdRequests(page, "**/assets/*.js")
+
+export const readsOneRow = /\/_serverFn\/.*%22t%22%3A0%2C%22s%22%3A\d+/

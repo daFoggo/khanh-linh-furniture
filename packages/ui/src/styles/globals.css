@@ -1904,8 +1904,8 @@
       linear-gradient(transparent, var(--foreground)) 0 100% / 100%
         var(--fade-end) no-repeat no-clip;
     animation:
-      fade-start linear both,
-      fade-end linear both;
+      fade-start 1s linear both,
+      fade-end 1s linear both;
     animation-timeline: scroll(self block);
     animation-range:
       0 --spacing(8),

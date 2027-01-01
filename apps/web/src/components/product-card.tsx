@@ -88,7 +88,7 @@ export function ProductCard({
         {quickView}
         {!product.isSoldOut && (
           <AddToCartTileButton
-            className="absolute right-2 bottom-2 md:right-3 md:bottom-3"
+            className="absolute right-1 bottom-1 lg:right-3 lg:bottom-3"
             name={product.name}
             item={{ productId: product.id, colourId, sizeId: null }}
           />
