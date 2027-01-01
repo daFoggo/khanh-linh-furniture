@@ -27,6 +27,12 @@ const today = () => {
   const now = new Date(Date.now() + 7 * 3_600_000)
   return `${now.getUTCDate()}/${now.getUTCMonth() + 1}`
 }
+const closedHours = () => {
+  const hour = new Date(Date.now() + 7 * 3_600_000).getUTCHours()
+  return hour < 12
+    ? ({ opensAt: "22:00", closesAt: "23:00" } as const)
+    : ({ opensAt: "0:00", closesAt: "1:00" } as const)
+}
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
@@ -89,14 +95,18 @@ test("a showroom says that it is open, closed, or to ask on a day off", async ({
   page,
 }) => {
   const showrooms = part(page, "showroom")
-  for (const [policy, shown] of [
+  const cases: readonly (readonly [
+    { opensAt: string; closesAt: string; holidays?: readonly string[] },
+    string,
+  ])[] = [
     [{ opensAt: "0:00", closesAt: "23:59" }, "Đang mở cửa"],
-    [{ opensAt: "0:00", closesAt: "0:00" }, "Đang đóng cửa"],
+    [closedHours(), "Đang đóng cửa"],
     [
       { opensAt: "0:00", closesAt: "23:59", holidays: [today()] },
       "Hôm nay lễ, nhắn shop trước khi ghé",
     ],
-  ] as const) {
+  ]
+  for (const [policy, shown] of cases) {
     // oxlint-disable-next-line no-await-in-loop -- the settings change between the visits
     await shop.setPolicy({ ...policy, holidays: [...(policy.holidays ?? [])] })
     // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
