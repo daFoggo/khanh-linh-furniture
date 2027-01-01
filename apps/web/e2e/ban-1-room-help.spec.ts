@@ -5,6 +5,9 @@ import { openShop } from "./helpers/own-shop"
 import type { OwnShop } from "./helpers/own-shop"
 import { seller } from "./helpers/shop"
 
+const aboutVisits =
+  "Web đếm số lượt xem ẩn danh để biết món nào được quan tâm. Web không dùng cookie để theo dõi bạn và không lưu địa chỉ mạng của bạn."
+
 test.describe.configure({ mode: "default" })
 
 let shop: OwnShop
@@ -182,7 +185,10 @@ test("/ho-tro shows phone, email, Zalo, privacy and complaints from settings", a
   ).toHaveAttribute("href", "https://zalo.me/0987654321")
   await expect(
     part(page, "quyen-rieng-tu").locator("[data-slot=plain-text]")
-  ).toHaveText("Chúng tôi chỉ dùng số điện thoại để giao hàng và bảo hành.")
+  ).toHaveText([
+    "Chúng tôi chỉ dùng số điện thoại để giao hàng và bảo hành.",
+    aboutVisits,
+  ])
   await expect(
     part(page, "khieu-nai").locator("[data-slot=plain-text]")
   ).toHaveText("Gửi ảnh lỗi qua Zalo trong 7 ngày để được đổi mới.")
@@ -209,7 +215,10 @@ test("/ho-tro shows phone, email, Zalo, privacy and complaints from settings", a
   ).toHaveAttribute("href", "https://zalo.me/0944556677")
   await expect(
     part(page, "quyen-rieng-tu").locator("[data-slot=plain-text]")
-  ).toHaveText("Dữ liệu khách hàng không chia sẻ cho bên thứ ba.")
+  ).toHaveText([
+    "Dữ liệu khách hàng không chia sẻ cho bên thứ ba.",
+    aboutVisits,
+  ])
   await expect(
     part(page, "khieu-nai").locator("[data-slot=plain-text]")
   ).toHaveText("Hoàn tiền trong 3 ngày làm việc nếu hàng hỏng.")

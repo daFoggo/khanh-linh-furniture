@@ -18,6 +18,8 @@ export const ports = {
   dashboardNotOpen: base + 14,
   fakeCutout: base + 15,
   sellerShop: base + 16,
+  // why: 4190 is a port that browsers and fetch refuse, https://fetch.spec.whatwg.org/#port-blocking
+  visitsShop: base + 18,
 }
 
 export const notOpenLog = ".output/not-open.log"

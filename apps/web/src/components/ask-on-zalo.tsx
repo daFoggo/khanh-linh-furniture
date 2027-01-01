@@ -12,6 +12,7 @@ export function AskOnZalo({
   zalo,
   text,
   code,
+  products,
   size,
   className,
   ref,
@@ -22,6 +23,7 @@ export function AskOnZalo({
   zalo: string
   text: string
   code: string
+  products: number[]
   size?: "default" | "lg"
   className?: string
   ref?: Ref<HTMLAnchorElement>
@@ -50,6 +52,7 @@ export function AskOnZalo({
         size={size}
         className={cn("inline-grid", className)}
         href={`https://zalo.me/${zalo}`}
+        data-products={products.join()}
         target="_blank"
         rel="noopener"
         onClick={() => void copy()}

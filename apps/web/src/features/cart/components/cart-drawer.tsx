@@ -345,6 +345,7 @@ export function CartDrawer({
                   className="w-full"
                   zalo={zalo}
                   code={codes}
+                  products={available.map(({ product }) => product.id)}
                   text={zaloText}
                   copiedLabel={m.cart_zalo_copied()}
                   notCopiedLabel={m.cart_zalo_not_copied({ code: codes })}

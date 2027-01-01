@@ -10,6 +10,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
 import { createErrorWatcher } from "@workspace/core/errors/report-error"
+import { watchVisits } from "@/lib/count-visit"
 import { routeTree } from "./routeTree.gen"
 
 const getNonce = createIsomorphicFn()
@@ -26,8 +27,9 @@ const getNonce = createIsomorphicFn()
         ?.content
   )
 
-const watchErrors = createIsomorphicFn().client((router: AnyRouter) => {
+const watchRouter = createIsomorphicFn().client((router: AnyRouter) => {
   router.stores.published.subscribe(createErrorWatcher())
+  watchVisits(router)
 })
 
 export function getRouter() {
@@ -49,7 +51,7 @@ export function getRouter() {
     defaultNotFoundComponent: DefaultNotFound,
   })
   setupRouterSsrQueryIntegration({ router, queryClient })
-  watchErrors(router)
+  watchRouter(router)
 
   return router
 }

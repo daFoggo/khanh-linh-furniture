@@ -21,6 +21,7 @@ import { Route as ShopTimKiemRouteImport } from './routes/_shop/tim-kiem'
 import { Route as AnhFileRouteImport } from './routes/anh.$file'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiVisitRouteImport } from './routes/api/visit'
 import { Route as ShopBaiVietIndexRouteImport } from './routes/_shop/bai-viet.index'
 import { Route as ShopBaiVietSlugRouteImport } from './routes/_shop/bai-viet.$slug'
 import { Route as ShopDanhMucIndexRouteImport } from './routes/_shop/danh-muc.index'
@@ -88,6 +89,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVisitRoute = ApiVisitRouteImport.update({
+  id: '/api/visit',
+  path: '/api/visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopBaiVietIndexRoute = ShopBaiVietIndexRouteImport.update({
   id: '/bai-viet/',
   path: '/bai-viet/',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/visit': typeof ApiVisitRoute
   '/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
   '/san-pham/$mon': typeof ShopSanPhamMonRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/visit': typeof ApiVisitRoute
   '/': typeof ShopIndexRoute
   '/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/visit': typeof ApiVisitRoute
   '/_shop/': typeof ShopIndexRoute
   '/_shop/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/_shop/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/visit'
     | '/bai-viet/$slug'
     | '/danh-muc/$loai'
     | '/san-pham/$mon'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/visit'
     | '/'
     | '/bai-viet/$slug'
     | '/danh-muc/$loai'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/visit'
     | '/_shop/'
     | '/_shop/bai-viet/$slug'
     | '/_shop/danh-muc/$loai'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   AnhFileRoute: typeof AnhFileRoute
   ApiBrowserErrorsRoute: typeof ApiBrowserErrorsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiVisitRoute: typeof ApiVisitRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/visit': {
+      id: '/api/visit'
+      path: '/api/visit'
+      fullPath: '/api/visit'
+      preLoaderRoute: typeof ApiVisitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_shop/bai-viet/': {
@@ -438,6 +458,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnhFileRoute: AnhFileRoute,
   ApiBrowserErrorsRoute: ApiBrowserErrorsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiVisitRoute: ApiVisitRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
