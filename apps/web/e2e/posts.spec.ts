@@ -339,7 +339,7 @@ test("what Word copies comes in as text that can be saved", async ({
     )
     await expect(page.getByText("Ảnh dán vào không lưu được")).toBeVisible()
     await expect(page.getByText("Đã bỏ liên kết không dùng được")).toBeVisible()
-    await expect(page.getByText("Bài viết không có bảng")).toBeVisible()
+    await expect(writing(page).getByRole("row")).toHaveCount(1)
     await save(page)
     await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
 
@@ -539,7 +539,7 @@ test("long words fit a narrow phone, and arrows walk the toolbar", async ({
       .evaluateAll((buttons) =>
         buttons.map((button) => Math.round(button.getBoundingClientRect().top))
       )
-    expect(tops).toHaveLength(9)
+    expect(tops).toHaveLength(10)
     expect(new Set(tops).size).toBeLessThanOrEqual(2)
 
     await tool(page, "Thêm thẻ món").click()
@@ -797,6 +797,181 @@ test("a hidden post leaves the web and comes back", async ({ page }) => {
     await chooseInList(page, tag, "Hiện lại")
     await expect(page.getByText("Đã hiện lại bài")).toBeVisible()
     expect(await status()).toBe(200)
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+const cells = (page: Page, row: number) =>
+  writing(page).getByRole("row").nth(row).locator("th, td")
+const savedRows = async (slug: string) => {
+  const saved = (await readContent(slug))?.content.filter(
+    (block) => block.type === "table"
+  )
+  return saved?.map(({ content }) =>
+    content.map((row) =>
+      row.content.map((cell) =>
+        cell.content
+          .map((text) =>
+            (text.content ?? [])
+              .map((part) => (part.type === "text" ? part.text : "\n"))
+              .join("")
+          )
+          .join(" / ")
+      )
+    )
+  )
+}
+const inMenu = async (page: Page, name: string) => {
+  await tool(page, "Sửa bảng").click()
+  await page.getByRole("menuitem", { name, exact: true }).click()
+}
+
+test("a table is made, filled by keyboard, changed, and read on the web", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const problems = recordProblems(page)
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await writing(page).getByText("Bản đầu").click()
+    await tool(page, "Thêm bảng").click()
+    await expect(writing(page)).toBeFocused()
+    await expect(tool(page, "Sửa bảng")).toBeVisible()
+    await expect(tool(page, "Tiêu đề lớn")).toBeDisabled()
+    for (const text of ["Số người", "Dài", "Phòng", "4", "120 cm", "9 m²"]) {
+      // oxlint-disable-next-line no-await-in-loop -- one cell is typed after the other
+      await page.keyboard.type(text)
+      // oxlint-disable-next-line no-await-in-loop -- one cell is typed after the other
+      await page.keyboard.press("Tab")
+    }
+    await page.keyboard.type("6")
+    await inMenu(page, "Thêm hàng ở dưới")
+    await expect(writing(page)).toBeFocused()
+    await expect(writing(page).getByRole("row")).toHaveCount(4)
+    await inMenu(page, "Xóa hàng này")
+    await expect(writing(page).getByRole("row")).toHaveCount(3)
+    await cells(page, 1).nth(2).click()
+    await inMenu(page, "Xóa cột này")
+    for (let columns = 2; columns < 6; columns += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one column comes after the other
+      await inMenu(page, "Thêm cột bên phải")
+      // oxlint-disable-next-line no-await-in-loop -- one column comes after the other
+      await expect(cells(page, 0)).toHaveCount(columns + 1)
+    }
+    await tool(page, "Sửa bảng").click()
+    await expect(
+      page.getByRole("menuitem", { name: "Thêm cột bên phải" })
+    ).toHaveAttribute("aria-disabled", "true")
+    await page.keyboard.press("Escape")
+    await expect(writing(page)).toBeFocused()
+
+    await page.getByLabel("Tóm tắt").fill("Tóm tắt")
+    await addCover(page)
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Đã đăng bài lên web")).toBeVisible()
+    const rows = [
+      ["Số người", "", "", "", "", "Dài"],
+      ["4", "", "", "", "", "120 cm"],
+      ["", "", "", "", "", ""],
+    ]
+    expect(await savedRows(`bai-${tag}`)).toEqual([rows])
+
+    await page.goto(`/bai-viet/bai-${tag}`)
+    const shown = page.getByRole("main").getByRole("table")
+    await expect(shown.getByRole("columnheader")).toHaveText(rows[0] ?? [])
+    await expect(shown.getByRole("row")).toHaveCount(3)
+
+    await page.goto(`/dashboard/posts/${id}`)
+    await cells(page, 0).first().click()
+    await inMenu(page, "Xóa cả bảng")
+    await expect(writing(page).getByRole("table")).toHaveCount(0)
+    await expect(tool(page, "Thêm bảng")).toBeVisible()
+    expect(problems).toEqual([])
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+const tall = (count: number) =>
+  `<table>${Array.from({ length: count }, (_, row) => `<tr><td>h${row}</td><td>b</td></tr>`).join("")}</table>`
+
+const wordTable = `<html xmlns:o="urn:schemas-microsoft-com:office:office"><body><!--StartFragment-->
+  <p class=MsoNormal>Bảng kích thước<o:p></o:p></p>
+  <table class=MsoTableGrid border=1 cellspacing=0 style='border-collapse:collapse'>
+  <tr><td width=200 colspan=2 style='width:150pt'><p class=MsoNormal align=center><b>Bàn<o:p></o:p></b></p></td>
+  <td width=100><p class=MsoNormal><b>Phòng</b></p></td></tr>
+  <tr><td rowspan=2><p class=MsoNormal>Tròn</p></td><td><p class=MsoNormal>110 cm</p><p class=MsoNormal>cao 74</p></td><td><p class=MsoNormal>9 m²</p></td></tr>
+  <tr><td><p class=MsoNormal>130 cm</p></td></tr>
+  </table><p class=MsoNormal>Sau bảng</p><!--EndFragment--></body></html>`
+const docsTable = `<meta charset='utf-8'><b style="font-weight:normal;" id="docs-internal-guid-1a2b"><div dir="ltr" style="margin-left:0pt;" align="left">
+  <table style="border:none;border-collapse:collapse;table-layout:fixed;width:468pt"><colgroup><col /><col /></colgroup><tbody>
+  <tr style="height:0pt"><td style="border-left:solid #000 1pt;padding:5pt"><h2 dir="ltr"><span style="font-weight:700;">Chất liệu</span></h2></td>
+  <td style="padding:5pt"><p dir="ltr"><span style="font-weight:700;">Giữ sạch</span></p></td></tr>
+  <tr><td><p dir="ltr"><span style="font-weight:400;">Gỗ sồi</span></p></td>
+  <td><ul><li dir="ltr"><p dir="ltr" role="presentation"><span style="font-weight:400;">Lau khô</span></p></li><li dir="ltr"><p dir="ltr" role="presentation"><span style="font-weight:400;">Lót nồi</span></p></li></ul></td></tr>
+  </tbody></table></div></b>`
+
+test("a table from Word or Google Docs keeps its rows and columns, and one that is too big says so", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const problems = recordProblems(page)
+  const slug = `bai-${tag}`
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    const pasteAlone = async (html: string) => {
+      await writing(page).click()
+      await page.keyboard.press("ControlOrMeta+a")
+      await page.keyboard.press("Delete")
+      await paste(page, html)
+    }
+    const saved = async () => {
+      await save(page)
+      await expect(page.getByText("Đã lưu thay đổi").last()).toBeVisible()
+      return savedRows(slug)
+    }
+    await pasteAlone(wordTable)
+    await expect(writing(page)).toContainText("Sau bảng")
+    expect(await saved()).toEqual([
+      [
+        ["Bàn", "", "Phòng"],
+        ["Tròn", "110 cm / cao 74", "9 m²"],
+        ["", "130 cm", ""],
+      ],
+    ])
+
+    await pasteAlone(docsTable)
+    await expect(writing(page)).toContainText("Lót nồi")
+    await expect(writing(page).locator("td strong")).toHaveCount(2)
+    await save(page)
+    await expect
+      .poll(() => savedRows(slug))
+      .toEqual([
+        [
+          ["Chất liệu", "Giữ sạch"],
+          ["Gỗ sồi", "Lau khô / Lót nồi"],
+        ],
+      ])
+
+    await pasteAlone(tall(51))
+    await expect(
+      page.getByText("Bảng dán vào có hơn 50 hàng hoặc 6 cột")
+    ).toBeVisible()
+    await expect(writing(page)).toContainText("h50")
+    await expect(writing(page).getByRole("table")).toHaveCount(0)
+
+    await pasteAlone(tall(50))
+    await expect(writing(page).getByRole("row")).toHaveCount(50)
+    await cells(page, 49).first().click()
+    await paste(page, tall(2))
+    await expect(
+      page.getByText("Bảng trong bài có nhiều nhất 50 hàng và 6 cột")
+    ).toBeVisible()
+    await expect(writing(page).getByRole("row")).toHaveCount(50)
+    expect(problems).toEqual([])
   } finally {
     await removePosts(tag)
   }
