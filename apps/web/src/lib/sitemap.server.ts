@@ -5,7 +5,18 @@ import { listProducts } from "@workspace/db/shop-reader"
 import { listSitemap } from "@workspace/db/sitemap"
 
 import { sharedDataSeconds } from "@/env.server"
+import { largePhoto } from "./photo"
 import { readShopSettings } from "./settings.server"
+
+type Shown = Awaited<ReturnType<typeof listSitemap>>["products"][number]
+
+const pageIn =
+  (folder: `/${string}`) =>
+  ({ slug, updatedAt, photos }: Shown) => ({
+    path: `${folder}/${slug}` as const,
+    updatedAt,
+    photos: [...new Set(photos.map((photo) => largePhoto(photo)))],
+  })
 
 const read = () =>
   orUnavailable(async () => {
@@ -22,15 +33,18 @@ const read = () =>
       ...(best.total > 0 ? ["ban-chay"] : []),
       ...(sale.total > 0 ? ["dang-giam"] : []),
     ]
+    const lists = [
+      "/",
+      "/danh-muc",
+      "/ho-tro",
+      "/bai-viet",
+      ...kinds.map((kind) => `/danh-muc/${kind}` as const),
+    ] as const
     return [
-      "",
-      "danh-muc",
-      "ho-tro",
-      "bai-viet",
-      ...kinds.map((kind) => `danh-muc/${kind}`),
-      ...rooms.map((slug) => `theo-phong/${slug}`),
-      ...products.map((slug) => `san-pham/${slug}`),
-      ...posts.map((slug) => `bai-viet/${slug}`),
+      ...lists.map((path) => ({ path, updatedAt: null, photos: [] })),
+      ...rooms.map(pageIn("/theo-phong")),
+      ...products.map(pageIn("/san-pham")),
+      ...posts.map(pageIn("/bai-viet")),
     ]
   })
 

@@ -4,7 +4,7 @@ import { beforeAll, expect, test } from "vite-plus/test"
 import type { Db } from "../client.server.ts"
 import { createPost, setPostHidden } from "../posts.server.ts"
 import type { Product } from "../product.ts"
-import { createProduct } from "../products.server.ts"
+import { createProduct, updateProductPrices } from "../products.server.ts"
 import {
   category,
   faq,
@@ -66,6 +66,8 @@ beforeAll(async () => {
     }))
   )
 })
+
+const slugs = (pages: { slug: string }[]) => pages.map((page) => page.slug)
 
 async function addCategory() {
   count += 1
@@ -283,12 +285,12 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
     photo: null,
   })
   const sitemap = await listSitemap(db)
-  expect(sitemap.products).toContain("mon-hien")
-  expect(sitemap.posts).toEqual(["bai-hien"])
+  expect(slugs(sitemap.products)).toContain("mon-hien")
+  expect(slugs(sitemap.posts)).toEqual(["bai-hien"])
   expect(sitemap.categories).toContain(slug)
   expect(sitemap.categories).not.toContain(other.slug)
-  expect(sitemap.rooms).toContain(roomSlug)
-  expect(sitemap.rooms).not.toContain(hiddenRoom)
+  expect(slugs(sitemap.rooms)).toContain(roomSlug)
+  expect(slugs(sitemap.rooms)).not.toContain(hiddenRoom)
 
   const everything = JSON.stringify([
     listed,
@@ -590,6 +592,32 @@ test("what a page shares follows its photo, and is missing without one", async (
       expect(await source(kind, "khong-co")).toBeUndefined()
     )
   )
+})
+
+test("the sitemap knows the last write of a product and all its photos", async () => {
+  const { id } = await addCategory()
+  const edited = await add(id, {
+    ...twoColours([2 * million, inStock], [million, inStock]),
+    slug: "co-sua",
+  })
+  await add(id, { ...bare("Để yên", million), slug: "de-yen" })
+  const read = async (slug: string) =>
+    (await listSitemap(db)).products.find((item) => item.slug === slug)
+  const [before, still] = [await read("co-sua"), await read("de-yen")]
+  expect(before?.updatedAt).toBeInstanceOf(Date)
+  expect(before?.photos.length).toBeGreaterThan(1)
+  await updateProductPrices(
+    db,
+    { id: edited, version: 1, update: { mode: "all", price: 8 * million } },
+    null
+  )
+  const after = await read("co-sua")
+  expect(after?.updatedAt?.getTime()).toBeGreaterThan(
+    before?.updatedAt?.getTime() ?? Infinity
+  )
+  await discount(10, edited)
+  expect(await read("co-sua")).toEqual(after)
+  expect(await read("de-yen")).toEqual(still)
 })
 
 test("a promotion runs by the days of Vietnam, on the card and on the page alike", async () => {

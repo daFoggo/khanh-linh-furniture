@@ -177,7 +177,7 @@ test("goods seen only in a room photo are shown to visitors", async () => {
   const { products } = await listSitemap(db)
   await Promise.all(
     rows.map(async ({ slug, kind }) => {
-      expect(products).toContain(slug)
+      expect(products.map((item) => item.slug)).toContain(slug)
       expect(await readShopProduct(db, slug, now)).toMatchObject({
         photo: { transparent: false, box: null },
         isSoldOut: false,

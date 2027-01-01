@@ -19,12 +19,15 @@ export const photoSource = (
   height: photo.height,
 })
 
+export const largePhoto = ({ id, width }: Pick<ShopPhoto, "id" | "width">) =>
+  photoUrl(id, Math.min(shared, width))
+
 export function sharedPhoto(
   photo: Pick<ShopPhoto, "id" | "width" | "height" | "alt">
 ) {
   const width = Math.min(shared, photo.width)
   return {
-    path: photoUrl(photo.id, width),
+    path: largePhoto(photo),
     width,
     height: Math.round((photo.height * width) / photo.width),
     alt: photo.alt,

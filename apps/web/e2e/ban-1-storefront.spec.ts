@@ -177,14 +177,15 @@ test("choosing colour and size changes dimensions, and KL-0001 shows in the page
   await page.goto(`/san-pham/${sofa}`, { waitUntil: "networkidle" })
   const text = await page
     .locator('script[type="application/ld+json"]')
+    .first()
     .textContent()
   const jsonLd: unknown = JSON.parse(text ?? "{}")
   const sku =
     typeof jsonLd === "object" &&
     jsonLd !== null &&
-    "sku" in jsonLd &&
-    typeof jsonLd.sku === "string"
-      ? jsonLd.sku
+    "productGroupID" in jsonLd &&
+    typeof jsonLd.productGroupID === "string"
+      ? jsonLd.productGroupID
       : ""
   await expect(codeFact(page)).toHaveText(/^KL-\d{4}$/)
   await expect(codeFact(page)).toHaveText(sku)
@@ -293,9 +294,8 @@ test("product page HTML includes title and description", async ({
   request,
   page,
 }) => {
-  const expectedTitle = "Sofa Nhiều Cỡ | Khánh Linh"
-  const expectedDescription =
-    "Sofa Nhiều Cỡ, Gỗ. Kích thước Rộng\u00A0180 × sâu\u00A090 × cao\u00A080\u00A0cm. Xem ảnh, giá và hỏi shop qua Zalo."
+  const expectedTitle = "Sofa Nhiều Cỡ, gỗ | Khánh Linh"
+  const expectedDescription = "Đệm hai lớp."
 
   const response = await request.get(`/san-pham/${sofa}`)
   expect(response.status()).toBe(200)

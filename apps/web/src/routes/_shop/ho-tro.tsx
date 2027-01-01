@@ -2,19 +2,22 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { HelpPage } from "@/features/help/components/help-page"
+import { storeFacts } from "@/features/help/facts"
 import { helpQuery } from "@/features/help/queries"
-import { publicPage } from "@/lib/seo"
+import { publicPage, titled } from "@/lib/seo"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_shop/ho-tro")({
   loader: async ({ context }) => {
-    await context.queryClient.query(helpQuery)
+    const help = await context.queryClient.query(helpQuery)
+    return storeFacts(help)
   },
-  head: () =>
+  head: ({ loaderData }) =>
     publicPage({
       path: "/ho-tro",
-      title: m.help_title(),
-      description: m.help_description(),
+      title: titled(m.seo_help_title()),
+      description: m.seo_help_description(),
+      facts: loaderData,
     }),
   component: Help,
 })

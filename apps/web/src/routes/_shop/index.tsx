@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, isNotFound, redirect } from "@tanstack/react-router"
 import type { SearchSchemaInput } from "@tanstack/react-router"
 
-import { env } from "@/env"
 import { HomePage } from "@/features/home/components/home-page"
 import { renderQuickView } from "@/features/product/components/quick-view"
 import { homeQuery } from "@/features/home/queries"
@@ -10,6 +9,7 @@ import { roomQuery } from "@/features/rooms/queries"
 import { Kinds } from "@/features/shell/components/kinds"
 import { shellQuery } from "@/features/shell/queries"
 import { publicPage } from "@/lib/seo"
+import { shopFacts } from "@/lib/shop-facts"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_shop/")({
@@ -24,13 +24,19 @@ export const Route = createFileRoute("/_shop/")({
         throw redirect({ to: "/", replace: true })
       throw error
     })
-    await Promise.all([queryClient.query(homeQuery), room])
+    const [{ seller }] = await Promise.all([
+      queryClient.query(shellQuery),
+      queryClient.query(homeQuery),
+      room,
+    ])
+    return shopFacts(seller.phone)
   },
-  head: () =>
+  head: ({ loaderData }) =>
     publicPage({
       path: "/",
-      title: env.VITE_APP_TITLE,
-      description: m.home_description(),
+      title: m.seo_home_title(),
+      description: m.seo_home_description(),
+      facts: loaderData,
     }),
   component: Home,
 })
