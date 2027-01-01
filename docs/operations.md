@@ -110,7 +110,7 @@ With these variables both apps and `import-sample` keep photos in a bucket of Cl
 
 - All four set: R2 is used, and `DATA_DIR` is not read. Only some of them, or neither R2 nor `DATA_DIR`: every request fails with `Invalid environment variables`, and the log names what is missing. An empty value counts as not set.
 - Keep the bucket private: no `r2.dev` address and no domain of its own. `originals/` can hold the place where a photo was taken. Visitors get photos from web at `/anh/*`, which reads only `photos/`.
-- In production, give web a token that only reads, and the dashboard one that reads and writes.
+- In production, web has a token that only reads, and the dashboard one that reads and writes. On [the server](deploy.md#change-a-setting) the token of web is in `R2_WEB_ACCESS_KEY_ID` and `R2_WEB_SECRET_ACCESS_KEY`, and `deploy/compose.yaml` gives it to web under the names above.
 - Each photo that a browser does not have goes from R2 through web. Let the proxy in front of web cache `/anh/*`: those answers never change, and an error has no `Cache-Control` that lasts.
 - A read may take 10 seconds and a write 120. After that, or when R2 refuses, the [error log](#error-log) has a line that starts with `R2`, without the key or the signature.
 - The apps do not copy photos that are already in `DATA_DIR`. Copy `originals/` and `photos/` to the bucket before you set the variables.

@@ -197,6 +197,13 @@ test("deploy/compose.yaml passes only needed variables to web and dashboard", ()
   const web = services.get("web") ?? ""
   expect(web).not.toContain("CUTOUT_")
   const dashEnv = environmentOf(services.get("dashboard") ?? "")
+  const webEnv = environmentOf(web)
+  for (const name of ["ACCESS_KEY_ID", "SECRET_ACCESS_KEY"]) {
+    expect(webEnv).toContain(
+      `      R2_${name}: \${R2_${name}:+\${R2_WEB_${name}:?`
+    )
+    expect(dashEnv).not.toContain("R2_WEB_")
+  }
   expect(dashEnv).toMatch(/^ {6}CUTOUT_URL:/m)
   expect(dashEnv).toMatch(/^ {6}CUTOUT_TOKEN:/m)
 })

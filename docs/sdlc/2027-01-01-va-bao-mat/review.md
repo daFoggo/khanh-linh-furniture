@@ -1,0 +1,19 @@
+# Review: Vá các lỗ hổng trước khi mở web
+
+Base: `5118670`. The review has not run yet: this record starts with the settings and the keys, which are done before the code.
+
+Built by: tasks 1 to 4 by Orchestrator (Neon), tasks 5 and 6 by the main agent.
+
+## Proof
+
+| Requirement        | Status  | Evidence                                                                                                                                                                                                                                                                                           |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Body limit      | NOT RUN | The fault is real: on the web image of `5118670` with the limits of `deploy/compose.yaml`, one `POST` of 12 MB of `{},` to a server function, without a sign-in, ended the process with `JavaScript heap out of memory`, exit 139. Objects with a key, or arrays, only blocked it for a second.    |
+| 2. Address limit   | NOT RUN | Being built.                                                                                                                                                                                                                                                                                       |
+| 3. Sign-in lines   | NOT RUN | Being built.                                                                                                                                                                                                                                                                                       |
+| 4. `status: 500`   | NOT RUN | Being built.                                                                                                                                                                                                                                                                                       |
+| 5. Photos          | NOT RUN | Being built.                                                                                                                                                                                                                                                                                       |
+| 6. Two R2 keys     | NOT RUN | `curl --aws-sigv4` with the new key: list and get 200, put and delete 403, the backup bucket 403. Both values are in the `.env` of the server, and `compose.sh config -q` passes there. `compose.test.ts` failed first and passes. The new case of `tooling/check-deploy.sh` waits for the images. |
+| 7. `main`          | PASS    | `git push` and `git push -f` to a temporary branch under the same ruleset were both refused with GH013; `gh api .../rules/branches/main` lists the four rules; `dependabot_security_updates` reads `enabled`.                                                                                      |
+| 8. Cloudflare      | PASS    | `curl -sI http://` the demo address: 301 to `https`. A handshake with TLS 1.0 and 1.1 is refused, 1.2 is accepted and answers 200.                                                                                                                                                                 |
+| 9. SSH by key only | PASS    | The owner set it up. `ssh <server> whoami` with the key works; `ssh -o PubkeyAuthentication=no <server>` answers `Permission denied (publickey)`. Whether the password was changed is for the owner to say.                                                                                        |
