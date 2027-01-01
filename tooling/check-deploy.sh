@@ -212,7 +212,7 @@ main() {
   # 2. install.sh permissions, no quotes, no secrets printed, idempotency.
   local kl_root="$TMP_ROOT/root"
   local install_out install_out2 env_before env_after root_mode env_mode
-  install_out=$(HOME="$fake_home" KL_ROOT="$kl_root" KL_SKIP_SYSTEMD=1 \
+  install_out=$(HOME="$fake_home" XDG_CONFIG_HOME="$fake_home/.config" KL_ROOT="$kl_root" KL_SKIP_SYSTEMD=1 \
     bash "$repo_root/deploy/install.sh" "https://shop.example.test")
   root_mode=$(stat -c '%a' "$kl_root")
   env_mode=$(stat -c '%a' "$kl_root/.env")
@@ -227,7 +227,7 @@ main() {
     [ -f "$fake_home/.config/systemd/user/$unit" ] || fail "missing unit $unit"
   done
   env_before=$(cat "$kl_root/.env")
-  install_out2=$(HOME="$fake_home" KL_ROOT="$kl_root" KL_SKIP_SYSTEMD=1 \
+  install_out2=$(HOME="$fake_home" XDG_CONFIG_HOME="$fake_home/.config" KL_ROOT="$kl_root" KL_SKIP_SYSTEMD=1 \
     bash "$repo_root/deploy/install.sh")
   env_after=$(cat "$kl_root/.env")
   [ "$env_before" = "$env_after" ] || fail "second install.sh modified .env"

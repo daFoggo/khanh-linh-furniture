@@ -59,3 +59,9 @@ All six are addressed. The reviewer also ran `restore.sh` against web that never
 Addressed. Without the two new lines in `undo` the new case fails, with them three signals leave the old database and a running site. Noted, and accepted: undoing a failed restore also ends a daily backup that runs at that moment; it fails visibly and runs again the next night.
 
 Counts: must=0 should=0 minor=0
+
+### After the red CI
+
+`images` was red on `missing unit khanh-linh-deploy.service`. GitHub's runner sets `XDG_CONFIG_HOME`, so `install.sh` rightly put the units there, while the check looked in its own home folder. Setting that variable on the server gave the same line. The check now sets it itself, and passed 15 of 15 on the server with another value in the environment. Only the check changed.
+
+Counts: must=0 should=0 minor=0
