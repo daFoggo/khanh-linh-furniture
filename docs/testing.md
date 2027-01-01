@@ -69,4 +69,4 @@ pnpm dlx lighthouse@13.9.1 <url> --only-categories=performance --chrome-flags="-
 
 - Without `--disable-gpu` a headless Chromium first prepares a GPU in software. The page waits for that, Lighthouse counts the wait four times, and the room page seems to block for two seconds.
 - On Windows each size and weight of a font costs about 6 ms of layout, on Linux 1 to 2 ms. Measure in the image of Playwright, which draws text as Android does.
-- `localhost` speaks HTTP/1.1 and sends the HTML uncompressed; Cloudflare does neither. The time of the largest picture is longer here by about 0.4 s.
+- `localhost` speaks HTTP/1.1 and sends the HTML uncompressed; Cloudflare does neither. The largest picture comes later here than it does for a visitor.
