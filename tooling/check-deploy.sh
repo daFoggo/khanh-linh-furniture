@@ -222,10 +222,14 @@ wait_errors_seen() {
 
 # The monitor looks every 5 seconds, so a result must be read before the next one replaces it.
 wait_backup_read() {
-  local time
-  time=$(sed -n 's/^time=//p' "$KL_TEST_ROOT/state/backup-daily")
   for _ in $(seq 30); do
-    ! grep -qF "\"daily\": $time" "$KL_TEST_ROOT/state/monitor.json" || return 0
+    ! PYTHONPATH=deploy PYTHONDONTWRITEBYTECODE=1 python3 -c '
+import json, pathlib, sys
+import monitor
+state = pathlib.Path(sys.argv[1])
+seen = json.loads((state / "monitor.json").read_text())["backup"]["seen"]
+sys.exit(seen.get("daily") != monitor.read_pairs(state / "backup-daily"))
+' "$KL_TEST_ROOT/state" || return 0
     sleep 1
   done
   fail "the monitor did not read the last backup: $(cat "$TMP_ROOT/monitor.log")"
