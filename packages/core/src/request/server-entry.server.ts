@@ -13,6 +13,12 @@ type EntryOptions = { ownBodyLimit?: string[] }
 const maxBodyBytes = 2 * 1024 * 1024
 const bodyTimeoutMs = 30_000
 
+function closing(response: Response) {
+  // why: the rest of a slow body would be read as the next request, https://www.rfc-editor.org/rfc/rfc9110#name-408-request-timeout
+  response.headers.set("Connection", "close")
+  return response
+}
+
 export function createEntry(
   errorPage: ErrorPage,
   { ownBodyLimit = [] }: EntryOptions = {}
@@ -40,7 +46,8 @@ export function createEntry(
           const hadBody = request.body !== null
           const body = await readBody(request, maxBodyBytes, bodyTimeoutMs)
           if (body === "too_large") return new Response(null, { status: 413 })
-          if (body === "too_slow") return new Response(null, { status: 408 })
+          if (body === "too_slow")
+            return closing(new Response(null, { status: 408 }))
           if (body === "aborted") return new Response(null, { status: 499 })
           if (hadBody) {
             const headers = new Headers(request.headers)
@@ -54,7 +61,8 @@ export function createEntry(
           }
         }
         try {
-          return await renderPage(incoming, options)
+          const response = await renderPage(incoming, options)
+          return response.status === 408 ? closing(response) : response
         } catch (error) {
           if (
             import.meta.env.DEV ||
