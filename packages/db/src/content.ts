@@ -18,6 +18,7 @@ export const faqSchema = z.object({
 export type Faq = z.infer<typeof faqSchema>
 
 export const showroomSchema = z.object({ name: text, address: text })
+export type Showroom = z.infer<typeof showroomSchema>
 
 export const roomSchema = z.object({
   slug: z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)),
@@ -30,6 +31,7 @@ export const roomSchema = z.object({
     .array(z.object({ productId: id, inPhoto: z.boolean() }))
     .check(z.maxLength(60)),
 })
+export type Room = z.infer<typeof roomSchema>
 
 export const promotionSchema = z
   .object({
@@ -42,6 +44,7 @@ export const promotionSchema = z
   .check(
     z.refine(({ startsOn, endsOn }) => startsOn <= endsOn, {
       path: ["endsOn"],
-      error: "days-out-of-order",
+      params: { code: "days-out-of-order" },
     })
   )
+export type Promotion = z.infer<typeof promotionSchema>

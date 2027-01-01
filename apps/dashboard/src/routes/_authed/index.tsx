@@ -35,16 +35,38 @@ function Overview() {
               text={m.home_items()}
             />
             <Work
+              link={<Link to="/promotions" />}
+              title={m.promotions_title()}
+              text={m.home_promotions()}
+            />
+            <Work
+              link={<Link to="/rooms" />}
+              title={m.rooms_heading()}
+              text={m.home_spaces()}
+            />
+            <Work
               link={<Link to="/faqs" />}
               title={m.faqs_title()}
               text={m.home_faqs()}
             />
+            <Work
+              link={<Link to="/showrooms" />}
+              title={m.showrooms_title()}
+              text={m.home_stores()}
+            />
             {user.role === "owner" && (
-              <Work
-                link={<Link to="/accounts" />}
-                title={m.accounts_title()}
-                text={m.home_accounts()}
-              />
+              <>
+                <Work
+                  link={<Link to="/settings" />}
+                  title={m.settings_title()}
+                  text={m.home_settings()}
+                />
+                <Work
+                  link={<Link to="/accounts" />}
+                  title={m.accounts_title()}
+                  text={m.home_accounts()}
+                />
+              </>
             )}
             <Work
               link={<Link to="/password" />}

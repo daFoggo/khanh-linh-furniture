@@ -19,6 +19,8 @@
     "./photos": "./src/photos.server.ts",
     "./product": "./src/product.ts",
     "./products": "./src/products.server.ts",
+    "./promotions": "./src/promotions.server.ts",
+    "./rooms": "./src/rooms.server.ts",
     "./sale-price": "./src/sale-price.server.ts",
     "./schema": "./src/schema.server.ts",
     "./search": "./src/search.ts",
@@ -28,6 +30,7 @@
     "./settings-reader": "./src/settings.server.ts",
     "./shop": "./src/shop.ts",
     "./shop-reader": "./src/shop.server.ts",
+    "./showrooms": "./src/showrooms.server.ts",
     "./testing": "./src/__tests__/test-db.ts",
     "./user": "./src/user.ts",
     "./users": "./src/users.server.ts"

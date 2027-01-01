@@ -16,6 +16,10 @@ import { Route as AuthedSplatRouteImport } from './routes/_authed/$'
 import { Route as AuthedAccountsRouteImport } from './routes/_authed/accounts'
 import { Route as AuthedFaqsRouteImport } from './routes/_authed/faqs'
 import { Route as AuthedPasswordRouteImport } from './routes/_authed/password'
+import { Route as AuthedPromotionsRouteImport } from './routes/_authed/promotions'
+import { Route as AuthedRoomsRouteImport } from './routes/_authed/rooms'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedShowroomsRouteImport } from './routes/_authed/showrooms'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPhotoCutoutRouteImport } from './routes/api/photo-cutout'
@@ -56,6 +60,26 @@ const AuthedFaqsRoute = AuthedFaqsRouteImport.update({
 const AuthedPasswordRoute = AuthedPasswordRouteImport.update({
   id: '/password',
   path: '/password',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPromotionsRoute = AuthedPromotionsRouteImport.update({
+  id: '/promotions',
+  path: '/promotions',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedRoomsRoute = AuthedRoomsRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedShowroomsRoute = AuthedShowroomsRouteImport.update({
+  id: '/showrooms',
+  path: '/showrooms',
   getParentRoute: () => AuthedRoute,
 } as any)
 const ApiBrowserErrorsRoute = ApiBrowserErrorsRouteImport.update({
@@ -101,6 +125,10 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AuthedAccountsRoute
   '/faqs': typeof AuthedFaqsRoute
   '/password': typeof AuthedPasswordRoute
+  '/promotions': typeof AuthedPromotionsRoute
+  '/rooms': typeof AuthedRoomsRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/showrooms': typeof AuthedShowroomsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -115,6 +143,10 @@ export interface FileRoutesByTo {
   '/accounts': typeof AuthedAccountsRoute
   '/faqs': typeof AuthedFaqsRoute
   '/password': typeof AuthedPasswordRoute
+  '/promotions': typeof AuthedPromotionsRoute
+  '/rooms': typeof AuthedRoomsRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/showrooms': typeof AuthedShowroomsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -132,6 +164,10 @@ export interface FileRoutesById {
   '/_authed/accounts': typeof AuthedAccountsRoute
   '/_authed/faqs': typeof AuthedFaqsRoute
   '/_authed/password': typeof AuthedPasswordRoute
+  '/_authed/promotions': typeof AuthedPromotionsRoute
+  '/_authed/rooms': typeof AuthedRoomsRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/showrooms': typeof AuthedShowroomsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -150,6 +186,10 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/faqs'
     | '/password'
+    | '/promotions'
+    | '/rooms'
+    | '/settings'
+    | '/showrooms'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -164,6 +204,10 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/faqs'
     | '/password'
+    | '/promotions'
+    | '/rooms'
+    | '/settings'
+    | '/showrooms'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -180,6 +224,10 @@ export interface FileRouteTypes {
     | '/_authed/accounts'
     | '/_authed/faqs'
     | '/_authed/password'
+    | '/_authed/promotions'
+    | '/_authed/rooms'
+    | '/_authed/settings'
+    | '/_authed/showrooms'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -250,6 +298,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPasswordRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/promotions': {
+      id: '/_authed/promotions'
+      path: '/promotions'
+      fullPath: '/promotions'
+      preLoaderRoute: typeof AuthedPromotionsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/rooms': {
+      id: '/_authed/rooms'
+      path: '/rooms'
+      fullPath: '/rooms'
+      preLoaderRoute: typeof AuthedRoomsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/showrooms': {
+      id: '/_authed/showrooms'
+      path: '/showrooms'
+      fullPath: '/showrooms'
+      preLoaderRoute: typeof AuthedShowroomsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/browser-errors': {
       id: '/api/browser-errors'
       path: '/api/browser-errors'
@@ -307,6 +383,10 @@ interface AuthedRouteChildren {
   AuthedAccountsRoute: typeof AuthedAccountsRoute
   AuthedFaqsRoute: typeof AuthedFaqsRoute
   AuthedPasswordRoute: typeof AuthedPasswordRoute
+  AuthedPromotionsRoute: typeof AuthedPromotionsRoute
+  AuthedRoomsRoute: typeof AuthedRoomsRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedShowroomsRoute: typeof AuthedShowroomsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedProductsIdRoute: typeof AuthedProductsIdRoute
   AuthedProductsNewRoute: typeof AuthedProductsNewRoute
@@ -318,6 +398,10 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccountsRoute: AuthedAccountsRoute,
   AuthedFaqsRoute: AuthedFaqsRoute,
   AuthedPasswordRoute: AuthedPasswordRoute,
+  AuthedPromotionsRoute: AuthedPromotionsRoute,
+  AuthedRoomsRoute: AuthedRoomsRoute,
+  AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedShowroomsRoute: AuthedShowroomsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedProductsIdRoute: AuthedProductsIdRoute,
   AuthedProductsNewRoute: AuthedProductsNewRoute,
