@@ -2,7 +2,8 @@ import { isSampleValue } from "@workspace/db/sample-values"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
-import { type Facts, siteUrl } from "./seo"
+import { siteUrl } from "./seo"
+import type { Facts } from "./seo"
 
 export function realPhone(phone: string) {
   const digits = phone.replaceAll(/\D/g, "").replace(/^(84|0)/, "")

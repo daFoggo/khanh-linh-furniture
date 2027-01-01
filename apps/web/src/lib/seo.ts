@@ -29,6 +29,15 @@ export const breadcrumbs = (
   ),
 })
 
+export type PublicPage = {
+  path: Address
+  title: string
+  description: string
+  image?: { path: Address; width: number; height: number; alt: string }
+  facts?: Facts[]
+  type?: "website" | "article"
+}
+
 export function publicPage({
   path,
   title,
@@ -36,14 +45,7 @@ export function publicPage({
   image = { ...shopImage, alt: m.seo_share_alt() },
   facts = [],
   type = "website",
-}: {
-  path: Address
-  title: string
-  description: string
-  image?: { path: Address; width: number; height: number; alt: string }
-  facts?: Facts[]
-  type?: "website" | "article"
-}) {
+}: PublicPage) {
   const url = siteUrl(path)
   return {
     meta: [

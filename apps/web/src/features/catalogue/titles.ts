@@ -2,6 +2,7 @@ import type { SharePath } from "@workspace/db/photo-sizes"
 
 import { shareImage } from "@/lib/photo"
 import { breadcrumbs, publicPage, titled } from "@/lib/seo"
+import type { PublicPage } from "@/lib/seo"
 import { insideSentence } from "@/lib/text"
 import { m } from "@/paraglide/messages"
 import { canonicalPath } from "./address"
@@ -51,36 +52,40 @@ function wordsOf(loai: string | undefined, count: number, kindName = "") {
   ]
 }
 
-export function catalogueHead({
-  loai,
-  search,
-  found,
-}: {
-  loai?: string
-  search: ListSearch
-  found?: { total: number; kindName?: string; sharePath: SharePath | null }
-}) {
-  const name = titleOf(loai, found?.kindName)
+export function describeCatalogue(
+  { loai, ...search }: { loai?: string } & ListSearch,
+  found: { total: number; kindName?: string; sharePath?: SharePath | null }
+): PublicPage | null {
+  const { total, kindName, sharePath } = found
+  if (total === 0) return null
+  const name = titleOf(loai, kindName)
   const page = search.trang
-  if (!found || found.total === 0) {
-    const title = page > 1 ? m.products_page({ title: name, page }) : name
-    return { meta: [{ title }] }
-  }
   const address = loai ? (`/danh-muc/${loai}` as const) : "/danh-muc"
-  const [title = name, description = ""] = wordsOf(
-    loai,
-    found.total,
-    found.kindName
-  )
+  const [title = name, description = ""] = wordsOf(loai, total, kindName)
   const [beforeColon = title] = title.split(":")
-  return publicPage({
+  return {
     path: canonicalPath(address, search),
     title: titled(
       page > 1 ? m.products_page({ title: beforeColon, page }) : title
     ),
     description:
       page > 1 ? m.seo_page_description({ description, page }) : description,
-    image: found.sharePath ? shareImage(found.sharePath, name) : undefined,
+    image: sharePath ? shareImage(sharePath, name) : undefined,
     facts: [breadcrumbs({ name, path: address })],
-  })
+  }
+}
+
+export function catalogueHead({
+  loai,
+  trang,
+  found,
+}: {
+  loai?: string
+  trang: number
+  found?: { page: PublicPage | null; kindName?: string }
+}) {
+  if (found?.page) return publicPage(found.page)
+  const name = titleOf(loai, found?.kindName)
+  const title = trang > 1 ? m.products_page({ title: name, page: trang }) : name
+  return { meta: [{ title }] }
 }

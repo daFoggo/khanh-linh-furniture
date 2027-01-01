@@ -1,9 +1,10 @@
 import { isSampleValue } from "@workspace/db/sample-values"
+import type { Settings } from "@workspace/db/settings"
 
-import { type Facts, siteUrl } from "@/lib/seo"
+import { siteUrl, titled } from "@/lib/seo"
+import type { Facts, PublicPage } from "@/lib/seo"
 import { realPhone } from "@/lib/shop-facts"
 import { m } from "@/paraglide/messages"
-import type { Help } from "./queries"
 
 const everyDay = [
   "Monday",
@@ -15,15 +16,13 @@ const everyDay = [
   "Sunday",
 ]
 
-export function storeFacts({
-  seller,
-  policy,
-  showrooms,
-}: {
-  seller: Pick<Help["seller"], "phone">
-  policy: Pick<Help["policy"], "opensAt" | "closesAt">
-  showrooms: Pick<Help["showrooms"][number], "name" | "address">[]
-}): Facts[] {
+type Stores = {
+  seller: Pick<Settings["seller"], "phone">
+  policy: Pick<Settings["policy"], "opensAt" | "closesAt">
+  showrooms: { name: string; address: string }[]
+}
+
+export function storeFacts({ seller, policy, showrooms }: Stores): Facts[] {
   const telephone = realPhone(seller.phone)
   if (!telephone) return []
   return showrooms
@@ -47,3 +46,10 @@ export function storeFacts({
       },
     }))
 }
+
+export const describeHelp = (stores: Stores): PublicPage => ({
+  path: "/ho-tro",
+  title: titled(m.seo_help_title()),
+  description: m.seo_help_description(),
+  facts: storeFacts(stores),
+})

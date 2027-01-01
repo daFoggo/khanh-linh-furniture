@@ -9,6 +9,10 @@ import {
 } from "@workspace/db/shop-reader"
 
 import { sharedDataSeconds } from "@/env.server"
+import type { PublicPage } from "@/lib/seo"
+import { readShopSettings } from "@/lib/settings.server"
+import { shopFacts } from "@/lib/shop-facts"
+import { m } from "@/paraglide/messages"
 import { pickBest, pickHeroes, pickLead } from "./picks"
 
 const onSale = 3
@@ -16,13 +20,15 @@ const onSale = 3
 const read = () =>
   orUnavailable(async () => {
     const now = new Date()
-    const [goods, best, sale, inRooms, showrooms] = await Promise.all([
-      listHomeCandidates(db, now),
-      listProducts(db, { bestSeller: true, page: 1 }, now),
-      listProducts(db, { onSale: true, sort: "giam-sau", page: 1 }, now),
-      listProductIdsInRooms(db),
-      listShowrooms(db),
-    ])
+    const [{ seller }, goods, best, sale, inRooms, showrooms] =
+      await Promise.all([
+        readShopSettings(),
+        listHomeCandidates(db, now),
+        listProducts(db, { bestSeller: true, page: 1 }, now),
+        listProducts(db, { onSale: true, sort: "giam-sau", page: 1 }, now),
+        listProductIdsInRooms(db),
+        listShowrooms(db),
+      ])
 
     const cheapest = sale.items
       .filter(({ isSoldOut }) => !isSoldOut)
@@ -42,6 +48,12 @@ const read = () =>
       best: pickBest(best.items.filter(({ id }) => !onTop.has(id))),
       sale: { items: cheapest, total: sale.total },
       showrooms: showrooms.map(({ name }) => name),
+      page: {
+        path: "/",
+        title: m.seo_home_title(),
+        description: m.seo_home_description(),
+        facts: shopFacts(seller.phone),
+      } satisfies PublicPage,
     }
   })
 

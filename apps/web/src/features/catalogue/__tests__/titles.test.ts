@@ -1,22 +1,14 @@
 import { expect, test, vi } from "vite-plus/test"
 
-import { catalogueHead } from "../titles"
+import { catalogueHead, describeCatalogue } from "../titles"
 
 vi.mock("@workspace/core/request/site-origin", () => ({
   siteOrigin: () => "https://shop.test",
 }))
 
-function wordsOf(loai: string | undefined, kindName?: string, trang = 1) {
-  const { meta } = catalogueHead({
-    loai,
-    search: { trang },
-    found: { total: 44, kindName, sharePath: null },
-  })
-  const text = JSON.stringify(meta)
-  return {
-    title: meta.find((tag) => tag.title)?.title,
-    description: /"description","content":"([^"]*)"/.exec(text)?.[1],
-  }
+const wordsOf = (loai?: string, kindName?: string, trang = 1) => {
+  const page = describeCatalogue({ loai, trang }, { total: 44, kindName })
+  return { title: page?.title, description: page?.description }
 }
 
 test.each([
@@ -40,10 +32,16 @@ test("the next pages say which page they are, without the list of kinds", () => 
 })
 
 test("an empty list stays out of search engines and keeps a short title", () => {
-  const head = catalogueHead({
-    loai: "sofa",
-    search: { trang: 1 },
-    found: { total: 0, kindName: "Sofa", sharePath: null },
+  const page = describeCatalogue(
+    { loai: "sofa", trang: 1 },
+    { total: 0, kindName: "Sofa" }
+  )
+  expect(page).toBeNull()
+  const found = { page, kindName: "Sofa" }
+  expect(catalogueHead({ loai: "sofa", trang: 1, found })).toEqual({
+    meta: [{ title: "Sofa" }],
   })
-  expect(head).toEqual({ meta: [{ title: "Sofa" }] })
+  expect(catalogueHead({ loai: "sofa", trang: 2, found })).toEqual({
+    meta: [{ title: "Sofa, trang 2" }],
+  })
 })

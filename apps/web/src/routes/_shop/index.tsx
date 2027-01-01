@@ -9,8 +9,6 @@ import { roomQuery } from "@/features/rooms/queries"
 import { Kinds } from "@/features/shell/components/kinds"
 import { shellQuery } from "@/features/shell/queries"
 import { publicPage } from "@/lib/seo"
-import { shopFacts } from "@/lib/shop-facts"
-import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_shop/")({
   validateSearch: ({
@@ -24,20 +22,10 @@ export const Route = createFileRoute("/_shop/")({
         throw redirect({ to: "/", replace: true })
       throw error
     })
-    const [{ seller }] = await Promise.all([
-      queryClient.query(shellQuery),
-      queryClient.query(homeQuery),
-      room,
-    ])
-    return shopFacts(seller.phone)
+    const [{ page }] = await Promise.all([queryClient.query(homeQuery), room])
+    return page
   },
-  head: ({ loaderData }) =>
-    publicPage({
-      path: "/",
-      title: m.seo_home_title(),
-      description: m.seo_home_description(),
-      facts: loaderData,
-    }),
+  head: ({ loaderData }) => (loaderData ? publicPage(loaderData) : {}),
   component: Home,
 })
 

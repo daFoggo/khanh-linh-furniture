@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_shop/danh-muc/")({
   }),
   loader: ({ context, deps }) => loadProducts(context.queryClient, deps),
   head: ({ match, loaderData }) =>
-    catalogueHead({ search: match.search, found: loaderData }),
+    catalogueHead({ trang: match.search.trang, found: loaderData }),
   component: Everything,
 })
 

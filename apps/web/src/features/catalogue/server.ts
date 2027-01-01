@@ -9,6 +9,7 @@ import {
 
 import { isCollection, toFilter } from "./filters"
 import type { ProductsInput } from "./schemas"
+import { describeCatalogue } from "./titles"
 
 const bestSellersShown = 4
 
@@ -35,9 +36,15 @@ export async function readProducts(input: ProductsInput) {
   })
   const { isKind, kind, ...products } = found
   if (isKind && !kind) throw notFound()
+  const { total } = products
+  const kindName = kind?.name
+  const { sharePath } = kind ?? {}
   return {
     ...products,
-    kindName: kind?.name,
-    sharePath: kind?.sharePath ?? null,
+    kindName,
+    page:
+      q === undefined
+        ? describeCatalogue(input, { total, kindName, sharePath })
+        : null,
   }
 }

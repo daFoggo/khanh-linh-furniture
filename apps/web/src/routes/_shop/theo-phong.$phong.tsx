@@ -3,14 +3,18 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { renderQuickView } from "@/features/product/components/quick-view"
 import { RoomPage } from "@/features/rooms/components/room-page"
-import { roomHead } from "@/features/rooms/head"
 import { roomQuery } from "@/features/rooms/queries"
 import { shellQuery } from "@/features/shell/queries"
+import { publicPage } from "@/lib/seo"
+import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_shop/theo-phong/$phong")({
   loader: ({ context, params }) =>
     context.queryClient.query(roomQuery(params.phong)),
-  head: ({ loaderData }) => roomHead(loaderData),
+  head: ({ loaderData }) =>
+    loaderData?.page
+      ? publicPage(loaderData.page)
+      : { meta: [{ title: m.rooms_title() }] },
   component: Room,
 })
 

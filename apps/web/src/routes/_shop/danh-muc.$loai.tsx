@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_shop/danh-muc/$loai")({
   loader: ({ context, deps, params: { loai } }) =>
     loadProducts(context.queryClient, { loai, ...deps }),
   head: ({ match, params: { loai }, loaderData }) =>
-    catalogueHead({ loai, search: match.search, found: loaderData }),
+    catalogueHead({ loai, trang: match.search.trang, found: loaderData }),
   component: Kind,
 })
 

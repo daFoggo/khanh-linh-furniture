@@ -10,7 +10,7 @@ export async function loadProducts(
   queryClient: QueryClient,
   input: ProductsInput
 ) {
-  const { total, kindName, sharePath } = await queryClient.query(
+  const { total, kindName, page } = await queryClient.query(
     productsQuery(input)
   )
   const last = lastPage(total, pageSize)
@@ -20,5 +20,5 @@ export async function loadProducts(
       search: (search) => ({ ...search, trang: last }),
       replace: true,
     })
-  return { total, kindName, sharePath }
+  return { kindName, page }
 }
