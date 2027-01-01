@@ -2,10 +2,17 @@
 set -euo pipefail
 
 BACKUP_PART_FILE=""
+BACKUP_KIND=""
+BACKUP_DUMP=failed
+BACKUP_UPLOAD=off
+BACKUP_PRUNE=off
 
-cleanup_part() {
+finish() {
   if [ -n "$BACKUP_PART_FILE" ]; then
     rm -f -- "$BACKUP_PART_FILE"
+  fi
+  if [ -n "$BACKUP_KIND" ]; then
+    write_state "backup-$BACKUP_KIND" "dump=$BACKUP_DUMP" "upload=$BACKUP_UPLOAD" "prune=$BACKUP_PRUNE"
   fi
 }
 
@@ -38,7 +45,7 @@ rotate_backups() {
 
 main() {
   umask 077
-  trap cleanup_part EXIT
+  trap finish EXIT
   trap 'exit 143' TERM
   trap 'exit 130' INT
   trap 'exit 129' HUP
@@ -62,6 +69,8 @@ main() {
   root=$(resolve_root "$script_dir")
   env_file="$root/.env"
   backup_dir="$root/backups"
+  STATE_DIR="$root/state"
+  BACKUP_KIND=$kind
 
   if [ ! -f "$env_file" ]; then
     printf 'error: missing env file %s\n' "$env_file" >&2
@@ -90,13 +99,16 @@ main() {
     exit 1
   fi
 
+  [ "$r2_count" -eq 0 ] || BACKUP_UPLOAD=failed
+
   local filename final_file
   filename="khanh-linh-${kind}-$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%07d' "$$").dump"
   final_file="$backup_dir/$filename"
   BACKUP_PART_FILE="${final_file}.part"
 
   KL_ROOT="$root" "$script_dir/compose.sh" exec -T postgres \
-    pg_dump -U postgres -d khanh_linh -Fc --no-owner --no-privileges >"$BACKUP_PART_FILE"
+    pg_dump -U postgres -d khanh_linh -Fc --no-owner --no-privileges \
+    --exclude-table-data=visit_salt >"$BACKUP_PART_FILE"
 
   if [ ! -s "$BACKUP_PART_FILE" ]; then
     echo "error: backup dump is empty" >&2
@@ -108,8 +120,19 @@ main() {
 
   mv -f -- "$BACKUP_PART_FILE" "$final_file"
   BACKUP_PART_FILE=""
+  BACKUP_DUMP=ok
 
   rotate_backups "$backup_dir" "$kind" "$keep"
+
+  if [ "$kind" = daily ]; then
+    BACKUP_PRUNE=failed
+    if KL_ROOT="$root" "$script_dir/compose.sh" run --rm --no-deps -T ops \
+      node scripts/prune-visits.ts </dev/null >&2; then
+      BACKUP_PRUNE=ok
+    else
+      printf 'error: old visits were not deleted (the copy is at %s)\n' "$final_file" >&2
+    fi
+  fi
 
   if [ "$r2_count" -eq 4 ]; then
     local endpoint payload_hash url user_cred curl_out
@@ -138,9 +161,11 @@ main() {
       fi
       exit 75 # only the upload: pg_dump and compose have other codes, and deploy.sh goes on after this one
     fi
+    BACKUP_UPLOAD=ok
   fi
 
   printf '%s\n' "$final_file"
+  [ "$BACKUP_PRUNE" != failed ]
 }
 
 main "$@"

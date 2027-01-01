@@ -614,6 +614,14 @@ export async function listCartProducts(
   })
 }
 
+export async function findProductId(db: Db, slug: string) {
+  const [row] = await db
+    .select({ id: product.id })
+    .from(product)
+    .where(and(isShown, hasSlug(product.slug, slug)))
+  return row?.id
+}
+
 export async function readShopProduct(
   db: Db,
   slug: string,

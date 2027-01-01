@@ -145,6 +145,7 @@ export function createAuth({ db, appUrl, clientIpHeader }: Options) {
     },
 
     log,
+    readAddress,
 
     signIn(email: string, password: string) {
       const address = readAddress()

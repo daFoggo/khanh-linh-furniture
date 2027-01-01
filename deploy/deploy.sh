@@ -3,6 +3,9 @@ set -euo pipefail
 
 DEPLOY_TMP_CID=""
 DEPLOY_TMP_DIR=""
+DEPLOY_SHA=""
+DEPLOY_STEP=""
+DEPLOY_RESULT=""
 
 cleanup_unpack() {
   if [ -n "$DEPLOY_TMP_CID" ]; then
@@ -17,6 +20,17 @@ cleanup_unpack() {
 
 # shellcheck source=deploy/lib.sh
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib.sh"
+
+# The step that a failure ends in is its reason, also for a command that nobody expected to fail.
+finish() {
+  local rc=$?
+  cleanup_unpack
+  if [ "$rc" -ne 0 ] && [ -n "$DEPLOY_STEP" ]; then
+    write_state deploy-result "sha=$DEPLOY_SHA" "result=${DEPLOY_RESULT:-failed}" "reason=$DEPLOY_STEP"
+  elif [ "$rc" -eq 0 ] && [ -n "$DEPLOY_RESULT" ]; then
+    write_state deploy-result "sha=$DEPLOY_SHA" "result=$DEPLOY_RESULT" "reason="
+  fi
+}
 
 has_line() {
   local file=$1 target=$2
@@ -45,7 +59,7 @@ read_revision() {
 
 main() {
   umask 077
-  trap cleanup_unpack EXIT
+  trap finish EXIT
 
   if [ "$#" -gt 1 ]; then
     echo "usage: deploy.sh [sha]" >&2
@@ -76,12 +90,14 @@ main() {
   image=${KL_IMAGE:-$(env_or "$env_file" KL_IMAGE ghcr.io/dafoggo/khanh-linh-furniture)}
   project=${KL_PROJECT:-$(env_or "$env_file" KL_PROJECT khanh-linh)}
 
+  STATE_DIR="$root/state"
   local skip_file="$root/state/skip"
   local deployed_file="$root/state/deployed"
   local previous_file="$root/state/previous"
 
   exec 9>"$root/state/deploy.lock"
-  if ! flock -n 9; then
+  # Not -n: the monitor holds it for an instant to see whether it is free.
+  if ! flock -w 1 9; then
     if [ "$is_manual" -eq 1 ]; then
       echo "error: another deploy is already running" >&2
       exit 1
@@ -94,6 +110,7 @@ main() {
     prev_sha=$(basename "$(readlink -f "$root/current")")
   fi
 
+  DEPLOY_STEP=pull
   local target_sha="" prod_sha=""
   if [ "$is_manual" -eq 0 ]; then
     if ! docker pull -q "$image:production" >/dev/null; then
@@ -121,6 +138,7 @@ main() {
     fi
   fi
 
+  DEPLOY_SHA=$target_sha
   local kind ref
   for kind in web dashboard ops; do
     ref="$image:${kind}-${target_sha}"
@@ -134,6 +152,7 @@ main() {
     fi
   done
 
+  DEPLOY_STEP=unpack
   local rel_dir="$root/releases/$target_sha"
   DEPLOY_TMP_DIR="$root/releases/.tmp-${target_sha}-$$"
   rm -rf -- "$DEPLOY_TMP_DIR"
@@ -159,12 +178,14 @@ main() {
     KL_ROOT="$root" KL_IMAGE="$image" KL_PROJECT="$project" "$dir/compose.sh" "$@"
   }
 
+  DEPLOY_STEP=pull
   # Before the backup: a registry that is down must not stop a service or mark this release as bad.
   if ! run_compose "$rel_dir" pull -q --policy missing postgres cloudflared; then
     echo "error: failed to pull the images of postgres and cloudflared" >&2
     exit 1
   fi
 
+  DEPLOY_STEP=database
   local pg_id
   pg_id=$(run_compose "$rel_dir" ps -q --status running postgres)
   if [ -z "$pg_id" ]; then
@@ -180,6 +201,7 @@ main() {
   fi
 
   if [ "$table_count" -gt 0 ]; then
+    DEPLOY_STEP=backup
     local backup_rc=0
     KL_ROOT="$root" KL_IMAGE="$image" KL_PROJECT="$project" "$rel_dir/backup.sh" deploy || backup_rc=$?
     if [ "$backup_rc" -eq 75 ]; then
@@ -191,6 +213,7 @@ main() {
   fi
 
   if [ "$is_manual" -eq 0 ] || ! has_line "$deployed_file" "$target_sha"; then
+    DEPLOY_STEP=migration
     if ! run_compose "$rel_dir" run --rm --no-deps ops; then
       add_line "$skip_file" "$target_sha"
       printf 'error: migration failed for %s; running release left unchanged\n' "$target_sha" >&2
@@ -198,6 +221,7 @@ main() {
     fi
   fi
 
+  DEPLOY_STEP=health
   if ! run_compose "$rel_dir" up -d --wait --wait-timeout "$wait_timeout"; then
     local svc cid status
     for svc in postgres dashboard web cloudflared; do
@@ -213,14 +237,19 @@ main() {
     add_line "$skip_file" "$target_sha"
     if [ -n "$prev_sha" ] && [ "$prev_sha" != "$target_sha" ] && [ -x "$root/releases/$prev_sha/compose.sh" ]; then
       printf 'error: release %s failed health check; restoring %s\n' "$target_sha" "$prev_sha" >&2
-      run_compose "$root/releases/$prev_sha" up -d --wait --wait-timeout "$wait_timeout" || \
+      if run_compose "$root/releases/$prev_sha" up -d --wait --wait-timeout "$wait_timeout"; then
+        DEPLOY_RESULT=rolled-back
+      else
+        DEPLOY_STEP=rollback
         printf 'error: rollback to %s also failed\n' "$prev_sha" >&2
+      fi
     else
       printf 'error: release %s failed health check; no previous release to roll back to\n' "$target_sha" >&2
     fi
     exit 1
   fi
 
+  DEPLOY_STEP=switch
   add_line "$deployed_file" "$target_sha"
   if [ -n "$prev_sha" ] && [ "$prev_sha" != "$target_sha" ]; then
     local prev_tmp="${previous_file}.tmp.$$"
@@ -254,6 +283,11 @@ main() {
       fi
     fi
   done < <(docker image ls --format '{{.Repository}}:{{.Tag}}' "$image")
+
+  DEPLOY_RESULT=ok
+  # The monitor of this release. A server without the service, or one where it is broken, still has its release.
+  systemctl --user --no-block restart khanh-linh-monitor.service ||
+    echo "warn: could not restart khanh-linh-monitor.service" >&2
 }
 
 main "$@"

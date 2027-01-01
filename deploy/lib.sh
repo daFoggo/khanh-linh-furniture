@@ -30,6 +30,20 @@ env_or() {
   printf '%s' "${value:-${3:-}}"
 }
 
+# write_state <name> <key=value>...: what the monitor reads in $STATE_DIR. It never fails its caller.
+write_state() {
+  local file="${STATE_DIR:-}/$1"
+  shift
+  {
+    if [ -d "${STATE_DIR:-}" ]; then
+      if printf '%s\n' "$@" "time=$(date +%s)" >"$file.tmp.$$"; then
+        mv -f -- "$file.tmp.$$" "$file"
+      fi
+      rm -f -- "$file.tmp.$$"
+    fi
+  } 2>/dev/null || true
+}
+
 resolve_root() {
   local release_dir=$1 candidate
   if [ -n "${KL_ROOT:-}" ]; then

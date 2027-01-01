@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  bigint,
   boolean,
   char,
   check,
@@ -22,6 +23,7 @@ import type { PostContent } from "./post.ts"
 import type { Box, Product } from "./product.ts"
 import { hues } from "./shop.ts"
 import { roles } from "./user.ts"
+import { visitDevices, visitKinds } from "./visit.ts"
 
 const id = () => integer().primaryKey().generatedAlwaysAsIdentity()
 const version = () => integer().notNull().default(1)
@@ -382,6 +384,55 @@ export const revision = pgTable(
     check(
       "revision_action_known",
       sql`${t.action} in ('created', 'saved', 'hidden', 'shown', 'published', 'restored')`
+    ),
+  ]
+)
+
+export const visit = pgTable(
+  "visit",
+  {
+    at: time().notNull(),
+    visitor: bigint({ mode: "bigint" }).notNull(),
+    kind: text({ enum: visitKinds }).notNull(),
+    path: text().notNull(),
+    products: integer().array().notNull(),
+    device: text({ enum: visitDevices }).notNull(),
+    source: text(),
+    utmSource: text(),
+    utmCampaign: text(),
+  },
+  (t) => [
+    index().on(t.at),
+    check("visit_kind_known", sql`${t.kind} in ('view', 'quick', 'zalo')`),
+    check(
+      "visit_device_known",
+      sql`${t.device} in ('phone', 'tablet', 'desktop')`
+    ),
+  ]
+)
+
+export const visitSalt = pgTable("visit_salt", {
+  day: date().primaryKey(),
+  salt: text().notNull(),
+})
+
+export const visitDay = pgTable(
+  "visit_day",
+  {
+    day: date().notNull(),
+    part: text({
+      enum: ["total", "path", "product", "source", "device", "funnel"],
+    }).notNull(),
+    key: text().notNull(),
+    visitors: integer().notNull(),
+    views: integer().notNull(),
+    asks: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.part, t.key] }),
+    check(
+      "visit_day_part_known",
+      sql`${t.part} in ('total', 'path', 'product', 'source', 'device', 'funnel')`
     ),
   ]
 )

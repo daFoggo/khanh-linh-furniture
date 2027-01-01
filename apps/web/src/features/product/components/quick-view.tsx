@@ -5,10 +5,11 @@ import { ProductTileQuickView } from "@workspace/ui/components/product-tile"
 import { useRef, useState } from "react"
 import type { ComponentType } from "react"
 
+import { countVisit } from "@/lib/count-visit"
 import { product as productPage } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
 import { productQuery } from "../queries"
-import { shownColour } from "../view"
+import { pageOf, shownColour } from "../view"
 import type { QuickViewPanel } from "./quick-view-panel"
 
 const loadPanel = () => import("./quick-view-panel")
@@ -28,6 +29,7 @@ export function QuickView({ card }: { card: ShopCard }) {
       setPanel(() => Loaded)
       setVisit((before) => before + 1)
       setIsOpen(true)
+      countVisit("quick", pageOf(card.slug))
     } catch {
       await navigate(productPage(card.slug, shownColour(card)))
     }

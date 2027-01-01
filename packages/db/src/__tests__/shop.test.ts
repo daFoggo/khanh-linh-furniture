@@ -18,6 +18,7 @@ import {
   variant,
 } from "../schema.server.ts"
 import {
+  findProductId,
   listCartProducts,
   listCategories,
   listHomeCandidates,
@@ -251,6 +252,9 @@ test("a draft or a hidden product shows nowhere, and no version or date leaves",
   expect(await readShopProduct(db, "lo-nhap", now)).toBeUndefined()
   expect(await readShopProduct(db, "lo-an", now)).toBeUndefined()
   expect(await readShopProduct(db, "khong-co", now)).toBeUndefined()
+  expect(await findProductId(db, "lo-nhap")).toBeUndefined()
+  expect(await findProductId(db, "lo-an")).toBeUndefined()
+  expect(await findProductId(db, "mon-hien")).toBe(shown)
   expect(await readRoom(db, hiddenRoom, now)).toBeUndefined()
 
   const listed = await list({ category: slug })
