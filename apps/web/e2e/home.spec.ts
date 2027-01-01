@@ -26,6 +26,12 @@ const blocks = (page: Page) => main(page).locator("section h2")
 const block = (page: Page, name: string) =>
   main(page).getByRole("region", { name })
 
+const setBest = (isBest: boolean) =>
+  shop.sql(
+    "update product set best_seller = $1 where slug in ('sofa-hai-mau', 'sofa-het-den')",
+    isBest
+  )
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 
@@ -40,6 +46,9 @@ test.describe("without JavaScript", () => {
       "Mua theo phòng",
       "Trước khi bạn mua",
     ])
+    await expect(block(page, "Bạn đang tìm món nào?")).toContainText(
+      "Khánh Linh bán sofa, bàn ghế, giường, tủ và đèn."
+    )
 
     const sale = block(page, "5 món đang giảm giá")
     await expect(sale.getByRole("listitem")).toHaveCount(3)
@@ -124,6 +133,24 @@ test("a sale page without goods says so and stays out of search engines", async 
   )
   const sitemap = await page.request.get(`${shop.origin}/sitemap.xml`)
   expect(await sitemap.text()).not.toContain(address)
+})
+
+test("a card names its colour only when the page would open another", async ({
+  page,
+}) => {
+  await setBest(true)
+  try {
+    await page.goto(shop.origin)
+    const best = block(page, "Đang bán chạy")
+    await expect(
+      best.getByRole("link", { name: "Sofa Hai Màu" })
+    ).toHaveAttribute("href", "/san-pham/sofa-hai-mau")
+    await expect(
+      best.getByRole("link", { name: "Sofa Hết Đen" })
+    ).toHaveAttribute("href", /^\/san-pham\/sofa-het-den\?mau=\d+$/)
+  } finally {
+    await setBest(false)
+  }
 })
 
 test("an unknown room in the address opens the home page", async ({ page }) => {

@@ -290,7 +290,6 @@
   "cart_zalo_summary": "Tổng cộng {count} món: {amount}",
   "room_ask": "Hỏi cả {count} món qua Zalo",
   "room_ask_one": "Hỏi món này qua Zalo",
-  "room_in_photo": "{count} món trong ảnh",
   "room_more": "Thêm cho {name}",
   "room_total": "Cả {count} món",
   "room_total_left": "{count} món còn hàng",
@@ -359,11 +358,9 @@
   "product_in_rooms": "Xem món này trong phòng",
   "product_in_articles": "Bài viết có món này",
   "home_opening": "Khánh Linh bán sofa, bàn ghế, giường, tủ và đèn. Mỗi món có ảnh, giá, màu và kích thước; chọn xong thì hỏi shop qua Zalo.",
-  "room_opening": "{room} này có {count} món, tổng {price}. Bấm vào từng món để xem kích thước và màu.",
-  "room_opening_no_total": "{room} này có {count} món. Bấm vào từng món để xem kích thước và màu.",
+  "room_opening": "{room} này có {count} món. Bấm vào từng món để xem kích thước và màu.",
   "article_contents": "Mục lục",
   "article_updated": "Cập nhật ngày {date}",
-  "article_updated_label": "Cập nhật",
   "article_author": "Người viết",
   "article_table": "Bảng trong bài"
 }

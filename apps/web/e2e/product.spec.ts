@@ -239,4 +239,20 @@ test.describe("without JavaScript", () => {
     await expect(price(page)).toHaveText("10.500.000 ₫")
     await expect(shownPhoto(page)).toHaveAttribute("alt", "Đen")
   })
+
+  test("one sentence under the name says what the product is", async ({
+    page,
+  }) => {
+    const sentence = main(page).locator("h1 + p")
+    await page.goto(at(sofa))
+    await expect(sentence).toHaveText(
+      "Bàn gỗ, rộng 180 × sâu 90 × cao 80 cm, 3 màu, giá từ 4.000.000 ₫. Có sẵn, giao và lắp tận nhà."
+    )
+    await page.goto(at(soldOut))
+    await expect(sentence).toHaveText(
+      "Ghế gỗ, rộng 80 × sâu 80 × cao 80 cm, giá 1.992.000 ₫. Hết hàng."
+    )
+    await page.goto(at("tab-go"))
+    await expect(sentence).toHaveText(/^Gỗ, rộng\s80/)
+  })
 })

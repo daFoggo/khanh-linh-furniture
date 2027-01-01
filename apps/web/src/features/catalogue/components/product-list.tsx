@@ -47,6 +47,7 @@ function Tiles({
             product={product}
             span={isEven ? "normal" : spans[index]}
             loading={index < firstRow ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : undefined}
             quickView={quickView?.(product)}
           />
         ))}

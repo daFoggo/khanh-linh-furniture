@@ -12,6 +12,7 @@
     "./href": "./src/href.ts",
     "./history": "./src/history.ts",
     "./instance": "./src/instance.server.ts",
+    "./links": "./src/links.server.ts",
     "./marks": "./src/marks.ts",
     "./migrate": "./src/migrate.server.ts",
     "./opening": "./src/opening.ts",

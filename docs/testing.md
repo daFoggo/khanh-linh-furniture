@@ -56,3 +56,17 @@ Before each push:
 ## The weight of a page
 
 `apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. Every page of the shop may have 230 KB. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.
+
+## Lighthouse
+
+`apps/web/e2e/lighthouse.spec.ts` asks Lighthouse for SEO, accessibility and best practices on seven kinds of page, with `tooling/lighthouse.ts`. Each has to be 100, and a failure names the audits. It runs in the job `browsers` of CI with the other e2e tests.
+
+No test looks at the score for speed: it changes from run to run. To measure speed, take the median of five runs of the built app, one version right after the other, on a PC that does nothing else:
+
+```sh
+pnpm dlx lighthouse@13.9.1 <url> --only-categories=performance --chrome-flags="--headless=new --disable-gpu"
+```
+
+- Without `--disable-gpu` a headless Chromium first prepares a GPU in software. The page waits for that, Lighthouse counts the wait four times, and the room page seems to block for two seconds.
+- On Windows each size and weight of a font costs about 6 ms of layout, on Linux 1 to 2 ms. Measure in the image of Playwright, which draws text as Android does.
+- `localhost` speaks HTTP/1.1 and sends the HTML uncompressed; Cloudflare does neither. The largest picture comes later here than it does for a visitor.

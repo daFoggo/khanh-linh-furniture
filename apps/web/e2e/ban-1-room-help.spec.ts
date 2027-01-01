@@ -94,7 +94,7 @@ test.describe("with a clipboard", () => {
     await page.goto(`${shop.origin}/theo-phong/phong-doc-sach`, {
       waitUntil: "networkidle",
     })
-    await expect(main(page)).toContainText("3 món trong ảnh")
+    await expect(main(page)).toContainText("này có 3 món.")
     const askThree = page.getByRole("link", {
       name: "Hỏi cả 3 món qua Zalo",
     })
@@ -133,7 +133,7 @@ test.describe("with a clipboard", () => {
     try {
       await hideBed(true)
       await page.reload({ waitUntil: "networkidle" })
-      await expect(main(page)).toContainText("2 món trong ảnh")
+      await expect(main(page)).toContainText("này có 2 món.")
       const askTwo = page.getByRole("link", {
         name: "Hỏi cả 2 món qua Zalo",
       })
