@@ -75,6 +75,8 @@ Then repeat [Start](#start) from `migrate`.
 
 - A new kind of block needs a line in the schema, in the editor of `apps/dashboard/src/features/posts`, and in `article-text.tsx` of `apps/web`. No HTML is stored or rendered.
 - Photos and products in the text are ids without a foreign key. That holds because neither is ever deleted. A save refuses an id that does not exist, and a reader sees the price of the moment, without the cards of hidden goods.
+- A table counts as one block and one for each row: at most 6 columns and 50 rows, no merged cells, text only, and the first row is the header. A release that does not know a kind of block cannot show an article that has one, so ship the reading of a new kind before the button that makes it.
+- `author_name` and `author_note` are optional; an article without them is by the shop. The day it was updated is the newest save or restore in its history after it was published, on another day in Vietnam. Hiding it and showing it again does not count.
 - Content in the table that no longer fits the schema is an error with the id of the article in the log, not a 404.
 - The address is fixed at the first publishing; a restore does not change it.
 

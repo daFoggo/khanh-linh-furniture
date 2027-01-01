@@ -1,6 +1,6 @@
 # Guides
 
-These guides hold for every product built on this base. The reasons for what one product chose, such as its brand color, its typeface or its tone, go in [`docs/product/`](product/design-system.md). The values stay in the code.
+These guides hold for every product built on this base. The reasons for what one product chose, such as its brand color, its typeface or its tone, go in [`docs/product/`](product/design-system.md), beside [what only the owner of the shop can do](product/viec-cua-chu-shop.md). The values stay in the code.
 
 Each fact lives in one guide. The code wins when a guide disagrees with it: fix the guide in the same change.
 
