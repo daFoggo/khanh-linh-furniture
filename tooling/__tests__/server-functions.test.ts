@@ -81,6 +81,8 @@ const openRoutes: Record<string, string> = {
   "apps/web/src/routes/api/browser-errors.ts:/api/browser-errors":
     "guests report errors too, and it limits itself",
   "apps/web/src/routes/api/health.ts:/api/health": "the container asks it",
+  "apps/web/src/routes/api/visit.ts:/api/visit":
+    "visitors are counted without signing in, and it limits itself",
   "apps/web/src/routes/robots[.]txt.ts:/robots.txt": "search engines read it",
   "apps/web/src/routes/sitemap[.]xml.ts:/sitemap.xml": "search engines read it",
 }

@@ -19,3 +19,4 @@ Built by: tasks 1 to 3 by one Opus agent, task 4 by a second one, the join by th
 - The handler is in `apps/web/src/lib/receive-visit.server.ts`, because `packages/core` may not import `packages/db`.
 - A page that Chrome opens before the visitor asks for it counts when it is shown.
 - The settings refuse an empty privacy text, so the case "the text of the shop is empty" in requirement 12 cannot happen and has no test.
+- A cleaning that fails makes `backup.sh daily` exit 1. When the upload fails too, it exits 75 as before, and the monitor tells both.
