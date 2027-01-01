@@ -8,7 +8,7 @@ import { homeQuery } from "@/features/home/queries"
 import { roomQuery } from "@/features/rooms/queries"
 import { Kinds } from "@/features/shell/components/kinds"
 import { shellQuery } from "@/features/shell/queries"
-import { publicPage } from "@/lib/seo"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_shop/")({
   validateSearch: ({
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_shop/")({
     const [{ page }] = await Promise.all([queryClient.query(homeQuery), room])
     return page
   },
-  head: ({ loaderData }) => (loaderData ? publicPage(loaderData) : {}),
+  head: ({ loaderData }) => pageHead(loaderData),
   component: Home,
 })
 

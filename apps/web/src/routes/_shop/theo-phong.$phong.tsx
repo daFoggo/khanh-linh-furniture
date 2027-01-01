@@ -5,16 +5,12 @@ import { renderQuickView } from "@/features/product/components/quick-view"
 import { RoomPage } from "@/features/rooms/components/room-page"
 import { roomQuery } from "@/features/rooms/queries"
 import { shellQuery } from "@/features/shell/queries"
-import { publicPage } from "@/lib/seo"
-import { m } from "@/paraglide/messages"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_shop/theo-phong/$phong")({
   loader: ({ context, params }) =>
     context.queryClient.query(roomQuery(params.phong)),
-  head: ({ loaderData }) =>
-    loaderData?.page
-      ? publicPage(loaderData.page)
-      : { meta: [{ title: m.rooms_title() }] },
+  head: ({ loaderData }) => pageHead(loaderData?.page),
   component: Room,
 })
 

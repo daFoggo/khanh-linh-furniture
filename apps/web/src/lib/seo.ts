@@ -70,3 +70,8 @@ export function publicPage({
     links: [{ rel: "canonical", href: url }],
   }
 }
+
+export function pageHead(page: PublicPage | { title: string } | undefined) {
+  if (!page) return {}
+  return "path" in page ? publicPage(page) : { meta: [{ title: page.title }] }
+}

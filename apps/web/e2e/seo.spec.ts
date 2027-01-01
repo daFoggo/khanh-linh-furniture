@@ -15,7 +15,6 @@ import { openAs } from "./helpers/sign-in"
 
 const site = originOf("web")
 const db = createDb(appUrl)
-test.afterAll(() => db.$client.end())
 
 async function addPlainProduct(slug: string, name: string) {
   const { rows } = await db.$client.query<{ photo: string; kind: number }>(

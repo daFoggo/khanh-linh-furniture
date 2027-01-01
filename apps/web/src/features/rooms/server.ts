@@ -3,6 +3,7 @@ import { orUnavailable } from "@workspace/auth/unavailable"
 import { db } from "@workspace/db/instance"
 import { listRooms, readRoom } from "@workspace/db/shop-reader"
 
+import { m } from "@/paraglide/messages"
 import { describeRoom } from "./head"
 
 export const readRoomPage = (slug: string | undefined) =>
@@ -15,6 +16,6 @@ export const readRoomPage = (slug: string | undefined) =>
     return {
       rooms,
       room: room ?? null,
-      page: room ? describeRoom(room) : null,
+      page: room ? describeRoom(room) : { title: m.rooms_title() },
     }
   })

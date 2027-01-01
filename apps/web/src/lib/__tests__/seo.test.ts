@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test"
 
-import { breadcrumbs, publicPage } from "../seo"
+import { breadcrumbs, pageHead, publicPage } from "../seo"
 
 vi.mock("@workspace/core/request/site-origin", () => ({
   siteOrigin: () => "https://shop.test",
@@ -68,4 +68,10 @@ test("each block of facts is a record of its own, in the words of schema.org", (
       "script:ld+json": { "@context": "https://schema.org", ...block },
     }))
   )
+})
+
+test("a page that only has a title stays out of search engines", () => {
+  expect(pageHead({ title: "Sofa" })).toEqual({ meta: [{ title: "Sofa" }] })
+  expect(pageHead(page)).toEqual(publicPage(page))
+  expect(pageHead(undefined)).toEqual({})
 })

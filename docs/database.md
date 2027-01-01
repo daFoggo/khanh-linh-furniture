@@ -61,7 +61,7 @@ Then repeat [Start](#start) from `migrate`.
 - Every read of products uses the one condition `isShown`: published and not hidden. A new read starts from it, and gets a case in the test "a draft or a hidden product shows nowhere" in `packages/db/src/__tests__/shop.test.ts`.
 - `offers` holds the variants that count, with their price after the discount. While one variant is for sale, sold-out ones count for no price and no filter. A card, a filter and a product page take their price from the same `salePrice`, and their main photo from the same `mainPhoto`. A colour without a variant is left out everywhere, in the search and with its photos too.
 - `openingColourId` of a card is the colour that `pickVariant` takes when nobody chose one. Compare it with the colour that the card shows before you leave `?mau=` out of a link.
-- `sharePath` is the address of the share image of a product, a category, a room or an article. `shareImagePath` in `packages/db/src/share-image.server.ts` makes it, on the server only; it changes with everything that is drawn. Raise `layoutVersion` there when the drawing changes.
+- `sharePath` is the address of the share image of a product, a category, a room or an article. `shareImagePath` in `packages/db/src/share-image.server.ts` makes it, on the server only; it changes with everything that is drawn. Raise `layoutVersion` there when the drawing changes. `readShareSource` reads what the image shows, and must make the same address: a test compares them.
 - `now` is a parameter of everything that depends on the day.
 - A product stays in a search only when it has every word. `parseSearch` takes the price and the sale out of the sentence; each spelling of a price is a line in `packages/db/src/__tests__/search.test.ts`, and a range that makes no sense is dropped, not turned around. A typed accent has to fit, unless nothing fits; the last word may be the start of a word. The rank is: whole words, then the name, the category, the material and the colours.
 - An article shows while it is published and not hidden, the one condition `isShownPost`. A draft, a hidden one and an unknown address give the same answer.
@@ -86,9 +86,9 @@ Photos are read and written only through a `PhotoStore` from `packages/db/src/ph
 
 `photos/` is served at `/anh/$file` by `apps/web/src/routes/anh.$file.ts` with immutable caching; `originals/` is never served, since an original can hold the place it was taken.
 
-`apps/dashboard/src/routes/api/photos.ts` receives uploads at `POST /dashboard/api/photos` behind `staffRoute`: one file per request, streamed up to 25 MB within 2 minutes, at most six in flight at once. Only `apps/dashboard` imports `@workspace/db/photos`; `apps/web` must not bundle or trace `sharp`.
+`apps/dashboard/src/routes/api/photos.ts` receives uploads at `POST /dashboard/api/photos` behind `staffRoute`: one file per request, streamed up to 25 MB within 2 minutes, at most six in flight at once. Only `apps/dashboard` imports `@workspace/db/photos`. `apps/web` has `sharp` too, but only to draw [share images](language-and-search.md#draw-the-image-of-a-shared-link).
 
-An app that imports `@workspace/db/photos` must keep `sharp` out of its bundle, or its image starts without it. In its Vite config:
+An app that imports `@workspace/db/photos` or `sharp` must keep `sharp` out of its bundle, or its image starts without it. In its Vite config:
 
 ```ts
 environments: { ssr: { resolve: { external: ["sharp"] } } },

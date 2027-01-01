@@ -42,9 +42,6 @@ export async function readProducts(input: ProductsInput) {
   return {
     ...products,
     kindName,
-    page:
-      q === undefined
-        ? describeCatalogue(input, { total, kindName, sharePath })
-        : null,
+    page: describeCatalogue(input, { total, kindName, sharePath }),
   }
 }

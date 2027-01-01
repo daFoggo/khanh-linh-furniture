@@ -1,7 +1,7 @@
 import type { SharePath } from "@workspace/db/photo-sizes"
 
 import { shareImage } from "@/lib/photo"
-import { breadcrumbs, publicPage, titled } from "@/lib/seo"
+import { breadcrumbs, titled } from "@/lib/seo"
 import type { PublicPage } from "@/lib/seo"
 import { insideSentence } from "@/lib/text"
 import { m } from "@/paraglide/messages"
@@ -55,11 +55,12 @@ function wordsOf(loai: string | undefined, count: number, kindName = "") {
 export function describeCatalogue(
   { loai, ...search }: { loai?: string } & ListSearch,
   found: { total: number; kindName?: string; sharePath?: SharePath | null }
-): PublicPage | null {
+): PublicPage | { title: string } {
   const { total, kindName, sharePath } = found
-  if (total === 0) return null
   const name = titleOf(loai, kindName)
   const page = search.trang
+  if (total === 0)
+    return { title: page > 1 ? m.products_page({ title: name, page }) : name }
   const address = loai ? (`/danh-muc/${loai}` as const) : "/danh-muc"
   const [title = name, description = ""] = wordsOf(loai, total, kindName)
   const [beforeColon = title] = title.split(":")
@@ -73,19 +74,4 @@ export function describeCatalogue(
     image: sharePath ? shareImage(sharePath, name) : undefined,
     facts: [breadcrumbs({ name, path: address })],
   }
-}
-
-export function catalogueHead({
-  loai,
-  trang,
-  found,
-}: {
-  loai?: string
-  trang: number
-  found?: { page: PublicPage | null; kindName?: string }
-}) {
-  if (found?.page) return publicPage(found.page)
-  const name = titleOf(loai, found?.kindName)
-  const title = trang > 1 ? m.products_page({ title: name, page: trang }) : name
-  return { meta: [{ title }] }
 }

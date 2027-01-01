@@ -78,6 +78,8 @@ const openRoutes: Record<string, string> = {
     "the container asks it",
   "apps/web/src/routes/anh.$file.ts:/anh/$file":
     "visitors view resized product photos",
+  "apps/web/src/routes/anh.chia-se.$kind.$file.ts:/anh/chia-se/$kind/$file":
+    "apps and crawlers fetch the image of a shared link, and it draws one at a time",
   "apps/web/src/routes/api/browser-errors.ts:/api/browser-errors":
     "guests report errors too, and it limits itself",
   "apps/web/src/routes/api/health.ts:/api/health": "the container asks it",
