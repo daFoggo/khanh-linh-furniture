@@ -260,6 +260,18 @@ main() {
   [ "$initial_dumps" -eq 0 ] || fail "empty database should skip pre-deploy backup"
   pass "first release deploys before current exists with rw/ro UID 1000 volume and no cloudflared"
 
+  # 3b. Web never gets the photo key of the dashboard.
+  local web_key_out web_key_rc=0
+  web_key_out=$(R2_ACCESS_KEY_ID=rw-id R2_SECRET_ACCESS_KEY=rw-secret \
+    KL_ROOT="$kl_root" "$kl_root/current/compose.sh" config 2>&1) || web_key_rc=$?
+  [ "$web_key_rc" -ne 0 ] || fail "compose.sh must stop when only the dashboard has an R2 key"
+  [[ "$web_key_out" == *R2_WEB_* ]] || fail "compose.sh does not name the missing R2_WEB_ variable"
+  web_key_out=$(R2_ACCESS_KEY_ID=rw-id R2_SECRET_ACCESS_KEY=rw-secret \
+    R2_WEB_ACCESS_KEY_ID=ro-id R2_WEB_SECRET_ACCESS_KEY=ro-secret \
+    KL_ROOT="$kl_root" "$kl_root/current/compose.sh" config web)
+  [[ "$web_key_out" == *ro-id* && "$web_key_out" == *ro-secret* ]] || fail "web did not get its own R2 key"
+  pass "web gets its own R2 key, and compose.sh stops without it"
+
   # 4. compose.sh from /tmp through symlink current with KL_ROOT unset.
   (
     cd /tmp
