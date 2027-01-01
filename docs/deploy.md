@@ -135,6 +135,8 @@ pnpm dlx wrangler@4 secret put TELEGRAM_BOT_TOKEN
 pnpm dlx wrangler@4 secret put TELEGRAM_CHAT_ID
 ```
 
+The first release of an account asks for a name under `workers.dev` and needs one even though the Worker has no address, so run it in a terminal that can answer. Cloudflare starts the schedule up to 15 minutes later.
+
 After a change of the Worker or of the address, only `deploy`. The Worker looks for the headline of the home page, so a change of that text needs a release of the Worker too.
 
 ## Release now, or go back
