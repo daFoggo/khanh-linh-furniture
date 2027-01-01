@@ -78,6 +78,56 @@ test("the phone is one number, with single spaces or dots between its digits", (
   expect(others.filter(accepts)).toEqual([])
 })
 
+const refused = (key: "policy" | "seller", changes: Record<string, unknown>) =>
+  settingSchemas[key]
+    .safeParse({ ...values[key], ...changes })
+    .error?.issues.map(({ path }) => path[0])
+
+test.each([
+  ["policy", "depositPercent", [0, 100], [-1, 101, 30.5, "30"]],
+  ["policy", "freeShippingFrom", [0, 2_000_000_000], [-1, 2_000_000_001, 0.5]],
+  ["policy", "shippingFee", [0, 2_000_000_000], [-1, 2_000_000_001, 0.5]],
+  [
+    "policy",
+    "cityDays",
+    [
+      [0, 0],
+      [1, 365],
+    ],
+    [[3, 2], [-1, 2], [1, 366], [1]],
+  ],
+  [
+    "policy",
+    "farDays",
+    [
+      [0, 0],
+      [1, 365],
+    ],
+    [[3, 2], [-1, 2], [1, 366], [1]],
+  ],
+  ["policy", "cutoffHour", [0, 23], [-1, 24, 9.5]],
+  ["policy", "frameWarrantyMonths", [0, 365], [-1, 366, 1.5]],
+  ["policy", "otherWarrantyMonths", [0, 365], [-1, 366, 1.5]],
+  ["policy", "returnDays", [0, 365], [-1, 366, 1.5]],
+  ["policy", "opensAt", ["0:00", "08:30"], ["24:00", "8:60", "8h30", ""]],
+  ["policy", "closesAt", ["23:59", "20:30"], ["24:00", "20:60", "20h", ""]],
+  ["seller", "name", ["K"], ["", "  ", "K".repeat(201)]],
+  ["seller", "address", ["", "1 Phố Thử"], ["K".repeat(201)]],
+  ["seller", "taxCode", ["", "0101234567"], ["1".repeat(201)]],
+  [
+    "seller",
+    "zalo",
+    ["090000000", "0".repeat(15)],
+    ["", "0900", "0".repeat(16), "0900 000 000", "zalo.me/0900000000"],
+  ],
+  ["seller", "email", ["a@b.vn"], ["", "chao", "chao@", "chao @b.vn"]],
+] as const)("%s refuses a wrong %s", (key, field, right, wrong) => {
+  const answers = (list: readonly unknown[]) =>
+    list.map((value) => refused(key, { [field]: value })?.[0])
+  expect(answers(right)).toEqual(right.map(() => undefined))
+  expect(answers(wrong)).toEqual(wrong.map(() => field))
+})
+
 test("settings refuse control characters, keeping newlines and tabs in legal texts", async () => {
   expect(
     settingsSchema.safeParse({

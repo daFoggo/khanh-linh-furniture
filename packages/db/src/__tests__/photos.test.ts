@@ -104,6 +104,34 @@ test("a phone photo stands upright and tells visitors nothing else", async () =>
   expect(await readFile(join(dataDir, "originals", stored.id))).toEqual(bytes)
 })
 
+test("every stored size is WebP of quality 80", async () => {
+  const noise = Buffer.from(
+    Array.from({ length: 900 * 300 * 3 }, (_, index) => (index * index) % 251)
+  )
+  const bytes = await sharp(noise, {
+    raw: { width: 900, height: 300, channels: 3 },
+  })
+    .png()
+    .toBuffer()
+  const { id } = await store(bytes)
+  const at = (width: number, quality: number) =>
+    sharp(bytes).resize({ width }).webp({ quality }).toBuffer()
+  for (const width of [400, 800, 900]) {
+    // oxlint-disable-next-line no-await-in-loop -- one photo at a time
+    const [served, ...made] = await Promise.all([
+      small(id, width),
+      at(width, 79),
+      at(width, 80),
+      at(width, 81),
+    ])
+    expect(made.map((other) => other.equals(served))).toEqual([
+      false,
+      true,
+      false,
+    ])
+  }
+})
+
 test("a cut-out photo stays transparent", async () => {
   const stored = await store(await blank(500, 500, 0).png().toBuffer())
   expect(stored.transparent).toBe(true)

@@ -17,6 +17,7 @@
     "./opening": "./src/opening.ts",
     "./package.json": "./package.json",
     "./password": "./src/password.server.ts",
+    "./photo-meta": "./src/photo-meta.server.ts",
     "./photo-sizes": "./src/photo-sizes.ts",
     "./photo-store": "./src/photo-store.server.ts",
     "./photos": "./src/photos.server.ts",

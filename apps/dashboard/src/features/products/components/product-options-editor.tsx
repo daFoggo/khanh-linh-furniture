@@ -6,7 +6,6 @@ import {
 } from "@tabler/icons-react"
 import { useHydrated } from "@tanstack/react-router"
 import { hues } from "@workspace/db/shop"
-import type { Hue } from "@workspace/db/shop"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
@@ -44,16 +43,8 @@ import type {
   ProductFieldErrors,
   StockState,
 } from "../draft"
+import { hueLabels } from "../hues"
 import { draftErrorText } from "./product-error"
-
-const hueLabels: Record<Hue, () => string> = {
-  nau: m.products_hue_nau,
-  xam: m.products_hue_xam,
-  kem: m.products_hue_kem,
-  den: m.products_hue_den,
-  xanh: m.products_hue_xanh,
-  vang: m.products_hue_vang,
-}
 
 const stockLabels: Record<StockState, () => string> = {
   "in-stock": m.products_stock_in_stock,
@@ -271,7 +262,7 @@ export function ProductOptionsEditor({
 
   return (
     <div className="flex flex-col gap-8">
-      <FieldSet>
+      <FieldSet data-invalid={Boolean(coloursError) || undefined}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <FieldLegend>{m.products_colours()}</FieldLegend>
           <Button
@@ -293,7 +284,11 @@ export function ProductOptionsEditor({
         {draft.colours.length > 0 && (
           <div className="flex flex-col gap-4">
             {draft.colours.map((colour, index) => (
-              <div key={colour.key} className="flex flex-wrap items-end gap-2">
+              <FieldSet
+                key={colour.key}
+                aria-label={m.products_colour_at({ place: index + 1 })}
+                className="min-w-0 flex-row flex-wrap items-end gap-2"
+              >
                 <div className="flex min-w-36 flex-1 flex-col gap-1">
                   <FieldLabel htmlFor={`colour-name-${index}`}>
                     {m.products_colour_name()}
@@ -404,13 +399,13 @@ export function ProductOptionsEditor({
                     <IconTrash aria-hidden="true" />
                   </Button>
                 </div>
-              </div>
+              </FieldSet>
             ))}
           </div>
         )}
       </FieldSet>
 
-      <FieldSet>
+      <FieldSet data-invalid={Boolean(sizesError) || undefined}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <FieldLegend>{m.products_sizes()}</FieldLegend>
           <Button
@@ -429,7 +424,11 @@ export function ProductOptionsEditor({
         {sizesError && <FieldError>{sizesError}</FieldError>}
         <div className="flex flex-col gap-4">
           {draft.sizes.map((size, index) => (
-            <div key={size.key} className="flex flex-wrap items-end gap-2">
+            <FieldSet
+              key={size.key}
+              aria-label={m.products_size_at({ place: index + 1 })}
+              className="min-w-0 flex-row flex-wrap items-end gap-2"
+            >
               <div className="flex min-w-36 flex-1 flex-col gap-1">
                 <FieldLabel htmlFor={`size-name-${index}`}>
                   {m.products_size_name()}
@@ -529,12 +528,12 @@ export function ProductOptionsEditor({
                   <IconTrash aria-hidden="true" />
                 </Button>
               </div>
-            </div>
+            </FieldSet>
           ))}
         </div>
       </FieldSet>
 
-      <FieldSet>
+      <FieldSet data-invalid={Boolean(variantsError) || undefined}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <FieldLegend>{m.products_matrix_title()}</FieldLegend>
           {draft.sizes.length === 1 && (
@@ -639,7 +638,11 @@ export function ProductOptionsEditor({
                 const active = variantMap.get(key)
                 const safeId = `v-${sizeIndex}-${colourIndex}`
                 return (
-                  <div key={key} className="flex flex-col gap-2">
+                  <FieldSet
+                    key={key}
+                    aria-labelledby={`${safeId}-name`}
+                    className="min-w-0 gap-2"
+                  >
                     <div className="flex items-center gap-2">
                       <Checkbox
                         id={`${safeId}-on`}
@@ -652,7 +655,10 @@ export function ProductOptionsEditor({
                           toggleVariant(colour.key, size.key, checked)
                         }
                       />
-                      <FieldLabel htmlFor={`${safeId}-on`}>
+                      <FieldLabel
+                        id={`${safeId}-name`}
+                        htmlFor={`${safeId}-on`}
+                      >
                         {[colour.label, size.name].filter(Boolean).join(" · ")}
                       </FieldLabel>
                     </div>
@@ -685,7 +691,7 @@ export function ProductOptionsEditor({
                         />
                       </div>
                     )}
-                  </div>
+                  </FieldSet>
                 )
               })
             )}

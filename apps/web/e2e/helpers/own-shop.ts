@@ -31,7 +31,7 @@ const answers = (origin: string, server: ChildProcess) =>
     .toBe(true)
 
 export async function openShop(
-  name: "homeShop" | "roomsShop" | "helpShop" | "articlesShop"
+  name: "homeShop" | "roomsShop" | "helpShop" | "articlesShop" | "sellerShop"
 ) {
   const origin = originOf(name)
   if (await fetch(origin).catch(() => undefined))

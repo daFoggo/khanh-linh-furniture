@@ -19,8 +19,8 @@ import {
   type Save,
   saveWithHistory,
 } from "./history.server.ts"
+import { readPhotoMeta } from "./photo-meta.server.ts"
 import { type Post, postSchema, publishProblem } from "./post.ts"
-import type { PhotoMeta } from "./product.ts"
 import { photo, post, product } from "./schema.server.ts"
 
 type Target = Pick<Save, "id" | "version">
@@ -112,22 +112,13 @@ export async function listPostsAdmin(db: Db, filter: AdminFilter) {
   return { total, page, pageSize: adminPageSize, items }
 }
 
+export const readPostPhotos = (db: Db, values: Post) =>
+  readPhotoMeta(db, photoIdsOf(values))
+
 export async function readPostAdmin(db: Db, id: number) {
   const [row] = await db.select().from(post).where(eq(post.id, id))
   if (!row) return undefined
   const values = postSchema.parse(toPost(row))
-  const photos = await db
-    .select({
-      id: photo.id,
-      width: photo.width,
-      height: photo.height,
-      transparent: photo.transparent,
-    })
-    .from(photo)
-    .where(inArray(photo.id, photoIdsOf(values)))
-  const photoMeta: Record<string, PhotoMeta> = Object.fromEntries(
-    photos.map(({ id: photoId, ...meta }) => [photoId, meta])
-  )
   return {
     id,
     version: row.version,
@@ -135,7 +126,7 @@ export async function readPostAdmin(db: Db, id: number) {
     hiddenAt: row.hiddenAt,
     updatedAt: row.updatedAt,
     post: values,
-    photoMeta,
+    photoMeta: await readPostPhotos(db, values),
   }
 }
 

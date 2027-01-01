@@ -55,7 +55,7 @@ function OldPost({
   if (old.data) {
     return (
       <>
-        <PostSummary post={old.data} />
+        <PostSummary {...old.data} />
         {children}
       </>
     )

@@ -19,11 +19,13 @@ import {
 } from "../products.server.ts"
 import {
   photo,
+  product as productTable,
   promotion,
   promotionProduct,
   revision,
   variant,
 } from "../schema.server.ts"
+import { readShopProduct } from "../shop.server.ts"
 import { prepareSample, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -147,6 +149,41 @@ test("a save can remove a colour, and a restore brings it back", async () => {
   expect((await read(id)).product).toEqual(less)
   expect(await restoreProduct(db, id, 3, 1, null)).toBe("stale")
   expect(await restoreProduct(db, id, 4, 9, null)).toBe("unreadable")
+})
+
+const isNew = (now: { id?: number }[], old: { id?: number }[]) =>
+  now.map((row) => !old.some((other) => other.id === row.id))
+
+test("a restore gives what it makes again new ids, and keeps the ids of the rest", async () => {
+  const { id } = await create()
+  const { product } = await read(id)
+  const rowsOf = async () => (await readAdminProduct(db, id))?.variantRows ?? []
+  const before = await rowsOf()
+  const less = {
+    ...product,
+    colours: product.colours.filter(({ name }) => name === "Kem"),
+    sizes: product.sizes.filter(({ name }) => name === "1m6"),
+    variants: product.variants.filter(({ colour }) => colour === "Kem"),
+    photos: [],
+  }
+  expect(await saveProduct(db, id, 1, less, null)).toBe(2)
+  expect((await read(id)).product).toEqual(less)
+  const kept = await rowsOf()
+  expect(kept).toEqual(before.filter(({ colour }) => colour === "Kem"))
+
+  expect(await restoreProduct(db, id, 2, 1, null)).toBe(3)
+  const restored = (await read(id)).product
+  expect(withoutIds(restored)).toEqual(withoutIds(product))
+  expect(isNew(restored.colours, product.colours)).toEqual([true, false])
+  expect(isNew(restored.sizes, product.sizes)).toEqual([false, true])
+  const after = await rowsOf()
+  expect(
+    after.map((row) => [row.colour, row.size, isNew([row], before)[0]])
+  ).toEqual([
+    ["Nâu", "1m6", true],
+    ["Kem", "1m6", false],
+    ["Nâu", "1m8", true],
+  ])
 })
 
 test("a colour taken from another product becomes a new one", async () => {
@@ -419,6 +456,46 @@ test("publish guards check main photo first, then transparency, unless allowOpaq
     { version: 1, action: "created" },
     { version: 2, action: "published" },
   ])
+})
+
+test("a product on sale with only a room photo can still be edited, and shows the edit", async () => {
+  const opaqueId = "d".repeat(32)
+  await admin
+    .insert(photo)
+    .values({ id: opaqueId, width: 800, height: 600, transparent: false })
+  const [main] = sample.photos
+  if (!main) throw new Error("no photo")
+  const values: Product = {
+    ...sample,
+    slug: "chi-co-anh-phong",
+    photos: [{ ...main, photoId: opaqueId, box: null }],
+  }
+  const id = await createProduct(db, values, {
+    userId: null,
+    publish: true,
+    allowOpaqueMain: true,
+  })
+  if (typeof id === "string") throw new Error(id)
+  const { product } = await read(id)
+  expect(
+    await saveProduct(db, id, 1, { ...product, name: "Đã sửa" }, null)
+  ).toBe(2)
+  const shown = await readShopProduct(db, values.slug, new Date())
+  expect(shown).toMatchObject({
+    name: "Đã sửa",
+    photo: { id: opaqueId, transparent: false },
+  })
+})
+
+test("a draft that has lost its variants is not published", async () => {
+  const { id } = await create()
+  await admin.delete(variant).where(eq(variant.productId, id))
+  expect(await publishProduct(db, id, 1, null)).toBe("no-variant")
+  const [row] = await db
+    .select()
+    .from(productTable)
+    .where(eq(productTable.id, id))
+  expect(row).toMatchObject({ publishedAt: null, version: 1 })
 })
 
 test("setProductHidden records hidden and shown revisions and rejects unchanged", async () => {
