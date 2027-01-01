@@ -108,7 +108,7 @@ The bot answers only its one chat, and only reads: `/trangthai`, `/loi`, `/tatth
 
 ### Set up the bot
 
-1. In Telegram, `@BotFather` makes the bot (`/newbot`). Turn off `/setjoingroups`, then open the bot and press Start: a bot cannot write first.
+1. In Telegram, BotFather makes the bot (`/newbot`). Turn off `/setjoingroups`, then open the bot and press Start: a bot cannot write first.
 2. Ask the bot for the number of your chat. It is `message.chat.id` in the answer. Type the token when `read` waits for it, so that it stays out of the history:
 
    ```bash
