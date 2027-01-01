@@ -7,7 +7,7 @@ import { createDb } from "@workspace/db/client"
 import { migrateDb } from "@workspace/db/migrate"
 import type { Settings } from "@workspace/db/settings"
 
-import { databaseAt, databaseName, photoDir, serverUrl } from "./database"
+import { databaseAt, databaseName, photosOnDisk, serverUrl } from "./database"
 import { originOf, ports } from "./ports"
 import { addShop, settings } from "./shop"
 
@@ -49,7 +49,7 @@ export async function openShop(name: "homeShop" | "roomsShop" | "helpShop") {
       PORT: String(ports[name]),
       APP_URL: origin,
       DATABASE_URL: appUrl,
-      DATA_DIR: photoDir,
+      ...photosOnDisk,
       CLIENT_IP_HEADER: "X-Address",
     },
     stdio: "ignore",

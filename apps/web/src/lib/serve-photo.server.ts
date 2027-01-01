@@ -1,56 +1,28 @@
-import { readFile, stat } from "node:fs/promises"
-import { join } from "node:path"
-
 import { isPhotoFile } from "@workspace/db/photo-sizes"
+import type { PhotoStore } from "@workspace/db/photo-store"
 
-const cacheControl = "public, max-age=31536000, immutable"
+const notFound = () => new Response(null, { status: 404 })
 
-type Disk = {
-  readFile: (path: string) => Promise<Uint8Array>
-  stat: (path: string) => Promise<{ isFile: () => boolean; size: number }>
-}
-
-const defaultDisk: Disk = { readFile, stat }
-
-const isMissing = (error: unknown) =>
-  error instanceof Error &&
-  "code" in error &&
-  (error.code === "ENOENT" ||
-    error.code === "ENOTDIR" ||
-    error.code === "EISDIR")
+const found = (size: number, body: Uint8Array<ArrayBuffer> | null) =>
+  new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/webp",
+      "Content-Length": String(size),
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  })
 
 export async function servePhoto(
-  dataDir: string,
+  store: PhotoStore,
   file: string,
-  method: "GET" | "HEAD",
-  disk: Disk = defaultDisk
+  method: "GET" | "HEAD"
 ) {
-  if (!isPhotoFile(file)) return new Response(null, { status: 404 })
-  const path = join(dataDir, "photos", file)
-  try {
-    if (method === "HEAD") {
-      const info = await disk.stat(path)
-      if (!info.isFile()) return new Response(null, { status: 404 })
-      return new Response(null, {
-        status: 200,
-        headers: {
-          "Content-Type": "image/webp",
-          "Content-Length": String(info.size),
-          "Cache-Control": cacheControl,
-        },
-      })
-    }
-    const bytes = await disk.readFile(path)
-    return new Response(new Uint8Array(bytes), {
-      status: 200,
-      headers: {
-        "Content-Type": "image/webp",
-        "Content-Length": String(bytes.byteLength),
-        "Cache-Control": cacheControl,
-      },
-    })
-  } catch (error) {
-    if (isMissing(error)) return new Response(null, { status: 404 })
-    throw error
+  if (!isPhotoFile(file)) return notFound()
+  if (method === "HEAD") {
+    const info = await store.statPhoto(file)
+    return info ? found(info.size, null) : notFound()
   }
+  const bytes = await store.readPhoto(file)
+  return bytes ? found(bytes.byteLength, new Uint8Array(bytes)) : notFound()
 }

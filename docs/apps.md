@@ -17,6 +17,7 @@
 | `APP_URL`        | the public address, which also decides the name of the cookie |
 | `DATABASE_URL`   | both open the same session                                    |
 | `DATA_DIR`       | dashboard writes resized photos, web serves them read-only    |
+| `R2_*`           | the same photos in a bucket, in place of `DATA_DIR`           |
 
 ## Run both
 

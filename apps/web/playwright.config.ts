@@ -1,6 +1,11 @@
 import { defineConfig, devices } from "@playwright/test"
 
-import { appUrl, cutUrl, emptyAppUrl, photoDir } from "./e2e/helpers/database"
+import {
+  appUrl,
+  cutUrl,
+  emptyAppUrl,
+  photosOnDisk,
+} from "./e2e/helpers/database"
 import { notOpenLog, originOf, ports } from "./e2e/helpers/ports"
 
 const isCI = !!process.env.CI
@@ -15,7 +20,7 @@ const nowhere = "postgres://nobody@localhost:1/none"
 const app = {
   APP_URL: baseURL,
   DATABASE_URL: appUrl,
-  DATA_DIR: photoDir,
+  ...photosOnDisk,
   CLIENT_IP_HEADER: "X-Address",
 }
 const appWithSwitches = {

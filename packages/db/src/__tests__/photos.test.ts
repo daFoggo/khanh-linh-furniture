@@ -13,11 +13,11 @@ import {
   photoUrl,
   photoWidths,
 } from "../photo-sizes.ts"
+import { localPhotoStore } from "../photo-store.server.ts"
 import {
   computeAlphaBox,
   cropPhoto,
   cutoutPhoto,
-  readOriginalPhoto,
   storePhoto,
 } from "../photos.server.ts"
 import { boxSchema } from "../product.ts"
@@ -230,12 +230,22 @@ test("storePhoto returns box for new and duplicate transparent uploads, and null
   expect(opaque.box).toBeNull()
 })
 
-test("readOriginalPhoto guards against traversal and returns null when missing", async () => {
-  expect(await readOriginalPhoto(dataDir, "../secret")).toBeNull()
-  expect(await readOriginalPhoto(dataDir, "not-hex")).toBeNull()
-  expect(await readOriginalPhoto(dataDir, "f".repeat(32))).toBeNull()
-  const stored = await store(await blank(90, 60).png().toBuffer())
-  expect(await readOriginalPhoto(dataDir, stored.id)).not.toBeNull()
+test("a photo whose files were not all stored leaves no row", async () => {
+  const before = await db.select().from(photo)
+  const bytes = await blank(450, 70).png().toBuffer()
+  const files = localPhotoStore(dataDir)
+  const broken = {
+    ...files,
+    putPhoto: async (file: string, content: Uint8Array) => {
+      if (file.endsWith("-450.webp")) throw new Error("storage is down")
+      await files.putPhoto(file, content)
+    },
+  }
+  await expect(storePhoto(db, broken, bytes)).rejects.toThrow("storage is down")
+  expect(await db.select().from(photo)).toEqual(before)
+
+  const stored = await storePhoto(db, files, bytes)
+  expect(stored).toMatchObject({ width: 450 })
 })
 
 test("cropPhoto applies permille crop after EXIF orientation and clamps tiny images to 1px", async () => {

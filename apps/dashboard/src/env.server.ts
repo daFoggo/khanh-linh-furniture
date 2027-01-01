@@ -1,10 +1,10 @@
 import "@workspace/auth/instance"
 import "@workspace/core/env"
 import { createEnv } from "@t3-oss/env-core"
-import { readDataDir } from "@workspace/db/env"
+import { readPhotoStore } from "@workspace/db/env"
 import { z } from "zod/mini"
 
-export const dataDir = readDataDir()
+export const photoStore = readPhotoStore()
 
 const cutoutEnv = createEnv({
   server: {

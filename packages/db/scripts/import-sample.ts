@@ -14,6 +14,7 @@ import {
 } from "../src/content.ts"
 import { createFaq } from "../src/faqs.server.ts"
 import { createWithHistory } from "../src/history.server.ts"
+import type { PhotoStore } from "../src/photo-store.server.ts"
 import { storePhoto } from "../src/photos.server.ts"
 import { createProduct } from "../src/products.server.ts"
 import {
@@ -252,12 +253,16 @@ const settingsOf = ({ RULE }: Prototype) => ({
   }),
 })
 
-async function storePhotos(db: Db, dataDir: string, files: Set<string>) {
+async function storePhotos(
+  db: Db,
+  store: PhotoStore | string,
+  files: Set<string>
+) {
   const queue = files.values()
   const worker = () =>
     Array.fromAsync(queue, async (file) => {
       const bytes = await readFile(join(prototypeFolder, "img", file))
-      const result = await storePhoto(db, dataDir, bytes)
+      const result = await storePhoto(db, store, bytes)
       if ("error" in result) throw new Error(`${file}: ${result.error}`)
       return [file, result.id] as const
     })
@@ -265,7 +270,7 @@ async function storePhotos(db: Db, dataDir: string, files: Set<string>) {
   return new Map(stored.flat())
 }
 
-export async function importSample(db: Db, dataDir: string) {
+export async function importSample(db: Db, store: PhotoStore | string) {
   if ((await db.$count(product)) > 0)
     throw new Error("this database already has products")
   const prototype = await readPrototype()
@@ -275,7 +280,7 @@ export async function importSample(db: Db, dataDir: string) {
     ),
     ...prototype.ROOMS.map(([, file]) => `${file}.webp`),
   ])
-  const photoIds = await storePhotos(db, dataDir, files)
+  const photoIds = await storePhotos(db, store, files)
 
   await db.transaction(async (tx) => {
     const categories = await readCategories(tx)
@@ -351,13 +356,14 @@ if (import.meta.main) {
   const env = createEnv({
     server: {
       DATABASE_ADMIN_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-      DATA_DIR: z.string(),
     },
     runtimeEnv: process.env,
   })
+  const { readPhotoStore } = await import("../src/env.server.ts")
+  const store = readPhotoStore()
   const db = createDb(env.DATABASE_ADMIN_URL)
   try {
-    await importSample(db, env.DATA_DIR)
+    await importSample(db, store)
     process.stdout.write("sample data is in\n")
   } finally {
     await db.$client.end()

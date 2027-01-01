@@ -1,20 +1,25 @@
-import { createHash, randomUUID } from "node:crypto"
-import { existsSync } from "node:fs"
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
-import { dirname, join } from "node:path"
+import { createHash } from "node:crypto"
 
 import { eq } from "drizzle-orm"
 import sharp from "sharp"
 
 import type { Db } from "./client.server.ts"
-import { maxPhotoBytes, photoFile, photoWidths } from "./photo-sizes.ts"
+import {
+  maxPhotoBytes,
+  photoFile,
+  photoIdPattern,
+  photoWidths,
+} from "./photo-sizes.ts"
+import { localPhotoStore, type PhotoStore } from "./photo-store.server.ts"
 import { type Box, boxSchema } from "./product.ts"
 import { photo } from "./schema.server.ts"
 
 const maxPixels = 100_000_000
 const maxRunning = 2
 const maxCutoutSide = 2048
-const photoIdPattern = /^[0-9a-f]{32}$/
+
+const storeAt = (store: PhotoStore | string) =>
+  typeof store === "string" ? localPhotoStore(store) : store
 
 sharp.concurrency(maxRunning)
 
@@ -89,20 +94,6 @@ function isAbortError(error: unknown) {
 
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("aborted", "AbortError")
-}
-
-async function writeWhole(file: string, bytes: Uint8Array) {
-  const partial = `${file}.${randomUUID()}`
-  try {
-    await writeFile(partial, bytes)
-    await rename(partial, file)
-  } catch (error) {
-    const isTaken =
-      error instanceof Error && "code" in error && error.code === "EPERM"
-    if (!isTaken || !existsSync(file)) throw error
-  } finally {
-    await rm(partial, { force: true })
-  }
 }
 
 function analyzeAlphaRaw(
@@ -181,21 +172,6 @@ async function analyzeAlpha(bytes: Uint8Array) {
 
 export async function computeAlphaBox(bytes: Uint8Array): Promise<Box | null> {
   return (await analyzeAlpha(bytes)).box
-}
-
-export async function readOriginalPhoto(
-  dataDir: string,
-  photoId: string
-): Promise<Uint8Array | null> {
-  if (!photoIdPattern.test(photoId)) return null
-  try {
-    return await readFile(join(dataDir, "originals", photoId))
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return null
-    }
-    throw error
-  }
 }
 
 export async function cropPhoto(
@@ -287,7 +263,7 @@ export type StorePhotoOutput =
 
 async function storePhotoInternal(
   db: Db,
-  dataDir: string,
+  store: PhotoStore | string,
   bytes: Uint8Array,
   precomputedBox?: Box | null
 ): Promise<StorePhotoOutput> {
@@ -308,25 +284,16 @@ async function storePhotoInternal(
     return { ...known, box }
   }
 
-  const values = await inTurn(async () => {
-    const resized = await resize(bytes, precomputedBox)
-    if (typeof resized === "string") return resized
-    const { files, ...meta } = resized
-    const original = join(dataDir, "originals", id)
-    const served = files.map((file) => ({
-      path: join(dataDir, "photos", photoFile(id, file.width)),
-      bytes: file.bytes,
-    }))
-    await Promise.all(
-      [{ path: original, bytes }, ...served].map(async (file) => {
-        await mkdir(dirname(file.path), { recursive: true })
-        await writeWhole(file.path, file.bytes)
-      })
-    )
-    return meta
-  })
-  if (typeof values === "string") return { error: values }
-  const { box, ...row } = values
+  const resized = await inTurn(() => resize(bytes, precomputedBox))
+  if (typeof resized === "string") return { error: resized }
+  const { files, box, ...row } = resized
+  const photos = storeAt(store)
+  await Promise.all([
+    photos.putOriginal(id, bytes),
+    ...files.map((file) =>
+      photos.putPhoto(photoFile(id, file.width), file.bytes)
+    ),
+  ])
   await db
     .insert(photo)
     .values({ id, ...row })
@@ -338,10 +305,10 @@ async function storePhotoInternal(
 
 export function storePhoto(
   db: Db,
-  dataDir: string,
+  store: PhotoStore | string,
   bytes: Uint8Array
 ): Promise<StorePhotoOutput> {
-  return storePhotoInternal(db, dataDir, bytes)
+  return storePhotoInternal(db, store, bytes)
 }
 
 export type CutoutPhotoOutput =
@@ -356,7 +323,7 @@ export type CutoutPhotoOutput =
 
 export async function cutoutPhoto(
   db: Db,
-  dataDir: string,
+  store: PhotoStore | string,
   {
     photoId,
     crop,
@@ -375,7 +342,7 @@ export async function cutoutPhoto(
   if (!photoIdPattern.test(photoId)) return { error: "not-found" }
   const [known] = await db.select().from(photo).where(eq(photo.id, photoId))
   if (!known) return { error: "not-found" }
-  const original = await readOriginalPhoto(dataDir, photoId)
+  const original = await storeAt(store).readOriginal(photoId)
   if (!original) return { error: "not-found" }
 
   throwIfAborted(signal)
@@ -410,7 +377,7 @@ export async function cutoutPhoto(
   if (!check.hasTransparent || !check.box) return { error: "cutout-opaque" }
 
   throwIfAborted(signal)
-  const stored = await storePhotoInternal(db, dataDir, resultBytes, check.box)
+  const stored = await storePhotoInternal(db, store, resultBytes, check.box)
   if ("error" in stored) return { error: "cutout-failed" }
   if (!stored.transparent || !stored.box) return { error: "cutout-opaque" }
   return {
