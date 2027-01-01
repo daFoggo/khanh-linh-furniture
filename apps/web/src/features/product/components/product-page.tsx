@@ -2,7 +2,6 @@ import { IconChevronLeft } from "@tabler/icons-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { money } from "@workspace/db/marks"
 import type { Settings } from "@workspace/db/settings"
-import type { ShopProduct } from "@workspace/db/shop"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Note } from "@workspace/ui/components/facts"
@@ -10,13 +9,14 @@ import { Feature, FeaturePanel } from "@workspace/ui/components/feature"
 import { Form } from "@workspace/ui/components/form"
 import { Page } from "@workspace/ui/components/page"
 import { lazy, Suspense, useRef, useState } from "react"
+import type { ComponentType } from "react"
 
 import { AddToCartButton } from "@/components/add-to-cart-button"
 import { ProductPrice } from "@/components/product-price"
 import { SaveButton } from "@/components/save-button"
 import { toneOf } from "@/lib/tone"
 import { m } from "@/paraglide/messages"
-import type { Terms } from "../queries"
+import type { PageProduct, Terms } from "../queries"
 import { percentOf, pick, priceOf, splitPhotos } from "../view"
 import type { Choice } from "../view"
 import { AskAboutProduct } from "./ask"
@@ -25,17 +25,14 @@ import { Scenes, Stage, useShownColour } from "./photos"
 import type { Kind } from "./related"
 import { Conditions, Details } from "./terms"
 
-const QuickAsk = lazy(() =>
-  import("./quick-ask").then((mod) => ({ default: mod.QuickAsk }))
-)
-const Related = lazy(() =>
-  import("./related").then((mod) => ({ default: mod.Related }))
-)
-const ShopPromises = lazy(() =>
-  import("@/components/shop-promises").then((mod) => ({
-    default: mod.ShopPromises,
+const optional = <P extends object>(load: () => Promise<ComponentType<P>>) =>
+  lazy(async () => ({
+    default: await load().catch((): ComponentType<P> => () => null),
   }))
+const QuickAsk = optional(() =>
+  import("./quick-ask").then((mod) => mod.QuickAsk)
 )
+const Below = optional(() => import("./below").then((mod) => mod.Below))
 
 export function ProductPage({
   product,
@@ -46,7 +43,7 @@ export function ProductPage({
   zalo,
   showrooms,
 }: {
-  product: ShopProduct
+  product: PageProduct
   terms: Terms
   asked: Choice
   kind: Kind
@@ -130,7 +127,7 @@ export function ProductPage({
             <PageHeading
               size="title"
               title={product.name}
-              lead={product.material}
+              lead={product.sentence}
             />
             <div>
               <ProductPrice size="lg" of={priceOf(picked)} />
@@ -198,8 +195,13 @@ export function ProductPage({
           <Details product={product} terms={terms} />
         </Scenes>
         <Suspense fallback={null}>
-          <Related product={product} kind={kind} />
-          <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
+          <Below
+            product={product}
+            kind={kind}
+            policy={policy}
+            zalo={zalo}
+            showrooms={showrooms}
+          />
         </Suspense>
       </div>
       <Suspense fallback={null}>

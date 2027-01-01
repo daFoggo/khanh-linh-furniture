@@ -22,7 +22,13 @@ export function ProductPhoto({
   if (!photo) return null
   const source = photoSource(photo, sizes)
   return photo.box ? (
-    <Cutout {...source} loading={loading} frame={photo.box} scale={tileScale} />
+    <Cutout
+      {...source}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      frame={photo.box}
+      scale={tileScale}
+    />
   ) : (
     <Photo
       {...source}

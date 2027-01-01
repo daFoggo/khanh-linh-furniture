@@ -1,10 +1,13 @@
 import { Node } from "@tiptap/pm/model"
 import { EditorState, TextSelection } from "@tiptap/pm/state"
+import { addColumnAfter, addRowAfter, deleteRow } from "@tiptap/pm/tables"
 import { sinkListItem } from "@tiptap/pm/schema-list"
 import { getSchema } from "@tiptap/react"
 import type { JSONContent } from "@tiptap/react"
 import {
   maxPostCharacters,
+  maxPostTableColumns,
+  maxPostTableRows,
   measurePost,
   postContentSchema,
   postSchema,
@@ -14,6 +17,7 @@ import { expect, test, vi } from "vite-plus/test"
 import { toPostContent } from "../content"
 import { postExtensions } from "../extensions"
 import { listLevelsPlugin } from "../list-levels"
+import { tableLimitsPlugin } from "../table"
 
 vi.mock("../queries", () => ({}))
 
@@ -170,6 +174,74 @@ test("photos, cards and headings stay out of lists", () => {
   }
 })
 
+const table = (rows: number, columns: number): JSONContent => ({
+  type: "table",
+  content: Array.from({ length: rows }, (_row, place) => ({
+    type: "tableRow",
+    content: Array.from({ length: columns }, (_cell, column) => ({
+      type: place === 0 ? "tableHeader" : "tableCell",
+      content: [text(`${place}.${column}`)],
+    })),
+  })),
+})
+const inTable = (rows: number, columns: number) => {
+  const state = EditorState.create({
+    doc: Node.fromJSON(schema, doc(table(rows, columns))),
+    plugins: [tableLimitsPlugin()],
+  })
+  return state.apply(state.tr.setSelection(TextSelection.create(state.doc, 4)))
+}
+type Change = typeof addRowAfter
+const sizeOf = (content: JSONContent) => [
+  content.content?.[0]?.content?.length,
+  content.content?.[0]?.content?.[0]?.content?.length,
+]
+const after = (state: EditorState, change: Change) => {
+  let next = state
+  change(state, (tr) => {
+    next = state.apply(tr)
+  })
+  return toPostContent(next.doc.toJSON())
+}
+
+test("a table is saved without the sizes of the editor, and its first row names the columns", () => {
+  expect(after(inTable(3, 2), () => true)).toEqual(doc(table(3, 2)))
+  const shorter = after(inTable(3, 2), deleteRow)
+  expect(shorter.content?.[0]?.content?.map((row) => row.content)).toEqual(
+    ["tableHeader", "tableCell"].map((type, place) =>
+      [0, 1].map((column) => ({
+        type,
+        content: [text(`${place + 1}.${column}`)],
+      }))
+    )
+  )
+  expect(postContentSchema.safeParse(shorter).success).toBe(true)
+})
+
+test("a table grows up to its limits and no further", () => {
+  const [rows, columns] = [maxPostTableRows, maxPostTableColumns]
+  expect(sizeOf(after(inTable(rows - 1, 2), addRowAfter))).toEqual([rows, 2])
+  expect(sizeOf(after(inTable(rows, 2), addRowAfter))).toEqual([rows, 2])
+  expect(sizeOf(after(inTable(2, columns - 1), addColumnAfter))).toEqual([
+    2,
+    columns,
+  ])
+  expect(sizeOf(after(inTable(2, columns), addColumnAfter))).toEqual([
+    2,
+    columns,
+  ])
+})
+
+test("a cell holds lines of text and nothing else", () => {
+  for (const name of ["tableCell", "tableHeader"]) {
+    const match = schema.nodes[name]?.contentMatch
+    const fitting = Object.values(schema.nodes).filter((block) =>
+      match?.matchType(block)
+    )
+    expect(fitting.map((block) => block.name)).toEqual(["paragraph"])
+  }
+})
+
 test("only the agreed blocks and marks exist", () => {
   expect(Object.keys(schema.nodes).toSorted()).toEqual([
     "bulletList",
@@ -181,6 +253,10 @@ test("only the agreed blocks and marks exist", () => {
     "paragraph",
     "photo",
     "productCard",
+    "table",
+    "tableCell",
+    "tableHeader",
+    "tableRow",
     "text",
   ])
   expect(Object.keys(schema.marks).toSorted()).toEqual([

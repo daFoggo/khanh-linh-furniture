@@ -10,6 +10,7 @@ import { PlainText } from "@workspace/ui/components/plain-text"
 import { createElement, Fragment } from "react"
 import type { ReactNode } from "react"
 
+import { env } from "@/env"
 import { PhotoLine } from "@/components/photo-line"
 import { m } from "@/paraglide/messages"
 import { postProductsQuery } from "../queries"
@@ -53,6 +54,18 @@ function linesOf(block: PostBlock, nameOf: NameOf): Line[] {
           wordsOf(block.content),
         ]),
       ]
+    case "table":
+      return block.content.map((row) =>
+        joined(
+          row.content.flatMap((cell, place) => [
+            place > 0 && " | ",
+            ...cell.content.flatMap((text, at) => [
+              at > 0 && " ",
+              wordsOf(text.content),
+            ]),
+          ])
+        )
+      )
     case "photo":
       return [m.posts_block_photo({ alt: block.attrs.alt })]
     case "productCard":
@@ -86,6 +99,18 @@ export function PostSummary({
       <PlainText weight="medium">{post.title}</PlainText>
       <PlainText>{address}</PlainText>
       {post.summary && <PlainText>{post.summary}</PlainText>}
+      {(post.authorName || post.authorNote) && (
+        <PlainText>
+          {[
+            m.posts_author_line({
+              name: post.authorName || env.VITE_APP_TITLE,
+            }),
+            post.authorNote,
+          ]
+            .filter(Boolean)
+            .join(". ")}
+        </PlainText>
+      )}
       {post.cover && (
         <PhotoLine
           photoId={post.cover.photoId}

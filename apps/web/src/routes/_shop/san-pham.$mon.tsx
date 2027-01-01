@@ -6,14 +6,14 @@ import { productQuery } from "@/features/product/queries"
 import { productSearch } from "@/features/product/schemas"
 import { shellQuery } from "@/features/shell/queries"
 import { everything, kind } from "@/lib/addresses"
-import { publicPage } from "@/lib/seo"
+import { pageHead } from "@/lib/seo"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_shop/san-pham/$mon")({
   validateSearch: productSearch,
   loader: async ({ context: { queryClient }, params }) =>
     (await queryClient.query(productQuery(params.mon))).page,
-  head: ({ loaderData }) => (loaderData ? publicPage(loaderData) : {}),
+  head: ({ loaderData }) => pageHead(loaderData),
   component: Product,
 })
 

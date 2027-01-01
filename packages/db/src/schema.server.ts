@@ -339,6 +339,8 @@ export const post = pgTable(
     coverAlt: text(),
     coverFocusX: focus(),
     coverFocusY: focus(),
+    authorName: text(),
+    authorNote: text(),
     content: jsonb().$type<PostContent>().notNull(),
     publishedAt: time(),
     updatedAt: time().notNull().defaultNow(),

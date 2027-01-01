@@ -19,6 +19,7 @@ import {
 import { listRevisions, readRevision } from "@workspace/db/revisions"
 import type { User } from "@workspace/db/user"
 
+import { tellSearchEngines } from "@/lib/index-now.server"
 import type {
   ProductCreate,
   ProductHidden,
@@ -108,6 +109,7 @@ export async function addProduct(
     createProduct(db, product, { userId: user.id, publish })
   )
   if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", result)
   return { id: result }
 }
 
@@ -126,6 +128,7 @@ export async function changeProduct(
     )
   )
   if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", id)
   return { version: result }
 }
 
@@ -138,6 +141,7 @@ export async function publishDraftProduct(
   )
   if (result === "unchanged") return { version }
   if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", id)
   return { version: result }
 }
 
@@ -148,9 +152,9 @@ export async function hideProduct(
   const result = await orUnavailable(() =>
     setProductHidden(db, { id, version, isHidden }, user.id)
   )
-  if (typeof result === "string" && result !== "unchanged") {
-    throwRefusal(result)
-  }
+  if (result === "unchanged") return
+  if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", id, { isLeaving: isHidden })
 }
 
 export async function changeProductPrices(
@@ -161,6 +165,7 @@ export async function changeProductPrices(
     updateProductPrices(db, { id, version, update }, user.id)
   )
   if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", id)
   return { version: result }
 }
 
@@ -172,5 +177,6 @@ export async function bringProductBack(
     restoreProduct(db, id, version, from, user.id)
   )
   if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("product", id)
   return { version: result }
 }

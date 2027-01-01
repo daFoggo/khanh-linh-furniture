@@ -5,6 +5,8 @@ import {
   maxPostBlocks,
   maxPostCards,
   maxPostCharacters,
+  maxPostTableColumns,
+  maxPostTableRows,
   measurePost,
   postContentSchema,
   postSchema,
@@ -25,6 +27,22 @@ const list = (...content: object[]) => ({
 })
 const card = { type: "productCard", attrs: { productId: 1 } }
 const photo = { type: "photo", attrs: { photoId, alt: "Ảnh" } }
+const cell = (type: string, ...content: object[]) => ({ type, content })
+const table = (rows: number, columns: number, filled = paragraph()) => ({
+  type: "table",
+  content: Array.from({ length: rows }, (_row, place) => ({
+    type: "tableRow",
+    content: Array.from({ length: columns }, () =>
+      cell(place === 0 ? "tableHeader" : "tableCell", filled)
+    ),
+  })),
+})
+const tableOf = (...rows: object[][]) => ({
+  type: "table",
+  content: rows.map((content) => ({ type: "tableRow", content })),
+})
+const head = cell("tableHeader", paragraph(text("Cỡ")))
+const body = cell("tableCell", paragraph(text("120 cm")))
 const doc = (...content: unknown[]) => ({ type: "doc", content })
 const accepts = (...content: unknown[]) =>
   postContentSchema.safeParse(doc(...content)).success
@@ -56,7 +74,11 @@ test("every allowed block and mark is accepted and comes back unchanged", () => 
       ],
     },
     photo,
-    card
+    card,
+    tableOf(
+      [head, head],
+      [body, cell("tableCell", { type: "paragraph" }, paragraph(text("a")))]
+    )
   )
   expect(postContentSchema.parse(full)).toEqual(full)
 })
@@ -122,6 +144,23 @@ test.each<[string, unknown]>([
     { type: "productCard", attrs: { productId: 1, price: 1 } },
   ],
   ["a card of product 0", { type: "productCard", attrs: { productId: 0 } }],
+  ["a table without rows", tableOf()],
+  ["a row without cells", tableOf([])],
+  ["rows of different lengths", tableOf([head, head], [body])],
+  ["a longer row below", tableOf([head], [body, body])],
+  ["a table without a header row", tableOf([body], [body])],
+  ["a header row that is mixed", tableOf([head, body])],
+  ["a header below the first row", tableOf([head, head], [head, body])],
+  ["7 columns", table(2, 7)],
+  ["51 rows", table(51, 2)],
+  ["a cell without a paragraph", tableOf([cell("tableHeader")])],
+  ["a list in a cell", tableOf([cell("tableHeader", list(paragraph()))])],
+  ["a photo in a cell", tableOf([cell("tableHeader", photo)])],
+  ["a table in a cell", tableOf([cell("tableHeader", table(1, 1))])],
+  ["a merged cell", tableOf([{ ...head, attrs: { colspan: 2 } }])],
+  ["an attribute of a table", { ...table(1, 1), attrs: { class: "x" } }],
+  ["a table in a list", list(paragraph(), table(1, 1))],
+  ["a row outside a table", { type: "tableRow", content: [head] }],
   ["a list on level 4", list(list(list(list(paragraph()))))],
 ])("%s is refused", (_, block) => {
   expect(accepts(paragraph())).toBe(true)
@@ -163,6 +202,28 @@ test("the limits hold exactly, and each has its code", () => {
   ).toEqual({ blocks: 5, characters: 3, cards: 1 })
 })
 
+test("a table counts as one block and its rows, and its cells have their own limit", () => {
+  const biggest = table(maxPostTableRows, maxPostTableColumns)
+  expect([maxPostTableRows, maxPostTableColumns]).toEqual([50, 6])
+  expect(accepts(biggest)).toBe(true)
+  expect(measurePost(doc(biggest))).toEqual({
+    blocks: 51,
+    characters: 0,
+    cards: 0,
+  })
+  expect(accepts(...many(9, biggest), ...many(41, paragraph()))).toBe(true)
+  expect(codeOf(...many(9, biggest), ...many(42, paragraph()))).toEqual([
+    { code: "too-many-blocks" },
+  ])
+  const words = tableOf([
+    cell("tableHeader", paragraph(text("ab")), paragraph(text("c")), photo),
+  ])
+  expect(measurePost(doc(words))).toMatchObject({ blocks: 4, characters: 3 })
+  expect(
+    accepts(tableOf([cell("tableHeader", ...many(500, paragraph()))]))
+  ).toBe(false)
+})
+
 test("very deep, very wide and repeated content is refused without harm", () => {
   let deep: object = paragraph()
   for (let level = 0; level < 200_000; level += 1) deep = list(deep)
@@ -182,6 +243,39 @@ test("very deep, very wide and repeated content is refused without harm", () => 
   for (let level = 0; level < 30; level += 1)
     bomb = { type: "bulletList", content: Array(1000).fill(bomb) }
   expect(accepts(bomb)).toBe(false)
+})
+
+test("text behind the cells of many tables still counts", () => {
+  const letter = { type: "text", text: "a" }
+  const row = (type: string, last: object[] = [letter]) => ({
+    type: "tableRow",
+    content: Array.from({ length: 6 }, (_, place) => ({
+      type,
+      content: [{ type: "paragraph", content: place === 5 ? last : [letter] }],
+    })),
+  })
+  const fullTable = (last?: object[]) => ({
+    type: "table",
+    content: [
+      row("tableHeader"),
+      ...Array.from({ length: 48 }, () => row("tableCell")),
+      row("tableCell", last),
+    ],
+  })
+  const hidden = [
+    ...Array.from({ length: 98_500 }, () => letter),
+    { type: "text", text: "a".repeat(3_000_000) },
+  ]
+  const content = [
+    ...Array.from({ length: 8 }, () => fullTable()),
+    fullTable(hidden),
+  ]
+  expect(postContentSchema.safeParse({ type: "doc", content }).success).toBe(
+    false
+  )
+  expect(
+    postContentSchema.safeParse({ type: "doc", content: [fullTable()] }).success
+  ).toBe(true)
 })
 
 test.each([
@@ -255,6 +349,24 @@ test.each([
   expect(accepts(mark({ type: "link", attrs: { href } }))).toBe(false)
 })
 
+test("the writer of an article is optional, and short", () => {
+  expect(postSchema.parse(samplePost)).toEqual(samplePost)
+  const written = { authorName: " Lan ", authorNote: " Thợ mộc " }
+  expect(postSchema.parse({ ...samplePost, ...written })).toMatchObject({
+    authorName: "Lan",
+    authorNote: "Thợ mộc",
+  })
+  for (const change of [
+    { authorName: "a".repeat(81) },
+    { authorName: "a\nb" },
+    { authorNote: "a".repeat(301) },
+    { authorNote: 1 },
+  ])
+    expect(postSchema.safeParse({ ...samplePost, ...change }).success).toBe(
+      false
+    )
+})
+
 test("a draft needs a title and an address, a published post needs the rest", () => {
   const draft = { ...samplePost, summary: "", cover: null, content: doc() }
   expect(postSchema.parse(draft)).toEqual(draft)
@@ -285,4 +397,6 @@ test("a draft needs a title and an address, a published post needs the rest", ()
   expect(withContent(list(paragraph(text("a"))))).toBeUndefined()
   expect(withContent(photo)).toBeUndefined()
   expect(withContent(card)).toBeUndefined()
+  expect(withContent(table(2, 2))).toBe("no-content")
+  expect(withContent(tableOf([head]))).toBeUndefined()
 })

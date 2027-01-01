@@ -8,4 +8,6 @@ export const productQuery = (slug: string) =>
     queryFn: () => getProduct({ data: slug }),
   })
 
-export type Terms = Awaited<ReturnType<typeof getProduct>>["terms"]
+type Page = Awaited<ReturnType<typeof getProduct>>
+export type Terms = Page["terms"]
+export type PageProduct = Page["product"]

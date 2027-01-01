@@ -17,6 +17,7 @@ import { listPromotionProducts } from "@workspace/db/promotions"
 import { listRevisions, readRevision } from "@workspace/db/revisions"
 import type { User } from "@workspace/db/user"
 
+import { tellSearchEngines } from "@/lib/index-now.server"
 import type {
   PostChange,
   PostCreate,
@@ -48,12 +49,14 @@ function refusal(result: string) {
 }
 
 async function save(
-  { version }: PostVersion,
-  run: () => Promise<number | string>
+  { id, version }: PostVersion,
+  run: () => Promise<number | string>,
+  isLeaving = false
 ) {
   const result = await orUnavailable(run)
   if (result === "unchanged") return { version }
   if (typeof result === "string") throw refusal(result)
+  tellSearchEngines("post", id, { isLeaving })
   return { version: result }
 }
 
@@ -93,6 +96,7 @@ export async function addPost(user: User, { post, publish }: PostCreate) {
     createPost(db, post, { userId: user.id, publish })
   )
   if (typeof result === "string") throw refusal(result)
+  tellSearchEngines("post", result)
   return { id: result }
 }
 
@@ -108,7 +112,7 @@ export const publishDraftPost = (user: User, target: PostVersion) =>
   save(target, () => publishPost(db, target, user.id))
 
 export const hidePost = (user: User, change: PostHidden) =>
-  save(change, () => setPostHidden(db, change, user.id))
+  save(change, () => setPostHidden(db, change, user.id), change.isHidden)
 
 export const bringPostBack = (user: User, change: PostRestore) =>
   save(change, () => restorePost(db, change, user.id))

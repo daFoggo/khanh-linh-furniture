@@ -15,6 +15,7 @@
     "./form/failure-text": "./src/form/failure-text.ts",
     "./request/browser-errors": "./src/request/browser-errors.server.ts",
     "./request/error-handler": "./src/request/error-handler.server.ts",
+    "./request/index-now": "./src/request/index-now.ts",
     "./request/load-for-other": "./src/request/load-for-other.ts",
     "./request/log": "./src/request/log.server.ts",
     "./request/middleware": "./src/request/middleware.ts",

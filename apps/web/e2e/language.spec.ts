@@ -14,7 +14,9 @@ test("the home page is in Vietnamese", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: /^Xem tất cả \d+ sản phẩm$/ })
   ).toBeVisible()
-  await expect(page).toHaveTitle("Khánh Linh")
+  await expect(page).toHaveTitle(
+    "Nội thất Khánh Linh: sofa, bàn ghế, giường, tủ, đèn"
+  )
   expect(problems).toEqual([])
 })
 

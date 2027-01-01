@@ -70,6 +70,7 @@ export function Stage({
               photo={photo}
               sizes={sizes}
               loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : undefined}
             />
             {isInFirstColour(product, photo, colour) && firstColour && (
               <ProductGalleryCaption>

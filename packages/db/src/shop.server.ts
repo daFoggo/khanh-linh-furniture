@@ -27,6 +27,7 @@ import {
   post,
   product,
   productPhoto,
+  revision,
   room,
   roomProduct,
   showroom,
@@ -34,6 +35,7 @@ import {
   variant,
 } from "./schema.server.ts"
 import { parseSearch, type Search, withoutAccents } from "./search.ts"
+import { photoToShare, shareImagePath } from "./share-image.server.ts"
 import {
   type Hue,
   inRange,
@@ -53,9 +55,12 @@ import {
   productCode,
 } from "./shop.ts"
 
-const isShown = and(isNotNull(product.publishedAt), isNull(product.hiddenAt))
+export const isShown = and(
+  isNotNull(product.publishedAt),
+  isNull(product.hiddenAt)
+)
 const isSold = sql`exists (select from ${variant} where ${variant.colourId} = ${colour.id})`
-const hasSoldColour = sql`(${productPhoto.colourId} is null or exists (select from ${variant} where ${variant.colourId} = ${productPhoto.colourId}))`
+export const hasSoldColour = sql`(${productPhoto.colourId} is null or exists (select from ${variant} where ${variant.colourId} = ${productPhoto.colourId}))`
 const isSoldOut = sql<boolean>`${variant.stock} = 'sold-out'`
 
 const offers = (db: Db, now: Date, where?: SQL) => {
@@ -370,6 +375,15 @@ const readColours = (db: Db, ids: number[]) =>
     .where(and(inArray(colour.productId, ids), isSold))
     .orderBy(colour.position)
 
+const openingColour = sql<number | null>`(
+  select ${variant.colourId} from ${variant}
+  inner join ${size} on ${size.id} = ${variant.sizeId}
+  left join ${colour} on ${colour.id} = ${variant.colourId}
+  where ${variant.productId} = ${product.id}
+  order by ${isSoldOut}, ${colour.position}, ${size.position}
+  limit 1
+)`
+
 async function readCards(db: Db, found: Found[]) {
   if (found.length === 0) return []
   const ids = found.map(({ id }) => id)
@@ -384,6 +398,7 @@ async function readCards(db: Db, found: Found[]) {
         wide: product.wide,
         hanging: product.hanging,
         tileScale: product.tileScale,
+        openingColourId: openingColour,
       })
       .from(product)
       .innerJoin(category, eq(category.id, product.categoryId))
@@ -634,12 +649,14 @@ export async function readShopProduct(
       specs: product.specs,
       customSize: product.customSize,
       category: category.slug,
+      kindName: category.name,
+      shape: category.shape,
     })
     .from(product)
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(and(isShown, hasSlug(product.slug, slug)))
   if (!row) return undefined
-  const { id, description, specs, customSize } = row
+  const { id, description, specs, customSize, kindName, shape } = row
   const discount = discounts(db, now)
   const [[card], photos, sizes, variants, others] = await Promise.all([
     listProductsById(db, [id], now),
@@ -684,15 +701,31 @@ export async function readShopProduct(
     ),
   ])
   if (!card) return undefined
-  return {
-    ...card,
-    code: productCode(id),
-    description,
-    specs,
-    customSize,
+  const shown = {
+    colours: card.colours,
     sizes,
     photos: photos.map((item) => item.photo),
     variants: variants.map(toVariant),
+  }
+  const shared = photoToShare(shown)
+  return {
+    ...card,
+    ...shown,
+    code: productCode(id),
+    kindName,
+    description,
+    specs,
+    customSize,
+    sharePath: shared
+      ? shareImagePath({
+          kind: "san-pham",
+          slug,
+          photo: shared,
+          tint: card.category.tint,
+          shape,
+          hanging: card.hanging,
+        })
+      : null,
     ...others,
   }
 }
@@ -715,6 +748,7 @@ export async function listCategories(db: Db) {
     db
       .selectDistinctOn([product.categoryId], {
         slug: category.slug,
+        hanging: product.hanging,
         photo: {
           id: photo.id,
           width: photo.width,
@@ -743,15 +777,23 @@ export async function listCategories(db: Db) {
         colour.position
       ),
   ])
-  return rows.map(({ slug, name, tint, shape, shapeActive, count }) => ({
-    slug,
-    name,
-    tint,
-    shape,
-    shapeActive,
-    count,
-    photo: photos.find((row) => row.slug === slug)?.photo ?? null,
-  }))
+  return rows.map(({ slug, name, tint, shape, shapeActive, count }) => {
+    const found = photos.find((row) => row.slug === slug)
+    const shown = found?.photo ?? null
+    return {
+      slug,
+      name,
+      tint,
+      shape,
+      shapeActive,
+      count,
+      photo: shown,
+      hanging: found?.hanging ?? false,
+      sharePath: found
+        ? shareImagePath({ kind: "danh-muc", tint, shape, ...found })
+        : null,
+    }
+  })
 }
 
 const roomColumns = {
@@ -825,6 +867,7 @@ export async function readRoom(db: Db, slug: string | undefined, now: Date) {
   const onSale = products.filter((card) => !card.isSoldOut)
   return {
     ...shown,
+    sharePath: shareImagePath({ kind: "theo-phong", ...shown }),
     products,
     more: cards.filter(({ id }) => !inPhoto.has(id)),
     total:
@@ -853,7 +896,10 @@ export const listShowrooms = (db: Db) =>
     .where(isNull(showroom.hiddenAt))
     .orderBy(showroom.position, showroom.id)
 
-const isShownPost = and(isNotNull(post.publishedAt), isNull(post.hiddenAt))
+export const isShownPost = and(
+  isNotNull(post.publishedAt),
+  isNull(post.hiddenAt)
+)
 
 const postColumns = {
   slug: post.slug,
@@ -889,6 +935,16 @@ export async function listPosts(
   return { items, total }
 }
 
+const dayInVietnam = (time: SQLWrapper) =>
+  sql`(${time} at time zone 'Asia/Ho_Chi_Minh')::date`
+
+const contentUpdatedAt = sql<Date | null>`(
+  select max(${revision.createdAt}) from ${revision}
+  where ${revision.entity} = 'post' and ${revision.entityId} = ${post.id}
+    and ${revision.action} in ('saved', 'restored')
+    and ${dayInVietnam(revision.createdAt)} > ${dayInVietnam(post.publishedAt)}
+)`.mapWith(revision.createdAt)
+
 export async function readPost(
   db: Db,
   slug: string,
@@ -898,7 +954,9 @@ export async function readPost(
     .select({
       ...postColumns,
       id: post.id,
-      updatedAt: post.updatedAt,
+      updatedAt: contentUpdatedAt,
+      authorName: post.authorName,
+      authorNote: post.authorNote,
       content: post.content,
     })
     .from(post)
@@ -944,30 +1002,14 @@ export async function readPost(
     if (!found) throw new Error(`post ${id} has a photo that does not exist`)
     return [{ type: "photo", photo: { ...found, alt: block.attrs.alt } }]
   })
-  return { ...shown, content }
-}
-
-export async function listSitemap(db: Db) {
-  const [categories, products, rooms, posts] = await Promise.all([
-    listCategories(db),
-    db
-      .select({ slug: product.slug })
-      .from(product)
-      .where(isShown)
-      .orderBy(product.id),
-    listRooms(db),
-    db
-      .select({ slug: post.slug })
-      .from(post)
-      .where(isShownPost)
-      .orderBy(post.id),
-  ])
+  const { slug: address, cover } = shown
   return {
-    categories: categories.flatMap(({ slug, count }) =>
-      count > 0 ? [slug] : []
-    ),
-    products: products.map(({ slug }) => slug),
-    rooms: rooms.map(({ slug }) => slug),
-    posts: posts.map(({ slug }) => slug),
+    ...shown,
+    sharePath: shareImagePath({
+      kind: "bai-viet",
+      slug: address,
+      photo: cover,
+    }),
+    content,
   }
 }

@@ -10,7 +10,7 @@ export async function loadProducts(
   queryClient: QueryClient,
   input: ProductsInput
 ) {
-  const { total, kindName } = await queryClient.query(productsQuery(input))
+  const { total, page } = await queryClient.query(productsQuery(input))
   const last = lastPage(total, pageSize)
   if (input.trang > last)
     throw redirect({
@@ -18,5 +18,5 @@ export async function loadProducts(
       search: (search) => ({ ...search, trang: last }),
       replace: true,
     })
-  return { total, kindName }
+  return page
 }

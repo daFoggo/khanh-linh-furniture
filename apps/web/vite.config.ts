@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
   return {
     define: { HAS_DASHBOARD: Boolean(dashboard) },
     resolve: { tsconfigPaths: true },
+    environments: { ssr: { resolve: { external: ["sharp"] } } },
     plugins: lazyPlugins(() => [
       paraglideVitePlugin({
         project: "./project.inlang",
@@ -32,6 +33,7 @@ export default defineConfig(({ mode }) => {
       nitro({
         errorHandler: "./src/error-handler.ts",
         compressPublicAssets: { gzip: true, brotli: true },
+        traceDeps: ["sharp*"],
         devProxy: {
           ...(dashboard && {
             "/dashboard/**": { target: dashboard, ws: true },
@@ -50,6 +52,6 @@ export default defineConfig(({ mode }) => {
       viteReact(),
       babel({ presets: [reactCompilerPreset()] }),
     ]),
-    test: { include: ["src/**/*.test.{ts,tsx}"] },
+    test: { include: ["src/**/*.test.{ts,tsx}"], css: { include: /\?raw$/ } },
   }
 })

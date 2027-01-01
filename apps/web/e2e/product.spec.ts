@@ -193,29 +193,35 @@ for (const slug of [draft, hidden, "khong-co", "%00", "a%2Fb"]) {
   })
 }
 
-test("a machine reads the code, the price, the stock and a photo that opens", async ({
+test("a machine reads every choice: its price, stock, photo and an address that opens", async ({
   page,
 }) => {
   await page.goto(at(sofa))
   const text = await page
     .locator('script[type="application/ld+json"]')
+    .first()
     .textContent()
   const found = JSON.parse(text ?? "")
   expect(found).toMatchObject({
-    "@type": "Product",
+    "@type": "ProductGroup",
     name: "Sofa Nhiều Cỡ",
-    sku: expect.stringMatching(/^KL-\d{4}$/),
+    productGroupID: expect.stringMatching(/^KL-\d{4}$/),
+  })
+  expect(found.image).toHaveLength(6)
+  expect(found.hasVariant).toHaveLength(5)
+  const dear = found.hasVariant[2]
+  expect(dear).toMatchObject({
+    name: "Sofa Nhiều Cỡ, Đen, 1m8",
+    color: "Đen",
     offers: {
-      price: 4_000_000,
+      price: 10_500_000,
       priceCurrency: "VND",
-      availability: "https://schema.org/InStock",
+      availability: "https://schema.org/MadeToOrder",
     },
   })
-  const shared = await page
-    .locator('meta[property="og:image"]')
-    .getAttribute("content")
-  expect(found.image).toEqual([shared])
-  expect((await page.request.get(shared ?? "")).status()).toBe(200)
+  expect((await page.request.get(dear.image[0])).status()).toBe(200)
+  await page.goto(dear.offers.url)
+  await expect(price(page)).toHaveText("10.500.000 ₫")
 })
 
 test.describe("without JavaScript", () => {
@@ -232,5 +238,21 @@ test.describe("without JavaScript", () => {
     await page.getByRole("button", { name: "Xem lựa chọn này" }).click()
     await expect(price(page)).toHaveText("10.500.000 ₫")
     await expect(shownPhoto(page)).toHaveAttribute("alt", "Đen")
+  })
+
+  test("one sentence under the name says what the product is", async ({
+    page,
+  }) => {
+    const sentence = main(page).locator("h1 + p")
+    await page.goto(at(sofa))
+    await expect(sentence).toHaveText(
+      "Bàn gỗ, rộng 180 × sâu 90 × cao 80 cm, 3 màu, giá từ 4.000.000 ₫. Có sẵn, giao và lắp tận nhà."
+    )
+    await page.goto(at(soldOut))
+    await expect(sentence).toHaveText(
+      "Ghế gỗ, rộng 80 × sâu 80 × cao 80 cm, giá 1.992.000 ₫. Hết hàng."
+    )
+    await page.goto(at("tab-go"))
+    await expect(sentence).toHaveText(/^Gỗ, rộng\s80/)
   })
 })

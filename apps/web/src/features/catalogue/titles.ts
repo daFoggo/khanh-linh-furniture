@@ -1,4 +1,8 @@
-import { publicPage } from "@/lib/seo"
+import type { SharePath } from "@workspace/db/photo-sizes"
+
+import { shareImage } from "@/lib/photo"
+import { breadcrumbs, titled } from "@/lib/seo"
+import type { PublicPage } from "@/lib/seo"
 import { insideSentence } from "@/lib/text"
 import { m } from "@/paraglide/messages"
 import { canonicalPath } from "./address"
@@ -24,24 +28,50 @@ export function headingOf(
   })
 }
 
-export function catalogueHead({
-  loai,
-  search,
-  found,
-}: {
-  loai?: string
-  search: ListSearch
-  found?: { total: number; kindName?: string }
-}) {
-  const name = titleOf(loai, found?.kindName)
-  const title =
-    search.trang > 1
-      ? m.products_page({ title: name, page: search.trang })
-      : name
-  if (!found || found.total === 0) return { meta: [{ title }] }
-  return publicPage({
-    path: canonicalPath(loai ? `/danh-muc/${loai}` : "/danh-muc", search),
-    title,
-    description: m.products_description({ title: name, count: found.total }),
-  })
+const kindTitles: Record<string, () => string> = {
+  sofa: m.seo_sofa_title,
+  ghe: m.seo_ghe_title,
+  ban: m.seo_ban_title,
+  giuong: m.seo_giuong_title,
+  tu: m.seo_tu_title,
+  den: m.seo_den_title,
+  khac: m.seo_khac_title,
+}
+
+function wordsOf(loai: string | undefined, count: number, kindName = "") {
+  if (!loai) return [m.seo_all_title(), m.seo_all_description({ count })]
+  if (loai === "ban-chay")
+    return [m.seo_best_title(), m.seo_best_description({ count })]
+  if (loai === "dang-giam")
+    return [m.seo_sale_title(), m.seo_sale_description({ count })]
+  return [
+    kindTitles[loai]?.() ?? kindName,
+    loai === "khac"
+      ? m.seo_khac_description({ count })
+      : m.seo_kind_description({ count, kind: insideSentence(kindName) }),
+  ]
+}
+
+export function describeCatalogue(
+  { loai, ...search }: { loai?: string } & ListSearch,
+  found: { total: number; kindName?: string; sharePath?: SharePath | null }
+): PublicPage | { title: string } {
+  const { total, kindName, sharePath } = found
+  const name = titleOf(loai, kindName)
+  const page = search.trang
+  if (total === 0)
+    return { title: page > 1 ? m.products_page({ title: name, page }) : name }
+  const address = loai ? (`/danh-muc/${loai}` as const) : "/danh-muc"
+  const [title = name, description = ""] = wordsOf(loai, total, kindName)
+  const [beforeColon = title] = title.split(":")
+  return {
+    path: canonicalPath(address, search),
+    title: titled(
+      page > 1 ? m.products_page({ title: beforeColon, page }) : title
+    ),
+    description:
+      page > 1 ? m.seo_page_description({ description, page }) : description,
+    image: sharePath ? shareImage(sharePath, name) : undefined,
+    facts: [breadcrumbs({ name, path: address })],
+  }
 }

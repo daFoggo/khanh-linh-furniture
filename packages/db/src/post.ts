@@ -1,6 +1,7 @@
 import { z } from "zod/mini"
 
 import { isSafeHref } from "./href.ts"
+import type { SharePath } from "./photo-sizes.ts"
 import type { ShopCard } from "./shop.ts"
 import { line, optionalLine } from "./text.ts"
 
@@ -9,8 +10,12 @@ export const maxPostBlocks = 500
 export const maxPostCharacters = 100_000
 export const maxPostCards = 60
 export const maxPostListLevels = 3
+export const maxPostTableRows = 50
+export const maxPostTableColumns = 6
 
 const controlInText = /(?![\t\r\n])\p{Cc}|\p{Cs}/u
+const uncountedNodes = 2 * maxPostTableColumns * maxPostBlocks
+const maxPostNodes = maxPostBlocks + maxPostCharacters + uncountedNodes
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null
 
@@ -19,15 +24,18 @@ export function measurePost(content: unknown) {
   const nodes = [content]
   for (const node of nodes) {
     if (!isRecord(node) || !Array.isArray(node["content"])) continue
-    for (const child of node["content"]) {
+    const isRow = node["type"] === "tableRow"
+    const isCell =
+      node["type"] === "tableHeader" || node["type"] === "tableCell"
+    for (const [place, child] of node["content"].entries()) {
       const { type, text } = isRecord(child) ? child : {}
       if (type === "text" && typeof text === "string" && text)
         size.characters += text.length
       else if (type === "hardBreak") size.characters += 1
-      else size.blocks += 1
+      else if (!isRow && !(isCell && place === 0)) size.blocks += 1
       if (type === "productCard") size.cards += 1
       nodes.push(child)
-      if (nodes.length > maxPostBlocks + maxPostCharacters + 1) return size
+      if (nodes.length > maxPostNodes + 1) return size
     }
   }
   return size
@@ -117,6 +125,45 @@ function listSchema(levels: number): z.ZodMiniType<PostList, PostList> {
   ])
 }
 
+const cellContent = z.array(paragraphSchema).check(z.minLength(1))
+const tableSchema = z.strictObject({
+  type: z.literal("table"),
+  content: z
+    .array(
+      z.strictObject({
+        type: z.literal("tableRow"),
+        content: z
+          .array(
+            z.discriminatedUnion("type", [
+              z.strictObject({
+                type: z.literal("tableHeader"),
+                content: cellContent,
+              }),
+              z.strictObject({
+                type: z.literal("tableCell"),
+                content: cellContent,
+              }),
+            ])
+          )
+          .check(z.minLength(1), z.maxLength(maxPostTableColumns)),
+      })
+    )
+    .check(
+      z.minLength(1),
+      z.maxLength(maxPostTableRows),
+      z.refine((rows) =>
+        rows.every(
+          ({ content }, place) =>
+            content.length === rows[0]?.content.length &&
+            content.every(
+              ({ type }) => type === (place === 0 ? "tableHeader" : "tableCell")
+            )
+        )
+      )
+    ),
+})
+export type PostTable = z.infer<typeof tableSchema>
+
 const photoIdSchema = z.string().check(z.regex(/^[0-9a-f]{32}$/))
 
 const contentSchema = z.strictObject({
@@ -140,6 +187,7 @@ const contentSchema = z.strictObject({
             productId: z.int32().check(z.positive()),
           }),
         }),
+        tableSchema,
       ]),
       listSchema(maxPostListLevels),
     ])
@@ -178,6 +226,8 @@ export const postSchema = z.object({
       focusY: percent,
     })
   ),
+  authorName: z.optional(optionalLine(80)),
+  authorNote: z.optional(optionalLine(300)),
   content: postContentSchema,
 })
 export type Post = z.infer<typeof postSchema>
@@ -227,6 +277,9 @@ export type ShownPostSummary = {
   cover: ShownPostCover
 }
 export type ShownPost = ShownPostSummary & {
-  updatedAt: Date
+  updatedAt: Date | null
+  authorName: string | null
+  authorNote: string | null
+  sharePath: SharePath
   content: ShownPostBlock[]
 }

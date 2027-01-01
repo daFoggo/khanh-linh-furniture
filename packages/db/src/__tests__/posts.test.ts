@@ -21,7 +21,8 @@ import {
 } from "../products.server.ts"
 import { createPromotion } from "../promotions.server.ts"
 import { photo, post, revision } from "../schema.server.ts"
-import { listPosts, listSitemap, readPost } from "../shop.server.ts"
+import { listPosts, readPost } from "../shop.server.ts"
+import { listSitemap } from "../sitemap.server.ts"
 import { prepareSample, samplePost, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -424,7 +425,10 @@ test("a visitor reads photos with their size and cards with the price of now", a
     title: values.title,
     summary: values.summary,
     publishedAt: expect.any(Date),
-    updatedAt: expect.any(Date),
+    updatedAt: null,
+    authorName: null,
+    authorNote: null,
+    sharePath: expect.stringContaining(`/anh/chia-se/bai-viet/${values.slug}-`),
     cover: {
       id: "a".repeat(32),
       width: 100,
@@ -459,6 +463,64 @@ test("a visitor reads photos with their size and cards with the price of now", a
   })
   const later = await cards(new Date("2027-01-13T12:00:00+07:00"))
   expect(later?.map(({ price }) => price)).toEqual([8_000_000, 8_000_000])
+})
+
+test("the writer is kept, shown and taken away again by an older version", async () => {
+  const written = { authorName: "Lan", authorNote: "Thợ mộc của shop" }
+  const { id, values } = await add({}, live)
+  const before = await read(id)
+  expect(before.post.authorName).toBeUndefined()
+  await savePost(db, { id, version: 1 }, { ...values, ...written }, draft)
+  expect(await readPost(db, values.slug, now)).toMatchObject(written)
+  expect((await read(id)).post).toEqual({ ...values, ...written })
+  expect(await readRevision(db, "post", id, 2)).toMatchObject(written)
+
+  await restorePost(db, { id, version: 2, from: 1 }, null)
+  expect((await read(id)).post).toEqual(before.post)
+  const nobody = { authorName: null, authorNote: null }
+  expect(await readPost(db, values.slug, now)).toMatchObject(nobody)
+  await restorePost(db, { id, version: 3, from: 2 }, null)
+  expect((await read(id)).post).toMatchObject(written)
+  const empty = { ...values, authorName: "", authorNote: "" }
+  await savePost(db, { id, version: 4 }, empty, draft)
+  expect(await readPost(db, values.slug, now)).toMatchObject(nobody)
+})
+
+test("the date of an update is the last save on a later day in Viet Nam, and hiding is not one", async () => {
+  const { id, values } = await add()
+  const at = (version: number, time: string) =>
+    admin.$client.query(
+      "update revision set created_at = $1 where entity = 'post' and entity_id = $2 and version = $3",
+      [time, id, version]
+    )
+  const updatedAt = async () =>
+    (await readPost(db, values.slug, now))?.updatedAt
+  await savePost(db, { id, version: 1 }, values, live)
+  await admin
+    .update(post)
+    .set({ publishedAt: new Date("2027-01-05T15:00:00Z") })
+    .where(eq(post.id, id))
+  await at(1, "2027-01-04T00:00:00Z")
+  await at(2, "2027-01-05T15:00:00Z")
+  expect(await updatedAt()).toBeNull()
+
+  await savePost(db, { id, version: 2 }, values, draft)
+  await at(3, "2027-01-05T16:59:59Z")
+  expect(await updatedAt()).toBeNull()
+  await at(3, "2027-01-05T17:00:00Z")
+  expect(await updatedAt()).toEqual(new Date("2027-01-05T17:00:00Z"))
+
+  for (const isHidden of [true, false]) {
+    const version = isHidden ? 3 : 4
+    // oxlint-disable-next-line no-await-in-loop -- hidden first, then shown
+    await setPostHidden(db, { id, version, isHidden }, null)
+    // oxlint-disable-next-line no-await-in-loop -- the same
+    await at(version + 1, `2027-01-0${version + 4}T00:00:00Z`)
+  }
+  expect(await updatedAt()).toEqual(new Date("2027-01-05T17:00:00Z"))
+  await restorePost(db, { id, version: 5, from: 1 }, null)
+  await at(6, "2027-01-09T01:00:00Z")
+  expect(await updatedAt()).toEqual(new Date("2027-01-09T01:00:00Z"))
 })
 
 test("stored content that is not allowed fails loudly and names the post", async () => {

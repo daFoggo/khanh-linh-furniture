@@ -164,7 +164,7 @@ test("only a page without filters stands for itself in a search engine", async (
     await page.goto(asked)
     // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
     expect(await headOf(page), asked).toEqual({
-      robots: "index, follow",
+      robots: "index, follow, max-image-preview:large",
       canonical: [`${baseURL}${canonical}`],
     })
   }
@@ -224,3 +224,100 @@ for (const width of [1440, 390])
       await expect(names(page).first()).toBeVisible()
     })
   })
+
+test("a card opens the colour it shows, and names it only when the page would open another", async ({
+  page,
+}) => {
+  const link = (name: string) =>
+    card(page, name).getByRole("link", { name, exact: true })
+  const colour = (name: string) =>
+    page.getByRole("main").getByRole("radio", { name })
+  await page.goto("/danh-muc/sofa")
+  await expect(link("Sofa Hai Màu")).toHaveAttribute(
+    "href",
+    "/san-pham/sofa-hai-mau"
+  )
+  await link("Sofa Hết Đen").click()
+  await expect(page).toHaveURL(/\/san-pham\/sofa-het-den\?mau=\d+$/)
+  await expect(colour("Đen")).toBeChecked()
+
+  await page.goto("/danh-muc/sofa?mau=den")
+  await link("Sofa Hai Màu").click()
+  await expect(page).toHaveURL(/\/san-pham\/sofa-hai-mau\?mau=\d+$/)
+  await expect(colour("Đen")).toBeChecked()
+})
+
+const sum = (page: Page) =>
+  page.getByRole("main").getByText(/^\d+ (mẫu|món nội thất) .+, giá .+₫\.$/)
+const questions = [
+  ["sofa", "Chọn sofa thế nào cho vừa phòng?", "Đo bức tường sẽ kê"],
+  ["ghe", "Ghế cao bao nhiêu thì vừa bàn?", "25–30 cm"],
+  ["ban", "Chọn bàn cỡ nào cho đủ người?", "60 cm cạnh bàn"],
+  ["giuong", "Kê giường cần chừa bao nhiêu chỗ?", "đúng cỡ nệm"],
+  ["den", "Treo đèn thả cao bao nhiêu?", "70–80 cm"],
+] as const
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+
+  for (const [kind, question, answer] of questions)
+    test(`the kind ${kind} has its prices, a question and an answer under the list`, async ({
+      page,
+    }) => {
+      await page.goto(`/danh-muc/${kind}`)
+      await expect(sum(page)).toBeVisible()
+      const block = page.getByRole("main").getByRole("region", {
+        name: question,
+      })
+      await expect(block.getByRole("heading", { level: 2 })).toHaveText(
+        question
+      )
+      await expect(block).toContainText(answer)
+    })
+
+  test("the kind for the rest has its prices only, and no kind has the text on another page or in a filtered or sorted list", async ({
+    page,
+  }) => {
+    await page.goto("/danh-muc/khac")
+    await expect(sum(page)).toContainText("món nội thất khác")
+    await expect(
+      page.getByRole("main").getByRole("heading", { level: 2 })
+    ).toHaveText(["Danh sách sản phẩm", "Mua theo phòng"])
+    for (const address of [
+      "/danh-muc/khac?trang=2",
+      "/danh-muc/sofa?mau=den",
+      "/danh-muc/sofa?gia=10-20",
+      "/danh-muc/sofa?xep=gia-tang",
+      "/danh-muc",
+      "/danh-muc/ban-chay",
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+      await page.goto(address)
+      // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+      await expect(names(page).first()).toBeVisible()
+      // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+      await expect(sum(page), address).toHaveCount(0)
+      // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
+      await expect(
+        page.getByRole("heading", { name: /\?$/ }),
+        address
+      ).toHaveCount(0)
+    }
+  })
+
+  test("a kind leads to the articles that show its goods", async ({ page }) => {
+    await page.goto("/danh-muc/sofa")
+    await expect(
+      page.getByRole("heading", { level: 3, name: "Đọc thêm trước khi chọn" })
+    ).toBeVisible()
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: "Chọn sofa cho phòng nhỏ" })
+      .click()
+    await expect(page).toHaveURL("/bai-viet/chon-sofa-phong-nho")
+    await page.goto("/danh-muc/giuong")
+    await expect(
+      page.getByRole("heading", { name: "Đọc thêm trước khi chọn" })
+    ).toHaveCount(0)
+  })
+})
