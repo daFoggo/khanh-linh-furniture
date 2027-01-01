@@ -184,7 +184,7 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 ## Router patch
 
-`patches/` changes three packages of the router. pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
+`patches/` changes three packages of the router, [Drizzle](database.md#drizzle-patch) and [h3](#proxy-patch). pnpm stops with `ERR_PNPM_UNUSED_PATCH` when no package uses a patched version any more. An upgrade that leaves the old version somewhere installs without that error, and then the test named below fails.
 
 **`@tanstack/react-router`**: without the patch, the browser throws away an error page that the server sent and draws it again, and a click in between is lost. Its test is "the browser keeps the page the server sent" in `e2e/errors.spec.ts`. Check whether [TanStack/router#9281](https://github.com/TanStack/router/pull/9281) is in the new version:
 
@@ -195,6 +195,10 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 - It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
 - It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
+
+## Proxy patch
+
+Web forwards `/dashboard` with `proxyRequest` of **`h3`**. Without the patch, an answer that comes before the end of the body, such as a 403 or a 413, leaves the rest of the body on the connection: the next request there waits six seconds or gets a 502, also when a proxy gives that connection to somebody else. The patch reads the body to its end and throws it away, and closes the connection after a 408. The test is `apps/web/src/__tests__/forwarding.test.ts`. For a new version, take the patch out and run the test: when it passes, delete the patch and its line in `pnpm-workspace.yaml`; when it fails, make the same change with `pnpm patch h3`.
 
 ## Updates
 
