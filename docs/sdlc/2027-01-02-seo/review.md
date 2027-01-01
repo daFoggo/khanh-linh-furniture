@@ -60,6 +60,12 @@ R2, scoped, `Snapshot: c1d3f93a`: the nine are addressed and so is the slow quer
 
 - R2.1 Should, fixed: an address that ends in "Việt Nam" lost its city, and a showroom named after Phố Huế promised delivery in Huế. The country and the names of streets are left out before the city is looked for; five addresses more in `sentence.test.ts`, three of them red first.
 
+R3, scoped, since that snapshot: ship, no Must, no Should, one Minor.
+
+- R3.1 Minor, not fixed. Ruling: the monitor reads the last results of the backups again on its first run after the upgrade, which could repeat one old alarm — it happens once, and only when the last copy is bad — one extra message.
+
+After R3 the product page was 84 bytes over its limit. The parts below the product come as one script now, `below.tsx`, and one that does not load vanishes alone. The next stage wrote it; its review read it.
+
 ## Departures from the plan
 
 - The words of the head are built on the server and sent with the data of the page: in the first script they broke the weight limit.
