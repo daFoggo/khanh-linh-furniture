@@ -59,7 +59,7 @@ A page that says "Đã có lỗi xảy ra" shows this id as its reference when a
 
 `src/client.tsx` sends errors that nobody caught, and those that an error page caught, to `/api/browser-errors`: at most 5 for each page load. It leaves out an `ApiError`, which the server wrote already. A `ConnectionError` is the exception, because no other line tells of it: the answer of a proxy that never reached this app, or a connection that failed. Nothing is sent when the browser was offline.
 
-Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute for each server process.
+Anyone can post to this address, so never trust what a `browser` line says. It takes 60 reports a minute and 300 a day (UTC) for each server process.
 
 ## The static error page
 

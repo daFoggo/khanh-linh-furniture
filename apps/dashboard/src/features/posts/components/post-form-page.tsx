@@ -9,6 +9,7 @@ import {
 import type { JSONContent } from "@tiptap/react"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { ApiError } from "@workspace/core/errors/api-error"
+import { reportError } from "@workspace/core/errors/report-error"
 import { isLoadingForOther } from "@workspace/core/request/load-for-other"
 import {
   hasContent,
@@ -91,7 +92,10 @@ function EditorMissing() {
 const PostEditor = lazy(() =>
   import("./post-editor").then(
     (mod) => ({ default: mod.PostEditor }),
-    () => ({ default: EditorMissing })
+    (error) => {
+      reportError(error)
+      return { default: EditorMissing }
+    }
   )
 )
 

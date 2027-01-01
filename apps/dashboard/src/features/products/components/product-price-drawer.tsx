@@ -111,7 +111,13 @@ function PricesForm({
     save.reset()
     setSeen(newer)
     setRows((current) =>
-      current.filter(({ id }) => newer.variantRows.some((v) => v.id === id))
+      toEditable(newer.variantRows).map((row) =>
+        Object.assign(
+          row,
+          current.find(({ id }) => id === row.id),
+          { label: row.label }
+        )
+      )
     )
   }
 

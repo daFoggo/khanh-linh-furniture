@@ -13,6 +13,7 @@ import { Page } from "@workspace/ui/components/page"
 import { lazy, Suspense } from "react"
 import type { ComponentProps, ComponentType, ReactNode } from "react"
 
+import { reportError } from "@workspace/core/errors/report-error"
 import type { ShopCard } from "@workspace/db/shop"
 import { RoomPhotos } from "@/components/room-photos"
 import { m } from "@/paraglide/messages"
@@ -25,7 +26,10 @@ import { ProductList } from "./product-list"
 const AboutKind = lazy<ComponentType<ComponentProps<typeof AboutPart>>>(() =>
   import("./about-kind").then(
     (mod) => ({ default: mod.AboutKind }),
-    () => ({ default: () => null })
+    (error) => {
+      reportError(error)
+      return { default: () => null }
+    }
   )
 )
 

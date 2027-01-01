@@ -25,8 +25,10 @@ for (const part of ["below", "quick-ask"]) {
       refused += 1
       return route.abort()
     })
+    const report = page.waitForRequest("**/api/browser-errors")
     await page.goto(at(sofa), { waitUntil: "networkidle" })
     expect(refused).toBeGreaterThan(0)
+    await report
     await expect(
       page.getByRole("heading", { level: 1, name: "Sofa Nhiều Cỡ" })
     ).toBeVisible()
