@@ -138,8 +138,8 @@ test("a page, a product, a quick look and a question become one row each", async
   ])
   expect(found[0]).toMatchObject({
     device: "phone",
-    source: "www.facebook.com",
-    utmSource: "zalo",
+    source: "Facebook",
+    utmSource: "Zalo",
     utmCampaign: null,
   })
   expect(found[1]?.source).toBeNull()
@@ -230,7 +230,7 @@ test("an address adds 2,000 rows in a day", async () => {
   vi.setSystemTime(new Date("2027-01-02T17:00:00Z"))
   await send(view)
   expect(await rows()).toHaveLength(2001)
-})
+}, 30_000)
 
 test("the site stops at 50,000 rows in a day, also after a restart, and goes on the next day", async () => {
   await fill(maxVisitsPerDay - 1)

@@ -104,7 +104,7 @@ test.describe("a visitor", () => {
 
     const found = await shop.db.select().from(visit).orderBy(visit.at)
     expect(found[0]).toMatchObject({
-      source: "www.facebook.com",
+      source: "Facebook",
       utmSource: "fanpage",
       utmCampaign: "tet",
       device: "desktop",

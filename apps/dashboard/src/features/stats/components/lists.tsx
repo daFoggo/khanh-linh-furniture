@@ -104,12 +104,21 @@ function RankCard({
 const pageNames = new Map([
   ["/", m.stats_page_home],
   ["/danh-muc", m.stats_page_catalogue],
+  ["/danh-muc/ban-chay", m.stats_page_best],
+  ["/danh-muc/dang-giam", m.stats_page_sale],
   ["/tim-kiem", m.stats_page_search],
   ["/theo-phong", m.stats_page_rooms],
   ["/bai-viet", m.stats_page_posts],
   ["/ho-tro", m.stats_page_help],
   ["/da-luu", m.stats_page_saved],
 ])
+
+const pageKinds = {
+  product: undefined,
+  category: m.stats_kind_category,
+  room: m.stats_kind_room,
+  post: m.stats_kind_post,
+}
 
 export function PagesCard({
   className,
@@ -125,11 +134,18 @@ export function PagesCard({
       tone="butter"
       columns={[m.stats_page(), m.stats_views(), m.stats_visitors()]}
       empty={m.stats_pages_empty()}
-      rows={pages.map(({ key, views, visitors }) => ({
+      rows={pages.map(({ key, kind, name, views, visitors }) => ({
         key,
         name: (
-          <span className="line-clamp-4" title={key}>
-            {pageNames.get(key)?.() ?? key}
+          <span className="flex flex-wrap gap-x-2">
+            <span className={cn(!name && "line-clamp-4")} title={key}>
+              {name ?? pageNames.get(key)?.() ?? key}
+            </span>
+            {kind && pageKinds[kind] && (
+              <span className="font-normal text-muted-foreground">
+                {pageKinds[kind]()}
+              </span>
+            )}
           </span>
         ),
         size: views,

@@ -6,3 +6,5 @@ export type VisitDevice = (typeof visitDevices)[number]
 
 export const visitRanges = ["today", "week", "month", "year"] as const
 export type VisitRange = (typeof visitRanges)[number]
+
+export type PageKind = "product" | "category" | "room" | "post"

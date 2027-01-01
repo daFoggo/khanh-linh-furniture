@@ -27,8 +27,9 @@ Task 4, the page:
 - The page opens on 7 days: today is empty every morning.
 - The note under the visitors is left out for today, where nobody can come back on another day.
 - The overview page has a line to the statistics too, as it has for every other page.
-- The names of pages are text, not links: a stranger can send any path.
-- Facebook may take several lines of the sources (`www.`, `m.`, `l.`), because a source is a domain.
+- The names of pages are text, not links: a stranger can send any path. The name comes from the product, category, room or article that has the slug now, hidden or not; with none, the path is shown.
+- A source is stored by its name, not its domain: `www.`, `m.`, `l.` and the like go, and thirteen known ones, with a `utm_source` that means the same, become one name each (`apps/web/src/lib/visit-source.ts`). Other values are stored in lower case. A new name there counts from that day on; older rows keep what they have.
+- There is no percentage while the first counted visit is later than the start of the period before. Counting rarely begins at the first second of a day, so a period that starts on that very day has none either.
 
 ## Screens
 

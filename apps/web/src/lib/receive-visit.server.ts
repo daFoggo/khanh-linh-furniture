@@ -13,6 +13,8 @@ import {
 import { isbot } from "isbot"
 import { z } from "zod/mini"
 
+import { visitSource } from "./visit-source"
+
 const maxBytes = 2048
 const timeoutMs = 10_000
 const maxPerMinute = 60
@@ -40,6 +42,11 @@ function parseJson(bytes: Uint8Array): unknown {
 
 const short = (value: string | null | undefined) =>
   value?.replaceAll("\0", "").trim().slice(0, 100) || null
+
+const sourceOf = (value: string | null | undefined) => {
+  const address = short(value)
+  return address && visitSource(address)
+}
 
 function deviceOf(browser: string): VisitDevice {
   if (/Mobi/.test(browser) && !/iPad|Tablet/.test(browser)) return "phone"
@@ -114,7 +121,7 @@ export function createVisitHandler({
       const slug = /^\/san-pham\/([^/]+)$/.exec(path)?.[1]
       const seen =
         kind !== "zalo" && slug ? await findProductId(db, slug) : undefined
-      const source = short(first.source)
+      const source = sourceOf(first.source)
       await addVisit(
         db,
         {
@@ -129,8 +136,8 @@ export function createVisitHandler({
                 ? []
                 : [seen],
           device: deviceOf(browser),
-          source: source === ownHost ? null : source,
-          utmSource: short(first.utmSource),
+          source: source === visitSource(ownHost) ? null : source,
+          utmSource: sourceOf(first.utmSource),
           utmCampaign: short(first.utmCampaign),
         },
         now

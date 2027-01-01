@@ -36,9 +36,13 @@ const add = (...rows: Row[]) =>
   )
 
 async function ids() {
-  const { rows } = await db.$client.query<{ id: number; name: string }>(
-    `(select id, name from product where hidden_at is null order by id limit 1)
-    union all (select id, name from product where slug = $1)`,
+  const { rows } = await db.$client.query<{
+    id: number
+    name: string
+    slug: string
+  }>(
+    `(select id, name, slug from product where hidden_at is null order by id limit 1)
+    union all (select id, name, slug from product where slug = $1)`,
     [hidden]
   )
   const [first, second] = rows
@@ -51,11 +55,11 @@ async function addWeek() {
   const seen = new Date(midnight - 2 * day + 10 * 3_600_000)
   const later = new Date(seen.getTime() + 60_000)
   await add(
-    { at: seen, visitor: 1n, source: "www.facebook.com" },
+    { at: seen, visitor: 1n, source: "Facebook" },
     {
       at: seen,
       visitor: 2n,
-      path: "/san-pham/mot-mon",
+      path: `/san-pham/${first.slug}`,
       products: [first.id],
       device: "desktop",
     },
@@ -69,7 +73,8 @@ async function addWeek() {
     { at: seen, visitor: 3n, kind: "quick", products: [second.id, 999_999] },
     { at: later, visitor: 3n, path: "//evil.example/x" },
     { at: new Date(midnight - 9 * day + 1), visitor: 4n },
-    { at: new Date(midnight - 9 * day + 2), visitor: 4n }
+    { at: new Date(midnight - 9 * day + 2), visitor: 4n },
+    { at: new Date(midnight - 20 * day), visitor: 5n }
   )
   return { first, second }
 }
@@ -133,11 +138,14 @@ test("staff open it from the menu and read a week, hidden and deleted products t
 
   const pages = table(page, "Trang xem nhiều")
   await expect(pages.getByText("Trang chủ")).toBeVisible()
+  await expect(
+    pages.getByRole("rowheader", { name: first.name, exact: true })
+  ).toBeVisible()
   await expect(pages.getByText("//evil.example/x")).toBeVisible()
   await expect(pages.getByRole("link")).toHaveCount(0)
   await expect(table(page, "Nguồn khách").getByRole("rowheader")).toHaveText([
     "Vào thẳng",
-    "www.facebook.com",
+    "Facebook",
   ])
   await expect(table(page, "Thiết bị").getByRole("row").nth(1)).toHaveText(
     "Điện thoại267%"
@@ -202,6 +210,25 @@ test("today counts from midnight in Vietnam, and 12 months have no percent", asy
   await expect(card(page, "Khách")).toContainText("Khách1")
 })
 
+test("a list of the shop is told apart by its kind, and there is no percent while counting is new", async ({
+  page,
+}) => {
+  const at = new Date(midnight - 8 * day)
+  await add(
+    { at, visitor: 1n },
+    { at: new Date(midnight), visitor: 2n, path: "/danh-muc/sofa" }
+  )
+  await openAs(page, "lan", "/dashboard/stats")
+  await expect(
+    table(page, "Trang xem nhiều").getByRole("rowheader", {
+      name: "Sofa Loại hàng",
+      exact: true,
+    })
+  ).toBeVisible()
+  await expect(card(page, "Khách")).toContainText("Khách1")
+  await expect(main(page)).not.toContainText("so với")
+})
+
 test("who is watching counts again every 30 seconds", async ({ page }) => {
   await page.clock.install()
   await openAs(page, "lan", "/dashboard/stats")
@@ -228,7 +255,7 @@ test("a slow or failed range leaves the old one readable, and can be tried again
   await expect(page.getByText("Đang đọc số của 12 tháng…")).toBeVisible()
   await expect(card(page, "Khách")).toContainText("Khách3")
   release()
-  await expect(card(page, "Khách")).toContainText("Khách4")
+  await expect(card(page, "Khách")).toContainText("Khách5")
   await expect(page.getByText(/Đang đọc số/)).toHaveCount(0)
 
   await page.route(/_serverFn.*month/, (route) => route.abort())
@@ -237,7 +264,7 @@ test("a slow or failed range leaves the old one readable, and can be tried again
   await expect(alert).toContainText(
     "Chưa đọc được số của 30 ngày. Bên dưới vẫn là số của 12 tháng."
   )
-  await expect(card(page, "Khách")).toContainText("Khách4")
+  await expect(card(page, "Khách")).toContainText("Khách5")
   await expect(card(page, "Theo tháng")).toBeVisible()
   await page.unroute(/_serverFn.*month/)
   await alert.getByRole("button", { name: "Thử lại" }).click()

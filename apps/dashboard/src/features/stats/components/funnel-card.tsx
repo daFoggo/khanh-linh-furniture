@@ -62,7 +62,7 @@ export function FunnelCard({
                   className="h-3 overflow-hidden rounded-full bg-field"
                 >
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="h-full rounded-full bg-primary forced-colors:bg-[CanvasText]"
                     style={{ width: `${barHeight(count, visited)}%` }}
                   />
                 </div>

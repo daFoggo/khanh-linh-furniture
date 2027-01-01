@@ -27,7 +27,7 @@
 - `schema.server.ts`, migration `0004`: `visit` (`at`, `visitor bigint`, `kind`, `path`, `products int[]`, `device`, `source`, `utm_source`, `utm_campaign`; index on `at`), `visit_salt` (`day` primary key, `salt`), `visit_day` (`day`, `part`, `key`, `visitors`, `views`, `asks`; primary key `day, part, key`). Grants: `visit` and `visit_day` select and insert, `visit_salt` select, insert and delete.
 - `visits.server.ts`:
   - `addVisit(db, { address, browser, ...row }, now)`: makes the salt of the day when there is none and deletes the older ones in the same transaction; keeps it in memory for the day.
-  - `readVisits(db, range, now)` with `range` one of `today`, `week`, `month`, `year`: first fills each finished day that `visit_day` lacks (`on conflict do nothing`), one statement for each day. Gives totals, the totals before, the chart, pages, products, sources, devices, the three steps of the funnel, and `isFull`.
+  - `readVisits(db, range, now)` with `range` one of `today`, `week`, `month`, `year`: first fills each finished day that `visit_day` lacks (`on conflict do nothing`), one statement for each day. Gives totals, the totals before, the chart, pages, products, sources, devices, the three steps of the funnel, and `isFull`. A page carries the name and the kind of what its path shows now. The totals before are left out when counting began inside that period.
   - `countWatching(db, now)`.
 - `visit_day.part` is `total`, `path`, `product`, `source`, `device` or `funnel`. Keep for a day at most 200 keys of a part.
 - `scripts/prune-visits.ts`: deletes rows older than 13 months from `visit` and `visit_day`, and every salt that is not of today.
