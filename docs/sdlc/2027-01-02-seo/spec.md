@@ -1,6 +1,6 @@
 # Spec: Được tìm thấy, và đẹp khi được gửi đi
 
-Status: draft (người viết chính duyệt sau lượt đọc mới, theo quyền chủ dự án đã giao trong `CLAUDE.md`). Source: chủ dự án, 02/01/2027. Record: none.
+Status: approved (người viết chính duyệt sau lượt đọc mới, theo quyền chủ dự án đã giao trong `CLAUDE.md`). Source: chủ dự án, 02/01/2027. Record: none.
 
 ## Intent
 
@@ -54,7 +54,7 @@ Xếp theo cái được.
 
 1. Ở địa chỉ chính, trang công khai trả 200, không có header `X-Robots-Tag: noindex`; demo chuyển hướng 301 hoặc 308 tới cùng đường dẫn ở địa chỉ chính. Canonical, `og:url`, sitemap và robots.txt chỉ dùng địa chỉ chính. `/dashboard`, đăng nhập, tìm kiếm, đã lưu, 404 vẫn noindex. Người viết chính làm phần máy chủ. Proved by: `curl -I` sau khi phát hành cho một trang mỗi loại và một ảnh, ghi vào `review.md`; phần địa chỉ và noindex có e2e của mục 15.
 2. Mỗi trang công khai có title và mô tả riêng đúng bảng ở Design, title tối đa 60 ký tự khi dữ liệu mẫu, không lặp lại trên toàn sitemap. Tên dài do nhân viên gõ không bị cắt. Proved by: e2e đọc mọi địa chỉ trong sitemap.
-3. Link tới trang món dùng địa chỉ không có `?mau=` khi màu đang hiện là màu mặc định; màu khác vẫn giữ `?mau=`. Proved by: e2e trang chủ, danh mục, một phòng; khi lọc theo màu thì bấm thẻ vẫn mở đúng màu đó.
+3. Link tới trang món dùng địa chỉ không có `?mau=` khi màu đang hiện trên thẻ là màu mà trang món tự mở khi không có `?mau=` (lựa chọn đầu tiên còn hàng, `packages/db/src/shop.ts`); màu khác vẫn giữ `?mau=`. Máy chủ tính điều này và đưa vào `ShopCard`, vì thẻ không biết màu nào hết hàng. Proved by: e2e trang chủ, danh mục, một phòng; "Sofa Hết Đen" bấm vào vẫn mở màu đen như thẻ; khi lọc theo màu thì bấm thẻ vẫn mở đúng màu đó.
 4. Sitemap có `lastmod` là lần sửa cuối thật của món, phòng, bài (giờ kèm múi); trang danh sách không có `lastmod`. Có `image:image` với `image:loc` cho ảnh món (mọi màu), ảnh phòng, ảnh bìa bài. Không `priority`, không `changefreq`. Proved by: e2e đọc sitemap, sửa một món trong dashboard, đọc lại: chỉ `lastmod` của món đó đổi.
 5. IndexNow: sau khi đăng, sửa, ẩn hoặc khôi phục món, bài, phòng đang hoặc vừa công khai, dashboard báo địa chỉ đó. Bản nháp không bao giờ được báo. Việc báo chạy sau khi đã lưu, không được chờ, tối đa 5 giây; lỗi chỉ vào log. Chỉ gửi khi `APP_URL` là `https`. Proved by: test hàm của dashboard với máy chủ HTTP giả: đúng địa chỉ, không gửi bản nháp, máy chủ treo hoặc trả 500 thì lần lưu vẫn thành công và không chậm đi; e2e tải được tệp khóa.
 
@@ -73,7 +73,7 @@ Xếp theo cái được.
 
 **Cẩm nang**
 
-13. Bài có từ 3 H2 hiện mục lục với link nhảy tới từng H2. Trình soạn thêm được bảng có hàng tiêu đề, dán bảng từ Word hay Google Docs giữ được hàng và cột, tối đa 6 cột, 50 hàng. Bảng rộng cuộn ngang trong khung của nó ở 360 px, khung nhận được bàn phím. Bài cũ đọc y như trước. Proved by: e2e soạn, đăng, xem; test schema cho bài cũ, bảng lệch cột, quá cỡ.
+13. Bài có từ 3 H2 hiện mục lục với link nhảy tới từng H2. Trình soạn thêm được bảng có hàng tiêu đề, dán bảng từ Word hay Google Docs giữ được hàng và cột, tối đa 6 cột, 50 hàng. Trong giới hạn số khối của bài, một bảng tính là 1 cộng số hàng; ô có giới hạn riêng là 6 × 50. Bảng rộng cuộn ngang trong khung của nó ở 360 px, khung nhận được bàn phím. Bài cũ đọc y như trước. Proved by: e2e soạn, đăng, xem; test schema cho bài cũ, bảng lệch cột, quá cỡ.
 14. Bài có ô "Người viết" và "Giới thiệu ngắn", không bắt buộc; trống thì ghi "Khánh Linh". "Cập nhật ngày …" chỉ hiện khi có lần lưu nội dung sau ngày đăng; ẩn, hiện lại không tính. Proved by: e2e sửa bài thấy ngày mới, ẩn rồi hiện lại không đổi ngày; migration được chạy với bản web trước đó.
 
 **Giữ được lâu dài**
@@ -117,7 +117,7 @@ Các thẻ chung: `robots` thành `index, follow, max-image-preview:large`; `og:
 
 Ảnh món cắt thẳng về 1200×630 mất chân sofa và nửa cái đèn (đã thử), nên phải dựng.
 
-- Địa chỉ: `/anh/chia-se/<san-pham|danh-muc|theo-phong|bai-viet>/<slug>-<v>.jpg`. `v` là 8 ký tự đầu SHA-256 của mã ảnh, điểm lấy nét, màu, hình và số phiên bản bố cục. Đổi ảnh là đổi địa chỉ, vì Facebook nhớ theo địa chỉ ảnh.
+- Địa chỉ: `/anh/chia-se/<san-pham|danh-muc|theo-phong|bai-viet>/<slug>-<v>.jpg`. `v` là 8 ký tự đầu SHA-256 của mã ảnh, `box`, điểm lấy nét, màu, hình và số phiên bản bố cục. Máy chủ tính `v` và gửi kèm dữ liệu trang, vì `head` cũng chạy trong trình duyệt. Đổi ảnh là đổi địa chỉ, vì Facebook nhớ theo địa chỉ ảnh.
 - Món: nền là màu nhạt của loại, ở giữa là hình khối của loại cỡ 600 px, trên là ảnh đã tách nền đặt vừa 1000×530. Cắt theo `box` đã lưu, không dò lại. JPEG 82. Đã thử: 17–33 KB, 320–585 ms trên PC.
 
 | Màu loại | Nền       | Hình      |
@@ -128,10 +128,12 @@ Các thẻ chung: `robots` thành `index, follow, max-image-preview:large`; `og:
 | butter   | `#fef3c6` | `#fee685` |
 | không có | `#f4f4f5` | `#e4e4e7` |
 
+Loại "Khác" không có màu và hình: dùng dòng "không có" và hình hoa `cookie4` của logo.
+
 - Loại: như món, dùng ảnh đại diện của loại. Loại không có ảnh, "Tất cả", bán chạy, giảm giá: ảnh tĩnh.
 - Ảnh tĩnh `/chia-se-v1.jpg`: nửa trái nền `#f4f4f5`, chữ "Khánh Linh" như logo, dòng "Nội thất có sẵn, giao và lắp tận nhà"; nửa phải là ảnh phòng khách.
-- Trả `Cache-Control: public, max-age=31536000, immutable`; Cloudflare giữ. Không lưu vào R2, không phải dựng lại dữ liệu cũ. Món bị ẩn thì 404.
-- `sharp` đã có trong repo; web cần khai `external` và `traceDeps` như `apps/dashboard/vite.config.ts`. Giữ `concurrency(2)` và tắt cache như `photos.server.ts`.
+- Trả `Cache-Control: public, max-age=31536000, immutable`; Cloudflare giữ. Không lưu vào R2, không phải dựng lại dữ liệu cũ. Món bị ẩn thì máy chủ trả 404, nhưng bản Cloudflare hay Facebook đã giữ có thể còn đó: chấp nhận, vì ảnh đó từng công khai và `/anh/*` hôm nay cũng vậy.
+- `sharp` đã có trong repo; web cần khai nó trong `apps/web/package.json`, `external` và `traceDeps` như `apps/dashboard/vite.config.ts`. Luật cũ "`apps/web` không mang `sharp`" được **bỏ có chủ ý**: A sửa `docs/database.md` và đổi `check_no_sharp` trong `tooling/check-image.sh` thành một bài dựng ảnh xem trước trên image thật, với RAM và đĩa như `deploy/compose.yaml`. Web chỉ đọc ảnh của shop đã được dashboard xử lý, không nhận tệp của khách. Giữ `concurrency(2)` và tắt cache như `photos.server.ts`.
 - Một ảnh cho một món, không theo màu trong `?mau=`.
 
 ### Biểu tượng
@@ -152,7 +154,7 @@ Google không liệt kê SVG trong các định dạng favicon nó nhận, nên 
 
 Câu sự thật của món: "Sofa vải, chân gỗ, rộng 210 × sâu 90 × cao 82 cm, 3 màu, giá từ 12.900.000đ. Có sẵn, giao và lắp tận nhà." Tình trạng theo dữ liệu (có sẵn, đặt làm, hết hàng). Thêm tên thành phố chỉ khi lấy được từ danh sách showroom.
 
-Câu tính của loại: "8 mẫu sofa, giá từ {thấp nhất} đến {cao nhất}." Tiếp theo:
+Với loại "Khác", câu sự thật bỏ tên loại và bắt đầu từ chất liệu. Câu tính của loại: "8 mẫu sofa, giá từ {thấp nhất} đến {cao nhất}."; khi hai giá bằng nhau: "giá {giá}"; loại "Khác": "{n} món nội thất khác, …". Tiếp theo:
 
 | Loại   | Câu hỏi (H2)                      | Trả lời                                                                                                               |
 | ------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -178,19 +180,19 @@ Các chữ này ở `messages/vi.json`. Chỉ người viết và giới thiệu
 | Bài         | `Article`, `BreadcrumbList`                                                                       | `Person` khi có tên người viết, không thì `Organization`; `dateModified` là ngày đang hiện       |
 | Loại, phòng | `BreadcrumbList`                                                                                  | theo nút quay lại đang có; không thêm breadcrumb nhìn thấy                                       |
 
-Giá trị mẫu là: `0900000000`; e-mail kết thúc `.example`; chữ bắt đầu "Bản mẫu"; hai địa chỉ showroom trong `import-sample.ts` (so sau khi gộp khoảng trắng, vì nguồn có dấu cách cứng). Để một chỗ, `packages/db/src/sample-values.ts`; `import-sample.ts` cũng lấy từ đó nên hai bên không lệch nhau.
+Giá trị mẫu là: `0900000000`; e-mail kết thúc `.example`; chữ bắt đầu "Bản mẫu"; hai địa chỉ showroom của `prototype/design/ho-tro.html` mà `import-sample.ts` đọc (so sau khi gộp khoảng trắng, vì nguồn có dấu cách cứng). Để một chỗ, `packages/db/src/sample-values.ts`; một test so danh sách này với những gì `scripts/prototype.ts` đọc được, nên hai bên không lệch nhau.
 
 ### Dữ liệu và bài viết
 
 - `lastmod`: lần ghi mới nhất trong `revision` của món và phòng, `post.updatedAt` của bài. Đổi khuyến mãi không đổi `lastmod`.
 - Ngày cập nhật của bài: lần `saved` hoặc `restored` mới nhất trong `revision` sau `publishedAt`, khác ngày theo giờ Việt Nam.
-- Migration chỉ thêm hai cột được phép trống `author_name`, `author_note`; bản web cũ không đọc chúng. Trường mới trong `postSchema` là tùy chọn, để bản lưu cũ trong lịch sử vẫn khôi phục được.
+- Migration chỉ thêm hai cột được phép trống `author_name`, `author_note`; bản web cũ không đọc chúng. Trường mới trong `postSchema` là tùy chọn, để bản lưu cũ trong lịch sử vẫn khôi phục được; khôi phục một bản chưa có người viết thì xóa người viết (ghi `null`), đúng như lịch sử ghi.
 - Bảng: `@tiptap/extension-table` đúng phiên bản 3.35.3. Đây là phụ thuộc mới duy nhất: tự viết chọn ô, thêm hàng và dán bảng là nhiều mã hơn hẳn. Chỉ dashboard tải nó. Ô chỉ chứa đoạn chữ; không gộp ô; hàng đầu là `th scope="col"`.
 - Khóa IndexNow là chuỗi công khai theo thiết kế, nằm ở `apps/web/public/<khóa>.txt` và một hằng trong `packages/core`; không phải bí mật.
 
 ### Hiệu năng
 
-Thêm `fetchpriority=high` cho preload ảnh LCP ở trang món và trang loại (phòng, trang chủ đã có). Sửa `sizes` ở nơi Lighthouse báo ảnh thừa 32–141 KiB. Chưa biết vì sao phòng và hỗ trợ nặng; đo trước.
+Thêm `fetchPriority="high"` cho ảnh LCP của trang món và ảnh đầu của trang loại (phòng, trang chủ, bài đã có). Với ảnh đã tách nền, `apps/web/src/components/product-photo.tsx` đang bỏ mất giá trị này. Sửa `sizes` ở nơi Lighthouse báo ảnh thừa 32–141 KiB. Chưa biết vì sao phòng và hỗ trợ nặng; đo trước.
 
 ## Approaches considered
 
@@ -231,30 +233,21 @@ Mọi dữ liệu mới gửi ra chỉ lấy từ những gì khách đã xem đ
 3. Giờ mở cửa, phí giao, bảo hành, "Hà Nội, TP.HCM" cũng là mẫu mà không có dấu hiệu.
 4. Ảnh mẫu từ `prototype/` chưa rõ quyền dùng công khai. Ảnh tĩnh và ảnh xem trước dùng chính các ảnh đó.
 5. Chữ tư vấn ở trang loại là kiến thức chung, chủ shop nên đọc lại.
-6. Một bản web cũ hơn không biết khối bảng. Nếu phải quay lui sau khi đã đăng bài có bảng, bài đó có thể lỗi. Cần thử với bản trước; nếu lỗi thì phát hành phần đọc trước phần soạn.
+6. Một bản web cũ hơn không biết khối bảng, và bài có bảng sẽ báo lỗi ở đó (`shop.server.ts`). Vì vậy phát hành hai lần: bản đầu đọc và hiện được bảng, bản sau mới có nút thêm bảng và dán bảng trong trình soạn.
 7. Zalo có thể cắt ảnh vuông ở giữa; sofa sẽ mất hai đầu.
 8. Mục 13 và 14 tốn công nhất. Hết giờ thì cắt bảng trước, rồi người viết; mục lục giữ lại.
 
 ## Fresh read
 
-not run yet
+Người đọc hiểu đúng: cho web vào Google, mỗi trang có title, mô tả, dữ liệu có cấu trúc và ảnh xem trước riêng, thêm biểu tượng, sitemap có ngày, IndexNow, bảng và người viết cho bài, Lighthouse trong CI; ba người xây sau một bước chung.
+
+Points: 11, used: 11. Ba điểm sai về mã hôm nay đã sửa: luật cấm `sharp` trong web, chỗ của `fetchPriority`, chỗ của hai địa chỉ mẫu. Các điểm còn lại đã thành quyết định trong các mục ở trên.
+
+Khác với lời chủ dự án: không có gì bị bỏ. Spec thêm IndexNow, bảng trong bài và mục lục, vì nghiên cứu cho thấy bài viết có bảng được AI dẫn nhiều hơn.
 
 ## Chia việc
 
-Ba người, không ai sửa tệp của người khác. **Bước 0 do A làm một mình rồi commit**, vì nó chạm các tệp chung; B và C bắt đầu từ commit đó:
-
-- toàn bộ chữ mới trong `apps/web/messages/vi.json`, lấy từ spec này;
-- chữ ký mới của `publicPage` (nhiều khối JSON-LD) và hàm trả địa chỉ ảnh xem trước;
-- chuyển `describeProduct`, title và mô tả của món sang `features/product/facts.ts`;
-- các dòng `exports` cho tệp mới trong `packages/*/package.json`; chuyển `listSitemap` sang `packages/db/src/sitemap.server.ts`; `sample-values.ts`.
-
-|     | A: đầu trang, ảnh, biểu tượng                                                                                                                                                                                                                                                                                                       | B: Cẩm nang và dashboard                                                                                                                                                                                                                                                                                     | C: nội dung trang và tốc độ                                                                                                                                                                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mục | 2, 4, 6, 7, 8, 12, 15                                                                                                                                                                                                                                                                                                               | 5, 13, 14                                                                                                                                                                                                                                                                                                    | 3, 9, 10, 11, 16, 17                                                                                                                                                                           |
-| Mã  | `apps/web/src/lib/**`, `src/routes/**`, `public/**` (trừ khóa IndexNow), `vite.config.ts`, `features/product/facts.ts`, `features/help/facts.ts`, `features/catalogue/titles.ts`, `features/rooms/head.ts`; `packages/db/src/{sitemap.server,sample-values}.ts`, `packages/db/scripts/import-sample.ts`; `apps/dashboard/public/**` | `apps/dashboard/src/**`, `apps/dashboard/messages/vi.json`, `apps/dashboard/package.json`, `pnpm-lock.yaml`; `packages/db/src/{post,posts.server,schema.server,shop.server}.ts`, migration; `packages/core` phần IndexNow; `apps/web/public/<khóa>.txt`; `apps/web/src/features/articles/**` kể cả `head.ts` | `apps/web/src/features/{home,product,catalogue,rooms,help,shell}/**` trừ các tệp của A; `packages/db/src/links.server.ts` (mới: phòng, bài, khoảng giá); `tooling/` và `ci.yml` cho Lighthouse |
-| E2e | `seo.spec.ts`, `share-image.spec.ts` (mới), `ban-1-storefront.spec.ts`                                                                                                                                                                                                                                                              | `articles.spec.ts`, `posts.spec.ts`                                                                                                                                                                                                                                                                          | `product`, `catalogue`, `home`, `rooms`, `help`, `no-script`, `weight`, `layout-shift`                                                                                                         |
-
-`fetchpriority` của preload nằm ở route nên A làm. A cũng đổi danh sách title đang được test cũ đọc. C đo phòng và hỗ trợ trước khi sửa. Người viết chính giữ mục 1, 18, đo cuối của mục 17, và ghép ba nhánh theo thứ tự A, B, C.
+Kế hoạch ở [plan.md](plan.md).
 
 ## Việc chỉ chủ shop làm được
 
