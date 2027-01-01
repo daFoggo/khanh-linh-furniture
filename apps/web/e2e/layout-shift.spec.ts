@@ -118,7 +118,7 @@ for (const width of [390, 1024, 1440]) {
     await visit(`/bai-viet/${article}`)
     await visit("/login")
     await openAs(page, "chu", "/dashboard/password")
-    for (const path of ["/", "/faqs", "/accounts", "/password"]) {
+    for (const path of ["/", "/stats", "/faqs", "/accounts", "/password"]) {
       // oxlint-disable-next-line no-await-in-loop -- one tab opens one page after the other
       await visit(`/dashboard${path}`)
     }

@@ -20,3 +20,18 @@ Built by: tasks 1 to 3 by one Opus agent, task 4 by a second one, the join by th
 - A page that Chrome opens before the visitor asks for it counts when it is shown.
 - The settings refuse an empty privacy text, so the case "the text of the shop is empty" in requirement 12 cannot happen and has no test.
 - A cleaning that fails makes `backup.sh daily` exit 1. When the upload fails too, it exits 75 as before, and the monitor tells both.
+
+Task 4, the page:
+
+- The chart shows one of the three numbers at a time, chosen above it: questions are so few beside views that one scale would hide them. What the pointer is on is read out above the bars, not in a tooltip, because a finger opens no tooltip.
+- The page opens on 7 days: today is empty every morning.
+- The note under the visitors is left out for today, where nobody can come back on another day.
+- The overview page has a line to the statistics too, as it has for every other page.
+- The names of pages are text, not links: a stranger can send any path.
+- Facebook may take several lines of the sources (`www.`, `m.`, `l.`), because a source is a domain.
+
+## Screens
+
+| Page                                          | Who opens it and why                                                                                  | Beside what                                                                                                            | Differences kept, and why                                                                                                                                                                                                                                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/dashboard/src/routes/_authed/stats.tsx` | The owner and staff, to see how many people came, from where, and what they looked at and asked about | The articles page of the dashboard, `apps/dashboard/src/routes/_authed/posts.index.tsx`; `prototype/` has no such page | Several cards instead of one, because each answers its own question. The three numbers stand on shapes in a light tone, and the lists take the tone of the number they count: sky for visitors, butter for views, green for questions. The bars are blue, as in the shared progress bar |
