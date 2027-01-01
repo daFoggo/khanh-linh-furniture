@@ -11,9 +11,9 @@ import {
 } from "@workspace/ui/components/feature"
 import type { Tone } from "@workspace/ui/lib/tone"
 
+import { cardPage } from "@/components/card-page"
 import { ProductPhoto } from "@/components/product-photo"
 import { ProductPrice } from "@/components/product-price"
-import { product } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
 import type { Home } from "../queries"
 
@@ -25,11 +25,7 @@ function NameAndPrice({ of }: { of: ShopCard }) {
   return (
     <FeatureCaption>
       <FeatureTitle level={2}>
-        <FeatureLink
-          render={<Link {...product(of.slug, of.photo?.colourId)} />}
-        >
-          {of.name}
-        </FeatureLink>
+        <FeatureLink render={<Link {...cardPage(of)} />}>{of.name}</FeatureLink>
       </FeatureTitle>
       <ProductPrice of={of} />
     </FeatureCaption>

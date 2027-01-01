@@ -10,6 +10,7 @@ import {
   EmptyTitle,
 } from "@workspace/ui/components/empty"
 import { Page } from "@workspace/ui/components/page"
+import { lazy, Suspense } from "react"
 import type { ReactNode } from "react"
 
 import type { ShopCard } from "@workspace/db/shop"
@@ -19,6 +20,10 @@ import { productsQuery } from "../queries"
 import type { ListSearch } from "../address"
 import { headingOf } from "../titles"
 import { ProductList } from "./product-list"
+
+const AboutKind = lazy(() =>
+  import("./about-kind").then((mod) => ({ default: mod.AboutKind }))
+)
 
 function NothingYet({ isSale }: { isSale: boolean }) {
   return (
@@ -52,7 +57,7 @@ export function CataloguePage({
   const { data: products } = useSuspenseQuery(
     productsQuery({ loai, ...search })
   )
-  const { total, kindName } = products
+  const { total, kindName, about } = products
   return (
     <Page size="full">
       <div className="mb-2 md:mb-6">{children}</div>
@@ -63,6 +68,11 @@ export function CataloguePage({
         quickView={quickView}
         empty={<NothingYet isSale={loai === "dang-giam"} />}
       />
+      {about && (
+        <Suspense fallback={null}>
+          <AboutKind about={about} />
+        </Suspense>
+      )}
       <div className="mt-10 md:mt-16">
         <RoomPhotos rooms={products.rooms} />
       </div>

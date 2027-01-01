@@ -42,15 +42,12 @@ import {
 } from "@workspace/ui/components/shape-nav"
 
 import { AskOnZalo } from "@/components/ask-on-zalo"
+import { cardPage } from "@/components/card-page"
 import { deliveryText } from "@/components/delivery-text"
 import { ProductCard } from "@/components/product-card"
 import { ProductPhoto } from "@/components/product-photo"
 import { ProductPrice } from "@/components/product-price"
-import {
-  everything,
-  product as productPage,
-  room as roomPage,
-} from "@/lib/addresses"
+import { everything, room as roomPage } from "@/lib/addresses"
 import { photoSource } from "@/lib/photo"
 import { siteUrl } from "@/lib/seo"
 import { insideSentence } from "@/lib/text"
@@ -100,10 +97,7 @@ function Rooms({ rooms, room }: { rooms: RoomPageData["rooms"]; room: Room }) {
 
 function InPhoto({ product }: { product: ShopCard }) {
   return (
-    <ItemLink
-      size="lg"
-      render={<Link {...productPage(product.slug, product.photo?.colourId)} />}
-    >
+    <ItemLink size="lg" render={<Link {...cardPage(product)} />}>
       <ItemMedia variant="photo" className="size-16 md:size-18">
         <ProductPhoto
           photo={product.photo && { ...product.photo, alt: besideItsName }}
@@ -172,7 +166,10 @@ function Shown({
           title={room.name}
           lead={
             products.length > 0
-              ? m.room_in_photo({ count: products.length })
+              ? m.room_opening({
+                  room: room.name,
+                  count: products.length,
+                })
               : undefined
           }
         />

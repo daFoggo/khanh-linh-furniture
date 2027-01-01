@@ -15,10 +15,10 @@ import {
 import { Swatch } from "@workspace/ui/components/swatch"
 import type { ReactNode } from "react"
 
-import { product as productPage } from "@/lib/addresses"
 import { toneOf } from "@/lib/tone"
 import { m } from "@/paraglide/messages"
 import { AddToCartTileButton } from "./add-to-cart-tile-button"
+import { cardPage } from "./card-page"
 import { ProductPhoto } from "./product-photo"
 import { ProductPrice } from "./product-price"
 import { SaveButton } from "./save-button"
@@ -105,9 +105,7 @@ export function ProductCard({
           onRemove={onUnsave}
         />
       </ProductTileActions>
-      <ProductTileTitle
-        render={<Link {...productPage(product.slug, colourId)} />}
-      >
+      <ProductTileTitle render={<Link {...cardPage(product)} />}>
         {product.name}
       </ProductTileTitle>
       <ProductTileMeta>{product.material}</ProductTileMeta>

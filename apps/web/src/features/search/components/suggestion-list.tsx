@@ -18,10 +18,10 @@ import {
 import { SkeletonText } from "@workspace/ui/components/skeleton"
 import { SpokenStatus } from "@workspace/ui/components/visually-hidden"
 
+import { cardPage } from "@/components/card-page"
 import { ProductPhoto } from "@/components/product-photo"
 import { ProductPrice } from "@/components/product-price"
 import { SearchExamples } from "@/components/search-examples"
-import { product as productPage } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
 import type { Suggestions } from "../queries"
 import { suggestionsQuery } from "../queries"
@@ -41,7 +41,7 @@ function Suggestion({
     <ItemLink
       data-command-suggestion=""
       data-selected={isSelected ? "true" : undefined}
-      render={<Link {...productPage(product.slug, product.photo?.colourId)} />}
+      render={<Link {...cardPage(product)} />}
       onPointerMove={onSelect}
       onClick={onPick}
     >

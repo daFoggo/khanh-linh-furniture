@@ -9,8 +9,8 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item"
 
-import { product as productPage } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
+import { cardPage } from "./card-page"
 import { ProductPhoto } from "./product-photo"
 import { ProductPrice } from "./product-price"
 
@@ -18,10 +18,7 @@ const besideItsName = ""
 
 export function ProductRow({ product }: { product: ShopCard }) {
   return (
-    <ItemLink
-      size="lg"
-      render={<Link {...productPage(product.slug, product.photo?.colourId)} />}
-    >
+    <ItemLink size="lg" render={<Link {...cardPage(product)} />}>
       <ItemMedia variant="photo">
         <ProductPhoto
           photo={product.photo && { ...product.photo, alt: besideItsName }}

@@ -104,7 +104,10 @@ export function HomePage({
         <HomeTop home={home} />
         {kinds && (
           <Section>
-            <SectionTitle>{m.home_kinds()}</SectionTitle>
+            <div className="flex flex-col gap-2">
+              <SectionTitle>{m.home_kinds()}</SectionTitle>
+              <FeatureText>{m.home_opening()}</FeatureText>
+            </div>
             {kinds}
           </Section>
         )}

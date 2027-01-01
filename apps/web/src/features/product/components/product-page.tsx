@@ -2,7 +2,6 @@ import { IconChevronLeft } from "@tabler/icons-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { money } from "@workspace/db/marks"
 import type { Settings } from "@workspace/db/settings"
-import type { ShopProduct } from "@workspace/db/shop"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Note } from "@workspace/ui/components/facts"
@@ -16,7 +15,7 @@ import { ProductPrice } from "@/components/product-price"
 import { SaveButton } from "@/components/save-button"
 import { toneOf } from "@/lib/tone"
 import { m } from "@/paraglide/messages"
-import type { Terms } from "../queries"
+import type { PageProduct, Terms } from "../queries"
 import { percentOf, pick, priceOf, splitPhotos } from "../view"
 import type { Choice } from "../view"
 import { AskAboutProduct } from "./ask"
@@ -30,6 +29,9 @@ const QuickAsk = lazy(() =>
 )
 const Related = lazy(() =>
   import("./related").then((mod) => ({ default: mod.Related }))
+)
+const SeenIn = lazy(() =>
+  import("./seen-in").then((mod) => ({ default: mod.SeenIn }))
 )
 const ShopPromises = lazy(() =>
   import("@/components/shop-promises").then((mod) => ({
@@ -46,7 +48,7 @@ export function ProductPage({
   zalo,
   showrooms,
 }: {
-  product: ShopProduct
+  product: PageProduct
   terms: Terms
   asked: Choice
   kind: Kind
@@ -130,7 +132,7 @@ export function ProductPage({
             <PageHeading
               size="title"
               title={product.name}
-              lead={product.material}
+              lead={product.sentence}
             />
             <div>
               <ProductPrice size="lg" of={priceOf(picked)} />
@@ -199,6 +201,7 @@ export function ProductPage({
         </Scenes>
         <Suspense fallback={null}>
           <Related product={product} kind={kind} />
+          <SeenIn product={product} />
           <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
         </Suspense>
       </div>

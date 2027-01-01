@@ -45,7 +45,7 @@ test.describe("without JavaScript", () => {
   }) => {
     await page.goto(`${shop.origin}/theo-phong/phong-khach`)
     await expect(heading(page)).toHaveText("Phòng khách")
-    await expect(main(page)).toContainText("3 món trong ảnh")
+    await expect(main(page)).toContainText("Phòng khách này có 3 món.")
     const inPhoto = main(page).locator("ul:not([role]) > li")
     await expect(inPhoto).toHaveCount(3)
     await expect(inPhoto.nth(1)).toContainText("Tạm hết")
@@ -176,6 +176,52 @@ test("a room that is hidden or was never there is not found", async ({
   const sitemap = await (await request.get(`${shop.origin}/sitemap.xml`)).text()
   expect(sitemap).toContain("/theo-phong/phong-ngu<")
   expect(sitemap).not.toContain("phong-an")
+})
+
+test("a card in a room names its colour only when the page would open another", async ({
+  page,
+}) => {
+  await shop.sql(
+    "insert into room (slug, name, position, photo_id, alt, focus_x, focus_y) select 'phong-mau', 'Phòng màu', 9, photo_id, alt, focus_x, focus_y from room where slug = 'phong-khach'"
+  )
+  await shop.fillRoom("phong-mau", ["sofa-hai-mau", "sofa-het-den"], [])
+  try {
+    await page.goto(`${shop.origin}/theo-phong/phong-mau`)
+    await expect(
+      main(page).getByRole("link", { name: "Sofa Hai Màu" })
+    ).toHaveAttribute("href", "/san-pham/sofa-hai-mau")
+    await expect(
+      main(page).getByRole("link", { name: "Sofa Hết Đen" })
+    ).toHaveAttribute("href", /^\/san-pham\/sofa-het-den\?mau=\d+$/)
+  } finally {
+    await shop.sql(
+      "with gone as (delete from room_product using room where room.id = room_id and slug = 'phong-mau') select 1"
+    )
+    await shop.sql("delete from room where slug = 'phong-mau'")
+  }
+})
+
+test("a product leads to its rooms and its articles, and one without them has no empty title", async ({
+  page,
+}) => {
+  const region = (name: string) => main(page).getByRole("region", { name })
+  const inRooms = region("Xem món này trong phòng")
+  const inArticles = region("Bài viết có món này")
+  await page.goto(`${shop.origin}/san-pham/sofa-vang`)
+  await expect(inRooms.getByRole("link")).toHaveText(["Phòng khách"])
+  await inRooms.getByRole("link", { name: "Phòng khách" }).click()
+  await expect(page).toHaveURL(`${shop.origin}/theo-phong/phong-khach`)
+  await page.goBack()
+  await inArticles
+    .getByRole("link", { name: "Chọn sofa cho phòng nhỏ" })
+    .click()
+  await expect(page).toHaveURL(`${shop.origin}/bai-viet/chon-sofa-phong-nho`)
+  await expect(heading(page)).toHaveText("Chọn sofa cho phòng nhỏ")
+
+  await page.goto(`${shop.origin}/san-pham/ghe-den`)
+  await expect(region("Trước khi bạn mua")).toBeVisible()
+  await expect(inRooms).toHaveCount(0)
+  await expect(inArticles).toHaveCount(0)
 })
 
 test("a room whose goods are all sold out has no total", async ({ page }) => {

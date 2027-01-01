@@ -1,12 +1,14 @@
 import { notFound } from "@tanstack/react-router"
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { db } from "@workspace/db/instance"
+import { readProductLinks } from "@workspace/db/links"
 import { arrival } from "@workspace/db/opening"
 import { listShowrooms, readShopProduct } from "@workspace/db/shop-reader"
 
 import { siteUrl } from "@/lib/seo"
 import { readShopSettings } from "@/lib/settings.server"
 import { describeProduct } from "./facts"
+import { factSentence } from "./sentence"
 
 export const readProductPage = (slug: string) =>
   orUnavailable(async () => {
@@ -17,8 +19,14 @@ export const readProductPage = (slug: string) =>
       listShowrooms(db),
     ])
     if (!product) throw notFound()
+    const { kindName, rooms, posts } = await readProductLinks(db, product.id)
     return {
-      product,
+      product: {
+        ...product,
+        sentence: factSentence(product, kindName, showrooms),
+        rooms,
+        posts,
+      },
       page: describeProduct(product, siteUrl("/").slice(0, -1)),
       terms: {
         zalo: seller.zalo,
