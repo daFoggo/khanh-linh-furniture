@@ -6,7 +6,11 @@ import type {
 } from "@workspace/db/product"
 import { updateProductPricesSchema } from "@workspace/db/product"
 import { Button } from "@workspace/ui/components/button"
-import { FieldError, FieldLabel } from "@workspace/ui/components/field"
+import {
+  FieldError,
+  FieldLabel,
+  FieldSet,
+} from "@workspace/ui/components/field"
 import { Form } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
 import {
@@ -186,15 +190,25 @@ function PricesForm({
           </div>
           {seen.version !== loaded.version && (
             <NewerVersion key={seen.version}>
-              <ProductSummary product={seen.product} />
+              <ProductSummary
+                product={seen.product}
+                photoMeta={seen.photoMeta}
+              />
             </NewerVersion>
           )}
           <div className="flex flex-col gap-6">
             {rows.map((row) => {
               const err = rowErrors[row.id]
               return (
-                <div key={row.id} className="flex flex-col gap-2">
-                  <span className="font-semibold text-foreground">
+                <FieldSet
+                  key={row.id}
+                  aria-labelledby={`variant-${row.id}`}
+                  className="min-w-0 gap-2"
+                >
+                  <span
+                    id={`variant-${row.id}`}
+                    className="font-semibold text-foreground"
+                  >
                     {row.label}
                   </span>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -296,7 +310,7 @@ function PricesForm({
                       )}
                     </div>
                   )}
-                </div>
+                </FieldSet>
               )
             })}
           </div>

@@ -8,6 +8,7 @@ import {
   listPostsAdmin,
   publishPost,
   readPostAdmin,
+  readPostPhotos,
   restorePost,
   savePost,
   setPostHidden,
@@ -83,7 +84,8 @@ export async function readOldPost({ id, version }: PostVersion) {
   const data = await orUnavailable(() => readRevision(db, "post", id, version))
   const old = postSchema.safeParse(data)
   if (!old.success) throw unreadable()
-  return old.data
+  const photoMeta = await orUnavailable(() => readPostPhotos(db, old.data))
+  return { post: old.data, photoMeta }
 }
 
 export async function addPost(user: User, { post, publish }: PostCreate) {

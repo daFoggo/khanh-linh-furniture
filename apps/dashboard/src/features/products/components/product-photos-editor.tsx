@@ -238,7 +238,7 @@ export function ProductPhotosEditor({
   }
 
   return (
-    <FieldSet>
+    <FieldSet data-invalid={Boolean(error) || undefined}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <FieldLegend>{m.products_photos()}</FieldLegend>
         <Button
@@ -297,9 +297,10 @@ export function ProductPhotosEditor({
             const fy = Number(item.focusY)
             const assignedColour = colours.find((c) => c.key === item.colourKey)
             return (
-              <div
+              <FieldSet
                 key={item.key}
-                className="flex flex-col gap-3 sm:flex-row sm:items-start"
+                aria-label={m.products_photo_at({ place: index + 1 })}
+                className="min-w-0 gap-3 sm:flex-row sm:items-start"
               >
                 <div className="flex shrink-0 flex-col items-start gap-2">
                   <div
@@ -500,7 +501,7 @@ export function ProductPhotosEditor({
                     <IconTrash aria-hidden="true" />
                   </Button>
                 </div>
-              </div>
+              </FieldSet>
             )
           })}
         </div>

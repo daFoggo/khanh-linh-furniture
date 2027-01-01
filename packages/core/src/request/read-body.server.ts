@@ -4,7 +4,7 @@ export async function readBody(
   request: Request,
   maxBytes: number,
   timeoutMs: number
-): Promise<Uint8Array | "too_large" | "too_slow" | "aborted"> {
+): Promise<Uint8Array<ArrayBuffer> | "too_large" | "too_slow" | "aborted"> {
   if (Number(request.headers.get("Content-Length")) > maxBytes) {
     return "too_large"
   }

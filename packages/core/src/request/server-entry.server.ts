@@ -4,12 +4,21 @@ import { readRequestId } from "../errors/api-error"
 import { wantsPage } from "../errors/error-page"
 import { currentRequest, logConsole, logError } from "./log.server"
 import { movedAddress } from "./old-address"
+import { readBody } from "./read-body.server"
 import { renderPage } from "./start-handler.server"
 
 type ErrorPage = (failure: { status: number; requestId?: string }) => Response
+type EntryOptions = { ownBodyLimit?: string[] }
 
-export function createEntry(errorPage: ErrorPage) {
+const maxBodyBytes = 2 * 1024 * 1024
+const bodyTimeoutMs = 30_000
+
+export function createEntry(
+  errorPage: ErrorPage,
+  { ownBodyLimit = [] }: EntryOptions = {}
+) {
   if (import.meta.env.PROD) logConsole()
+  const exempt = new Set(ownBodyLimit)
 
   return createServerEntry({
     fetch: (request, options) =>
@@ -21,17 +30,40 @@ export function createEntry(errorPage: ErrorPage) {
             headers: { Location: moved },
           })
         }
+        let incoming = request
+        const method = request.method.toUpperCase()
+        if (
+          method !== "GET" &&
+          method !== "HEAD" &&
+          !exempt.has(new URL(request.url).pathname)
+        ) {
+          const hadBody = request.body !== null
+          const body = await readBody(request, maxBodyBytes, bodyTimeoutMs)
+          if (body === "too_large") return new Response(null, { status: 413 })
+          if (body === "too_slow") return new Response(null, { status: 408 })
+          if (body === "aborted") return new Response(null, { status: 499 })
+          if (hadBody) {
+            const headers = new Headers(request.headers)
+            headers.delete("transfer-encoding")
+            incoming = new Request(request.url, {
+              method: request.method,
+              headers,
+              body,
+              signal: request.signal,
+            })
+          }
+        }
         try {
-          return await renderPage(request, options)
+          return await renderPage(incoming, options)
         } catch (error) {
           if (
             import.meta.env.DEV ||
-            request.signal.aborted ||
-            !wantsPage(request)
+            incoming.signal.aborted ||
+            !wantsPage(incoming)
           ) {
             throw error
           }
-          const requestId = readRequestId(logError("route", request, error))
+          const requestId = readRequestId(logError("route", incoming, error))
           return errorPage({ status: 500, requestId })
         }
       }),

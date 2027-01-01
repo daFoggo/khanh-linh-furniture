@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import { count, eq } from "drizzle-orm"
+import { count, eq, inArray } from "drizzle-orm"
 import { afterAll, beforeAll, expect, test, vi } from "vite-plus/test"
 
 import { createTestDb } from "../../src/__tests__/test-db.ts"
@@ -14,6 +14,11 @@ import { discounts, salePrice } from "../../src/sale-price.server.ts"
 import * as tables from "../../src/schema.server.ts"
 import { readSettings } from "../../src/settings.server.ts"
 import { settingSchemas } from "../../src/settings.ts"
+import {
+  listProducts,
+  listSitemap,
+  readShopProduct,
+} from "../../src/shop.server.ts"
 import { importSample } from "../import-sample.ts"
 import { readPrototype } from "../prototype.ts"
 
@@ -149,6 +154,40 @@ test("a product has its colours, photos and first price", async () => {
     .leftJoin(discount, eq(discount.productId, tables.variant.productId))
     .where(eq(tables.variant.productId, id))
   expect(rows[0]?.price).toBe(31_120_000)
+})
+
+test("everything that is imported is in stock", async () => {
+  const rows = await db
+    .selectDistinct({ stock: tables.variant.stock })
+    .from(tables.variant)
+  expect(rows).toEqual([{ stock: "in-stock" }])
+})
+
+test("goods seen only in a room photo are shown to visitors", async () => {
+  const inRooms = prototype.P.filter(({ scene }) => scene).map(({ n }) => n)
+  expect(inRooms.length).toBeGreaterThan(0)
+  const rows = await db
+    .select({ slug: tables.product.slug, kind: tables.category.slug })
+    .from(tables.product)
+    .innerJoin(
+      tables.category,
+      eq(tables.category.id, tables.product.categoryId)
+    )
+    .where(inArray(tables.product.name, inRooms))
+  expect(rows).toHaveLength(inRooms.length)
+  const now = new Date()
+  const { products } = await listSitemap(db)
+  await Promise.all(
+    rows.map(async ({ slug, kind }) => {
+      expect(products).toContain(slug)
+      expect(await readShopProduct(db, slug, now)).toMatchObject({
+        photo: { transparent: false, box: null },
+        isSoldOut: false,
+      })
+      const { items } = await listProducts(db, { category: kind, page: 1 }, now)
+      expect(items.map((item) => item.slug)).toContain(slug)
+    })
+  )
 })
 
 test("a product seen only in a room has a main photo without a box", async () => {
