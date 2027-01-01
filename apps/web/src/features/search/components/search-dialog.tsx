@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { Command } from "@workspace/ui/components/command"
 // oxlint-disable-next-line no-restricted-imports -- a visitor looks here and sends no form: docs/ui.md#open-something-over-the-page
 import {
@@ -12,6 +13,7 @@ import type { KeyboardEvent, RefObject } from "react"
 
 import { SearchForm } from "@/components/search-form"
 import { m } from "@/paraglide/messages"
+import { cancelSuggestions } from "../queries"
 import { SuggestionList } from "./suggestion-list"
 
 export function SearchDialog({
@@ -28,10 +30,12 @@ export function SearchDialog({
   const words = useDeferredValue(text.trim())
   const isLeaving = useRef(false)
   const commandRef = useRef<HTMLDivElement>(null)
+  const queryClient = useQueryClient()
 
   const leave = () => {
     isLeaving.current = true
     setActiveIndex(-1)
+    void cancelSuggestions(queryClient)
     onOpenChange(false)
   }
 
@@ -83,7 +87,10 @@ export function SearchDialog({
       open={isOpen}
       onOpenChange={(next) => {
         isLeaving.current = false
-        if (!next) setActiveIndex(-1)
+        if (!next) {
+          setActiveIndex(-1)
+          void cancelSuggestions(queryClient)
+        }
         onOpenChange(next)
       }}
     >

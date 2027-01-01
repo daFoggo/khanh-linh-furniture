@@ -16,9 +16,10 @@ const found = (size: number, body: Uint8Array<ArrayBuffer> | null) =>
 export async function servePhoto(
   store: PhotoStore,
   file: string,
-  method: "GET" | "HEAD"
+  method: "GET" | "HEAD",
+  url: string
 ) {
-  if (!isPhotoFile(file)) return notFound()
+  if (url.includes("?") || !isPhotoFile(file)) return notFound()
   if (method === "HEAD") {
     const info = await store.statPhoto(file)
     return info ? found(info.size, null) : notFound()

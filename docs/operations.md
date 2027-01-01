@@ -74,6 +74,10 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 `GET /api/health` answers `{"ok":true}` when the server runs. It does not ask the database, so an outage there does not restart this app.
 
+## Data that every visitor gets alike
+
+Web keeps the data of the frame, the home page and the sitemap in memory for 15 seconds, so a price or a setting can be that old there. `SHARED_DATA_SECONDS` changes the time, and `0` reads each time, as the e2e tests do.
+
 ## Docker image
 
 The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).
