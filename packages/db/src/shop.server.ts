@@ -34,7 +34,7 @@ import {
   variant,
 } from "./schema.server.ts"
 import { parseSearch, type Search, withoutAccents } from "./search.ts"
-import { shareImagePath } from "./share-image.server.ts"
+import { photoToShare, shareImagePath } from "./share-image.server.ts"
 import {
   type Hue,
   inRange,
@@ -51,7 +51,6 @@ import {
   type ShopProduct,
   type ShopVariant,
   hues,
-  pickVariant,
   productCode,
 } from "./shop.ts"
 
@@ -649,13 +648,14 @@ export async function readShopProduct(
       specs: product.specs,
       customSize: product.customSize,
       category: category.slug,
+      kindName: category.name,
       shape: category.shape,
     })
     .from(product)
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(and(isShown, hasSlug(product.slug, slug)))
   if (!row) return undefined
-  const { id, description, specs, customSize, shape } = row
+  const { id, description, specs, customSize, kindName, shape } = row
   const discount = discounts(db, now)
   const [[card], photos, sizes, variants, others] = await Promise.all([
     listProductsById(db, [id], now),
@@ -706,11 +706,12 @@ export async function readShopProduct(
     photos: photos.map((item) => item.photo),
     variants: variants.map(toVariant),
   }
-  const [shared] = pickVariant(shown, {}).photos
+  const shared = photoToShare(shown)
   return {
     ...card,
     ...shown,
     code: productCode(id),
+    kindName,
     description,
     specs,
     customSize,
@@ -721,6 +722,7 @@ export async function readShopProduct(
           photo: shared,
           tint: card.category.tint,
           shape,
+          hanging: card.hanging,
         })
       : null,
     ...others,
@@ -745,6 +747,7 @@ export async function listCategories(db: Db) {
     db
       .selectDistinctOn([product.categoryId], {
         slug: category.slug,
+        hanging: product.hanging,
         photo: {
           id: photo.id,
           width: photo.width,
@@ -774,7 +777,8 @@ export async function listCategories(db: Db) {
       ),
   ])
   return rows.map(({ slug, name, tint, shape, shapeActive, count }) => {
-    const shown = photos.find((row) => row.slug === slug)?.photo ?? null
+    const found = photos.find((row) => row.slug === slug)
+    const shown = found?.photo ?? null
     return {
       slug,
       name,
@@ -783,9 +787,10 @@ export async function listCategories(db: Db) {
       shapeActive,
       count,
       photo: shown,
-      sharePath:
-        shown &&
-        shareImagePath({ kind: "danh-muc", slug, photo: shown, tint, shape }),
+      hanging: found?.hanging ?? false,
+      sharePath: found
+        ? shareImagePath({ kind: "danh-muc", tint, shape, ...found })
+        : null,
     }
   })
 }

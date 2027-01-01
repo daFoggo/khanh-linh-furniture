@@ -36,6 +36,7 @@
     "./settings": "./src/settings.ts",
     "./settings-reader": "./src/settings.server.ts",
     "./share-image": "./src/share-image.server.ts",
+    "./share-source": "./src/share-source.server.ts",
     "./shop": "./src/shop.ts",
     "./shop-reader": "./src/shop.server.ts",
     "./showrooms": "./src/showrooms.server.ts",

@@ -74,6 +74,7 @@ export type ShopVariant = ShopPrice & {
 }
 export type ShopProduct = ShopCard & {
   code: string
+  kindName: string
   description: string
   specs: Product["specs"]
   customSize: boolean

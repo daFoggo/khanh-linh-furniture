@@ -32,6 +32,7 @@ test("everything that is drawn changes the address, the order of the box does no
     { ...sofa, tint: "leaf" },
     { ...sofa, tint: null },
     { ...sofa, shape: "gem" },
+    { ...sofa, hanging: true },
   ].map(shareImagePath)
   expect(new Set(all).size).toBe(all.length)
   const turned = { height: 4, width: 3, y: 2, x: 1 }

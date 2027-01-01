@@ -29,6 +29,7 @@ import { Route as ShopDanhMucLoaiRouteImport } from './routes/_shop/danh-muc.$lo
 import { Route as ShopSanPhamMonRouteImport } from './routes/_shop/san-pham.$mon'
 import { Route as ShopTheoPhongIndexRouteImport } from './routes/_shop/theo-phong.index'
 import { Route as ShopTheoPhongPhongRouteImport } from './routes/_shop/theo-phong.$phong'
+import { Route as AnhChiaSeKindFileRouteImport } from './routes/anh.chia-se.$kind.$file'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/_shop',
@@ -129,6 +130,11 @@ const ShopTheoPhongPhongRoute = ShopTheoPhongPhongRouteImport.update({
   path: '/theo-phong/$phong',
   getParentRoute: () => ShopRoute,
 } as any)
+const AnhChiaSeKindFileRoute = AnhChiaSeKindFileRouteImport.update({
+  id: '/anh/chia-se/$kind/$file',
+  path: '/anh/chia-se/$kind/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShopIndexRoute
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/bai-viet/': typeof ShopBaiVietIndexRoute
   '/danh-muc/': typeof ShopDanhMucIndexRoute
   '/theo-phong/': typeof ShopTheoPhongIndexRoute
+  '/anh/chia-se/$kind/$file': typeof AnhChiaSeKindFileRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/bai-viet': typeof ShopBaiVietIndexRoute
   '/danh-muc': typeof ShopDanhMucIndexRoute
   '/theo-phong': typeof ShopTheoPhongIndexRoute
+  '/anh/chia-se/$kind/$file': typeof AnhChiaSeKindFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/_shop/bai-viet/': typeof ShopBaiVietIndexRoute
   '/_shop/danh-muc/': typeof ShopDanhMucIndexRoute
   '/_shop/theo-phong/': typeof ShopTheoPhongIndexRoute
+  '/anh/chia-se/$kind/$file': typeof AnhChiaSeKindFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/bai-viet/'
     | '/danh-muc/'
     | '/theo-phong/'
+    | '/anh/chia-se/$kind/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/bai-viet'
     | '/danh-muc'
     | '/theo-phong'
+    | '/anh/chia-se/$kind/$file'
   id:
     | '__root__'
     | '/_shop'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/_shop/bai-viet/'
     | '/_shop/danh-muc/'
     | '/_shop/theo-phong/'
+    | '/anh/chia-se/$kind/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   ApiBrowserErrorsRoute: typeof ApiBrowserErrorsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiVisitRoute: typeof ApiVisitRoute
+  AnhChiaSeKindFileRoute: typeof AnhChiaSeKindFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -415,6 +428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopTheoPhongPhongRouteImport
       parentRoute: typeof ShopRoute
     }
+    '/anh/chia-se/$kind/$file': {
+      id: '/anh/chia-se/$kind/$file'
+      path: '/anh/chia-se/$kind/$file'
+      fullPath: '/anh/chia-se/$kind/$file'
+      preLoaderRoute: typeof AnhChiaSeKindFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -459,6 +479,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBrowserErrorsRoute: ApiBrowserErrorsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiVisitRoute: ApiVisitRoute,
+  AnhChiaSeKindFileRoute: AnhChiaSeKindFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

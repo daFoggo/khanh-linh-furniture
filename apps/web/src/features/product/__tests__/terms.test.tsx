@@ -53,6 +53,7 @@ const sampleProduct = {
   ],
   price: 2_000_000,
   openingColourId: null,
+  kindName: "Loại",
   sharePath: null,
   isFrom: false,
   isSoldOut: false,

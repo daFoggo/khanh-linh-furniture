@@ -36,6 +36,8 @@ import {
   readShopProduct,
 } from "../shop.server.ts"
 import { pickVariant, productCode, type ShopFilter } from "../shop.ts"
+import { type ShareKind, shareKinds } from "../share-image.server.ts"
+import { readShareSource } from "../share-source.server.ts"
 import { listSitemap } from "../sitemap.server.ts"
 import { samplePost, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
@@ -561,7 +563,33 @@ test("what a page shares follows its photo, and is missing without one", async (
   )
 
   await admin.update(category).set({ shape: "gem" }).where(eq(category.id, id))
-  expect(await shareOf("co-anh")).not.toBe(before)
+  const after = await shareOf("co-anh")
+  expect(after).not.toBe(before)
+
+  const kindNow = (await listCategories(db)).find((item) => item.slug === slug)
+  const shownRoom = await readRoom(db, roomSlug, now)
+  const source = (kind: ShareKind, name: string) =>
+    readShareSource(db, kind, name, now)
+  expect(await source("san-pham", "co-anh")).toMatchObject({
+    path: after,
+    shape: "gem",
+  })
+  expect((await source("danh-muc", slug))?.path).toBe(kindNow?.sharePath)
+  expect((await source("theo-phong", roomSlug))?.path).toBe(
+    shownRoom?.sharePath
+  )
+  expect(await source("san-pham", "tron")).toBeUndefined()
+  expect(await source("danh-muc", empty.slug)).toBeUndefined()
+  await admin
+    .update(product)
+    .set({ hiddenAt: now })
+    .where(eq(product.slug, "co-anh"))
+  expect(await source("san-pham", "co-anh")).toBeUndefined()
+  await Promise.all(
+    shareKinds.map(async (kind) =>
+      expect(await source(kind, "khong-co")).toBeUndefined()
+    )
+  )
 })
 
 test("a promotion runs by the days of Vietnam, on the card and on the page alike", async () => {

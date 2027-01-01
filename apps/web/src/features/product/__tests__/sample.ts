@@ -39,6 +39,7 @@ export const product: ShopProduct = {
   ],
   price: 4_000_000,
   openingColourId: 10,
+  kindName: "Sofa",
   sharePath: null,
   isFrom: true,
   isSoldOut: false,
