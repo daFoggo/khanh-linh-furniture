@@ -63,8 +63,8 @@ export function createPhotoUploadHandler({
         return json({ code: "unavailable" }, 503)
       }
       if ("error" in stored) return storeErrorResponse(stored.error)
-      const { id, width, height, transparent } = stored
-      return json({ id, width, height, transparent }, 201)
+      const { id, width, height, transparent, box } = stored
+      return json({ id, width, height, transparent, box }, 201)
     } finally {
       inFlight -= 1
     }

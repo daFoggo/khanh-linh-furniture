@@ -375,7 +375,9 @@ test("rejects HEIC and opaque main photo on publish, accepts 6 photos, 2 colours
       },
     ])
     await expect(page.getByText("Đã tách nền").first()).toBeVisible()
-    await expect(page.locator("[data-slot=photo]")).toHaveCount(6)
+    await expect(
+      page.locator("[data-slot=photo], [data-slot=cutout]")
+    ).toHaveCount(6)
 
     await page.locator("#photo-role-0").click()
     await page.getByRole("option", { name: "Ảnh thêm" }).click()

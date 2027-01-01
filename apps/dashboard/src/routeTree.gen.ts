@@ -18,6 +18,7 @@ import { Route as AuthedFaqsRouteImport } from './routes/_authed/faqs'
 import { Route as AuthedPasswordRouteImport } from './routes/_authed/password'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiPhotoCutoutRouteImport } from './routes/api/photo-cutout'
 import { Route as ApiPhotosRouteImport } from './routes/api/photos'
 import { Route as AuthedProductsIndexRouteImport } from './routes/_authed/products.index'
 import { Route as AuthedProductsIdRouteImport } from './routes/_authed/products.$id'
@@ -67,6 +68,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhotoCutoutRoute = ApiPhotoCutoutRouteImport.update({
+  id: '/api/photo-cutout',
+  path: '/api/photo-cutout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPhotosRoute = ApiPhotosRouteImport.update({
   id: '/api/photos',
   path: '/api/photos',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
   '/products/$id': typeof AuthedProductsIdRoute
   '/products/new': typeof AuthedProductsNewRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
   '/': typeof AuthedIndexRoute
   '/products/$id': typeof AuthedProductsIdRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/_authed/password': typeof AuthedPasswordRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/products/$id': typeof AuthedProductsIdRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photo-cutout'
     | '/api/photos'
     | '/products/$id'
     | '/products/new'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photo-cutout'
     | '/api/photos'
     | '/'
     | '/products/$id'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/_authed/password'
     | '/api/browser-errors'
     | '/api/health'
+    | '/api/photo-cutout'
     | '/api/photos'
     | '/_authed/'
     | '/_authed/products/$id'
@@ -183,6 +195,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiBrowserErrorsRoute: typeof ApiBrowserErrorsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiPhotoCutoutRoute: typeof ApiPhotoCutoutRoute
   ApiPhotosRoute: typeof ApiPhotosRoute
 }
 
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/photo-cutout': {
+      id: '/api/photo-cutout'
+      path: '/api/photo-cutout'
+      fullPath: '/api/photo-cutout'
+      preLoaderRoute: typeof ApiPhotoCutoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/photos': {
       id: '/api/photos'
       path: '/api/photos'
@@ -312,6 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiBrowserErrorsRoute: ApiBrowserErrorsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiPhotoCutoutRoute: ApiPhotoCutoutRoute,
   ApiPhotosRoute: ApiPhotosRoute,
 }
 export const routeTree = rootRouteImport

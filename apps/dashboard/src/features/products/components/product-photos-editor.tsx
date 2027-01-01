@@ -1,15 +1,18 @@
 import {
   IconArrowDown,
   IconArrowUp,
+  IconScissors,
   IconTrash,
   IconUpload,
 } from "@tabler/icons-react"
 import { useHydrated } from "@tanstack/react-router"
 import { photoUrl } from "@workspace/db/photo-sizes"
-import type { PhotoMeta } from "@workspace/db/product"
+import { boxSchema } from "@workspace/db/product"
+import type { Box, PhotoMeta } from "@workspace/db/product"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Cutout } from "@workspace/ui/components/cutout"
 import {
   FieldError,
   FieldLabel,
@@ -25,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { cn } from "@workspace/ui/lib/utils"
 import { useRef, useState } from "react"
 
 import { m } from "@/paraglide/messages"
@@ -32,6 +36,8 @@ import { nextDraftKey } from "../draft"
 import type { DraftColour, DraftPhoto } from "../draft"
 import { photoUploadErrorKey } from "../slug"
 import type { PhotoUploadErrorKey } from "../slug"
+import { ProductCutoutDrawer } from "./product-cutout-drawer"
+import type { CutoutResult } from "./product-cutout-drawer"
 
 const errorMessages: Record<PhotoUploadErrorKey, () => string> = {
   heic: m.products_photo_error_heic,
@@ -47,7 +53,12 @@ const errorMessages: Record<PhotoUploadErrorKey, () => string> = {
   network: m.products_photo_error_network,
 }
 
-const isUploadedPhoto = (value: unknown): value is PhotoMeta & { id: string } =>
+const isBox = (value: unknown): value is Box =>
+  boxSchema.safeParse(value).success
+
+const isUploadedPhoto = (
+  value: unknown
+): value is PhotoMeta & { id: string; box?: Box | null } =>
   typeof value === "object" &&
   value !== null &&
   "id" in value &&
@@ -57,7 +68,8 @@ const isUploadedPhoto = (value: unknown): value is PhotoMeta & { id: string } =>
   "height" in value &&
   typeof value.height === "number" &&
   "transparent" in value &&
-  typeof value.transparent === "boolean"
+  typeof value.transparent === "boolean" &&
+  (!("box" in value) || value.box === null || isBox(value.box))
 
 const readCode = (value: unknown): string | undefined =>
   typeof value === "object" &&
@@ -85,6 +97,8 @@ export function ProductPhotosEditor({
   colours,
   photos,
   photoMeta,
+  tileScale,
+  hanging,
   disabled = false,
   error,
   onChange,
@@ -95,6 +109,8 @@ export function ProductPhotosEditor({
   colours: DraftColour[]
   photos: DraftPhoto[]
   photoMeta: Record<string, PhotoMeta>
+  tileScale: number
+  hanging: boolean
   disabled?: boolean
   error?: string
   onChange: (updater: (current: DraftPhoto[]) => DraftPhoto[]) => void
@@ -105,8 +121,14 @@ export function ProductPhotosEditor({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState<UploadEntry[]>([])
   const [uploadErrors, setUploadErrors] = useState<UploadEntry[]>([])
+  const [cutoutKey, setCutoutKey] = useState<string | null>(null)
 
   const isLocked = !hydrated || disabled
+  const activeCutout =
+    cutoutKey !== null ? photos.find((p) => p.key === cutoutKey) : undefined
+  const activeCutoutMeta = activeCutout
+    ? photoMeta[activeCutout.photoId]
+    : undefined
 
   const uploadFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return
@@ -150,12 +172,16 @@ export function ProductPhotosEditor({
           height: payload.height,
           transparent: payload.transparent,
         })
+        const computedBox = payload.transparent ? (payload.box ?? null) : null
         onChange((current) => {
           if (current.length >= 60) return current
           const hasMain = current.some(
             (p) => p.role === "main" && p.colourKey === null
           )
-          const role = !hasMain && payload.transparent ? "main" : "extra"
+          const role =
+            !hasMain && payload.transparent && computedBox !== null
+              ? "main"
+              : "extra"
           const baseName = productName.trim() || "Sản phẩm"
           return [
             ...current,
@@ -170,7 +196,7 @@ export function ProductPhotosEditor({
                   : `${baseName} - ảnh ${current.length + 1}`,
               focusX: "50",
               focusY: "50",
-              box: null,
+              box: computedBox,
             },
           ]
         })
@@ -192,6 +218,34 @@ export function ProductPhotosEditor({
     onChange((current) =>
       current.map((p) => (p.key === key ? { ...p, ...patch } : p))
     )
+  }
+
+  const applyCutout = (targetKey: string, result: CutoutResult) => {
+    onPhotoMeta(result.id, {
+      width: result.width,
+      height: result.height,
+      transparent: true,
+    })
+    onChange((current) => {
+      const target = current.find((p) => p.key === targetKey)
+      if (!target) return current
+      const hasMainForColour = current.some(
+        (p) =>
+          p.key !== targetKey &&
+          p.role === "main" &&
+          p.colourKey === target.colourKey
+      )
+      return current.map((p) =>
+        p.key === targetKey
+          ? {
+              ...p,
+              photoId: result.id,
+              box: result.box,
+              role: hasMainForColour ? p.role : "main",
+            }
+          : p
+      )
+    })
   }
 
   return (
@@ -259,29 +313,54 @@ export function ProductPhotosEditor({
                 className="flex flex-col gap-3 sm:flex-row sm:items-start"
               >
                 <div className="flex shrink-0 flex-col items-start gap-2">
-                  <div className="size-24 overflow-hidden rounded-lg bg-tone">
-                    <Photo
-                      src={photoUrl(item.photoId, Math.min(400, width))}
-                      width={width}
-                      height={height}
-                      focusX={
-                        Number.isFinite(fx)
-                          ? Math.min(100, Math.max(0, fx))
-                          : 50
-                      }
-                      focusY={
-                        Number.isFinite(fy)
-                          ? Math.min(100, Math.max(0, fy))
-                          : 50
-                      }
-                      alt={item.alt || productName || m.products_photos()}
-                    />
+                  <div
+                    className={cn(
+                      "[container-type:size] flex size-24 justify-center overflow-hidden rounded-lg bg-tone",
+                      hanging ? "items-start" : "items-end"
+                    )}
+                  >
+                    {meta?.transparent && item.box ? (
+                      <Cutout
+                        src={photoUrl(item.photoId, Math.min(400, width))}
+                        width={width}
+                        height={height}
+                        frame={item.box}
+                        scale={90}
+                        alt={item.alt || productName || m.products_photos()}
+                      />
+                    ) : (
+                      <Photo
+                        src={photoUrl(item.photoId, Math.min(400, width))}
+                        width={width}
+                        height={height}
+                        focusX={
+                          Number.isFinite(fx)
+                            ? Math.min(100, Math.max(0, fx))
+                            : 50
+                        }
+                        focusY={
+                          Number.isFinite(fy)
+                            ? Math.min(100, Math.max(0, fy))
+                            : 50
+                        }
+                        alt={item.alt || productName || m.products_photos()}
+                      />
+                    )}
                   </div>
-                  {meta?.transparent && (
+                  {meta?.transparent && item.box && (
                     <Badge variant="secondary">
                       {m.products_photo_cutout()}
                     </Badge>
                   )}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={isLocked}
+                    onClick={() => setCutoutKey(item.key)}
+                  >
+                    <IconScissors aria-hidden="true" data-icon="inline-start" />
+                    {m.products_photo_cutout_action()}
+                  </Button>
                 </div>
                 <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="flex flex-col gap-1">
@@ -436,6 +515,20 @@ export function ProductPhotosEditor({
             )
           })}
         </div>
+      )}
+      {activeCutout && activeCutoutMeta && (
+        <ProductCutoutDrawer
+          key={activeCutout.key}
+          photoId={activeCutout.photoId}
+          width={activeCutoutMeta.width}
+          height={activeCutoutMeta.height}
+          alt={activeCutout.alt || productName || m.products_photos()}
+          tileScale={tileScale}
+          hanging={hanging}
+          onApply={(result) => applyCutout(activeCutout.key, result)}
+          onSessionEnded={onSessionEnded}
+          onClose={() => setCutoutKey(null)}
+        />
       )}
     </FieldSet>
   )
