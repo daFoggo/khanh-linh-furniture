@@ -74,3 +74,5 @@ R1, full, `Snapshot: fdf9f107`: one Must, two Should, one Minor, all fixed.
 - Minor, `SHARED_DATA_SECONDS` reads as if the server had it: `docs/operations.md` says that it does not.
 
 R2, scoped, since that snapshot: ship, no Must, no Should, no Minor.
+
+After the review, from the first CI run of the pull request: the monitor missed a backup that failed in the same second as a good one, because it compared only the time of a result. It compares the whole result now (`deploy/monitor.py`, one line), with a test that was red first.
