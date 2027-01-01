@@ -51,3 +51,7 @@ R2, full over this stage and the table button, `Snapshot: f60a9a15`, base `seo`:
 
 - Should, a pasted frame of one cell lost the headings, the list or the table inside it without a word: the frame goes first now. A table inside a cell of a real table is still taken apart, and the notice says so.
 - Minor, a `div` in a cell gave an empty line above and below its text: it becomes a paragraph.
+
+R3, scoped, `Snapshot: a0da8bfb`: ship, no Must, no Should, no Minor.
+
+Live since 05:11 on 2027-01-02: the 83 addresses of the sitemap answer 200, a known photo 200 and the same name with other digits 404, and the image of a product for sharing `MISS`, then `HIT`.

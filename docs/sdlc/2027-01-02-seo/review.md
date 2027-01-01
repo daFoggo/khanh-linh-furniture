@@ -6,26 +6,26 @@ Built by: three Opus agents after one shared step, as the plan says; the join, r
 
 ## Proof
 
-| Requirement            | Status  | Evidence                                                                                                                                                                                                           |
-| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Main address        | NOT RUN | Waits for the release: `curl -I` of one page of each kind and one photo.                                                                                                                                           |
-| 2. Titles              | PASS    | The verifier read 71 addresses with `curl` as Googlebot, GPTBot, ClaudeBot, Facebook and Zalo: one title and description for each page, at most 60 characters for the samples. `seo.spec.ts` passes.               |
-| 3. One address         | PASS    | Same run: no link without a colour filter carries `?mau=`; a product whose first colour is sold out links to the one that is sold. `home`, `catalogue` and `rooms` specs pass.                                     |
-| 4. Sitemap             | PASS    | Same run: 49 `lastmod`, and a save of one product changed only its line, `diff sm1.txt sm2.txt`.                                                                                                                   |
-| 5. IndexNow            | NOT RUN | `index-now.test.ts` against an HTTP server of its own: the right address, no draft, one that hangs, one that answers 500. The key file downloads.                                                                  |
-| 6. Share images        | PASS    | All 55 share images are 1200 × 630, 12 to 155 KB; looked at on the sheets `share-sheet-0.jpg` and `share-sheet-1.jpg`. `share-image.spec.ts` passes.                                                               |
-| 7. Drawing is bounded  | PASS    | Built web with 384 MB, requests with `curl`: 50 for one image all 200, 50 different ones 5 times 200 and 45 times 503 with the home page still 200, memory 83 MB at most.                                          |
-| 8. Icons               | PASS    | `curl` of each icon and the manifest: 200, right type and size. Picture `icons.png`: the K can be read at 16 px.                                                                                                   |
-| 9. Fact sentence       | PASS    | `product.spec.ts` passes without JavaScript; the verifier found the sentence in the HTML of `curl`, also for a sold-out product.                                                                                   |
-| 10. Text of a kind     | PASS    | `catalogue.spec.ts` passes; the verifier saw a sentence and a question for each kind, none for "Khác", a filtered list or page 2.                                                                                  |
-| 11. Links              | PASS    | `product.spec.ts` passes; the verifier went from a product and a kind to the article and from a product to its room, and found no empty heading.                                                                   |
-| 12. JSON-LD            | PASS    | `seo.spec.ts` passes; no sample value appears, and a real phone and address typed in the dashboard gave one `FurnitureStore` on `/ho-tro`.                                                                         |
-| 13. Contents, tables   | NOT RUN | The verifier saw the contents, the heads of a table and its move sideways; a table that fits had a bar for moving down. Nobody can make a table in this release; the next one fixes the bar and brings the button. |
-| 14. Writer and day     | PASS    | `articles.spec.ts` passes; the day of a change showed after a save and not after hiding. The image of `main` served 200 on the migrated database.                                                                  |
-| 15. CI guards the head | PASS    | On a copy, title, description, canonical or image taken out made 11 cases of `seo.spec.ts` fail, JSON-LD 9.                                                                                                        |
-| 16. Lighthouse in CI   | PASS    | `seo.spec.ts` with its 7 Lighthouse cases passed three times here and once for the verifier; a forced `noindex` turned it red, 69 points.                                                                          |
-| 17. Speed              | NOT RUN | The table under [Speed](#speed).                                                                                                                                                                                   |
-| 18. Owner's list       | PASS    | `docs/product/viec-cua-chu-shop.md`; `curl` of its four links answers 200.                                                                                                                                         |
+| Requirement            | Status | Evidence                                                                                                                                                                                                                                                                   |
+| ---------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Main address        | PASS   | `curl` on the live site: the 83 addresses of the sitemap answer 200, each with its own address as canonical, and no page or photo has `X-Robots-Tag`. `http`, `www` and `demo` answer 301 to the same path, 15 of 15. Search, saved, login and the 404 page are `noindex`. |
+| 2. Titles              | PASS   | The verifier read 71 addresses with `curl` as Googlebot, GPTBot, ClaudeBot, Facebook and Zalo: one title and description for each page, at most 60 characters for the samples. `seo.spec.ts` passes.                                                                       |
+| 3. One address         | PASS   | Same run: no link without a colour filter carries `?mau=`; a product whose first colour is sold out links to the one that is sold. `home`, `catalogue` and `rooms` specs pass.                                                                                             |
+| 4. Sitemap             | PASS   | Same run: 49 `lastmod`, and a save of one product changed only its line, `diff sm1.txt sm2.txt`.                                                                                                                                                                           |
+| 5. IndexNow            | PASS   | The key file downloads from the live site; the request that the app builds, with the 83 addresses, got 202 from `api.indexnow.org`. `index-now.test.ts` passes: the right address, no draft, one that hangs, one that answers 500.                                         |
+| 6. Share images        | PASS   | All 55 share images are 1200 × 630, 12 to 155 KB; looked at on the sheets `share-sheet-0.jpg` and `share-sheet-1.jpg`. `share-image.spec.ts` passes.                                                                                                                       |
+| 7. Drawing is bounded  | PASS   | Built web with 384 MB, requests with `curl`: 50 for one image all 200, 50 different ones 5 times 200 and 45 times 503 with the home page still 200, memory 83 MB at most.                                                                                                  |
+| 8. Icons               | PASS   | `curl` of each icon and the manifest: 200, right type and size. Picture `icons.png`: the K can be read at 16 px.                                                                                                                                                           |
+| 9. Fact sentence       | PASS   | `product.spec.ts` passes without JavaScript; the verifier found the sentence in the HTML of `curl`, also for a sold-out product.                                                                                                                                           |
+| 10. Text of a kind     | PASS   | `catalogue.spec.ts` passes; the verifier saw a sentence and a question for each kind, none for "Khác", a filtered list or page 2.                                                                                                                                          |
+| 11. Links              | PASS   | `product.spec.ts` passes; the verifier went from a product and a kind to the article and from a product to its room, and found no empty heading.                                                                                                                           |
+| 12. JSON-LD            | PASS   | `seo.spec.ts` passes; no sample value appears, and a real phone and address typed in the dashboard gave one `FurnitureStore` on `/ho-tro`.                                                                                                                                 |
+| 13. Contents, tables   | PASS   | The verifier saw the contents, the heads of a table and its move sideways. The bar beside a table that fits is gone, red first in `articles.spec.ts`. The button and the pasting of tables are live; `posts.spec.ts` passes.                                               |
+| 14. Writer and day     | PASS   | `articles.spec.ts` passes; the day of a change showed after a save and not after hiding. The image of `main` served 200 on the migrated database.                                                                                                                          |
+| 15. CI guards the head | PASS   | On a copy, title, description, canonical or image taken out made 11 cases of `seo.spec.ts` fail, JSON-LD 9.                                                                                                                                                                |
+| 16. Lighthouse in CI   | PASS   | `seo.spec.ts` with its 7 Lighthouse cases passed three times here and once for the verifier; a forced `noindex` turned it red, 69 points.                                                                                                                                  |
+| 17. Speed              | PASS   | Lighthouse on the live site and in a container, both under [Speed](#speed): 97 to 99 on a phone, and 100 for accessibility, best practices and search.                                                                                                                     |
+| 18. Owner's list       | PASS   | `docs/product/viec-cua-chu-shop.md`; `curl` of its four links answers 200.                                                                                                                                                                                                 |
 
 ## Speed
 
@@ -40,6 +40,20 @@ Lighthouse 13 mobile, median of five, Linux container, HTTP/2, GPU off, before a
 | Sofa    | 1331 → 1455 | 113 → 84  | 617 → 621 | 228,868          |
 
 CLS is at most 0.004. Differences of LCP and TBT are within the noise of the machine. The two seconds that the room and help pages were busy in an earlier measurement were headless Chrome starting a software GPU, not our code; the real gain is the smaller photos of the help page.
+
+On the live site, Lighthouse 13 mobile from the PC of the build, on 2027-01-02. CLS is 0 on all five:
+
+| Page    | Score | LCP ms | TBT ms |
+| ------- | ----- | ------ | ------ |
+| Home    | 97    | 1810   | 130    |
+| Sofa    | 98    | 1730   | 126    |
+| Product | 98    | 1580   | 135    |
+| Room    | 98    | 2245   | 101    |
+| Help    | 99    | 1360   | 84     |
+
+Home, sofa and help are the median of three; product and room of five with the GPU off. With it on, the room page read 72 and a TBT of 1,520 ms: the software GPU of headless Chrome, as above.
+
+The 21 sample articles share 7 descriptions. That ends when the shop writes its own.
 
 ## Findings
 

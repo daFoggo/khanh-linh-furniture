@@ -76,3 +76,5 @@ R1, full, `Snapshot: fdf9f107`: one Must, two Should, one Minor, all fixed.
 R2, scoped, since that snapshot: ship, no Must, no Should, no Minor.
 
 After the review, from the first CI run of the pull request: the monitor missed a backup that failed in the same second as a good one, because it compared only the time of a result. It compares the whole result now (`deploy/monitor.py`, one line), with a test that was red first.
+
+On the live site, on 2027-01-02: 10 visitors at once, 25 pages each with a second between them, from the PC of the build. All 250 answered 200; the median was 0.33 s and p95 0.71 s with the way over the network, and `web` did not restart. Its header says `keep-alive: timeout=95`. This was `curl`, not scene A, so that the server saw no more than a visitor would send.
