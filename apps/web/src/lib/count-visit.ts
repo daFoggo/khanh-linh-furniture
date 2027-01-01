@@ -8,7 +8,7 @@ export function countVisit(
   path = location.pathname,
   products?: string
 ) {
-  if (navigator.webdriver) return
+  if (navigator.webdriver || !("sendBeacon" in navigator)) return
   // why: Chrome may open a page before the visitor asks for it, https://developer.mozilla.org/en-US/docs/Web/API/Document/prerendering
   if ("prerendering" in document && document.prerendering) {
     document.addEventListener(
@@ -25,6 +25,14 @@ export function countVisit(
   firstOfLoad = undefined
 }
 
+function countZalo({ button, target }: MouseEvent) {
+  const link =
+    button < 2 &&
+    target instanceof Element &&
+    target.closest<HTMLElement>('a[href^="https://zalo.me/"]')
+  if (link) countVisit("zalo", undefined, link.dataset["products"])
+}
+
 export function watchVisits(router: AnyRouter) {
   const query = new URLSearchParams(location.search)
   firstOfLoad = {
@@ -38,10 +46,6 @@ export function watchVisits(router: AnyRouter) {
     shown = location.pathname
     countVisit("view")
   })
-  document.addEventListener("click", ({ target }) => {
-    const link =
-      target instanceof Element &&
-      target.closest<HTMLElement>('a[href^="https://zalo.me/"]')
-    if (link) countVisit("zalo", undefined, link.dataset["products"])
-  })
+  document.addEventListener("click", countZalo)
+  document.addEventListener("auxclick", countZalo)
 }

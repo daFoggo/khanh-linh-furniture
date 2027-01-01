@@ -567,10 +567,13 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   [ "$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps --services --status running | sort | tr '\n' ' ')" = "dashboard postgres web " ] ||
     fail "interrupted restore left the site stopped"
 
+  db_sql khanh_linh "INSERT INTO visit_salt (day, salt) VALUES (1, 'salt-before-the-restore')" >/dev/null
   KL_ROOT="$kl_root" KL_WAIT_TIMEOUT=45 "$kl_root/current/restore.sh" "$dump_path" >/dev/null || fail "restore.sh failed"
   [ "$(count_rows)" = "$src_counts" ] || fail "restored row counts differ"
   old_dbs=$(databases | grep -c '^khanh_linh_before_' || true)
   [ "$old_dbs" -eq 1 ] || fail "restore.sh should keep the old database"
+  [ "$(db_sql "$(databases | grep '^khanh_linh_before_')" 'SELECT count(*) FROM visit_salt')" = 0 ] ||
+    fail "the database that restore.sh keeps still holds a salt"
   db_sql khanh_linh 'SET ROLE khanh_linh_app; SELECT count(*) FROM "user"' >/dev/null || fail "the app cannot read the restored database"
   docker exec "$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q web)" \
     wget -qO /dev/null http://127.0.0.1:3000/api/health || fail "web is not healthy after the restore"

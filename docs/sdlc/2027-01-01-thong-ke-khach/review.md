@@ -1,6 +1,6 @@
 # Review: Thống kê khách ngay trong dashboard
 
-Base: the branch `giam-sat-telegram`. The review has not run yet.
+Base: the branch `ganh-tai`. R1 (full): must 0, should 1, minor 2, all fixed.
 
 Built by: tasks 1 to 3 by one Opus agent, task 4 by a second one, the join by the main agent.
 
@@ -9,6 +9,12 @@ Built by: tasks 1 to 3 by one Opus agent, task 4 by a second one, the join by th
 | Requirement | Status  | Evidence                                  |
 | ----------- | ------- | ----------------------------------------- |
 | 1 to 12     | NOT RUN | The unit tests pass; the rest comes next. |
+
+## Findings
+
+- R1.1 Should, fixed: a browser without `sendBeacon` left the quick look for the product page, and each press on Zalo threw. `countVisit` ends early there. The e2e case was red on the old code.
+- R1.2 Minor, fixed: Zalo opened with the middle button was not counted. The e2e case was red on the old code.
+- R1.3 Minor, fixed: the database that `restore.sh` keeps still held the salts. It empties them now, and `tooling/check-deploy.sh` looks.
 
 ## Departures from the plan
 
