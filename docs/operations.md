@@ -77,6 +77,46 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 `GET /api/health` answers `{"ok":true}` when the server runs. It does not ask the database, so an outage there does not restart this app.
 
+## Data that every visitor gets alike
+
+Web keeps the data of the frame, the home page and the sitemap in memory for 15 seconds, so a price or a setting can be that old there. `SHARED_DATA_SECONDS` changes the time, and `0` reads each time, as the e2e tests do. The server has no such switch: `deploy/compose.yaml` does not pass the variable.
+
+## Load test
+
+`tooling/load/` asks how many visitors the shop carries. It starts the three images with `deploy/compose.yaml` as a project of its own, with web, the dashboard and Postgres on two CPUs, fills it with the [sample data](database.md#start) of this checkout and sends visitors with k6 from its image. It needs Docker with at least 8 CPUs and a few minutes. It sends nothing outside this machine: never point it at the server.
+
+```bash
+docker build -t web --build-arg VITE_APP_TITLE="Khánh Linh" --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 .
+docker build -t dashboard --build-arg VITE_APP_TITLE="Khánh Linh" --build-arg APP=dashboard .
+docker build -t ops --target ops .
+bash tooling/load/run.sh a # or b, c, d; other image names follow: web dashboard ops
+```
+
+A view is one full HTML load and the photos at the top of the page, without scripts and styles.
+
+| Scene | Visitors                                                                           | Length                  |
+| ----- | ---------------------------------------------------------------------------------- | ----------------------- |
+| `a`   | 50, who wait 3 to 8 seconds between two pages                                      | `DURATION`, 5m          |
+| `b`   | 50 views of the home page at the same moment, and 60 seconds later 50 of all kinds | one view each           |
+| `c`   | 2 more views each second in every step, until the p95 of a step passes 1 second    | `STEP`, 30s, 25 at most |
+| `d`   | those of `a`, and 20 searches each second with changing words                      | `DURATION`, 5m          |
+
+Set a variable in front of the command: `DURATION=1m bash tooling/load/run.sh a`. `STEP_RATE` and `STEPS` change the steps of `c`.
+
+It prints, for each kind of page, the number of views, p50 and p95, failed views and 5xx answers, then the highest CPU and memory of each container. The line `after` is one view of the home page 10 seconds after the load ended. The command fails when a container restarted or died.
+
+A result counts only with more than 4 GB of free memory and nothing else running: the script prints both at the start. This machine is faster than the server, so use the numbers to compare a change with what was before, twice each and in turns: beside other work, three rounds of scene `d` once gave three different answers.
+
+On 2027-01-02 scene `a` gave a p95 under 0.4 seconds for every kind of page, and 50 views at the same moment took up to 4 seconds. [All numbers](sdlc/2027-01-01-ganh-tai/review.md#measurement).
+
+## When the site is flooded
+
+About 20 searches each second make everyone wait, but nothing dies, and the site is quick again within 10 seconds after they stop. When it goes on and visitors complain:
+
+1. Open the domain in the Cloudflare dashboard and turn on **Under Attack Mode** under **Quick Actions**. Every visitor waits up to five seconds while Cloudflare checks the browser. What runs no JavaScript does not pass: the outside watcher reports the site as down, and do not count on Google or the link previews of Zalo and Facebook either.
+2. See who it is in **Security → Events**. One address, country or path can be blocked with a custom rule, which hurts nobody else.
+3. Turn **Under Attack Mode** off as soon as the flood ends.
+
 ## Docker image
 
 The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).

@@ -1,8 +1,10 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
+import { shared } from "@workspace/core/request/shared"
 import { db } from "@workspace/db/instance"
 import { listCategories, listProducts } from "@workspace/db/shop-reader"
 import { z } from "zod/mini"
 
+import { sharedDataSeconds } from "@/env.server"
 import { readShopSettings } from "@/lib/settings.server"
 import { pickBestPhoto } from "./best-photo"
 
@@ -23,7 +25,7 @@ const tone = z.enum(["sky", "blush", "butter", "leaf"])
 const known = <T>(schema: z.ZodMiniType<T>, value: string | null) =>
   schema.safeParse(value).data
 
-export const readShell = () =>
+const read = () =>
   orUnavailable(async () => {
     const [settings, categories, best] = await Promise.all([
       readShopSettings(),
@@ -64,3 +66,5 @@ export const readShell = () =>
       productCount: categories.reduce((sum, { count }) => sum + count, 0),
     }
   })
+
+export const readShell = shared(read, sharedDataSeconds)

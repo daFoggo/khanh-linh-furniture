@@ -289,3 +289,13 @@ test("GET, HEAD and empty POST pass straight to the handler", async () => {
   expect(renderPage).toHaveBeenCalledTimes(3)
   expect(output).not.toHaveBeenCalled()
 })
+
+test("an idle connection outlives those of a tunnel, which closes its own after 90 seconds", async () => {
+  renderPage.mockResolvedValue(new Response("ok"))
+  const server = { keepAliveTimeout: 5000 }
+  const request = Object.assign(new Request("http://web/"), {
+    runtime: { node: { req: { socket: { server } } } },
+  })
+  await createEntry(errorPage).fetch(request)
+  expect(server.keepAliveTimeout).toBe(95_000)
+})

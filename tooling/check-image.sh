@@ -242,6 +242,8 @@ grep -q '[.]css$' <<<"$assets" || fail "the page links no stylesheet"
 for asset in $assets; do
   curl -fsS "$url$asset" | wc -c >/dev/null || fail "the page links a missing file: $asset"
 done
+# The first answer of a process still has the five seconds of Node.
+curl -sSI "$url$path" | grep -qi '^keep-alive: timeout=95' || fail "an idle connection is closed too early"
 [ "$(docker exec "$id" id -u)" = 1000 ] || fail "wrong user"
 if [ "$app" = "web" ]; then
   check_no_sharp "$id"

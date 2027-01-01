@@ -1,10 +1,12 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
+import { shared } from "@workspace/core/request/shared"
 import { db } from "@workspace/db/instance"
 import { listProducts, listSitemap } from "@workspace/db/shop-reader"
 
+import { sharedDataSeconds } from "@/env.server"
 import { readShopSettings } from "./settings.server"
 
-export const readSitemap = () =>
+const read = () =>
   orUnavailable(async () => {
     const now = new Date()
     const [{ categories, rooms, products, posts }, best, sale] =
@@ -30,3 +32,5 @@ export const readSitemap = () =>
       ...posts.map((slug) => `bai-viet/${slug}`),
     ]
   })
+
+export const readSitemap = shared(read, sharedDataSeconds)

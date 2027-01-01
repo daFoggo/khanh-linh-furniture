@@ -53,6 +53,7 @@ export async function openShop(
       DATABASE_URL: appUrl,
       ...photosOnDisk,
       CLIENT_IP_HEADER: "X-Address",
+      SHARED_DATA_SECONDS: "0",
     },
     stdio: "ignore",
   })
