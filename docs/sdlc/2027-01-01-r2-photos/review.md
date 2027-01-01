@@ -27,6 +27,15 @@ One photo of 847 got no answer once in the second reading, then came back three 
 
 - **Minor 1** (the log says only `fetch failed` when R2 cannot be reached): fixed, `photo-store.server.ts` adds the inner reason to the message. The test "a server that is gone is an error" failed first.
 
+### After the red CI
+
+`browsers (3)` was red on `apps/web/e2e/drawer.spec.ts` in WebKit, in code that this branch does not touch. On Linux with 2 processors the old test failed in 8 runs the same way: it collected the places of the drawer frame by frame, and saw no slide. The line that failed in CI, a last place 29 px before the end, is the same gap one frame later; that exact variant was not seen here. The new test puts the transition at its start and at a quarter and measures there: 24 of 24 passed in WebKit under the same load, 3 of 3 in Chromium.
+
+### R2, scoped (`0cfaeef` to `debf990`): `Counts: must=0 should=0 minor=1`
+
+- The red test: addressed. The reviewer ran the slide tests and "less motion" three times in both browsers on Windows, 18 of 18 passed. Without the slide in `drawer.tsx` both tests fail.
+- **Minor 1** (the log says only `AggregateError` when R2 has several addresses and none answers): fixed, the message names each reason. The test "a server that is gone from localhost" failed first.
+
 ## Notes
 
 - The verifier's upload left one test image in the bucket, `originals/fddd3542519c76d764eb5cfbe958adcb` and its two sizes. No database refers to it.

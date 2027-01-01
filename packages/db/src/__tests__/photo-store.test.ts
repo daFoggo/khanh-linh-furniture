@@ -388,15 +388,19 @@ test.each([
   server.close()
 })
 
-test("a server that is gone is an error", async () => {
-  const server = await listen(() => {})
-  server.close()
-  const store = r2PhotoStore({ ...account, endpoint: server.endpoint })
-  const tries = [...reads, head, ...writes]
-  const errors = await failures(store, tries)
-  expect(errors).toEqual(tries.map(() => safeError))
-  expect(String(errors[0])).toContain("ECONNREFUSED")
-})
+test.each(["127.0.0.1", "localhost"])(
+  "a server that is gone from %s is an error",
+  async (host) => {
+    const server = await listen(() => {})
+    server.close()
+    const endpoint = server.endpoint.replace("127.0.0.1", host)
+    const store = r2PhotoStore({ ...account, endpoint })
+    const tries = [...reads, head, ...writes]
+    const errors = await failures(store, tries)
+    expect(errors).toEqual(tries.map(() => safeError))
+    expect(String(errors[0])).toContain("ECONNREFUSED")
+  }
+)
 
 const r2 = {
   R2_ACCOUNT_ID: account.accountId,

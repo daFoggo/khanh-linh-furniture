@@ -197,7 +197,9 @@ export function r2PhotoStore({
       })
       return { response, bytes: new Uint8Array(await response.arrayBuffer()) }
     } catch (error) {
-      const reason = (error instanceof Error && error.cause) || error
+      const cause = (error instanceof Error && error.cause) || error
+      const reason =
+        cause instanceof AggregateError ? cause.errors.join(", ") : cause
       throw new Error(`R2 did not answer ${method} ${key}: ${String(reason)}`, {
         cause: error,
       })
