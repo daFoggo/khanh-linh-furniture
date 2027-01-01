@@ -69,7 +69,7 @@ function SiteBrandName({ children }: { children: string }) {
     <span className="whitespace-pre-wrap">
       {children.slice(0, at)}
       <span className="relative">
-        i
+        {children.slice(at, at + 1)}
         <span
           ref={watchFooterDot}
           aria-hidden="true"
@@ -94,7 +94,7 @@ function SiteSearchLink({
       {
         className: cn(
           buttonVariants({ variant: "ghost", size: "icon-sm" }),
-          "*:not-[svg]:max-xl:sr-only xl:mr-1 xl:w-72 xl:justify-start xl:gap-2.5 xl:rounded-xl xl:bg-field xl:px-3.75 xl:text-base xl:font-normal xl:text-muted-foreground xl:hover:bg-field-hover xl:chosen:not-has-data-[slot=swatch]:bg-field xl:chosen:not-has-data-[slot=swatch]:font-semibold xl:chosen:not-has-data-[slot=swatch]:text-foreground xl:chosen:not-has-data-[slot=swatch]:hover:bg-field-hover xl:[&_svg]:text-foreground",
+          "*:not-[svg]:max-xl:sr-only xl:mr-1 xl:w-[clamp(12rem,60vw-36rem,18rem)] xl:justify-start xl:gap-2.5 xl:rounded-xl xl:bg-field xl:px-3.75 xl:text-base xl:font-normal xl:text-muted-foreground xl:hover:bg-field-hover xl:chosen:not-has-data-[slot=swatch]:bg-field xl:chosen:not-has-data-[slot=swatch]:font-semibold xl:chosen:not-has-data-[slot=swatch]:text-foreground xl:chosen:not-has-data-[slot=swatch]:hover:bg-field-hover xl:[&_svg]:text-foreground",
           className
         ),
       },
@@ -117,7 +117,7 @@ function SiteNav({ className, ...props }: React.ComponentProps<"nav">) {
 }
 
 const siteNavLinkVariants = cva(
-  "px-3 text-base/snug font-medium md:px-4 chosen:rounded-control chosen:bg-inverse chosen:font-semibold chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
+  "px-3 text-base/snug font-medium xl:px-4 chosen:rounded-control chosen:bg-inverse chosen:font-semibold chosen:text-inverse-foreground chosen:hover:bg-inverse-hover",
   {
     variants: {
       emphasis: {

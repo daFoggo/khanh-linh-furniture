@@ -105,10 +105,54 @@ export const confirmAfterAnswer = defineRule({
   }),
 })
 
+const TEXT_NAME =
+  /^(?:aria-label|aria-roledescription|alt|description|placeholder|text|title|(?:\w+L|l)abel)$/
+const hasWords = (node: ESTree.Node | null | undefined) =>
+  node?.type === "TemplateLiteral"
+    ? node.quasis.some(({ value }) => /\p{L}/u.test(value.raw))
+    : node?.type === "Literal" &&
+      typeof node.value === "string" &&
+      /\p{L}/u.test(node.value)
+
+export const noOwnText = defineRule({
+  meta: {
+    type: "problem",
+    messages: {
+      text: "packages/ui holds no text of its own: apps supply messages. Make it a required property.",
+    },
+  },
+  create: ({ report }) => {
+    const check = (node: ESTree.Node) => {
+      if (node.type === "ConditionalExpression") {
+        check(node.consequent)
+        check(node.alternate)
+      } else if (node.type === "LogicalExpression") {
+        check(node.left)
+        check(node.right)
+      } else if (hasWords(node)) report({ node, messageId: "text" })
+    }
+    return {
+      JSXExpressionContainer({ expression, parent }) {
+        const isText =
+          parent.type !== "JSXAttribute" ||
+          (parent.name.type === "JSXIdentifier" &&
+            TEXT_NAME.test(parent.name.name))
+        if (isText) check(expression)
+      },
+      AssignmentPattern({ left, right }) {
+        if (left.type === "Identifier" && TEXT_NAME.test(left.name)) {
+          check(right)
+        }
+      },
+    }
+  },
+})
+
 export default definePlugin({
   meta: { name: "markup" },
   rules: {
     "components-only": componentsOnly,
     "confirm-after-answer": confirmAfterAnswer,
+    "no-own-text": noOwnText,
   },
 })

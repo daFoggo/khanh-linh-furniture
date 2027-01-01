@@ -59,7 +59,7 @@ function OldProduct({
   if (old.data) {
     return (
       <>
-        <ProductSummary product={old.data} />
+        <ProductSummary {...old.data} />
         {children}
       </>
     )

@@ -4,7 +4,7 @@ import { matchesGlob } from "node:path"
 import { RuleTester } from "vite-plus/lint/plugins-dev"
 import { describe, expect, it, test } from "vite-plus/test"
 
-import { componentsOnly, confirmAfterAnswer } from "../lint-markup"
+import { componentsOnly, confirmAfterAnswer, noOwnText } from "../lint-markup"
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -67,6 +67,37 @@ tester.run("confirm-after-answer", confirmAfterAnswer, {
   ],
 })
 
+const text = [{ messageId: "text" }]
+tester.run("no-own-text", noOwnText, {
+  valid: [
+    "const a = <Button>{children ?? label}</Button>",
+    "const a = <Button aria-label={copied ? copiedLabel : label} />",
+    "const a = <span>{open ? <Icon /> : '…'}</span>",
+    "const a = <div className={cn('flex')} data-side={side ?? 'left'} />",
+    "function A({ size = 'default', label, title = '' }) {}",
+  ],
+  invalid: [
+    { code: "const a = <Button>{children ?? 'Next'}</Button>", errors: text },
+    {
+      code: "const a = <b>{copied ? 'Copied' : 'Copy'}</b>",
+      errors: [...text, ...text],
+    },
+    {
+      code: "const a = <Button aria-label={copied ? 'Copied' : label} />",
+      errors: text,
+    },
+    { code: "const a = <b title={`Page ${page}`} />", errors: text },
+    {
+      code: "const a = <b aria-roledescription={item ? 'slide' : name} />",
+      errors: text,
+    },
+    { code: "function A({ label = 'Sidebar' }) {}", errors: text },
+    { code: "function A({ closeLabel = 'Close' }) {}", errors: text },
+    { code: "function A({ title: t, text = 'Next' }) {}", errors: text },
+    { code: "function A({ label = 'Đóng' }) {}", errors: text },
+  ],
+})
+
 const waives = (source: string) =>
   [...source.matchAll(/(?:oxlint|eslint)-disable(?:-next-line|-line)?(.*)/g)]
     .map(([, rest = ""]) => rest.split(/ -- |\*\//)[0]?.trim())
@@ -82,19 +113,22 @@ test.each([
   expect(waives(source)).toBe(expected)
 })
 
-test("no app file waives these rules", () => {
+test("no app or ui component file waives these rules", () => {
   const root = new URL("../../", import.meta.url)
-  const files = globSync("apps/*/src/**/*.tsx", {
-    cwd: root,
-    exclude: ["**/kc.gen.tsx"],
-  })
+  const files = globSync(
+    ["apps/*/src/**/*.tsx", "packages/ui/src/components/**/*.tsx"],
+    {
+      cwd: root,
+      exclude: ["**/kc.gen.tsx"],
+    }
+  )
   expect(files.length).toBeGreaterThan(0)
   expect(
     files.filter((file) => waives(readFileSync(new URL(file, root), "utf8")))
   ).toEqual([])
 })
 
-test("the rules are on for every app and the shared code", async () => {
+test("the rules are on for every app, the shared code and ui components", async () => {
   const { default: config } = await import("../../vite.config")
   const on = config.lint?.overrides?.find(
     ({ rules }) => rules?.["markup/components-only"] === "error"
@@ -105,4 +139,14 @@ test("the rules are on for every app and the shared code", async () => {
     on?.files.some((glob) => matchesGlob(file, glob))
   for (const place of ["apps/web", "apps/a-third-app", "packages/core"])
     expect(isOn(`${place}/src/a.tsx`)).toBe(true)
+
+  const ui = config.lint?.overrides?.find(
+    ({ rules }) => rules?.["markup/no-own-text"] === "error"
+  )
+  expect(ui?.rules?.["react/jsx-no-literals"]).toBeDefined()
+  expect(
+    ui?.files.some((glob) =>
+      matchesGlob("packages/ui/src/components/a.tsx", glob)
+    )
+  ).toBe(true)
 })

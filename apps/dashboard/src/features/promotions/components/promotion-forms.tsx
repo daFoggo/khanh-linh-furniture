@@ -257,7 +257,10 @@ function PromotionForm({
                 {errors.endsOn && <FieldError>{errors.endsOn}</FieldError>}
               </Field>
             </div>
-            <FieldSet className="min-w-0">
+            <FieldSet
+              className="min-w-0"
+              data-invalid={Boolean(errors.productIds) || undefined}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <FieldLegend>{m.promotions_products()}</FieldLegend>
                 <Badge variant="secondary">

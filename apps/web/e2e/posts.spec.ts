@@ -408,6 +408,13 @@ test("a link that runs code is refused, and the text stays", async ({
   }
 })
 
+const words = (text: string, marks: object[] = []) => ({
+  type: "text",
+  text,
+  ...(marks.length > 0 && { marks }),
+})
+const line = (...content: object[]) => ({ type: "paragraph", content })
+
 test("two browsers on one post, then an old version comes back", async ({
   browser,
 }) => {
@@ -429,8 +436,57 @@ test("two browsers on one post, then an old version comes back", async ({
     await save(second)
     await expect(second.getByText("Người khác vừa sửa mục này.")).toBeVisible()
     await expect(writing(second)).toHaveText("Bản của chủ")
+    const photoId = "c".repeat(32)
+    const bold = { type: "bold" }
+    const link = { type: "link", attrs: { href: "https://example.org/moi" } }
+    const content = {
+      type: "doc",
+      content: [
+        { type: "photo", attrs: { photoId, alt: "Ảnh của Lan" } },
+        {
+          type: "heading",
+          attrs: { level: 3 },
+          content: [words("Đo phòng")],
+        },
+        line(
+          words("Bản của Lan "),
+          words("xem ", [link]),
+          words("sofa", [bold, link])
+        ),
+        {
+          type: "orderedList",
+          attrs: { start: 3 },
+          content: [
+            { type: "listItem", content: [line(words("Đo tường"))] },
+            { type: "listItem", content: [line(words("Trừ cửa"))] },
+          ],
+        },
+      ],
+    }
+    await admin.$client.query(
+      `update post set content = $2, cover_photo_id = (select id from photo limit 1),
+        cover_alt = 'Bìa của Lan', cover_focus_x = 91, cover_focus_y = 7
+      where id = $1`,
+      [id, JSON.stringify(content)]
+    )
     await tool(second, "Xem bản mới").click()
-    await expect(second.getByText("Bản của Lan")).toBeVisible()
+    const newer = second.getByRole("region", { name: "Bản mới" })
+    for (const text of [
+      "Ảnh: Bìa của Lan",
+      "Lấy nét 91% ngang, 7% dọc",
+      "Ảnh: Ảnh của Lan",
+      "Tiêu đề nhỏ: Đo phòng",
+      "Bản của Lan xem sofa (https://example.org/moi)",
+      "3. Đo tường\n4. Trừ cửa",
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- names the part that is not shown
+      await expect(newer).toContainText(text, { useInnerText: true })
+    }
+    await expect(newer.locator("strong")).toContainText("sofa")
+    await expect(newer.locator("img").nth(1)).toHaveAttribute(
+      "src",
+      `/anh/${photoId}-400.webp`
+    )
     await save(second)
     await expect(second.getByText("Đã lưu thay đổi")).toBeVisible()
 

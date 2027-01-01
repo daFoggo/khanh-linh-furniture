@@ -15,7 +15,7 @@ import type { RefObject } from "react"
 
 import { ZaloIcon } from "@/components/zalo-icon"
 import { env } from "@/env"
-import { help, onSale, rooms, saved, zalo } from "@/lib/addresses"
+import { articles, help, onSale, rooms, saved, zalo } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
 import type { Shell } from "../queries"
 import { Kinds } from "./kinds"
@@ -58,6 +58,12 @@ export function MobileMenuDrawer({
                 onClick={close}
               >
                 {m.nav_on_sale()}
+              </SiteNavLink>
+              <SiteNavLink
+                render={<Link {...articles} activeOptions={{ exact: false }} />}
+                onClick={close}
+              >
+                {m.articles_title()}
               </SiteNavLink>
               <SiteNavLink render={<Link {...help()} />} onClick={close}>
                 {m.nav_help()}

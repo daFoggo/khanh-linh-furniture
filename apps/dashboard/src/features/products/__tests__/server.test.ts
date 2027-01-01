@@ -149,7 +149,9 @@ test("product server lifecycle: draft, cutout guard, publish, prices, hide/show,
     ["saved", "Lan"],
     ["created", "Lan"],
   ])
-  expect((await readOldProduct({ id, version: 3 })).name).toBe("Sofa Lan Đẹp")
+  expect((await readOldProduct({ id, version: 3 })).product.name).toBe(
+    "Sofa Lan Đẹp"
+  )
   const list = await readProducts({
     q: "sofa lan",
     category: "",

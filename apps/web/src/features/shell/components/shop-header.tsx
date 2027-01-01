@@ -22,7 +22,15 @@ import type { ReactNode } from "react"
 
 import { ZaloIcon } from "@/components/zalo-icon"
 import { env } from "@/env"
-import { everything, help, onSale, rooms, saved, zalo } from "@/lib/addresses"
+import {
+  articles,
+  everything,
+  help,
+  onSale,
+  rooms,
+  saved,
+  zalo,
+} from "@/lib/addresses"
 import { notify } from "@/lib/notify"
 import { useSaved } from "@/lib/saved"
 import { m } from "@/paraglide/messages"
@@ -53,6 +61,12 @@ function Pages({ className }: { className?: string }) {
         render={<Link {...onSale} />}
       >
         {m.nav_on_sale()}
+      </SiteNavLink>
+      <SiteNavLink
+        className={className}
+        render={<Link {...articles} activeOptions={{ exact: false }} />}
+      >
+        {m.articles_title()}
       </SiteNavLink>
       <SiteNavLink className={className} render={<Link {...help()} />}>
         {m.nav_help()}

@@ -300,7 +300,15 @@ function RoomForm({
                 <FieldError>{m.rooms_slug_taken()}</FieldError>
               )}
             </Field>
-            <FieldSet className="min-w-0">
+            <FieldSet
+              className="min-w-0"
+              data-invalid={
+                Boolean(errors.photoId) ||
+                (failure instanceof ApiError &&
+                  failure.code === "missing-photo") ||
+                undefined
+              }
+            >
               <FieldLegend>{m.rooms_photo()}</FieldLegend>
               <div className="flex flex-wrap items-center gap-3">
                 <Input
@@ -332,7 +340,10 @@ function RoomForm({
               {photoId && (
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-muted">
                   <Photo
-                    src={photoUrl(photoId, 800)}
+                    src={photoUrl(
+                      photoId,
+                      Math.min(800, photoMeta?.width ?? 800)
+                    )}
                     alt={alt || name}
                     width={photoMeta?.width ?? 800}
                     height={photoMeta?.height ?? 500}
@@ -399,7 +410,15 @@ function RoomForm({
                 {errors.focusY && <FieldError>{errors.focusY}</FieldError>}
               </Field>
             </div>
-            <FieldSet className="min-w-0">
+            <FieldSet
+              className="min-w-0"
+              data-invalid={
+                Boolean(errors.products) ||
+                (failure instanceof ApiError &&
+                  failure.code === "missing-product") ||
+                undefined
+              }
+            >
               <FieldLegend>{m.rooms_products()}</FieldLegend>
               {selected.length === 0 ? (
                 <FieldDescription>{m.rooms_products_empty()}</FieldDescription>
