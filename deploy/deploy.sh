@@ -60,6 +60,9 @@ read_revision() {
 main() {
   umask 077
   trap finish EXIT
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
+  trap 'exit 129' HUP
 
   if [ "$#" -gt 1 ]; then
     echo "usage: deploy.sh [sha]" >&2

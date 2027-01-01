@@ -135,12 +135,13 @@ def check_services(state, now, services, releasing):
         state.setdefault("releasing", now)
     else:
         state.pop("releasing", None)
-    hold = releasing and now - state["releasing"] < HOLD
 
     messages = []
     for name, seen in services.items():
         label = LABELS[name]
         old = state["services"].setdefault(name, {"id": "", "restarts": 0, "fell": 0})
+        # A slow release stops a service late, so the five minutes begin with its fault.
+        hold = releasing and now - max(state["releasing"], old.get("bad", 0)) < HOLD
         rise = 0
         if seen["id"]:
             if old["id"] != seen["id"]:
@@ -278,6 +279,9 @@ def read_line(state, now, service, text):
         return []
 
     if kind not in ("function", "loader", "route", "console"):
+        return []
+    # The page "Shop chưa mở web", which the watcher outside opens every minute.
+    if line.get("message") == "Request failed: 503 not-open":
         return []
     status = line.get("status", 500)
     if isinstance(status, int) and status < 500:
