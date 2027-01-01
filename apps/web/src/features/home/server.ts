@@ -1,6 +1,7 @@
 import { orUnavailable } from "@workspace/auth/unavailable"
 import { shared } from "@workspace/core/request/shared"
 import { db } from "@workspace/db/instance"
+import { readSettings } from "@workspace/db/settings-reader"
 import {
   listHomeCandidates,
   listProductIdsInRooms,
@@ -10,7 +11,6 @@ import {
 
 import { sharedDataSeconds } from "@/env.server"
 import type { PublicPage } from "@/lib/seo"
-import { readShopSettings } from "@/lib/settings.server"
 import { shopFacts } from "@/lib/shop-facts"
 import { m } from "@/paraglide/messages"
 import { pickBest, pickHeroes, pickLead } from "./picks"
@@ -20,9 +20,9 @@ const onSale = 3
 const read = () =>
   orUnavailable(async () => {
     const now = new Date()
-    const [{ seller }, goods, best, sale, inRooms, showrooms] =
+    const [{ settings }, goods, best, sale, inRooms, showrooms] =
       await Promise.all([
-        readShopSettings(),
+        readSettings(db),
         listHomeCandidates(db, now),
         listProducts(db, { bestSeller: true, page: 1 }, now),
         listProducts(db, { onSale: true, sort: "giam-sau", page: 1 }, now),
@@ -52,7 +52,7 @@ const read = () =>
         path: "/",
         title: m.seo_home_title(),
         description: m.seo_home_description(),
-        facts: shopFacts(seller.phone),
+        facts: shopFacts(settings?.seller.phone ?? ""),
       } satisfies PublicPage,
     }
   })
