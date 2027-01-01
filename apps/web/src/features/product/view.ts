@@ -1,12 +1,5 @@
 import { pickVariant } from "@workspace/db/shop"
-import type {
-  ShopCard,
-  ShopPhoto,
-  ShopProduct,
-  Stock,
-} from "@workspace/db/shop"
-
-import { sharedPhoto } from "@/lib/photo"
+import type { ShopCard, ShopPhoto, ShopProduct } from "@workspace/db/shop"
 
 export type Choice = { colour?: number; size?: number }
 
@@ -85,38 +78,5 @@ export function changeColour(
   return {
     choice: { colour, size: size.id },
     lostSize: old && old.id !== size.id ? old.name : undefined,
-  }
-}
-
-const availability: Record<Stock, string> = {
-  "in-stock": "InStock",
-  "made-to-order": "MadeToOrder",
-  "sold-out": "SoldOut",
-}
-
-export function describeProduct(product: ShopProduct, origin: string) {
-  const { variant, size, photos } = pickVariant(product, {})
-  const path = pageOf(product.slug)
-  const image = photos[0] && sharedPhoto(photos[0])
-  return {
-    path,
-    size,
-    image,
-    facts: {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: product.name,
-      sku: product.code,
-      material: product.material,
-      ...(product.description && { description: product.description }),
-      ...(image && { image: [origin + image.path] }),
-      offers: {
-        "@type": "Offer",
-        price: variant.price,
-        priceCurrency: "VND",
-        availability: `https://schema.org/${availability[variant.stock]}`,
-        url: origin + path,
-      },
-    },
   }
 }

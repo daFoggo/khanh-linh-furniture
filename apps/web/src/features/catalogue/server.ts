@@ -29,12 +29,15 @@ export async function readProducts(input: ProductsInput) {
       ...products,
       rooms,
       bestSellers: best?.items.slice(0, bestSellersShown) ?? [],
-      kind: kinds && {
-        name: kinds.find(({ slug }) => slug === loai)?.name,
-      },
+      isKind: kinds !== undefined,
+      kind: kinds?.find(({ slug }) => slug === loai),
     }
   })
-  const { kind, ...products } = found
-  if (kind && kind.name === undefined) throw notFound()
-  return { ...products, kindName: kind?.name }
+  const { isKind, kind, ...products } = found
+  if (isKind && !kind) throw notFound()
+  return {
+    ...products,
+    kindName: kind?.name,
+    sharePath: kind?.sharePath ?? null,
+  }
 }

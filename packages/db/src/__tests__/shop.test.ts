@@ -10,6 +10,7 @@ import {
   faq,
   photo,
   product,
+  productPhoto,
   promotion,
   promotionProduct,
   room,
@@ -30,12 +31,12 @@ import {
   listShopFaqs,
   listSizes,
   listShowrooms,
-  listSitemap,
   readPost,
   readRoom,
   readShopProduct,
 } from "../shop.server.ts"
 import { pickVariant, productCode, type ShopFilter } from "../shop.ts"
+import { listSitemap } from "../sitemap.server.ts"
 import { samplePost, sampleProduct } from "./sample.ts"
 import { createTestDb } from "./test-db.ts"
 
@@ -494,6 +495,73 @@ test("a first colour without a photo shows the same photo on the card and the pa
   const page = await readShopProduct(db, "mau-dau-khong-anh", now)
   expect(card?.photo?.id).toBe(photoId("b"))
   expect(page && pickVariant(page, {}).photos).toEqual([card?.photo])
+})
+
+test("a card names the colour that the page of the product opens by itself", async () => {
+  const { id, slug } = await addCategory()
+  await add(id, {
+    ...twoColours([2 * million, inStock], [million, soldOut]),
+    slug: "het-trang",
+  })
+  await add(id, {
+    ...twoColours([2 * million, soldOut], [million, soldOut]),
+    slug: "het-ca",
+  })
+  await add(id, {
+    ...twoColours([2 * million, inStock], [million, inStock]),
+    slug: "con-ca",
+  })
+  await add(id, { ...bare("Không màu", million), slug: "khong-mau" })
+  const { items } = await list({ category: slug })
+  const named = (item: (typeof items)[number]) =>
+    item.colours.find((one) => one.id === item.openingColourId)?.name
+  expect(
+    Object.fromEntries(items.map((item) => [item.slug, named(item)]))
+  ).toEqual({
+    "het-trang": "Đen",
+    "het-ca": "Trắng",
+    "con-ca": "Trắng",
+    "khong-mau": undefined,
+  })
+  await Promise.all(
+    items.map(async (item) => {
+      const page = await readShopProduct(db, item.slug, now)
+      expect(page && pickVariant(page, {}).variant.colourId).toBe(
+        item.openingColourId
+      )
+    })
+  )
+  const filtered = (await list({ category: slug, hue: "den" })).items.find(
+    (item) => item.slug === "con-ca"
+  )
+  expect(filtered?.photo?.colourId).not.toBe(filtered?.openingColourId)
+})
+
+test("what a page shares follows its photo, and is missing without one", async () => {
+  const { id, slug } = await addCategory()
+  const empty = await addCategory()
+  await add(id, { ...bare("Có ảnh", million), slug: "co-anh" })
+  const plain = await add(id, { ...bare("Trơn", million), slug: "tron" })
+  await admin.delete(productPhoto).where(eq(productPhoto.productId, plain))
+  const shareOf = async (name: string) =>
+    (await readShopProduct(db, name, now))?.sharePath
+  const before = await shareOf("co-anh")
+  expect(before).toMatch(/^\/anh\/chia-se\/san-pham\/co-anh-[0-9a-f]{8}\.jpg$/)
+  expect(await shareOf("tron")).toBeNull()
+
+  const kinds = await listCategories(db)
+  const kindShare = (of: string) =>
+    kinds.find((item) => item.slug === of)?.sharePath
+  expect(kindShare(slug)).toMatch(/^\/anh\/chia-se\/danh-muc\/loai-/)
+  expect(kindShare(empty.slug)).toBeNull()
+
+  const roomSlug = await addRoom("Phòng gửi đi", 50, [])
+  expect((await readRoom(db, roomSlug, now))?.sharePath).toMatch(
+    /^\/anh\/chia-se\/theo-phong\/phong-/
+  )
+
+  await admin.update(category).set({ shape: "gem" }).where(eq(category.id, id))
+  expect(await shareOf("co-anh")).not.toBe(before)
 })
 
 test("a promotion runs by the days of Vietnam, on the card and on the page alike", async () => {

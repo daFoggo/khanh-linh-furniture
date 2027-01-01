@@ -1,4 +1,5 @@
-import { photoUrl, photoWidths } from "@workspace/db/photo-sizes"
+import { photoUrl, photoWidths, shareSize } from "@workspace/db/photo-sizes"
+import type { SharePath } from "@workspace/db/photo-sizes"
 import type { ShopPhoto } from "@workspace/db/shop"
 
 const usual = 800
@@ -29,3 +30,9 @@ export function sharedPhoto(
     alt: photo.alt,
   }
 }
+
+export const shareImage = (path: SharePath, alt: string) => ({
+  path,
+  ...shareSize,
+  alt,
+})
