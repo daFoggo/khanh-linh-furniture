@@ -4,7 +4,9 @@ Status: lane M. Source: the owner in chat on 2027-01-02, and two audits of the w
 
 ## Intent
 
-The owner asked on 2027-01-02 for everything to be finished, with nothing left over. The brief of this stage passes that on without the exact words, so there is no quote here.
+> [...] hạn 6h sáng mai xong tất cả mọi thứ ko còn bất kì cái gì sót lại nữa
+
+The owner in chat, in the night before 2027-01-02.
 
 Two audits found faults that version one and the later stages left behind. This stage fixes them with the smallest change each, and removes what nobody uses.
 
