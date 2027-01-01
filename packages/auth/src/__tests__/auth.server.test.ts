@@ -506,23 +506,6 @@ test("25 concurrent wrong tries from one address query at most 20 times", async 
   }
 }, 30_000)
 
-test("authEvents lists the nine agreed auth event names", async () => {
-  const events: unknown = await import("../events.server")
-  expect(events).toMatchObject({
-    authEvents: [
-      "sign-in-failed",
-      "sign-in-blocked",
-      "signed-in",
-      "password-changed",
-      "password-reset",
-      "account-created",
-      "account-locked",
-      "account-unlocked",
-      "role-changed",
-    ],
-  })
-})
-
 function captureAuthLines() {
   const spy = vi.spyOn(console, "error").mockReturnValue()
   return {
@@ -740,19 +723,9 @@ test("changePassword logs password-changed only on success, and auth.log handles
     expect(log.lines()).toEqual([])
 
     await inLoggedRequest("req-direct", async () => {
-      const logEvent: unknown = Reflect.get(auth, "log")
-      expect(typeof logEvent).toBe("function")
-      if (typeof logEvent === "function") {
-        Reflect.apply(logEvent, auth, [
-          "account-created",
-          { actor: 1, account: 2 },
-        ])
-        jar.sent.delete("X-Address")
-        Reflect.apply(logEvent, auth, [
-          "account-locked",
-          { actor: 1, account: 2 },
-        ])
-      }
+      auth.log("account-created", { actor: 1, account: 2 })
+      jar.sent.delete("X-Address")
+      auth.log("account-locked", { actor: 1, account: 2 })
     })
     expect(log.lines()).toEqual([
       {

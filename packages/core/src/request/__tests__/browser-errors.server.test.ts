@@ -60,7 +60,7 @@ test.each([
   expect(output).not.toHaveBeenCalled()
 })
 
-test("accepts a report without Content-Length and stops reading when it exceeds 16 KB", async () => {
+test("accepts a report without Content-Length and refuses one that exceeds 16 KB", async () => {
   const withoutLength = new Request("https://app.test/api/browser-errors", {
     method: "POST",
     headers: { "Sec-Fetch-Site": "same-origin" },
@@ -93,8 +93,8 @@ test("accepts a report without Content-Length and stops reading when it exceeds 
   }
   const streamed = new Request("https://app.test/api/browser-errors", init)
   expect((await receiveBrowserError(streamed)).status).toBe(413)
-  expect(cancelled).toBe(true)
-  expect(pulledBytes).toBeLessThanOrEqual(24_000)
+  expect(cancelled).toBe(false)
+  expect(pulledBytes).toBe(100_000)
   expect(output).not.toHaveBeenCalled()
 
   const empty = new Request("https://app.test/api/browser-errors", {

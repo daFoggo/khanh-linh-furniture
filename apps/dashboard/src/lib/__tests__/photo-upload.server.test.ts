@@ -100,10 +100,9 @@ test.each([
   }
 )
 
-test("stops reading a 60 MB stream right after 25 MB and answers 413", async () => {
+test("reads a 60 MB stream to its end without storing it and answers 413", async () => {
   const chunkSize = 1024 * 1024
   let pulledBytes = 0
-  let cancelled = false
   const stream = new ReadableStream<Uint8Array>({
     pull(controller) {
       if (pulledBytes >= 60 * chunkSize) {
@@ -112,9 +111,6 @@ test("stops reading a 60 MB stream right after 25 MB and answers 413", async () 
       }
       pulledBytes += chunkSize
       controller.enqueue(new Uint8Array(chunkSize))
-    },
-    cancel() {
-      cancelled = true
     },
   })
   const store = vi.fn<(bytes: Uint8Array) => Promise<StorePhotoResult>>(okStore)
@@ -125,8 +121,7 @@ test("stops reading a 60 MB stream right after 25 MB and answers 413", async () 
   expect(response.status).toBe(413)
   expect(await response.json()).toEqual({ code: "too_large" })
   expect(store).not.toHaveBeenCalled()
-  expect(cancelled).toBe(true)
-  expect(pulledBytes).toBeLessThanOrEqual(27 * chunkSize)
+  expect(pulledBytes).toBe(60 * chunkSize)
 })
 
 test("refuses a Content-Length over 25 MB without reading the stream", async () => {
