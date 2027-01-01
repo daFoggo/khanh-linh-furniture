@@ -56,6 +56,10 @@ Articles and IndexNow:
 - R1.8 Should, fixed: text behind the cells of many tables passed the limit of characters. Red first in `post.test.ts`.
 - R1.9 Minor, fixed: a test that proved nothing is gone.
 
+R2, scoped, `Snapshot: c1d3f93a`: the nine are addressed and so is the slow query for the articles that name a product (919 ms to 32 ms with 300 articles). One new Should.
+
+- R2.1 Should, fixed: an address that ends in "Việt Nam" lost its city, and a showroom named after Phố Huế promised delivery in Huế. The country and the names of streets are left out before the city is looked for; five addresses more in `sentence.test.ts`, three of them red first.
+
 ## Departures from the plan
 
 - The words of the head are built on the server and sent with the data of the page: in the first script they broke the weight limit.
