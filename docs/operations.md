@@ -92,9 +92,28 @@ Each app compresses its own scripts and styles, but web unpacks the files that i
 
 The file holds the variables from `apps/web/.env.example`, without quotes around the values: Docker keeps quotes as part of the value, and every request then fails. None of them is needed to build, and none ends up in the image. `VITE_*` values are the exception: they are fixed at build time. Add an `ARG` for each new one to the `Dockerfile`, and pass it with `--build-arg`.
 
-Both apps require `DATA_DIR`. Mount one shared folder (owned by UID 1000) writable on the dashboard (`-v <volume>:/data -e DATA_DIR=/data`) and read-only on web (`-v <volume>:/data:ro -e DATA_DIR=/data`), so only the dashboard writes uploaded and resized photos while web serves `DATA_DIR/photos`.
+Both apps require a place for photos: `DATA_DIR`, or [R2](#photos-on-r2). With `DATA_DIR`, mount one shared folder (owned by UID 1000) writable on the dashboard (`-v <volume>:/data -e DATA_DIR=/data`) and read-only on web (`-v <volume>:/data:ro -e DATA_DIR=/data`), so only the dashboard writes uploaded and resized photos while web serves `DATA_DIR/photos`.
 
 The image runs as user 1000, writes nothing to disk outside `DATA_DIR`, and uses `/api/health` as its health check, or `/dashboard/api/health` for the dashboard. `bash tooling/check-image.sh web`, `bash tooling/check-image.sh dashboard dashboard`, and `bash tooling/check-image.sh photos web dashboard ops` prove all of this (including sending a real photo through the dashboard image and reading it back through the web image read-only), and CI runs all three on every change. `.dockerignore` lets in only what the build needs: when a new file or folder at the root is part of the build, add it there.
+
+## Photos on R2
+
+With these variables both apps and `import-sample` keep photos in a bucket of Cloudflare R2, and they need no shared folder:
+
+| Variable                                   | Value                                                                                    |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`               | the account and the name of the bucket                                                   |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | an R2 API token for objects of this bucket only                                          |
+| `R2_ENDPOINT`                              | optional: another address of R2, `https` or on `localhost`; the account's own by default |
+
+- All four set: R2 is used, and `DATA_DIR` is not read. Only some of them, or neither R2 nor `DATA_DIR`: every request fails with `Invalid environment variables`, and the log names what is missing. An empty value counts as not set.
+- Keep the bucket private: no `r2.dev` address and no domain of its own. `originals/` can hold the place where a photo was taken. Visitors get photos from web at `/anh/*`, which reads only `photos/`.
+- In production, give web a token that only reads, and the dashboard one that reads and writes.
+- Each photo that a browser does not have goes from R2 through web. Let the proxy in front of web cache `/anh/*`: those answers never change, and an error has no `Cache-Control` that lasts.
+- A read may take 10 seconds and a write 120. After that, or when R2 refuses, the [error log](#error-log) has a line that starts with `R2`, without the key or the signature.
+- The apps do not copy photos that are already in `DATA_DIR`. Copy `originals/` and `photos/` to the bucket before you set the variables.
+
+Tests never use R2: they pass their own folder or a server of their own, and the browser tests set the five variables to nothing.
 
 ## Vercel
 
@@ -116,10 +135,10 @@ The two apps are two Vercel projects of one repository. Without the dashboard, s
 | Root Directory                   | `apps/web`                                         | `apps/dashboard` |
 | `APP_URL`                        | the public address                                 | the same         |
 | `DATABASE_URL`, `VITE_APP_TITLE` | yes                                                | the same         |
-| `DATA_DIR`                       | a folder, or every request fails                   | the same         |
+| `R2_*`                           | [the bucket for photos](#photos-on-r2)             | the same         |
 | `DASHBOARD_ORIGIN`               | the dashboard's production address, for production | no               |
 
-Photos do not work there: two projects share no disk, and the disk of a function is not kept. A shop with photos runs the two images with one shared folder, as above.
+Photos in `DATA_DIR` do not work there: two projects share no disk, and the disk of a function is not kept. Uploads through a function to R2 were not tried there. A shop with photos runs the two images, as above.
 
 1. Create the dashboard first and note its production address, `https://<project>.vercel.app`.
 2. Set `DASHBOARD_ORIGIN` on web for production only, then deploy web: it reads the variable when it is built. A preview with it would forward to the production dashboard.

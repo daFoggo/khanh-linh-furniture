@@ -68,7 +68,11 @@ Then repeat [Start](#start) from `migrate`.
 
 ## Photos
 
-`storePhoto` checks what is in the file, not its name, resizes at most two photos at once, and writes smaller copies. `photoWidths` says which ones exist, `photoUrl` builds `/anh/<id>-<width>.webp` for both apps without reading the environment, and `isPhotoFile` accepts only those resized names. `DATA_DIR/photos` is served at `/anh/$file` by `apps/web/src/routes/anh.$file.ts` with immutable caching; `DATA_DIR/originals` is never served, since an original can hold the place it was taken.
+`storePhoto` checks what is in the file, not its name, resizes at most two photos at once, and writes smaller copies. `photoWidths` says which ones exist, `photoUrl` builds `/anh/<id>-<width>.webp` for both apps without reading the environment, and `isPhotoFile` accepts only those resized names.
+
+Photos are read and written only through a `PhotoStore` from `packages/db/src/photo-store.server.ts` (`@workspace/db/photo-store`). `readPhotoStore` in `packages/db/src/env.server.ts` picks the folder `DATA_DIR` or a [bucket on R2](operations.md#photos-on-r2) when the server starts. Both hold `originals/<id>` and `photos/<id>-<width>.webp`. A store answers `null` for a photo that it does not have and throws for everything else, so a bucket that is down is a server error and never a 404. The row in the table `photo` is added only after every file is stored.
+
+`photos/` is served at `/anh/$file` by `apps/web/src/routes/anh.$file.ts` with immutable caching; `originals/` is never served, since an original can hold the place it was taken.
 
 `apps/dashboard/src/routes/api/photos.ts` receives uploads at `POST /dashboard/api/photos` behind `staffRoute`: one file per request, streamed up to 25 MB within 2 minutes, at most six in flight at once. Only `apps/dashboard` imports `@workspace/db/photos`; `apps/web` must not bundle or trace `sharp`.
 

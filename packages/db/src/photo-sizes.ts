@@ -2,6 +2,7 @@ export const maxPhotoBytes = 25 * 1024 * 1024
 
 const steps = [400, 800, 1200, 1600, 2400]
 const widest = 2400
+export const photoIdPattern = /^[0-9a-f]{32}$/
 const photoFilePattern = /^[0-9a-f]{32}-([1-9]\d{0,3})\.webp$/
 
 export const photoWidths = (original: number) => [

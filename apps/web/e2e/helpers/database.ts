@@ -14,6 +14,14 @@ export const databaseAt = (
 
 export const databaseName = `e2e_${ports.web}`
 export const photoDir = join(tmpdir(), `khanh-linh-e2e-${ports.web}`)
+export const photosOnDisk = {
+  DATA_DIR: photoDir,
+  R2_ACCOUNT_ID: "",
+  R2_BUCKET: "",
+  R2_ACCESS_KEY_ID: "",
+  R2_SECRET_ACCESS_KEY: "",
+  R2_ENDPOINT: "",
+}
 export const serverUrl = databaseAt("postgres", "postgres")
 export const adminUrl = databaseAt("postgres", databaseName)
 export const appUrl = databaseAt("khanh_linh_e2e", databaseName)

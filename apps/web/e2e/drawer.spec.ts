@@ -46,25 +46,34 @@ const windows = [
   { path: "accounts", item: "Đặt lại mật khẩu", name: /^Đặt lại mật khẩu/ },
 ]
 
-const watchPlaces = (page: Page) =>
+const watchSlide = (page: Page) =>
   page.evaluate(() => {
-    const places = new Set<string>()
-    const watch = () => {
+    const read = () => {
       const box = document.querySelector("[data-slot=drawer-popup]")
-      if (box) {
+      const slide = box
+        ?.getAnimations()
+        .find(
+          (one) =>
+            one instanceof CSSTransition &&
+            one.transitionProperty === "transform"
+        )
+      if (!box || !slide) return
+      observer.disconnect()
+      const end = Number(slide.effect?.getComputedTiming().endTime)
+      const way = [0, end / 4].map((time) => {
+        slide.currentTime = time
         const { left, top } = box.getBoundingClientRect()
-        places.add(`${Math.round(left)} ${Math.round(top)}`)
-        document.body.dataset.places = [...places].join()
-      }
-      requestAnimationFrame(watch)
+        return [Math.round(left), Math.round(top)]
+      })
+      slide.currentTime = 0
+      document.body.dataset.slide = JSON.stringify(way)
     }
-    watch()
+    const observer = new MutationObserver(read)
+    observer.observe(document.body, { childList: true, subtree: true })
   })
 
-const placesOf = async (page: Page) =>
-  ((await page.locator("body").getAttribute("data-places")) ?? "")
-    .split(",")
-    .map((place) => place.split(" ").map(Number))
+const slideOf = async (page: Page): Promise<number[][]> =>
+  JSON.parse((await page.locator("body").getAttribute("data-slide")) ?? "[]")
 
 for (const size of [phone, desktop]) {
   const isPhone = size === phone
@@ -86,7 +95,7 @@ for (const size of [phone, desktop]) {
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
       await expect(opener).toBeEnabled()
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
-      await watchPlaces(page)
+      await watchSlide(page)
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
       await (item ? choose(page, row, item) : opener.click())
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
@@ -97,25 +106,15 @@ for (const size of [phone, desktop]) {
       expect(isPhone ? left : top).toBe(0)
       expect(isPhone ? top : left).toBeGreaterThan(90)
       // oxlint-disable-next-line no-await-in-loop -- one window after the other
-      const places = await placesOf(page)
+      const [start = [], during = []] = await slideOf(page)
       const axis = isPhone ? 1 : 0
       const end = (isPhone ? top : left) ?? 0
-      expect(new Set(places.map((place) => place[1 - axis]))).toEqual(
-        new Set([0])
+      expect([start[1 - axis], during[1 - axis]]).toEqual([0, 0])
+      expect(start[axis]).toBeGreaterThanOrEqual(
+        isPhone ? size.height : size.width
       )
-      expect(places[0]?.[axis]).toBeGreaterThan(end)
-      expect(places.at(-1)?.[axis]).toBe(end)
-      expect(new Set(places.map(String)).size).toBeGreaterThanOrEqual(2)
-      // oxlint-disable-next-line no-await-in-loop -- one window after the other
-      const transition = await drawer(page).evaluate((el) => {
-        const { transitionProperty, transitionDuration } = getComputedStyle(el)
-        return {
-          properties: transitionProperty.split(",").map((s) => s.trim()),
-          duration: Number.parseFloat(transitionDuration),
-        }
-      })
-      expect(transition.properties).toContain("transform")
-      expect(transition.duration).toBeGreaterThan(0)
+      expect(during[axis]).toBeLessThan(start[axis] ?? 0)
+      expect(during[axis]).toBeGreaterThan(end)
     }
   })
 
@@ -637,11 +636,20 @@ test("who wants less motion sees the drawer in its place at once", async ({
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.setViewportSize(phone)
   await openAs(page, "lan", "/dashboard/faqs")
-  await watchPlaces(page)
+  await page.evaluate(() => {
+    document.addEventListener("transitionrun", ({ target, propertyName }) => {
+      const isDrawer =
+        target instanceof Element && target.matches("[data-slot=drawer-popup]")
+      if (isDrawer) document.body.dataset.changed = propertyName
+      if (isDrawer && propertyName === "transform")
+        document.body.dataset.moved = propertyName
+    })
+  })
   await add(page).click()
   await expect(drawer(page)).toBeVisible()
   await atRest(page)
   await page.keyboard.press("Escape")
   await expect(drawer(page)).toHaveCount(0)
-  expect(await placesOf(page)).toHaveLength(1)
+  await expect(page.locator("body")).toHaveAttribute("data-changed", "opacity")
+  await expect(page.locator("body")).not.toHaveAttribute("data-moved")
 })
