@@ -3,6 +3,7 @@
 !packages/**
 !patches/**
 !deploy/**
+deploy/watch
 !.gitignore
 !package.json
 !pnpm-lock.yaml
