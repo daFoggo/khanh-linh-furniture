@@ -1,0 +1,13 @@
+[Unit]
+Description=Tell the owner of Khanh Linh on Telegram about a fault
+ConditionPathExists=%h/khanh-linh/current/monitor.py
+
+[Service]
+Environment=KL_ROOT=%h/khanh-linh
+ExecStart=/usr/bin/python3 -I %h/khanh-linh/current/monitor.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

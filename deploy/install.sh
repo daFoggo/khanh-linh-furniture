@@ -63,6 +63,10 @@ BACKUP_R2_ACCESS_KEY_ID=
 BACKUP_R2_SECRET_ACCESS_KEY=
 BACKUP_R2_ENDPOINT=
 
+# Telegram bot that tells of a fault, and the one chat it talks to (leave empty for none).
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+
 # Optional background-removal service for dashboard.
 CUTOUT_URL=
 CUTOUT_TOKEN=
@@ -77,7 +81,8 @@ EOF
     khanh-linh-deploy.service \
     khanh-linh-deploy.timer \
     khanh-linh-backup.service \
-    khanh-linh-backup.timer; do
+    khanh-linh-backup.timer \
+    khanh-linh-monitor.service; do
     src="$script_dir/$unit"
     dst="$unit_dir/$unit"
     if [[ "$unit" == *.service ]] && [ "$root" != "$(readlink -f "$default_root" 2>/dev/null || printf '%s' "$default_root")" ]; then
@@ -93,6 +98,9 @@ EOF
   if [ "${KL_SKIP_SYSTEMD:-0}" != "1" ]; then
     systemctl --user daemon-reload
     systemctl --user enable --now khanh-linh-deploy.timer khanh-linh-backup.timer
+    systemctl --user enable khanh-linh-monitor.service
+    # restart, not --now: it also takes up a unit file or an .env that changed.
+    systemctl --user restart khanh-linh-monitor.service
   fi
 }
 
