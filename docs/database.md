@@ -60,6 +60,8 @@ Then repeat [Start](#start) from `migrate`.
 
 - Every read of products uses the one condition `isShown`: published and not hidden. A new read starts from it, and gets a case in the test "a draft or a hidden product shows nowhere" in `packages/db/src/__tests__/shop.test.ts`.
 - `offers` holds the variants that count, with their price after the discount. While one variant is for sale, sold-out ones count for no price and no filter. A card, a filter and a product page take their price from the same `salePrice`, and their main photo from the same `mainPhoto`. A colour without a variant is left out everywhere, in the search and with its photos too.
+- `openingColourId` of a card is the colour that `pickVariant` takes when nobody chose one. Compare it with the colour that the card shows before you leave `?mau=` out of a link.
+- `sharePath` is the address of the share image of a product, a category, a room or an article. `shareImagePath` in `packages/db/src/share-image.server.ts` makes it, on the server only; it changes with everything that is drawn. Raise `layoutVersion` there when the drawing changes.
 - `now` is a parameter of everything that depends on the day.
 - A product stays in a search only when it has every word. `parseSearch` takes the price and the sale out of the sentence; each spelling of a price is a line in `packages/db/src/__tests__/search.test.ts`, and a range that makes no sense is dropped, not turned around. A typed accent has to fit, unless nothing fits; the last word may be the start of a word. The rank is: whole words, then the name, the category, the material and the colours.
 - An article shows while it is published and not hidden, the one condition `isShownPost`. A draft, a hidden one and an unknown address give the same answer.

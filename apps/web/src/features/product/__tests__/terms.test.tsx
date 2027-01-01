@@ -52,6 +52,8 @@ const sampleProduct = {
     },
   ],
   price: 2_000_000,
+  openingColourId: null,
+  sharePath: null,
   isFrom: false,
   isSoldOut: false,
   photo: null,

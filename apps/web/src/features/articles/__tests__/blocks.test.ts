@@ -18,6 +18,7 @@ const card = (id: number): ShownPostBlock => ({
     photo: null,
     colours: [],
     price: 1,
+    openingColourId: null,
     isFrom: false,
     isSoldOut: false,
   } satisfies ShopCard,
