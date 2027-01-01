@@ -89,13 +89,13 @@ test("an old version leads to the right one without drawing", async () => {
 
 test("draws one at a time, lets four wait and sends the sixth away", async () => {
   const ends: (() => void)[] = []
-  let running = 0
+  let active = 0
   let most = 0
   const { get, drawing } = setUp(async () => {
-    running += 1
-    most = Math.max(most, running)
+    active += 1
+    most = Math.max(most, active)
     await new Promise<void>((resolve) => ends.push(resolve))
-    running -= 1
+    active -= 1
     return new Uint8Array([1])
   })
   const kept = ["a", "b", "c", "d", "e"].map((slug) => get(slug))

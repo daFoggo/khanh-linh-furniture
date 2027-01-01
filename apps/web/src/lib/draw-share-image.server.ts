@@ -24,21 +24,21 @@ const shapeSize = 570
 const room = { width: 960, height: 480 }
 const floor = 560
 
+const place = (percent: string | undefined, side: number) =>
+  ((side - shapeSize) / 2 + (Number(percent) * shapeSize) / 100).toFixed(1)
+
 function shapePoints(name: string) {
   const [, list = ""] =
     new RegExp(`--shape-${name}: polygon\\(([^)]*)\\)`).exec(styles) ?? []
   return [...list.matchAll(/([\d.-]+)% ([\d.-]+)%/g)]
-    .map(([, x, y]) => `${x},${y}`)
+    .map(([, x, y]) => `${place(x, canvas.width)},${place(y, canvas.height)}`)
     .join(" ")
 }
 
 function drawGround({ tint, shape }: Pick<ShareSource, "tint" | "shape">) {
   const [pale, deep] = grounds[tint && isTint(tint) ? tint : "none"]
-  const points = shapePoints(shape ?? "cookie4")
-  const left = (canvas.width - shapeSize) / 2
-  const top = (canvas.height - shapeSize) / 2
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><rect width="100%" height="100%" fill="${pale}"/><polygon transform="translate(${left} ${top}) scale(${shapeSize / 100})" fill="${deep}" points="${points}"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><rect width="100%" height="100%" fill="${pale}"/><polygon fill="${deep}" points="${shapePoints(shape ?? "cookie4")}"/></svg>`
   )
 }
 
