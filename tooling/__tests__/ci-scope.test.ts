@@ -156,6 +156,7 @@ test.each([
   "deploy/compose.sh",
   "deploy/install.sh",
   "tooling/check-deploy.sh",
+  "tooling/monitor_test.py",
 ])("the images are built after a change of %s", (file) => {
   expect(needsImages(() => "1", "base", [...code, file])).toBe(true)
 })

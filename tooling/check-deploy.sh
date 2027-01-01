@@ -5,6 +5,9 @@ export MSYS_NO_PATHCONV=1
 REG_ID=""
 R2_PID=""
 R2_PORT=""
+TELEGRAM_PID=""
+TELEGRAM_DIR=""
+MONITOR_PID=""
 TMP_ROOT=""
 KL_TEST_ROOT=""
 BUILD_DIR=""
@@ -13,11 +16,11 @@ PROJECT=""
 REPO=""
 
 cleanup() {
-  local ref cid
-  if [ -n "$R2_PID" ]; then
-    kill "$R2_PID" 2>/dev/null || true
-    wait "$R2_PID" 2>/dev/null || true
-  fi
+  local ref cid pid
+  for pid in $R2_PID $MONITOR_PID $TELEGRAM_PID; do
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
   if [ -n "$KL_TEST_ROOT" ] && [ -x "$KL_TEST_ROOT/current/compose.sh" ] && [ -n "$PROJECT" ] && [ -n "$REPO" ]; then
     KL_ROOT="$KL_TEST_ROOT" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" \
       "$KL_TEST_ROOT/current/compose.sh" down --volumes --remove-orphans >/dev/null 2>&1 || true
@@ -149,6 +152,85 @@ PY
   fail "mock R2 server did not start"
 }
 
+start_mock_telegram() {
+  TELEGRAM_DIR="$TMP_ROOT/telegram"
+  mkdir "$TELEGRAM_DIR"
+  : >"$TELEGRAM_DIR/calls"
+  python3 tooling/monitor_test.py serve "$TELEGRAM_DIR" >/dev/null 2>&1 &
+  TELEGRAM_PID=$!
+  for _ in $(seq 50); do
+    [ ! -s "$TELEGRAM_DIR/port" ] || return 0
+    sleep 0.1
+  done
+  fail "mock Telegram server did not start"
+}
+
+start_monitor() {
+  TELEGRAM_API="http://127.0.0.1:$(<"$TELEGRAM_DIR/port")" KL_ROOT="$KL_TEST_ROOT" \
+    python3 -I "$KL_TEST_ROOT/current/monitor.py" >>"$TMP_ROOT/monitor.log" 2>&1 &
+  MONITOR_PID=$!
+}
+
+stop_monitor() {
+  kill "$MONITOR_PID"
+  wait "$MONITOR_PID" || fail "the monitor did not stop well: $(cat "$TMP_ROOT/monitor.log")"
+  MONITOR_PID=""
+}
+
+# What Telegram took, one line for each message: "silent" or "loud", then its text.
+told() {
+  python3 - "$TELEGRAM_DIR/calls" <<'PY'
+import json, sys
+for line in open(sys.argv[1], encoding="utf-8"):
+    status, method, body = json.loads(line)
+    if method == "sendMessage" and status == 200:
+        print("silent" if body["disable_notification"] else "loud", body["text"].replace("\n", " | "))
+PY
+}
+
+times_told() {
+  told | grep -cE -- "$1" || true
+}
+
+wait_told() {
+  local pattern=$1 count=${2:-1} seconds=${3:-70} end
+  end=$((SECONDS + seconds))
+  while [ "$(times_told "$pattern")" -lt "$count" ]; do
+    [ "$SECONDS" -lt "$end" ] ||
+      fail "no message $count like '$pattern' in $seconds s, only: $(told) $(cat "$TMP_ROOT/monitor.log")"
+    sleep 1
+  done
+  [ "$(times_told "$pattern")" -eq "$count" ] || fail "more than $count messages like '$pattern': $(told)"
+}
+
+errors_logged() {
+  docker logs "$1" 2>&1 | grep -E '"kind":"(function|loader|route|console)"' | grep -E '"status":5' | grep -cv '503 not-open' || true
+}
+
+errors_seen() {
+  python3 -c 'import json, sys; print(sum(json.load(open(sys.argv[1]))["hours"].values()))' "$KL_TEST_ROOT/state/monitor.json"
+}
+
+wait_errors_seen() {
+  [ "$2" -gt 0 ] || fail "web logged no error to count"
+  for _ in $(seq 30); do
+    [ "$(errors_seen)" -ne "$(($1 + $2))" ] || return 0
+    sleep 1
+  done
+  fail "web logged $2 errors, the monitor counted $(($(errors_seen) - $1))"
+}
+
+# The monitor looks every 5 seconds, so a result must be read before the next one replaces it.
+wait_backup_read() {
+  local time
+  time=$(sed -n 's/^time=//p' "$KL_TEST_ROOT/state/backup-daily")
+  for _ in $(seq 30); do
+    ! grep -qF "\"daily\": $time" "$KL_TEST_ROOT/state/monitor.json" || return 0
+    sleep 1
+  done
+  fail "the monitor did not read the last backup: $(cat "$TMP_ROOT/monitor.log")"
+}
+
 main() {
   local base_web=${1:-web} base_dash=${2:-dashboard} base_ops=${3:-ops}
   local repo_root
@@ -165,6 +247,11 @@ main() {
   PROJECT="klcheck$$"
   local fake_home="$TMP_ROOT/home"
   mkdir -p "$fake_home"
+  # No release here may touch a real service, and every release must live without one.
+  mkdir "$TMP_ROOT/bin"
+  printf '#!/bin/sh\necho "$*" >>"%s/systemctl.log"\nexit 5\n' "$TMP_ROOT" >"$TMP_ROOT/bin/systemctl"
+  chmod +x "$TMP_ROOT/bin/systemctl"
+  PATH="$TMP_ROOT/bin:$PATH"
 
   # 1. Verify ops contains deploy/ (executable scripts) and web/dashboard do not.
   docker run --rm --entrypoint sh "$base_ops" -c '
@@ -173,6 +260,8 @@ main() {
     test -f /app/deploy/khanh-linh-deploy.timer &&
     test -f /app/deploy/khanh-linh-backup.service &&
     test -f /app/deploy/khanh-linh-backup.timer &&
+    test -f /app/deploy/khanh-linh-monitor.service &&
+    test -f /app/deploy/monitor.py &&
     test -x /app/deploy/compose.sh &&
     test -x /app/deploy/deploy.sh &&
     test -x /app/deploy/backup.sh &&
@@ -223,7 +312,8 @@ main() {
   pg_secret=$(awk -F= '/^POSTGRES_PASSWORD=/{print $2}' "$kl_root/.env")
   [ -n "$pg_secret" ] || fail "missing generated POSTGRES_PASSWORD"
   [[ "$install_out" != *"$pg_secret"* ]] || fail "install.sh printed POSTGRES_PASSWORD"
-  for unit in khanh-linh-deploy.service khanh-linh-deploy.timer khanh-linh-backup.service khanh-linh-backup.timer; do
+  for unit in khanh-linh-deploy.service khanh-linh-deploy.timer khanh-linh-backup.service khanh-linh-backup.timer \
+    khanh-linh-monitor.service; do
     [ -f "$fake_home/.config/systemd/user/$unit" ] || fail "missing unit $unit"
   done
   env_before=$(cat "$kl_root/.env")
@@ -259,6 +349,20 @@ main() {
   initial_dumps=$(find "$kl_root/backups" -name '*.dump' | wc -l)
   [ "$initial_dumps" -eq 0 ] || fail "empty database should skip pre-deploy backup"
   pass "first release deploys before current exists with rw/ro UID 1000 volume and no cloudflared"
+
+  # 3a. The monitor: quiet without settings, then told of this release. It runs until the end of this check.
+  local telegram_token="123456:fake-token-value-check" silent_out
+  grep -qxF -- '--user --no-block restart khanh-linh-monitor.service' "$TMP_ROOT/systemctl.log" ||
+    fail "the release did not restart the monitor"
+  silent_out=$(KL_ROOT="$kl_root" timeout 20 python3 -I "$kl_root/current/monitor.py" 2>&1) ||
+    fail "the monitor without settings must end well: $silent_out"
+  [ ! -e "$kl_root/state/monitor.json" ] || fail "the monitor without settings did something"
+  set_env_var "$kl_root/.env" TELEGRAM_BOT_TOKEN "$telegram_token"
+  set_env_var "$kl_root/.env" TELEGRAM_CHAT_ID 42
+  start_mock_telegram
+  start_monitor
+  wait_told '^silent .*Đã phát hành bản 1111111'
+  pass "a release without the monitor service succeeds, and the monitor rests without settings and tells with them"
 
   # 3b. Web never gets the photo key of the dashboard.
   local web_key_out web_key_rc=0
@@ -320,6 +424,7 @@ main() {
   ids_sha2=$(stack_ids "$kl_root/current/compose.sh")
   [ "$ids_sha2" != "$ids_before" ] || fail "sha2 should have recreated containers"
   [ "$(find "$kl_root/backups" -name 'khanh-linh-deploy-*.dump' | wc -l)" -eq 1 ] || fail "sha2 did not create deploy backup"
+  wait_told '^silent .*Đã phát hành bản 2222222'
   pass "next release deploys, updates container IDs, and backs up database"
 
   # 8. Broken web (sha3) rolls back to sha2, logs unhealthy output, adds to skip, and is not retried.
@@ -339,6 +444,7 @@ main() {
   KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" KL_WAIT_TIMEOUT=30 \
     bash "$kl_root/current/deploy.sh"
   [ "$(stack_ids "$kl_root/current/compose.sh")" = "$ids_after_rb" ] || fail "skipped sha3 was retried"
+  wait_told '^loud .*bản 3333333 hỏng, đã lùi về bản trước.*không khỏe'
   pass "broken web rolls back to sha2, prints logs, and is skipped on retry"
 
   # 9. Release after broken one (sha4) still deploys and cleans up old sha1 images.
@@ -371,6 +477,9 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   ! grep -Fxq "$sha7" "$kl_root/state/skip" || fail "a registry that is down marked sha7 as bad"
   [ "$(find "$kl_root/backups" -name '*.dump' | wc -l)" -eq "$dumps_before_pull" ] || fail "the images were pulled after the backup"
   [ "$(stack_ids "$kl_root/current/compose.sh")" = "$ids_sha4" ] || fail "a missing image changed the containers"
+  wait_told '^loud .*bản 7777777 hỏng.*không tải được bản mới'
+  ! KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" KL_WAIT_TIMEOUT=45 \
+    bash "$kl_root/current/deploy.sh" >/dev/null 2>&1 || fail "the second try of sha7 must fail too"
   pass "a registry that is down stops a release before the backup and does not mark it as bad"
 
   # 10. Failed migration (sha5) leaves running container IDs untouched and skips sha5.
@@ -384,6 +493,8 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   [ "$mig_rc" -ne 0 ] || fail "failed migration must exit non-zero"
   [ "$(stack_ids "$kl_root/current/compose.sh")" = "$ids_sha4" ] || fail "failed migration changed running containers"
   grep -Fxq "$sha5" "$kl_root/state/skip" || fail "sha5 missing from state/skip"
+  wait_told '^loud .*bản 5555555 hỏng.*không cập nhật được database'
+  [ "$(times_told 'bản 7777777')" -eq 1 ] || fail "the same failure of sha7 was told twice"
   pass "failed migration leaves running containers unchanged and skips sha5"
 
   # 11. Manual rollback to sha2 skips migrate, puts current production into skip, holds against timer.
@@ -447,6 +558,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
     sleep 1
   done
   [ "$held" = 1 ] || fail "the long migration did not start: $(cat "$TMP_ROOT/stop.log")"
+  sleep 30 # web is stopped for longer than the monitor waits without the lock
   kill -TERM -- "-$stop_pid"
   wait "$stop_pid" || stop_rc=$?
   [ "$stop_rc" -ne 0 ] || fail "an interrupted restore must exit non-zero"
@@ -462,6 +574,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   db_sql khanh_linh 'SET ROLE khanh_linh_app; SELECT count(*) FROM "user"' >/dev/null || fail "the app cannot read the restored database"
   docker exec "$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q web)" \
     wget -qO /dev/null http://127.0.0.1:3000/api/health || fail "web is not healthy after the restore"
+  [ "$(times_told '(Web|Trang quản trị|Database) ')" -eq 0 ] || fail "a release or a restore raised an alarm: $(told)"
   pass "restore.sh changes nothing on a bad file, a failed migration or an interrupt, and a good copy replaces the database and keeps the old one"
 
   # 13. .part files are never counted or deleted by rotation; failing dump leaves no finished or .part file.
@@ -486,6 +599,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   [ "$fail_dump_rc" -ne 0 ] || fail "failing dump must exit non-zero"
   [ "$(find "$kl_root/backups" -name '*.dump' | wc -l)" -eq "$before_dumps" ] || fail "failing dump left a finished dump"
   [ "$(find "$kl_root/backups" -name '*.part' | wc -l)" -eq 0 ] || fail "failing dump left a .part file"
+  wait_told '^loud .*Sao lưu hỏng'
   pass ".part files are ignored by rotation and failing dump leaves no dump or .part file"
 
   # 14. R2 backup upload: partial config, failed upload, pre-deploy warn-only, and successful upload.
@@ -532,6 +646,133 @@ ok = [r for r in rows if r["status"] == 200 and r["valid_sigv4"] and r["hash_ok"
 assert ok, f"no valid 200 PUT in {rows}"
 PY
   pass "R2 backup rejects partial config, keeps local copy on failed upload, warns before deploy, and succeeds with SigV4 without leaking secrets"
+
+  # 15. The monitor tells of an upload that fails once, until a good copy.
+  wait_backup_read
+  printf '500\n' >"$R2_DIR/status"
+  for _ in 1 2; do
+    ! KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily >/dev/null 2>&1 || fail "the upload should fail"
+    wait_backup_read
+  done
+  wait_told '^loud .*không lên được R2'
+  printf '200\n' >"$R2_DIR/status"
+  KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily >/dev/null
+  pass "the monitor tells of a failed upload once"
+
+  # 16. Services: each case waits for its own message and counts it, also through a 429 and a restart of the monitor.
+  local postgres_cid faults
+  web_cid=$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q web)
+  dash_cid=$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q dashboard)
+  postgres_cid=$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q postgres)
+
+  echo 429 >"$TELEGRAM_DIR/status"
+  docker kill "$web_cid" >/dev/null
+  for _ in $(seq 60); do
+    ! grep -q '^\[429, "sendMessage".*Web không chạy' "$TELEGRAM_DIR/calls" || break
+    sleep 1
+  done
+  [ "$(times_told 'Web không chạy')" -eq 0 ] || fail "the mock Telegram took a message that it refused"
+  stop_monitor
+  echo 200 >"$TELEGRAM_DIR/status"
+  start_monitor
+  wait_told '^loud .*Web không chạy.*mã thoát 137\.$'
+  docker start "$web_cid" >/dev/null
+  wait_told '^loud .*Web đã ổn lại'
+  pass "the monitor tells of a killed service and of its return once, through a 429 and a restart"
+
+  # Newer than web and with its labels, so it stands for web until it is removed. Like cloudflared it has no health check.
+  docker run -d --name "$PROJECT-loop" --no-healthcheck --restart unless-stopped --entrypoint sh \
+    --label "com.docker.compose.project=$PROJECT" --label com.docker.compose.service=web \
+    --label com.docker.compose.oneoff=False "$base_web" -c 'sleep 1; exit 3' >/dev/null
+  # Docker waits twice as long before each new start, so the first gap of 20 seconds comes late.
+  wait_told '^loud .*Web không chạy.*mã thoát 3' 1 150
+  docker rm -f "$PROJECT-loop" >/dev/null
+  wait_told '^loud .*Web đã ổn lại' 2
+  [ "$(times_told 'Web không')" -eq 2 ] || fail "a container that keeps dying was told more than once: $(told)"
+
+  docker exec "$postgres_cid" kill -INT 1
+  wait_told '^loud .*Database vừa tự khởi động lại.*[Mm]ã thoát 0'
+  pass "the monitor tells once of a container that keeps dying, and of one that came back by itself"
+
+  faults=$(times_told 'Trang quản trị không')
+  exec 8>"$kl_root/state/deploy.lock"
+  flock -w 5 8 || fail "could not take the deploy lock"
+  docker stop -t 1 "$dash_cid" >/dev/null
+  sleep 35
+  [ "$(times_told 'Trang quản trị không')" -eq "$faults" ] || fail "the monitor did not wait for the deploy lock"
+  exec 8>&-
+  wait_told 'Trang quản trị không chạy' $((faults + 1)) 15
+  docker start "$dash_cid" >/dev/null
+  pass "the monitor waits while a release holds the lock, and tells at once after it"
+
+  # 17. A real line of the log. This shop has no settings, so its home page says that it is not open: no fault.
+  docker exec "$web_cid" wget -qO /dev/null http://127.0.0.1:3000/ 2>/dev/null || true
+  [[ "$(docker logs "$web_cid" 2>&1)" == *"503 not-open"* ]] || fail "the home page of a shop without settings logged something else"
+  sleep 8
+  [ "$(times_told 'Lỗi mới trên web')" -eq 0 ] || fail "a shop that is not open yet raised an alarm: $(told)"
+
+  # Then web without its database.
+  local errors_before
+  errors_before=$(errors_seen)
+  docker stop "$postgres_cid" >/dev/null
+  docker exec "$web_cid" wget -qO /dev/null http://127.0.0.1:3000/ 2>/dev/null || true
+  for _ in $(seq 30); do # one request can log more than one kind of error
+    [ "$(times_told '^loud .*Lỗi mới trên web.* 50[0-9] ở /.*Mã tham chiếu: [0-9a-f-]{36}')" -eq 0 ] || break
+    sleep 1
+  done
+  [ "$(times_told '^loud .*Lỗi mới trên web.* 50[0-9] ở /.*Mã tham chiếu: [0-9a-f-]{36}')" -gt 0 ] ||
+    fail "an error that web logged was not told: $(told) $(docker logs --tail 20 "$web_cid" 2>&1)"
+  pass "the monitor tells of an error that web logged, and not of a shop that is not open yet"
+
+  # Each error is counted once: also one from while the monitor was down, and one of a new container.
+  wait_errors_seen "$errors_before" "$(errors_logged "$web_cid")"
+  stop_monitor
+  docker exec "$web_cid" wget -qO /dev/null http://127.0.0.1:3000/ 2>/dev/null || true
+  start_monitor
+  sleep 8
+  wait_errors_seen "$errors_before" "$(errors_logged "$web_cid")"
+  errors_before=$(errors_seen)
+  KL_ROOT="$kl_root" "$kl_root/current/compose.sh" up -d --no-deps --force-recreate web >/dev/null 2>&1
+  web_cid=$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps -q web)
+  for _ in $(seq 30); do
+    docker exec "$web_cid" wget -qO /dev/null http://127.0.0.1:3000/ 2>/dev/null || true
+    [ "$(errors_logged "$web_cid")" -eq 0 ] || break
+    sleep 1
+  done
+  sleep 8
+  wait_errors_seen "$errors_before" "$(errors_logged "$web_cid")"
+  docker start "$postgres_cid" >/dev/null
+  pass "the monitor counts each error once, through its own restart and a new container"
+
+  # A release that a signal ends in the middle is told too, a poll that finds nothing new is not.
+  local real_docker ends_at result_before
+  real_docker=$(command -v docker)
+  result_before=$(cat "$kl_root/state/deploy-result")
+  for ends_at in pull create; do
+    # shellcheck disable=SC2016
+    printf '#!/bin/sh\n[ "$1" != %s ] || kill -TERM "$PPID"\nexec "%s" "$@"\n' "$ends_at" "$real_docker" >"$TMP_ROOT/bin/docker"
+    chmod +x "$TMP_ROOT/bin/docker"
+    if [ "$ends_at" = pull ]; then set --; else set -- "$(basename "$(readlink -f "$kl_root/current")")"; fi
+    ! KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" bash "$kl_root/current/deploy.sh" "$@" >/dev/null 2>&1 ||
+      fail "an interrupted release must exit non-zero"
+    [ "$ends_at" != pull ] || [ "$(cat "$kl_root/state/deploy-result")" = "$result_before" ] ||
+      fail "an interrupted poll must not count as a release"
+  done
+  rm "$TMP_ROOT/bin/docker"
+  hash -r
+  wait_told '^loud .*Phát hành .*hỏng.*bị dừng giữa chừng' 1 20
+  pass "an interrupted release is told, and an interrupted poll is not"
+
+  # 18. The token is nowhere but in .env.
+  ps -eo args >"$TMP_ROOT/processes.log"
+  grep -q 'monitor\.py' "$TMP_ROOT/processes.log" || fail "the process list does not show the monitor"
+  ! grep -F -- "$telegram_token" "$TMP_ROOT/processes.log" || fail "the token is in the process list"
+  stop_monitor
+  ! grep -rlF --exclude=.env -- "$telegram_token" "$kl_root" "$TMP_ROOT/monitor.log" "$TELEGRAM_DIR" ||
+    fail "the token was written to a file"
+  [ "$(times_told 'Bộ giám sát mất trí nhớ')" -eq 0 ] || fail "the monitor lost its memory"
+  ! grep -q Traceback "$TMP_ROOT/monitor.log" || fail "a part of the monitor broke: $(cat "$TMP_ROOT/monitor.log")"
+  pass "the token is in no process, log or state file"
 }
 
 main "$@"

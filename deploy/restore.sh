@@ -56,7 +56,8 @@ main() {
 
   # The timer does nothing while this lock is held.
   exec 9>"$KL_ROOT/state/deploy.lock"
-  if ! flock -n 9; then
+  # Not -n: the monitor holds it for an instant to see whether it is free.
+  if ! flock -w 1 9; then
     echo "error: a deploy is running; try again when it is done" >&2
     exit 1
   fi

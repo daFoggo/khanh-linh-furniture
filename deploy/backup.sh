@@ -2,10 +2,16 @@
 set -euo pipefail
 
 BACKUP_PART_FILE=""
+BACKUP_KIND=""
+BACKUP_DUMP=failed
+BACKUP_UPLOAD=off
 
-cleanup_part() {
+finish() {
   if [ -n "$BACKUP_PART_FILE" ]; then
     rm -f -- "$BACKUP_PART_FILE"
+  fi
+  if [ -n "$BACKUP_KIND" ]; then
+    write_state "backup-$BACKUP_KIND" "dump=$BACKUP_DUMP" "upload=$BACKUP_UPLOAD"
   fi
 }
 
@@ -38,7 +44,7 @@ rotate_backups() {
 
 main() {
   umask 077
-  trap cleanup_part EXIT
+  trap finish EXIT
   trap 'exit 143' TERM
   trap 'exit 130' INT
   trap 'exit 129' HUP
@@ -62,6 +68,8 @@ main() {
   root=$(resolve_root "$script_dir")
   env_file="$root/.env"
   backup_dir="$root/backups"
+  STATE_DIR="$root/state"
+  BACKUP_KIND=$kind
 
   if [ ! -f "$env_file" ]; then
     printf 'error: missing env file %s\n' "$env_file" >&2
@@ -90,6 +98,8 @@ main() {
     exit 1
   fi
 
+  [ "$r2_count" -eq 0 ] || BACKUP_UPLOAD=failed
+
   local filename final_file
   filename="khanh-linh-${kind}-$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%07d' "$$").dump"
   final_file="$backup_dir/$filename"
@@ -108,6 +118,7 @@ main() {
 
   mv -f -- "$BACKUP_PART_FILE" "$final_file"
   BACKUP_PART_FILE=""
+  BACKUP_DUMP=ok
 
   rotate_backups "$backup_dir" "$kind" "$keep"
 
@@ -138,6 +149,7 @@ main() {
       fi
       exit 75 # only the upload: pg_dump and compose have other codes, and deploy.sh goes on after this one
     fi
+    BACKUP_UPLOAD=ok
   fi
 
   printf '%s\n' "$final_file"

@@ -54,7 +54,7 @@ export function scopeOf(
 }
 
 const inImages =
-  /(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|compose\.yaml|vite\.config\.ts)$|^patches\/|^deploy\/|^tooling\/check-(deploy|[\w-]*image)\.sh$|^\.github\/workflows\/ci\.yml$|^(apps|packages)\/[^/]+\/(src|scripts)\/.*photo|\/env\.server\.ts$|\/\.env\.example$|^packages\/core\/src\/request\/|^packages\/db\/(migrations|src|scripts)\/(?!__tests__)|^(\.gitignore|tsconfig\.json)$|^apps\/[^/]+\/(public\/|src\/(server|start)\.ts$|src\/routes\/anh\.)/
+  /(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|compose\.yaml|vite\.config\.ts)$|^patches\/|^deploy\/|^tooling\/(check-(deploy|[\w-]*image)\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^(apps|packages)\/[^/]+\/(src|scripts)\/.*photo|\/env\.server\.ts$|\/\.env\.example$|^packages\/core\/src\/request\/|^packages\/db\/(migrations|src|scripts)\/(?!__tests__)|^(\.gitignore|tsconfig\.json)$|^apps\/[^/]+\/(public\/|src\/(server|start)\.ts$|src\/routes\/anh\.)/
 
 export const needsImages = (read: Read, base: string, changed: string[]) =>
   changed.length === 0 ||

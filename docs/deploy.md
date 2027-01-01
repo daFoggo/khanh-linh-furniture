@@ -20,7 +20,7 @@ Everything is in `~/khanh-linh` on the server:
 
 The sources are in `deploy/`. Change them there, never on the server: the next release brings its own copy.
 
-Only the timers and their services are not replaced by a release. After you change a `.service` or `.timer` file and it is released, run `~/khanh-linh/current/install.sh` on the server.
+Only the timers and the services are not replaced by a release. After you change a `.service` or `.timer` file and it is released, run `~/khanh-linh/current/install.sh` on the server.
 
 ## Set up a server
 
@@ -39,7 +39,7 @@ id=$(docker create "$image") && docker cp "$id:/app/deploy" ~/khanh-linh-setup &
 bash ~/khanh-linh-setup/install.sh https://<address>
 ```
 
-`install.sh` writes `.env` with new passwords and starts the two timers. Run it again at any time: it never changes an `.env` that exists. Fill in `TUNNEL_TOKEN`, then start the first release and make the first owner:
+`install.sh` writes `.env` with new passwords, and starts the two timers and the monitor. Run it again at any time: it never changes an `.env` that exists. Fill in `TUNNEL_TOKEN`, then start the first release and make the first owner:
 
 ```bash
 bash ~/khanh-linh-setup/deploy.sh
@@ -83,6 +83,58 @@ ssh <server> '~/khanh-linh/current/compose.sh logs --tail 100 web'
 ```
 
 [The error log](operations.md#error-log) says how to read a line of web or the dashboard.
+
+## Messages on Telegram
+
+Two things watch the site, because one on the server dies with the server:
+
+- **The monitor** (`deploy/monitor.py`, the service `khanh-linh-monitor`) sees the containers, the errors, releases, backups, disk and memory. It tells within half a minute.
+- **The watcher** (`deploy/watch/`, a Worker on Cloudflare) opens the home page every minute from outside. It tells within two minutes, also when the whole server is gone.
+
+| Message                                 | What to do                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🔴 … không chạy, không khỏe             | Wait two minutes for 🟢. Then read `docker ps` and the log of that service.                                                                |
+| 🔴 Web không mở được                    | The same. Without a message of the monitor beside it, the server, its network or Cloudflare is down: try `ssh <server>`.                   |
+| 🟠 … vừa tự khởi động lại               | Nothing the first time. When it returns, read the log from just before; "hết bộ nhớ" means it needs more than its limit.                   |
+| 🔴 Phát hành … hỏng                     | The version before it still runs, unless the message says that going back failed too. Read the log of `khanh-linh-deploy`, fix, and merge. |
+| 🔴 Sao lưu hỏng, không lên được R2      | Run `backup.sh daily` and read what it says. Do not leave it until the next day.                                                           |
+| 🟠 Lỗi mới trên …                       | Look for its reference in [the error log](operations.md#error-log).                                                                        |
+| 🟠 … bị chặn vì đăng nhập sai quá nhiều | Nothing when a colleague forgot a password. Many addresses at once: somebody is guessing, and is being refused.                            |
+| 🔵 Có người đăng nhập trang quản trị    | When it was none of you, change that password in the dashboard.                                                                            |
+| 🔴 Máy chủ sắp hết chỗ                  | `df -h /; docker system df; free -h`.                                                                                                      |
+| No message at 8:00                      | The monitor is broken: `systemctl --user status khanh-linh-monitor`.                                                                       |
+
+The bot answers only its one chat, and only reads: `/trangthai`, `/loi`, `/tatthongbao` (one hour without a sound, except when the site is down) and `/trogiup`.
+
+### Set up the bot
+
+1. In Telegram, BotFather makes the bot (`/newbot`). Turn off `/setjoingroups`, then open the bot and press Start: a bot cannot write first.
+2. Ask the bot for the number of your chat. It is `message.chat.id` in the answer. Type the token when `read` waits for it, so that it stays out of the history:
+
+   ```bash
+   read -rs token
+   printf 'url = "https://api.telegram.org/bot%s/getUpdates"' "$token" | curl -sK -
+   ```
+
+3. Write `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` into `~/khanh-linh/.env`, without quotes. Then `~/khanh-linh/current/install.sh` the first time, and `systemctl --user restart khanh-linh-monitor` after a change.
+4. Send `/trangthai`.
+
+Without the two values the monitor ends at once and nothing else changes. What it remembers is in `state/monitor.json`; what went wrong with it is in `journalctl --user -u khanh-linh-monitor`.
+
+### Release the watcher
+
+No release does this, because GitHub holds no key to Cloudflare. In `deploy/watch`, the first time:
+
+```bash
+pnpm dlx wrangler@4 login
+pnpm dlx wrangler@4 d1 create khanh-linh-watch   # answer No when it wants to change the settings
+pnpm dlx wrangler@4 d1 execute khanh-linh-watch --remote --file schema.sql
+pnpm dlx wrangler@4 deploy --var WATCH_URL:https://<address>/
+pnpm dlx wrangler@4 secret put TELEGRAM_BOT_TOKEN
+pnpm dlx wrangler@4 secret put TELEGRAM_CHAT_ID
+```
+
+After a change of the Worker or of the address, only `deploy`. The Worker looks for the headline of the home page, so a change of that text needs a release of the Worker too.
 
 ## Release now, or go back
 
