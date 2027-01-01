@@ -47,6 +47,7 @@ REASONS = {
     "health": "bản mới không khỏe sau khi chạy",
     "rollback": "bản mới không khỏe, và lùi về bản trước cũng hỏng",
     "switch": "bản mới đang chạy nhưng bước dọn cuối cùng hỏng",
+    "interrupted": "bị dừng giữa chừng",
 }
 COMMANDS = {
     "trangthai": "Máy chủ đang thế nào",

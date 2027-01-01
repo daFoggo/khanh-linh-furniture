@@ -32,6 +32,12 @@ finish() {
   fi
 }
 
+# Before the release is known there is nothing to tell: the timer comes again.
+interrupted() {
+  DEPLOY_STEP=${DEPLOY_SHA:+interrupted}
+  exit "$1"
+}
+
 has_line() {
   local file=$1 target=$2
   [ -f "$file" ] && grep -Fxq -- "$target" "$file"
@@ -60,9 +66,9 @@ read_revision() {
 main() {
   umask 077
   trap finish EXIT
-  trap 'exit 143' TERM
-  trap 'exit 130' INT
-  trap 'exit 129' HUP
+  trap 'interrupted 143' TERM
+  trap 'interrupted 130' INT
+  trap 'interrupted 129' HUP
 
   if [ "$#" -gt 1 ]; then
     echo "usage: deploy.sh [sha]" >&2

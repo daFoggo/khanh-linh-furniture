@@ -744,18 +744,24 @@ PY
   docker start "$postgres_cid" >/dev/null
   pass "the monitor counts each error once, through its own restart and a new container"
 
-  # A release that a signal ends in the middle is told too.
-  local real_docker
+  # A release that a signal ends in the middle is told too, a poll that finds nothing new is not.
+  local real_docker ends_at result_before
   real_docker=$(command -v docker)
-  # shellcheck disable=SC2016
-  printf '#!/bin/sh\n[ "$1" != pull ] || kill -TERM "$PPID"\nexec "%s" "$@"\n' "$real_docker" >"$TMP_ROOT/bin/docker"
-  chmod +x "$TMP_ROOT/bin/docker"
-  ! KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" bash "$kl_root/current/deploy.sh" >/dev/null 2>&1 ||
-    fail "an interrupted release must exit non-zero"
+  result_before=$(cat "$kl_root/state/deploy-result")
+  for ends_at in pull create; do
+    # shellcheck disable=SC2016
+    printf '#!/bin/sh\n[ "$1" != %s ] || kill -TERM "$PPID"\nexec "%s" "$@"\n' "$ends_at" "$real_docker" >"$TMP_ROOT/bin/docker"
+    chmod +x "$TMP_ROOT/bin/docker"
+    if [ "$ends_at" = pull ]; then set --; else set -- "$(basename "$(readlink -f "$kl_root/current")")"; fi
+    ! KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" bash "$kl_root/current/deploy.sh" "$@" >/dev/null 2>&1 ||
+      fail "an interrupted release must exit non-zero"
+    [ "$ends_at" != pull ] || [ "$(cat "$kl_root/state/deploy-result")" = "$result_before" ] ||
+      fail "an interrupted poll must not count as a release"
+  done
   rm "$TMP_ROOT/bin/docker"
   hash -r
-  wait_told '^loud .*Phát hành bản mới hỏng' 1 20
-  pass "an interrupted release is told"
+  wait_told '^loud .*Phát hành .*hỏng.*bị dừng giữa chừng' 1 20
+  pass "an interrupted release is told, and an interrupted poll is not"
 
   # 18. The token is nowhere but in .env.
   ps -eo args >"$TMP_ROOT/processes.log"

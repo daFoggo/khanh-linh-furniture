@@ -40,3 +40,7 @@ R1, full, `Snapshot: f58346278f4ea86c0911df489de37d6d2a82459e`: one Must, two Sh
 - Should, the spec of the statistics is in this branch: named in the departures.
 - Minor, an interrupted release left no result: fixed in `deploy/deploy.sh`, with a case in the deploy check.
 - Minor, the five minutes counted from the lock: fixed, they count from the later of the lock and the fault.
+
+R2, scoped, since that snapshot: ship, no Must, no Should, one Minor.
+
+- Minor, a poll that a reboot stops was told as a release that failed: fixed in `deploy/deploy.sh`. It is silent, and a release that is stopped says so. The deploy check has both.
