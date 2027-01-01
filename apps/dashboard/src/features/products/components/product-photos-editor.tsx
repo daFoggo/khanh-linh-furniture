@@ -31,27 +31,13 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { useRef, useState } from "react"
 
+import { uploadErrorMessages } from "@/lib/upload-photo"
 import { m } from "@/paraglide/messages"
 import { nextDraftKey } from "../draft"
 import type { DraftColour, DraftPhoto } from "../draft"
 import { photoUploadErrorKey } from "../slug"
-import type { PhotoUploadErrorKey } from "../slug"
 import { ProductCutoutDrawer } from "./product-cutout-drawer"
 import type { CutoutResult } from "./product-cutout-drawer"
-
-const errorMessages: Record<PhotoUploadErrorKey, () => string> = {
-  heic: m.products_photo_error_heic,
-  too_large: m.products_photo_error_too_large,
-  too_many_pixels: m.products_photo_error_too_many_pixels,
-  too_slow: m.products_photo_error_too_slow,
-  unsupported: m.products_photo_error_unsupported,
-  broken: m.products_photo_error_broken,
-  busy: m.products_photo_error_busy,
-  unavailable: m.products_photo_error_unavailable,
-  signed_out: m.products_photo_error_signed_out,
-  forbidden: m.products_photo_error_forbidden,
-  network: m.products_photo_error_network,
-}
 
 const isBox = (value: unknown): value is Box =>
   boxSchema.safeParse(value).success
@@ -153,7 +139,10 @@ export function ProductPhotosEditor({
           if (key === "signed_out") onSessionEnded()
           setUploadErrors((prev) => [
             ...prev,
-            { id: uploadId, name: `${file.name}: ${errorMessages[key]()}` },
+            {
+              id: uploadId,
+              name: `${file.name}: ${uploadErrorMessages[key]()}`,
+            },
           ])
           continue
         }

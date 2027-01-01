@@ -17,6 +17,7 @@ test("a page that failed names the failure in the title of the tab", async ({
   for (const [address, title] of [
     ["/missing", "Không tìm thấy trang"],
     ["/danh-muc/khong-co", "Không tìm thấy trang"],
+    ["/bai-viet/khong-co", "Không tìm thấy trang"],
     ["/dashboard/missing", "Không tìm thấy trang"],
     [originOf("webNotOpen"), "Shop chưa mở web"],
   ] as const) {

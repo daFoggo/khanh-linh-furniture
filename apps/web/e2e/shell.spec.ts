@@ -94,6 +94,29 @@ test.describe("without JavaScript", () => {
   }
 })
 
+test("a phone has Zalo in the header, in one line with the rest", async ({
+  page,
+}) => {
+  for (const width of [820, 390, 320]) {
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.setViewportSize({ width, height: 844 })
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.goto("/")
+    const ask = header(page).getByRole("link", { name: "Zalo" })
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await expect(ask).toHaveAttribute("href", zalo)
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await expect(ask).toBeInViewport({ ratio: 1 })
+    const [menu, box] = [
+      // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+      await button(page, "Menu").boundingBox(),
+      // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+      await ask.boundingBox(),
+    ]
+    expect(box?.y, `${width}`).toBe(menu?.y)
+  }
+})
+
 test("the keyboard opens the menu, walks into it and leaves with Escape", async ({
   page,
 }) => {
@@ -145,6 +168,7 @@ test("the footer follows the settings, and an empty one leaves no line", async (
     "Đổi trả /ho-tro#doi-tra",
     "Câu hỏi thường gặp /ho-tro#hoi-dap",
     "Showroom /ho-tro#showroom",
+    "Bài viết /bai-viet",
     "Quyền riêng tư /ho-tro#quyen-rieng-tu",
     "Khiếu nại /ho-tro#khieu-nai",
     "Khánh Linh /",

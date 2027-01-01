@@ -38,9 +38,10 @@ import {
   WorkDrawerBody,
   WorkDrawerFooter,
 } from "@/components/work-drawer"
-import { photoUploadErrorKey, toSlug } from "@/lib/slug"
-import type { PhotoUploadErrorKey } from "@/lib/slug"
+import { findProducts } from "@/lib/find-products"
 import { finish } from "@/lib/finish"
+import { toSlug } from "@/lib/slug"
+import { uploadErrorMessages, uploadPhoto } from "@/lib/upload-photo"
 import { m } from "@/paraglide/messages"
 import {
   createRoomMutation,
@@ -58,47 +59,6 @@ type Props = {
   products: RoomProductOption[]
   onClose: () => void
 }
-
-const uploadErrorMessages: Record<PhotoUploadErrorKey, () => string> = {
-  heic: m.products_photo_error_heic,
-  too_large: m.products_photo_error_too_large,
-  too_many_pixels: m.products_photo_error_too_many_pixels,
-  too_slow: m.products_photo_error_too_slow,
-  unsupported: m.products_photo_error_unsupported,
-  broken: m.products_photo_error_broken,
-  busy: m.products_photo_error_busy,
-  unavailable: m.products_photo_error_unavailable,
-  signed_out: m.products_photo_error_signed_out,
-  forbidden: m.products_photo_error_forbidden,
-  network: m.products_photo_error_network,
-}
-
-const isUploadedPhoto = (value: unknown): value is PhotoMeta & { id: string } =>
-  typeof value === "object" &&
-  value !== null &&
-  "id" in value &&
-  typeof value.id === "string" &&
-  "width" in value &&
-  typeof value.width === "number" &&
-  "height" in value &&
-  typeof value.height === "number" &&
-  "transparent" in value &&
-  typeof value.transparent === "boolean"
-
-const readCode = (value: unknown): string | undefined =>
-  typeof value === "object" &&
-  value !== null &&
-  "code" in value &&
-  typeof value.code === "string"
-    ? value.code
-    : undefined
-
-const fold = (text: string) =>
-  text
-    .toLowerCase()
-    .replaceAll("đ", "d")
-    .normalize("NFD")
-    .replaceAll(/\p{Mark}/gu, "")
 
 const moveItem = <T,>(items: T[], index: number, delta: -1 | 1): T[] => {
   const next = index + delta
@@ -200,19 +160,14 @@ function RoomForm({
     () => new Set(selected.map((item) => item.productId)),
     [selected]
   )
-  const filtered = useMemo(() => {
-    const query = fold(search.trim())
-    const pool = products.filter((item) => !selectedIds.has(item.id))
-    if (!query) return pool.slice(0, 12)
-    return pool
-      .filter(
-        (item) =>
-          fold(item.name).includes(query) ||
-          fold(item.code).includes(query) ||
-          fold(item.categoryName).includes(query)
-      )
-      .slice(0, 20)
-  }, [products, search, selectedIds])
+  const filtered = useMemo(
+    () =>
+      findProducts(
+        products.filter((item) => !selectedIds.has(item.id)),
+        search
+      ),
+    [products, search, selectedIds]
+  )
 
   const parsedX = Number(focusX)
   const parsedY = Number(focusY)
@@ -221,43 +176,22 @@ function RoomForm({
   const previewY =
     Number.isFinite(parsedY) && parsedY >= 0 && parsedY <= 100 ? parsedY : 50
 
-  const uploadPhoto = async (file: File) => {
+  const addPhoto = async (file: File) => {
     setUploading(true)
     setUploadError(undefined)
     setHasEnded(false)
-    try {
-      const response = await fetch("/dashboard/api/photos", {
-        method: "POST",
-        body: file,
-        credentials: "same-origin",
-      })
-      const payload: unknown = await response.json().catch(() => undefined)
-      if (!response.ok) {
-        const key = photoUploadErrorKey(response.status, readCode(payload))
-        if (key === "signed_out") {
-          setHasEnded(true)
-          return
-        }
-        setUploadError(uploadErrorMessages[key]())
-        return
-      }
-      if (!isUploadedPhoto(payload)) {
-        setUploadError(m.products_photo_error_unavailable())
-        return
-      }
-      setPhotoId(payload.id)
-      setPhotoMeta({
-        width: payload.width,
-        height: payload.height,
-        transparent: payload.transparent,
-      })
-      setErrors((current) => ({ ...current, photoId: undefined }))
-    } catch {
-      setUploadError(m.products_photo_error_network())
-    } finally {
-      setUploading(false)
-      if (fileRef.current) fileRef.current.value = ""
+    const result = await uploadPhoto(file)
+    setUploading(false)
+    if (fileRef.current) fileRef.current.value = ""
+    if ("error" in result) {
+      if (result.error === "signed_out") setHasEnded(true)
+      else setUploadError(uploadErrorMessages[result.error]())
+      return
     }
+    const { id, ...meta } = result.photo
+    setPhotoId(id)
+    setPhotoMeta(meta)
+    setErrors((current) => ({ ...current, photoId: undefined }))
   }
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -378,7 +312,7 @@ function RoomForm({
                   disabled={!hydrated || isBusy || uploading}
                   onChange={(event) => {
                     const file = event.target.files?.[0]
-                    if (file) void uploadPhoto(file)
+                    if (file) void addPhoto(file)
                   }}
                 />
                 <Button

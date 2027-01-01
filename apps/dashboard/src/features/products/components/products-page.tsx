@@ -1,16 +1,11 @@
-import {
-  IconArmchair,
-  IconDots,
-  IconPlus,
-  IconSearch,
-} from "@tabler/icons-react"
+import { IconArmchair, IconDots, IconPlus } from "@tabler/icons-react"
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router"
 import { PageHeading } from "@workspace/core/components/page-heading"
 import { money } from "@workspace/db/marks"
 import { photoUrl } from "@workspace/db/photo-sizes"
 import { priceSchema } from "@workspace/db/product"
-import type { AdminProductRow, AdminProductStatus } from "@workspace/db/product"
+import type { AdminProductRow } from "@workspace/db/product"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import {
@@ -52,6 +47,7 @@ import { VisuallyHidden } from "@workspace/ui/components/visually-hidden"
 import { useState, useSyncExternalStore } from "react"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ListPager, ListSearch, StatusSelect } from "@/components/list-tools"
 import { useWork } from "@/components/use-work"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
@@ -74,8 +70,7 @@ type Work =
   | { action: "publish"; row: AdminProductRow }
   | { action: "hide"; row: AdminProductRow }
 
-const statusLabels: Record<AdminProductStatus, () => string> = {
-  all: m.products_all_statuses,
+const statusLabels = {
   published: m.products_status_published,
   draft: m.products_status_draft,
   hidden: m.products_status_hidden,
@@ -222,18 +217,9 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
   const navigate = useNavigate()
   const hydrated = useHydrated()
   const isCompact = useIsCompact()
-  const [searchInput, setSearchInput] = useState(filter.q)
-  const [seenQ, setSeenQ] = useState(filter.q)
   const [workWindow, open] = useWork((work: Work, onClose) => (
     <ProductWork work={work} onClose={onClose} />
   ))
-
-  if (filter.q !== seenQ) {
-    setSeenQ(filter.q)
-    setSearchInput(filter.q)
-  }
-
-  const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize))
 
   const goFilter = (patch: Partial<ProductsSearch>) => {
     void navigate({
@@ -261,26 +247,12 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
       <Card>
         <CardContent>
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-              <Form
-                className="flex flex-1 items-center gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  goFilter({ q: searchInput.trim() })
-                }}
-              >
-                <Input
-                  aria-label={m.products_search()}
-                  placeholder={m.products_search_example()}
-                  value={searchInput}
-                  onChange={(event) => setSearchInput(event.target.value)}
-                  className="flex-1"
-                />
-                <Button type="submit" variant="secondary" disabled={!hydrated}>
-                  <IconSearch aria-hidden="true" data-icon="inline-start" />
-                  {m.products_search()}
-                </Button>
-              </Form>
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+              <ListSearch
+                q={filter.q}
+                example={m.products_search_example()}
+                onSearch={(q) => goFilter({ q })}
+              />
               <div className="flex flex-wrap items-center gap-2">
                 <Select
                   value={filter.category || "__all__"}
@@ -308,41 +280,11 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select
-                  value={filter.status}
-                  disabled={!hydrated}
-                  onValueChange={(value) => {
-                    if (
-                      value === "all" ||
-                      value === "published" ||
-                      value === "draft" ||
-                      value === "hidden"
-                    ) {
-                      goFilter({ status: value })
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    aria-label={m.products_filter_status()}
-                    className="w-44"
-                  >
-                    <SelectValue>{statusLabels[filter.status]()}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">
-                      {m.products_all_statuses()}
-                    </SelectItem>
-                    <SelectItem value="published">
-                      {m.products_status_published()}
-                    </SelectItem>
-                    <SelectItem value="draft">
-                      {m.products_status_draft()}
-                    </SelectItem>
-                    <SelectItem value="hidden">
-                      {m.products_status_hidden()}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                <StatusSelect
+                  status={filter.status}
+                  labels={statusLabels}
+                  onSelect={(status) => goFilter({ status })}
+                />
               </div>
             </div>
 
@@ -523,48 +465,11 @@ export function ProductsPage({ filter }: { filter: ProductsSearch }) {
               </Table>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-              <span>
-                {m.products_page_summary({
-                  page: data.page,
-                  pages: totalPages,
-                  total: data.total,
-                })}
-              </span>
-              <div className="flex items-center gap-2">
-                {data.page > 1 && (
-                  <ButtonLink
-                    variant="secondary"
-                    size="sm"
-                    render={
-                      <Link
-                        to="/products"
-                        search={{
-                          ...filter,
-                          page: Math.min(data.page - 1, totalPages),
-                        }}
-                      />
-                    }
-                  >
-                    {m.products_page_prev()}
-                  </ButtonLink>
-                )}
-                {data.page < totalPages && (
-                  <ButtonLink
-                    variant="secondary"
-                    size="sm"
-                    render={
-                      <Link
-                        to="/products"
-                        search={{ ...filter, page: data.page + 1 }}
-                      />
-                    }
-                  >
-                    {m.products_page_next()}
-                  </ButtonLink>
-                )}
-              </div>
-            </div>
+            <ListPager
+              list={data}
+              summary={m.products_page_summary}
+              to="/products"
+            />
           </div>
         </CardContent>
       </Card>

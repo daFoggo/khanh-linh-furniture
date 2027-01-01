@@ -11,10 +11,10 @@ import {
 } from "@/features/products/queries"
 import {
   defaultProductsSearch,
-  normalizeProductsSearch,
   type ProductsSearch,
   readProductsSearch,
 } from "@/features/products/schemas"
+import { normalizeListSearch } from "@/lib/list-search"
 import { m } from "@/paraglide/messages"
 
 export const Route = createFileRoute("/_authed/products/")({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authed/products/")({
   search: {
     middlewares: [stripSearchParams(defaultProductsSearch)],
   },
-  loaderDeps: ({ search }) => normalizeProductsSearch(search),
+  loaderDeps: ({ search }) => normalizeListSearch(search),
   loader: async ({ context, deps }) => {
     await Promise.all([
       context.queryClient.query(productsQuery(deps)),

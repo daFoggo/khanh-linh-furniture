@@ -15,6 +15,8 @@ import {
 } from "drizzle-orm"
 import { DatabaseError } from "pg"
 
+import { containsText, hasStatus, lastPage } from "./admin-list.server.ts"
+import { adminPageSize } from "./admin-list.ts"
 import type { Db, Tx } from "./client.server.ts"
 import {
   createWithHistory,
@@ -28,7 +30,6 @@ import {
   type AdminProductFilter,
   type AdminProductList,
   type AdminProductRow,
-  adminProductPageSize,
   type PhotoMeta,
   type Product,
   productSchema,
@@ -49,15 +50,6 @@ import { productCode } from "./shop.ts"
 
 const temporaryName = () => sql`chr(1) || gen_random_uuid()`
 const MAX_INT32 = 2_147_483_647
-
-const foldSearch = (text: string) =>
-  text
-    .toLowerCase()
-    .replaceAll("đ", "d")
-    .normalize("NFD")
-    .replaceAll(/\p{Mark}/gu, "")
-
-const escapeLike = (text: string) => text.replaceAll(/[\\%_]/g, "\\$&")
 
 const parseCodeId = (q: string): number | null => {
   const match = /^(?:kl-?)?(\d+)$/i.exec(q.trim())
@@ -229,38 +221,21 @@ export async function listAdminProducts(
   db: Db,
   filter: AdminProductFilter
 ): Promise<AdminProductList> {
-  if (filter.q.includes("\0") || filter.category.includes("\0")) {
-    return {
-      total: 0,
-      page: filter.page,
-      pageSize: adminProductPageSize,
-      items: [],
-    }
+  if (filter.category.includes("\0")) {
+    return { total: 0, page: 1, pageSize: adminPageSize, items: [] }
   }
-  const conditions = []
-  if (filter.category) {
-    conditions.push(eq(category.slug, filter.category))
-  }
-  if (filter.status === "hidden") {
-    conditions.push(isNotNull(product.hiddenAt))
-  } else if (filter.status === "published") {
-    conditions.push(isNull(product.hiddenAt), isNotNull(product.publishedAt))
-  } else if (filter.status === "draft") {
-    conditions.push(isNull(product.hiddenAt), isNull(product.publishedAt))
-  }
-  const trimmedQ = filter.q.trim()
-  if (trimmedQ) {
-    const pattern = `%${escapeLike(foldSearch(trimmedQ))}%`
-    const textMatch = or(
-      sql`translate(lower(unaccent(${product.name})), 'đ', 'd') like ${pattern} escape '\\'`,
-      sql`translate(lower(unaccent(${product.material})), 'đ', 'd') like ${pattern} escape '\\'`
-    )
-    const codeId = parseCodeId(trimmedQ)
-    conditions.push(
-      codeId === null ? textMatch : or(textMatch, eq(product.id, codeId))
-    )
-  }
-  const where = conditions.length > 0 ? and(...conditions) : undefined
+  const codeId = parseCodeId(filter.q)
+  const where = and(
+    filter.category ? eq(category.slug, filter.category) : undefined,
+    hasStatus(product, filter.status),
+    filter.q.trim()
+      ? or(
+          containsText(product.name, filter.q),
+          containsText(product.material, filter.q),
+          codeId === null ? undefined : eq(product.id, codeId)
+        )
+      : undefined
+  )
 
   const [counted] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -268,7 +243,7 @@ export async function listAdminProducts(
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(where)
   const total = counted?.count ?? 0
-  const offset = (filter.page - 1) * adminProductPageSize
+  const page = Math.min(filter.page, lastPage(total))
 
   const rows = await db
     .select({
@@ -287,15 +262,15 @@ export async function listAdminProducts(
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(where)
     .orderBy(desc(product.id))
-    .limit(adminProductPageSize)
-    .offset(offset)
+    .limit(adminPageSize)
+    .offset((page - 1) * adminPageSize)
 
   const ids = rows.map((row) => row.id)
   if (ids.length === 0) {
     return {
       total,
-      page: filter.page,
-      pageSize: adminProductPageSize,
+      page,
+      pageSize: adminPageSize,
       items: [],
     }
   }
@@ -382,8 +357,8 @@ export async function listAdminProducts(
 
   return {
     total,
-    page: filter.page,
-    pageSize: adminProductPageSize,
+    page,
+    pageSize: adminPageSize,
     items,
   }
 }

@@ -1,0 +1,186 @@
+import { Node } from "@tiptap/pm/model"
+import { EditorState, TextSelection } from "@tiptap/pm/state"
+import { sinkListItem } from "@tiptap/pm/schema-list"
+import { getSchema } from "@tiptap/react"
+import type { JSONContent } from "@tiptap/react"
+import { postContentSchema } from "@workspace/db/post"
+import { expect, test, vi } from "vite-plus/test"
+
+import { toPostContent } from "../content"
+import { postExtensions } from "../extensions"
+import { listLevelsPlugin } from "../list-levels"
+
+vi.mock("../queries", () => ({}))
+
+const schema = getSchema(postExtensions)
+const text = (value: string): JSONContent => ({
+  type: "paragraph",
+  content: [{ type: "text", text: value }],
+})
+const list = (...items: JSONContent[][]): JSONContent => ({
+  type: "bulletList",
+  content: items.map((content) => ({ type: "listItem", content })),
+})
+const doc = (...content: JSONContent[]): JSONContent => ({
+  type: "doc",
+  content,
+})
+
+const stateOf = (content: JSONContent) =>
+  EditorState.create({
+    doc: Node.fromJSON(schema, content),
+    plugins: [listLevelsPlugin()],
+  })
+
+function paste(content: JSONContent) {
+  const state = stateOf(doc({ type: "paragraph" }))
+  const pasted = Node.fromJSON(schema, content).content
+  return state.apply(state.tr.replaceWith(0, state.doc.content.size, pasted))
+}
+
+const outline = (node: JSONContent, level = 0): string[] =>
+  (node.content ?? []).flatMap((child) =>
+    child.type === "paragraph"
+      ? [`${level} ${child.content?.[0]?.text ?? ""}`]
+      : outline(child, child.type === "listItem" ? level + 1 : level)
+  )
+
+test("a list of more than three levels keeps its lines and its order", () => {
+  const state = paste(
+    doc(
+      list(
+        [
+          text("a"),
+          list([
+            text("b"),
+            list([
+              text("c"),
+              list([text("d"), list([text("e")])], [text("f")]),
+              text("g"),
+              list([text("h")]),
+              list([text("i")]),
+            ]),
+          ]),
+        ],
+        [text("k")]
+      )
+    )
+  )
+  state.doc.check()
+  const saved = toPostContent(state.doc.toJSON())
+  expect(postContentSchema.safeParse(saved).error).toBeUndefined()
+  expect(outline(saved)).toEqual([
+    "1 a",
+    "2 b",
+    "3 c",
+    "3 d",
+    "3 e",
+    "3 f",
+    "3 g",
+    "3 h",
+    "3 i",
+    "1 k",
+  ])
+})
+
+test("the Tab key does not open a fourth level", () => {
+  const state = stateOf(
+    doc(list([text("a"), list([text("b"), list([text("c")], [text("d")])])]))
+  )
+  let at = 0
+  state.doc.descendants((node, place) => {
+    if (node.text === "d") at = place
+  })
+  const inLast = state.apply(
+    state.tr.setSelection(TextSelection.create(state.doc, at))
+  )
+  let next = inLast
+  const { listItem } = schema.nodes
+  const moved =
+    listItem &&
+    sinkListItem(listItem)(inLast, (tr) => {
+      next = inLast.apply(tr)
+    })
+  expect(moved).toBe(true)
+  expect(next.doc.eq(state.doc)).toBe(true)
+})
+
+test("what the editor makes is what the server takes", () => {
+  const saved = toPostContent(
+    doc(
+      { type: "heading", attrs: { level: 2, extra: 1 } },
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "text",
+            text: "a\u000bb",
+            marks: [
+              {
+                type: "link",
+                attrs: { href: "https://a.vn", target: "_blank", rel: "x" },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "orderedList",
+        attrs: { start: 99_999_999_999, type: "a" },
+        content: [{ type: "listItem", content: [text("x")] }],
+      },
+      { type: "paragraph" }
+    )
+  )
+  expect(saved).toEqual(
+    doc(
+      { type: "heading", attrs: { level: 2 } },
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "text",
+            text: "a b",
+            marks: [{ type: "link", attrs: { href: "https://a.vn" } }],
+          },
+        ],
+      },
+      {
+        type: "orderedList",
+        attrs: { start: 1 },
+        content: [{ type: "listItem", content: [text("x")] }],
+      }
+    )
+  )
+  expect(postContentSchema.safeParse(saved).success).toBe(true)
+  expect(toPostContent(saved)).toEqual(saved)
+  expect(toPostContent(doc({ type: "paragraph" }))).toEqual(doc())
+})
+
+test("photos, cards and headings stay out of lists", () => {
+  const item = schema.nodes["listItem"]
+  for (const name of ["photo", "productCard", "heading"]) {
+    const block = schema.nodes[name]
+    expect(block && item?.contentMatch.matchType(block)).toBeNull()
+  }
+})
+
+test("only the agreed blocks and marks exist", () => {
+  expect(Object.keys(schema.nodes).toSorted()).toEqual([
+    "bulletList",
+    "doc",
+    "hardBreak",
+    "heading",
+    "listItem",
+    "orderedList",
+    "paragraph",
+    "photo",
+    "productCard",
+    "text",
+  ])
+  expect(Object.keys(schema.marks).toSorted()).toEqual([
+    "bold",
+    "italic",
+    "link",
+  ])
+})

@@ -4,6 +4,7 @@ import type { Db, Tx } from "./client.server.ts"
 import type { Action, Entity, Revision } from "./history.ts"
 import {
   faq,
+  post,
   product,
   promotion,
   revision,
@@ -13,7 +14,7 @@ import {
   user,
 } from "./schema.server.ts"
 
-const tables = { product, room, promotion, faq, showroom, setting }
+const tables = { product, room, promotion, faq, showroom, setting, post }
 
 async function orUndone<T, R extends string>(
   db: Db | Tx,

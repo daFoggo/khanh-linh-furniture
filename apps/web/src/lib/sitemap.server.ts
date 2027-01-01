@@ -7,12 +7,13 @@ import { readShopSettings } from "./settings.server"
 export const readSitemap = () =>
   orUnavailable(async () => {
     const now = new Date()
-    const [{ categories, rooms, products }, best, sale] = await Promise.all([
-      listSitemap(db),
-      listProducts(db, { bestSeller: true, page: 1 }, now),
-      listProducts(db, { onSale: true, page: 1 }, now),
-      readShopSettings(),
-    ])
+    const [{ categories, rooms, products, posts }, best, sale] =
+      await Promise.all([
+        listSitemap(db),
+        listProducts(db, { bestSeller: true, page: 1 }, now),
+        listProducts(db, { onSale: true, page: 1 }, now),
+        readShopSettings(),
+      ])
     const kinds = [
       ...categories,
       ...(best.total > 0 ? ["ban-chay"] : []),
@@ -22,8 +23,10 @@ export const readSitemap = () =>
       "",
       "danh-muc",
       "ho-tro",
+      "bai-viet",
       ...kinds.map((kind) => `danh-muc/${kind}`),
       ...rooms.map((slug) => `theo-phong/${slug}`),
       ...products.map((slug) => `san-pham/${slug}`),
+      ...posts.map((slug) => `bai-viet/${slug}`),
     ]
   })

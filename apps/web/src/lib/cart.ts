@@ -1,6 +1,5 @@
 import { maxCartItems } from "@workspace/db/shop"
 import { useSyncExternalStore } from "react"
-import type { RefObject } from "react"
 
 const key = "gio-hang"
 export const maxCartQty = 99
@@ -41,9 +40,7 @@ export const sameCartKey = (a: CartKey, b: CartKey) =>
 
 const none: CartItem[] = []
 const changes = new EventTarget()
-const openListeners = new Set<
-  (opener?: RefObject<HTMLButtonElement | null>) => void
->()
+const openListeners = new Set<() => void>()
 let unstored: string | undefined
 let last: { text: string | null; items: CartItem[] } = {
   text: null,
@@ -128,13 +125,11 @@ export function useCart() {
   }
 }
 
-export function requestOpenCart(opener?: RefObject<HTMLButtonElement | null>) {
-  for (const listener of openListeners) listener(opener)
+export function requestOpenCart() {
+  for (const listener of openListeners) listener()
 }
 
-export function subscribeOpenCart(
-  onOpen: (opener?: RefObject<HTMLButtonElement | null>) => void
-) {
+export function subscribeOpenCart(onOpen: () => void) {
   openListeners.add(onOpen)
   return () => {
     openListeners.delete(onOpen)

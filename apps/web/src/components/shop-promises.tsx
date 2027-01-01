@@ -2,7 +2,6 @@ import {
   IconArmchair,
   IconArrowUpRight,
   IconCreditCard,
-  IconMessageCircle,
   IconShieldCheck,
   IconTruckDelivery,
 } from "@tabler/icons-react"
@@ -28,6 +27,7 @@ import type { ShapeName } from "@workspace/ui/components/shape"
 import { tones, type Tone } from "@workspace/ui/lib/tone"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ReactNode } from "react"
+import { ZaloIcon } from "./zalo-icon"
 
 import { help, zalo as zaloPage } from "@/lib/addresses"
 import { m } from "@/paraglide/messages"
@@ -113,7 +113,7 @@ export function ShopPromises({
         </div>
         <SectionActions>
           <ButtonLink variant="secondary" render={<Link {...zaloPage(zalo)} />}>
-            <IconMessageCircle data-icon="inline-start" aria-hidden="true" />
+            <ZaloIcon />
             {m.footer_zalo()}
           </ButtonLink>
         </SectionActions>

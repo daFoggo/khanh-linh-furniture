@@ -15,7 +15,7 @@ const shapeNavVariants = cva("", {
     size: {
       /* why: below lg the last item in sight is cut in half, so that the row is seen to scroll. From lg on the row spreads from margin to margin; the links are 4 px wider than their shapes. Up to four stay together, or they would stand at the two ends of the page */
       default:
-        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad [--in-sight:3.5] *:basis-[calc((100%+var(--pad))/var(--in-sight)-var(--spacing))] min-[30rem]:[--in-sight:4.5] sm:[--in-sight:5.5] md:[--in-sight:7.5] lg:px-[calc(var(--pad)-var(--spacing))] lg:*:max-w-40 lg:*:basis-auto lg:has-[>:nth-child(5)]:justify-between",
+        "-mx-pad flex scrollbar-none gap-1 overflow-x-auto px-pad whitespace-nowrap [--in-sight:3.5] *:basis-[calc((100%+var(--pad))/var(--in-sight)-var(--spacing))] min-[30rem]:[--in-sight:4.5] sm:[--in-sight:5.5] md:[--in-sight:7.5] lg:px-[calc(var(--pad)-var(--spacing))] lg:*:max-w-40 lg:*:basis-auto lg:has-[>:nth-child(5)]:justify-between",
       lg: [
         rowsOnPhone,
         "md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:gap-x-2 in-data-[slot=nav-panel-content]:xl:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]",

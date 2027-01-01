@@ -10,12 +10,14 @@ export function publicPage({
   description,
   image,
   facts,
+  type = "website",
 }: {
   path: Address
   title: string
   description: string
   image?: { path: Address; width: number; height: number; alt: string }
   facts?: Record<string, unknown>
+  type?: "website" | "article"
 }) {
   const url = siteUrl(path)
   return {
@@ -27,7 +29,7 @@ export function publicPage({
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:locale", content: "vi_VN" },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: type },
       ...(image
         ? [
             { property: "og:image", content: siteUrl(image.path) },

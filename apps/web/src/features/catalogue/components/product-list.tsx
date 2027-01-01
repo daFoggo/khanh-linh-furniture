@@ -1,5 +1,5 @@
 import { IconSearch } from "@tabler/icons-react"
-import { Link } from "@tanstack/react-router"
+import { pageSize } from "@workspace/db/shop"
 import type { ShopCard } from "@workspace/db/shop"
 import {
   Empty,
@@ -9,24 +9,17 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@workspace/ui/components/empty"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@workspace/ui/components/pagination"
 import { ProductGrid } from "@workspace/ui/components/product-grid"
 import { Section, SectionTitle } from "@workspace/ui/components/section"
 import { SpokenStatus } from "@workspace/ui/components/visually-hidden"
 import type { ReactNode } from "react"
 
+import { Pages } from "@/components/pages"
 import { ProductCard } from "@/components/product-card"
+import { lastPage } from "@/lib/pages"
 import { tileSpans } from "@/lib/tile-spans"
 import { m } from "@/paraglide/messages"
-import { hasFilter, lastPage, pagesAround } from "../filters"
+import { hasFilter } from "../address"
 import type { Products } from "../queries"
 import type { ListSearch } from "../address"
 import { FilterBar } from "./filter-bar"
@@ -59,56 +52,6 @@ function Tiles({
         ))}
       </ProductGrid>
     </Section>
-  )
-}
-
-const pageLink = (page: number) => (
-  <Link
-    to="."
-    search={(search) => ({ ...search, trang: page })}
-    activeOptions={{ exact: true }}
-  />
-)
-
-function Pages({ page, total }: { page: number; total: number }) {
-  const last = lastPage(total)
-  if (last === 1) return null
-  return (
-    <Pagination aria-label={m.pages_label()}>
-      <PaginationContent>
-        {page > 1 && (
-          <PaginationItem>
-            <PaginationPrevious
-              aria-label={m.pages_previous()}
-              render={pageLink(page - 1)}
-            />
-          </PaginationItem>
-        )}
-        {pagesAround(page, last).map((one, index, all) => (
-          <PaginationItem key={one ?? `after ${all[index - 1]}`}>
-            {one === null ? (
-              <PaginationEllipsis />
-            ) : (
-              <PaginationLink
-                isActive={one === page}
-                aria-label={m.pages_go({ page: one })}
-                render={pageLink(one)}
-              >
-                {one}
-              </PaginationLink>
-            )}
-          </PaginationItem>
-        ))}
-        {page < last && (
-          <PaginationItem>
-            <PaginationNext
-              aria-label={m.pages_next()}
-              render={pageLink(page + 1)}
-            />
-          </PaginationItem>
-        )}
-      </PaginationContent>
-    </Pagination>
   )
 }
 
@@ -158,7 +101,7 @@ export function ProductList({
       ) : (
         empty
       )}
-      <Pages page={search.trang} total={total} />
+      <Pages page={search.trang} last={lastPage(total, pageSize)} />
     </>
   )
 }

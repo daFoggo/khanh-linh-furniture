@@ -40,6 +40,10 @@ import { afterAll, expect, test } from "vite-plus/test"
 const openFunctions: Record<string, string> = {
   "apps/dashboard/src/features/sidebar/functions.ts:getSidebarOpen":
     "reads a setting of this browser",
+  "apps/web/src/features/articles/functions.ts:getArticle":
+    "visitors read an article; a draft or a hidden one is not found",
+  "apps/web/src/features/articles/functions.ts:getArticles":
+    "visitors look at the list of articles on show",
   "apps/web/src/features/auth/functions.ts:signIn": "the sign-in itself",
   "apps/web/src/features/cart/functions.ts:getCartProducts":
     "visitors read live prices and stock for items in their cart",

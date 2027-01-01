@@ -1,14 +1,8 @@
 import { expect, test } from "vite-plus/test"
 
-import {
-  canonicalPath,
-  choicesOf,
-  lastPage,
-  pagesAround,
-  toFilter,
-} from "../filters"
+import { choicesOf, toFilter } from "../filters"
 import { parsePrice, priceParam } from "../price"
-import { readListSearch, readSearchPage } from "../address"
+import { canonicalPath, readListSearch, readSearchPage } from "../address"
 
 const million = 1_000_000
 const parse = (search: object) => readListSearch(Object(search))
@@ -93,14 +87,4 @@ test("only a page without a filter stands for itself", () => {
   expect(canonicalPath(path, { trang: 3 })).toBe(`${path}?trang=3`)
   expect(canonicalPath(path, { trang: 3, mau: "den" })).toBe(path)
   expect(canonicalPath(path, { trang: 3, xep: "gia-tang" })).toBe(path)
-})
-
-test("the last page is at least the first", () => {
-  expect([0, 1, 24, 25, 49].map(lastPage)).toEqual([1, 1, 1, 2, 3])
-})
-
-test("the pages around the open one, with gaps", () => {
-  expect(pagesAround(1, 3)).toEqual([1, 2, 3])
-  expect(pagesAround(6, 12)).toEqual([1, null, 5, 6, 7, null, 12])
-  expect(pagesAround(3, 5)).toEqual([1, 2, 3, 4, 5])
 })

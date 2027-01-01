@@ -21,6 +21,8 @@ import { Route as ShopTimKiemRouteImport } from './routes/_shop/tim-kiem'
 import { Route as AnhFileRouteImport } from './routes/anh.$file'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ShopBaiVietIndexRouteImport } from './routes/_shop/bai-viet.index'
+import { Route as ShopBaiVietSlugRouteImport } from './routes/_shop/bai-viet.$slug'
 import { Route as ShopDanhMucIndexRouteImport } from './routes/_shop/danh-muc.index'
 import { Route as ShopDanhMucLoaiRouteImport } from './routes/_shop/danh-muc.$loai'
 import { Route as ShopSanPhamMonRouteImport } from './routes/_shop/san-pham.$mon'
@@ -86,6 +88,16 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopBaiVietIndexRoute = ShopBaiVietIndexRouteImport.update({
+  id: '/bai-viet/',
+  path: '/bai-viet/',
+  getParentRoute: () => ShopRoute,
+} as any)
+const ShopBaiVietSlugRoute = ShopBaiVietSlugRouteImport.update({
+  id: '/bai-viet/$slug',
+  path: '/bai-viet/$slug',
+  getParentRoute: () => ShopRoute,
+} as any)
 const ShopDanhMucIndexRoute = ShopDanhMucIndexRouteImport.update({
   id: '/danh-muc/',
   path: '/danh-muc/',
@@ -124,9 +136,11 @@ export interface FileRoutesByFullPath {
   '/anh/$file': typeof AnhFileRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
+  '/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
   '/san-pham/$mon': typeof ShopSanPhamMonRoute
   '/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
+  '/bai-viet/': typeof ShopBaiVietIndexRoute
   '/danh-muc/': typeof ShopDanhMucIndexRoute
   '/theo-phong/': typeof ShopTheoPhongIndexRoute
 }
@@ -142,9 +156,11 @@ export interface FileRoutesByTo {
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof ShopIndexRoute
+  '/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
   '/san-pham/$mon': typeof ShopSanPhamMonRoute
   '/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
+  '/bai-viet': typeof ShopBaiVietIndexRoute
   '/danh-muc': typeof ShopDanhMucIndexRoute
   '/theo-phong': typeof ShopTheoPhongIndexRoute
 }
@@ -162,9 +178,11 @@ export interface FileRoutesById {
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/_shop/': typeof ShopIndexRoute
+  '/_shop/bai-viet/$slug': typeof ShopBaiVietSlugRoute
   '/_shop/danh-muc/$loai': typeof ShopDanhMucLoaiRoute
   '/_shop/san-pham/$mon': typeof ShopSanPhamMonRoute
   '/_shop/theo-phong/$phong': typeof ShopTheoPhongPhongRoute
+  '/_shop/bai-viet/': typeof ShopBaiVietIndexRoute
   '/_shop/danh-muc/': typeof ShopDanhMucIndexRoute
   '/_shop/theo-phong/': typeof ShopTheoPhongIndexRoute
 }
@@ -182,9 +200,11 @@ export interface FileRouteTypes {
     | '/anh/$file'
     | '/api/browser-errors'
     | '/api/health'
+    | '/bai-viet/$slug'
     | '/danh-muc/$loai'
     | '/san-pham/$mon'
     | '/theo-phong/$phong'
+    | '/bai-viet/'
     | '/danh-muc/'
     | '/theo-phong/'
   fileRoutesByTo: FileRoutesByTo
@@ -200,9 +220,11 @@ export interface FileRouteTypes {
     | '/api/browser-errors'
     | '/api/health'
     | '/'
+    | '/bai-viet/$slug'
     | '/danh-muc/$loai'
     | '/san-pham/$mon'
     | '/theo-phong/$phong'
+    | '/bai-viet'
     | '/danh-muc'
     | '/theo-phong'
   id:
@@ -219,9 +241,11 @@ export interface FileRouteTypes {
     | '/api/browser-errors'
     | '/api/health'
     | '/_shop/'
+    | '/_shop/bai-viet/$slug'
     | '/_shop/danh-muc/$loai'
     | '/_shop/san-pham/$mon'
     | '/_shop/theo-phong/$phong'
+    | '/_shop/bai-viet/'
     | '/_shop/danh-muc/'
     | '/_shop/theo-phong/'
   fileRoutesById: FileRoutesById
@@ -322,6 +346,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_shop/bai-viet/': {
+      id: '/_shop/bai-viet/'
+      path: '/bai-viet'
+      fullPath: '/bai-viet/'
+      preLoaderRoute: typeof ShopBaiVietIndexRouteImport
+      parentRoute: typeof ShopRoute
+    }
+    '/_shop/bai-viet/$slug': {
+      id: '/_shop/bai-viet/$slug'
+      path: '/bai-viet/$slug'
+      fullPath: '/bai-viet/$slug'
+      preLoaderRoute: typeof ShopBaiVietSlugRouteImport
+      parentRoute: typeof ShopRoute
+    }
     '/_shop/danh-muc/': {
       id: '/_shop/danh-muc/'
       path: '/danh-muc'
@@ -366,9 +404,11 @@ interface ShopRouteChildren {
   ShopHoTroRoute: typeof ShopHoTroRoute
   ShopTimKiemRoute: typeof ShopTimKiemRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  ShopBaiVietSlugRoute: typeof ShopBaiVietSlugRoute
   ShopDanhMucLoaiRoute: typeof ShopDanhMucLoaiRoute
   ShopSanPhamMonRoute: typeof ShopSanPhamMonRoute
   ShopTheoPhongPhongRoute: typeof ShopTheoPhongPhongRoute
+  ShopBaiVietIndexRoute: typeof ShopBaiVietIndexRoute
   ShopDanhMucIndexRoute: typeof ShopDanhMucIndexRoute
   ShopTheoPhongIndexRoute: typeof ShopTheoPhongIndexRoute
 }
@@ -379,9 +419,11 @@ const ShopRouteChildren: ShopRouteChildren = {
   ShopHoTroRoute: ShopHoTroRoute,
   ShopTimKiemRoute: ShopTimKiemRoute,
   ShopIndexRoute: ShopIndexRoute,
+  ShopBaiVietSlugRoute: ShopBaiVietSlugRoute,
   ShopDanhMucLoaiRoute: ShopDanhMucLoaiRoute,
   ShopSanPhamMonRoute: ShopSanPhamMonRoute,
   ShopTheoPhongPhongRoute: ShopTheoPhongPhongRoute,
+  ShopBaiVietIndexRoute: ShopBaiVietIndexRoute,
   ShopDanhMucIndexRoute: ShopDanhMucIndexRoute,
   ShopTheoPhongIndexRoute: ShopTheoPhongIndexRoute,
 }

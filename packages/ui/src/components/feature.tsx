@@ -67,7 +67,7 @@ function FeatureRow({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="feature-row"
       className={cn(
-        "-mx-pad flex snap-x scroll-px-pad scrollbar-none gap-gap overflow-x-auto overscroll-x-contain px-pad *:min-w-[42%] *:flex-1 *:snap-start sm:*:min-w-0 lg:mx-0 lg:overflow-visible lg:px-0",
+        "-mx-pad flex snap-x scroll-px-pad scrollbar-none gap-gap overflow-x-auto overscroll-x-contain px-pad *:min-w-[42%] *:flex-1 *:snap-start max-[90rem]:has-data-[slot=price-was]:**:data-[slot=price]:min-h-12 max-xl:has-data-[slot=price-from]:**:data-[slot=price]:min-h-12 sm:*:min-w-0 lg:mx-0 lg:overflow-visible lg:px-0",
         className
       )}
       {...props}
@@ -130,7 +130,7 @@ function FeatureCaption({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="feature-caption"
       className={cn(
-        "flex min-w-0 flex-col gap-1 group-has-data-[slot=photo]/feature:m-3 group-has-data-[slot=photo]/feature:mt-auto group-has-data-[slot=photo]/feature:w-fit group-has-data-[slot=photo]/feature:max-w-[calc(100%-1.5rem)] group-has-data-[slot=photo]/feature:rounded-tile group-has-data-[slot=photo]/feature:bg-background group-has-data-[slot=photo]/feature:px-4 group-has-data-[slot=photo]/feature:py-2.5 group-data-[surface=tone]/feature:not-group-has-data-[slot=photo]/feature:p-inset-sm",
+        "flex min-w-0 flex-col gap-1 group-has-data-[slot=photo]/feature:m-2 group-has-data-[slot=photo]/feature:mt-auto group-has-data-[slot=photo]/feature:w-fit group-has-data-[slot=photo]/feature:max-w-[calc(100%-1rem)] group-has-data-[slot=photo]/feature:rounded-tile group-has-data-[slot=photo]/feature:bg-background group-has-data-[slot=photo]/feature:px-3 group-has-data-[slot=photo]/feature:py-2 group-data-[surface=tone]/feature:not-group-has-data-[slot=photo]/feature:p-inset-sm",
         className
       )}
       {...props}
@@ -154,7 +154,9 @@ function FeatureTitle({
       data-slot="feature-title"
       className={cn(
         "text-balance wrap-anywhere",
-        size === "title" ? "text-title" : "text-lg leading-snug font-semibold",
+        size === "title"
+          ? "text-title"
+          : "text-base leading-snug font-semibold md:text-lg",
         className
       )}
       {...props}

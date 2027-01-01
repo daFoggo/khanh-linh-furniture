@@ -1,9 +1,4 @@
-import {
-  type Hue,
-  pageSize,
-  type PriceRange,
-  type ShopFilter,
-} from "@workspace/db/shop"
+import type { Hue, PriceRange, ShopFilter } from "@workspace/db/shop"
 
 import { parsePrice, priceParam } from "./price"
 import type { ListSearch } from "./address"
@@ -90,27 +85,4 @@ export function choicesOf(search: ListSearch, found: Found) {
       isShort
     ),
   }
-}
-
-export const hasFilter = ({ mau, gia }: ListSearch) =>
-  mau !== undefined || gia !== undefined
-
-export function canonicalPath(path: `/${string}`, search: ListSearch) {
-  const isPlain = !hasFilter(search) && search.xep === undefined
-  return isPlain && search.trang > 1
-    ? (`${path}?trang=${search.trang}` as const)
-    : path
-}
-
-export const lastPage = (total: number) =>
-  Math.max(1, Math.ceil(total / pageSize))
-
-export function pagesAround(page: number, last: number) {
-  const shown = Array.from({ length: last }, (_, index) => index + 1).filter(
-    (one) => one === 1 || one === last || Math.abs(one - page) <= 1
-  )
-  return shown.flatMap((one, index) => {
-    const before = shown[index - 1]
-    return before !== undefined && one - before > 1 ? [null, one] : [one]
-  })
 }

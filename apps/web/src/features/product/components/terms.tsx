@@ -16,16 +16,10 @@ import { Feature, FeatureCaption } from "@workspace/ui/components/feature"
 import { Section, SectionTitle } from "@workspace/ui/components/section"
 
 import { deliveryText } from "@/components/delivery-text"
+import { dayName } from "@/lib/day-name"
 import { m } from "@/paraglide/messages"
 import type { Terms } from "../queries"
 import type { Picked } from "../view"
-
-const dayFormat = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  weekday: "long",
-  day: "numeric",
-  month: "numeric",
-})
 
 const dimensions = ({ width, depth, height }: ShopSize) =>
   m.product_size({ width, depth, height })
@@ -36,7 +30,7 @@ const leadTime = ({ min, max }: NonNullable<ShopVariant["leadDays"]>) =>
     : m.product_lead_days({ min, max })
 
 function arrivalText({ from, to }: Terms["arrival"]) {
-  const [first, last] = [dayFormat.format(from), dayFormat.format(to)]
+  const [first, last] = [dayName(from), dayName(to)]
   return first === last
     ? m.product_arrival_day({ day: first })
     : m.product_arrival({ from: first, to: last })

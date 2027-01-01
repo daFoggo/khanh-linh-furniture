@@ -588,6 +588,15 @@ test("listCategories, listAdminProducts and readAdminProduct handle search, code
   })
   expect(overflow.items).toEqual([])
 
+  const pastTheEnd = await listAdminProducts(db, {
+    q: "ban dep dac",
+    category: "",
+    status: "all",
+    page: 99,
+  })
+  expect(pastTheEnd.page).toBe(1)
+  expect(pastTheEnd.items.map((i) => i.id)).toEqual([specialId])
+
   const detail = await readAdminProduct(db, specialId)
   expect(detail?.hasActiveSale).toBe(true)
   expect(detail?.photoMeta["a".repeat(32)]).toEqual({

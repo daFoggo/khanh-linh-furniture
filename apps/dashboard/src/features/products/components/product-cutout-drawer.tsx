@@ -18,9 +18,10 @@ import {
   WorkDrawerBody,
   WorkDrawerFooter,
 } from "@/components/work-drawer"
+import { uploadErrorMessages } from "@/lib/upload-photo"
 import { m } from "@/paraglide/messages"
 import { cutoutErrorKey, photoUploadErrorKey } from "../slug"
-import type { CutoutErrorKey, PhotoUploadErrorKey } from "../slug"
+import type { CutoutErrorKey } from "../slug"
 
 export type CutoutResult = PhotoMeta & {
   id: string
@@ -84,20 +85,6 @@ const cutoutErrors: Record<CutoutErrorKey, () => string> = {
   forbidden: m.products_photo_error_forbidden,
   network: m.products_photo_error_network,
   unavailable: m.products_photo_error_unavailable,
-}
-
-const uploadErrors: Record<PhotoUploadErrorKey, () => string> = {
-  heic: m.products_photo_error_heic,
-  too_large: m.products_photo_error_too_large,
-  too_many_pixels: m.products_photo_error_too_many_pixels,
-  too_slow: m.products_photo_error_too_slow,
-  unsupported: m.products_photo_error_unsupported,
-  broken: m.products_photo_error_broken,
-  busy: m.products_photo_error_busy,
-  unavailable: m.products_photo_error_unavailable,
-  signed_out: m.products_photo_error_signed_out,
-  forbidden: m.products_photo_error_forbidden,
-  network: m.products_photo_error_network,
 }
 
 const pickWidth = (originalWidth: number, target: number) => {
@@ -234,7 +221,7 @@ export function ProductCutoutDrawer({
           onSessionEnded()
           return
         }
-        setErrorText(uploadErrors[key]())
+        setErrorText(uploadErrorMessages[key]())
         return
       }
       if (!isUploadedResponse(payload)) {

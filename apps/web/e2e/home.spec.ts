@@ -78,6 +78,20 @@ test.describe("without JavaScript", () => {
   })
 })
 
+test("the name of the chosen room stays on one line on the narrowest phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto(shop.origin)
+  await page.evaluate(() => document.fonts.ready)
+  const chosen = block(page, "Mua theo phòng").locator(
+    "[data-slot=section-choice][aria-current]"
+  )
+  await expect(chosen).toHaveText("Phòng khách")
+  const box = await chosen.boundingBox()
+  expect(box?.height).toBeLessThanOrEqual(44)
+})
+
 test("a block without anything to show is gone, with its title", async ({
   page,
 }) => {
@@ -123,4 +137,31 @@ test("a shop without goods still opens", async ({ page }) => {
   const response = await page.goto(shop.origin)
   expect(response?.status()).toBe(200)
   await expect(blocks(page)).toHaveText(["Trước khi bạn mua"])
+})
+
+test("the prices of the first tiles stand on one line beside a price with many choices", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await shop.sql("update promotion set hidden_at = now()")
+  await shop.sql(
+    "update product set hidden_at = case when slug in ('sofa-hai-mau', 'ghe-canh', 'giuong-go') then null else now() end"
+  )
+  const row = main(page).locator("[data-slot=feature-row]").first()
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.setViewportSize({ width, height: 900 })
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await page.goto(shop.origin)
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    await expect(row.locator("[data-slot=price-from]")).toHaveCount(1)
+    // oxlint-disable-next-line no-await-in-loop -- one tab takes one width after the other
+    const tops = await row
+      .locator("[data-slot=price]")
+      .evaluateAll((prices) =>
+        prices.map((price) => Math.round(price.getBoundingClientRect().top))
+      )
+    expect(tops.length, `${width}`).toBeGreaterThan(1)
+    expect(new Set(tops).size, `${width}: ${tops.join(", ")}`).toBe(1)
+  }
 })

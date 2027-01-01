@@ -1,5 +1,6 @@
 import {
   IconArmchair,
+  IconArticle,
   IconHome,
   IconKey,
   IconLayoutDashboard,
@@ -37,6 +38,11 @@ const pages = [
     link: linkOptions({ to: "/rooms" }),
     title: m.rooms_heading,
     Icon: IconHome,
+  },
+  {
+    link: linkOptions({ to: "/posts" }),
+    title: m.posts_title,
+    Icon: IconArticle,
   },
   {
     link: linkOptions({ to: "/faqs" }),

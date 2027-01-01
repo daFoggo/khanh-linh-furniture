@@ -1,7 +1,7 @@
 import { publicPage } from "@/lib/seo"
 import { insideSentence } from "@/lib/text"
 import { m } from "@/paraglide/messages"
-import { canonicalPath } from "./filters"
+import { canonicalPath } from "./address"
 import type { ListSearch } from "./address"
 
 function titleOf(loai: string | undefined, kindName?: string) {

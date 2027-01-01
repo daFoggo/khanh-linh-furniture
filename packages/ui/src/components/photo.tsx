@@ -62,7 +62,7 @@ function PhotoCaption({
     <figcaption
       data-slot="photo-caption"
       className={cn(
-        "absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-control bg-background px-3 py-1.5 text-sm leading-snug font-medium",
+        "absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-control bg-background px-2.5 py-1.5 text-sm leading-snug font-medium",
         className
       )}
       {...props}

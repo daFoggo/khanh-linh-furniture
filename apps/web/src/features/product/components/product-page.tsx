@@ -22,10 +22,12 @@ import type { Choice } from "../view"
 import { AskAboutProduct } from "./ask"
 import { Choices, choiceOf, hasChoice } from "./choices"
 import { Scenes, Stage, useShownColour } from "./photos"
-import { QuickAsk } from "./quick-ask"
 import type { Kind } from "./related"
 import { Conditions, Details } from "./terms"
 
+const QuickAsk = lazy(() =>
+  import("./quick-ask").then((mod) => ({ default: mod.QuickAsk }))
+)
 const Related = lazy(() =>
   import("./related").then((mod) => ({ default: mod.Related }))
 )
@@ -200,12 +202,14 @@ export function ProductPage({
           <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
         </Suspense>
       </div>
-      <QuickAsk
-        product={product}
-        picked={picked}
-        zalo={terms.zalo}
-        after={ask}
-      />
+      <Suspense fallback={null}>
+        <QuickAsk
+          product={product}
+          picked={picked}
+          zalo={terms.zalo}
+          after={ask}
+        />
+      </Suspense>
     </Page>
   )
 }

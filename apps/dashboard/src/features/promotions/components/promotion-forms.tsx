@@ -26,6 +26,7 @@ import {
   WorkDrawerBody,
   WorkDrawerFooter,
 } from "@/components/work-drawer"
+import { fold } from "@/lib/find-products"
 import { finish } from "@/lib/finish"
 import { m } from "@/paraglide/messages"
 import {
@@ -44,13 +45,6 @@ type Props = {
   products: PromotionProductOption[]
   onClose: () => void
 }
-
-const fold = (text: string) =>
-  text
-    .toLowerCase()
-    .replaceAll("đ", "d")
-    .normalize("NFD")
-    .replaceAll(/\p{Mark}/gu, "")
 
 const todayVietnam = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(

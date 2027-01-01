@@ -24,6 +24,9 @@ import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-error
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPhotoCutoutRouteImport } from './routes/api/photo-cutout'
 import { Route as ApiPhotosRouteImport } from './routes/api/photos'
+import { Route as AuthedPostsIndexRouteImport } from './routes/_authed/posts.index'
+import { Route as AuthedPostsIdRouteImport } from './routes/_authed/posts.$id'
+import { Route as AuthedPostsNewRouteImport } from './routes/_authed/posts.new'
 import { Route as AuthedProductsIndexRouteImport } from './routes/_authed/products.index'
 import { Route as AuthedProductsIdRouteImport } from './routes/_authed/products.$id'
 import { Route as AuthedProductsNewRouteImport } from './routes/_authed/products.new'
@@ -102,6 +105,21 @@ const ApiPhotosRoute = ApiPhotosRouteImport.update({
   path: '/api/photos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedPostsIndexRoute = AuthedPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPostsIdRoute = AuthedPostsIdRouteImport.update({
+  id: '/posts/$id',
+  path: '/posts/$id',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPostsNewRoute = AuthedPostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedProductsIndexRoute = AuthedProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -133,8 +151,11 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
+  '/posts/$id': typeof AuthedPostsIdRoute
+  '/posts/new': typeof AuthedPostsNewRoute
   '/products/$id': typeof AuthedProductsIdRoute
   '/products/new': typeof AuthedProductsNewRoute
+  '/posts/': typeof AuthedPostsIndexRoute
   '/products/': typeof AuthedProductsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -152,8 +173,11 @@ export interface FileRoutesByTo {
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
   '/': typeof AuthedIndexRoute
+  '/posts/$id': typeof AuthedPostsIdRoute
+  '/posts/new': typeof AuthedPostsNewRoute
   '/products/$id': typeof AuthedProductsIdRoute
   '/products/new': typeof AuthedProductsNewRoute
+  '/posts': typeof AuthedPostsIndexRoute
   '/products': typeof AuthedProductsIndexRoute
 }
 export interface FileRoutesById {
@@ -173,8 +197,11 @@ export interface FileRoutesById {
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
   '/api/photos': typeof ApiPhotosRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/posts/$id': typeof AuthedPostsIdRoute
+  '/_authed/posts/new': typeof AuthedPostsNewRoute
   '/_authed/products/$id': typeof AuthedProductsIdRoute
   '/_authed/products/new': typeof AuthedProductsNewRoute
+  '/_authed/posts/': typeof AuthedPostsIndexRoute
   '/_authed/products/': typeof AuthedProductsIndexRoute
 }
 export interface FileRouteTypes {
@@ -194,8 +221,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/photo-cutout'
     | '/api/photos'
+    | '/posts/$id'
+    | '/posts/new'
     | '/products/$id'
     | '/products/new'
+    | '/posts/'
     | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -213,8 +243,11 @@ export interface FileRouteTypes {
     | '/api/photo-cutout'
     | '/api/photos'
     | '/'
+    | '/posts/$id'
+    | '/posts/new'
     | '/products/$id'
     | '/products/new'
+    | '/posts'
     | '/products'
   id:
     | '__root__'
@@ -233,8 +266,11 @@ export interface FileRouteTypes {
     | '/api/photo-cutout'
     | '/api/photos'
     | '/_authed/'
+    | '/_authed/posts/$id'
+    | '/_authed/posts/new'
     | '/_authed/products/$id'
     | '/_authed/products/new'
+    | '/_authed/posts/'
     | '/_authed/products/'
   fileRoutesById: FileRoutesById
 }
@@ -354,6 +390,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPhotosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/posts/': {
+      id: '/_authed/posts/'
+      path: '/posts'
+      fullPath: '/posts/'
+      preLoaderRoute: typeof AuthedPostsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/posts/$id': {
+      id: '/_authed/posts/$id'
+      path: '/posts/$id'
+      fullPath: '/posts/$id'
+      preLoaderRoute: typeof AuthedPostsIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/posts/new': {
+      id: '/_authed/posts/new'
+      path: '/posts/new'
+      fullPath: '/posts/new'
+      preLoaderRoute: typeof AuthedPostsNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/products/': {
       id: '/_authed/products/'
       path: '/products'
@@ -388,8 +445,11 @@ interface AuthedRouteChildren {
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedShowroomsRoute: typeof AuthedShowroomsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedPostsIdRoute: typeof AuthedPostsIdRoute
+  AuthedPostsNewRoute: typeof AuthedPostsNewRoute
   AuthedProductsIdRoute: typeof AuthedProductsIdRoute
   AuthedProductsNewRoute: typeof AuthedProductsNewRoute
+  AuthedPostsIndexRoute: typeof AuthedPostsIndexRoute
   AuthedProductsIndexRoute: typeof AuthedProductsIndexRoute
 }
 
@@ -403,8 +463,11 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedShowroomsRoute: AuthedShowroomsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedPostsIdRoute: AuthedPostsIdRoute,
+  AuthedPostsNewRoute: AuthedPostsNewRoute,
   AuthedProductsIdRoute: AuthedProductsIdRoute,
   AuthedProductsNewRoute: AuthedProductsNewRoute,
+  AuthedPostsIndexRoute: AuthedPostsIndexRoute,
   AuthedProductsIndexRoute: AuthedProductsIndexRoute,
 }
 

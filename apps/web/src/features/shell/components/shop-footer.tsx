@@ -10,7 +10,15 @@ import { SiteBrand, SiteBrandName } from "@workspace/ui/components/site-header"
 
 import { env } from "@/env"
 import { m } from "@/paraglide/messages"
-import { help, kind, mail, phone, readablePhone, zalo } from "@/lib/addresses"
+import {
+  articles,
+  help,
+  kind,
+  mail,
+  phone,
+  readablePhone,
+  zalo,
+} from "@/lib/addresses"
 import type { Shell } from "../queries"
 
 const column = "basis-[10em]"
@@ -52,6 +60,7 @@ export function ShopFooter({
         <Link {...help("doi-tra")}>{m.footer_returns()}</Link>
         <Link {...help("hoi-dap")}>{m.footer_questions()}</Link>
         <Link {...help("showroom")}>{m.footer_showrooms()}</Link>
+        <Link {...articles}>{m.articles_title()}</Link>
       </SiteFooterGroup>
       <SiteFooterGroup className={column} label={m.footer_seller()}>
         <div>{seller.name}</div>

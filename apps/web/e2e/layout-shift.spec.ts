@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test"
 
 import { holdRequests } from "./helpers/hold-requests"
 import { sofa } from "./helpers/products"
+import { article } from "./helpers/shop"
 import { openAs } from "./helpers/sign-in"
 
 declare global {
@@ -86,7 +87,7 @@ const movesSince = async ({
   }
 }
 
-for (const width of [390, 1440]) {
+for (const width of [390, 1024, 1440]) {
   test(`nothing moves when fonts and scripts come late at ${width} px`, async ({
     page,
   }) => {
@@ -113,6 +114,8 @@ for (const width of [390, 1440]) {
     await visit(`/san-pham/${sofa}`)
     await visit("/theo-phong/phong-khach")
     await visit("/ho-tro")
+    await visit("/bai-viet")
+    await visit(`/bai-viet/${article}`)
     await visit("/login")
     await openAs(page, "chu", "/dashboard/password")
     for (const path of ["/", "/faqs", "/accounts", "/password"]) {

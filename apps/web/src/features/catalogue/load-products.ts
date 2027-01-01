@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { redirect } from "@tanstack/react-router"
+import { pageSize } from "@workspace/db/shop"
 
-import { lastPage } from "./filters"
+import { lastPage } from "@/lib/pages"
 import { productsQuery } from "./queries"
 import type { ProductsInput } from "./schemas"
 
@@ -10,7 +11,7 @@ export async function loadProducts(
   input: ProductsInput
 ) {
   const { total, kindName } = await queryClient.query(productsQuery(input))
-  const last = lastPage(total)
+  const last = lastPage(total, pageSize)
   if (input.trang > last)
     throw redirect({
       to: ".",

@@ -2,3 +2,63 @@
 @source "./";
 @source "../../../packages/core/src";
 @source "../../../packages/ui/src";
+
+/* The writing area of a post: what injectCSS would add, and the look of its text. */
+.tiptap {
+  @apply min-h-80 field-box px-3.75 py-3 text-base wrap-anywhere whitespace-break-spaces;
+  font-variant-ligatures: none;
+  &[contenteditable="false"] {
+    white-space: normal;
+  }
+  [contenteditable="false"] {
+    white-space: normal;
+  }
+  > * + * {
+    @apply mt-3;
+  }
+  h2 {
+    @apply mt-6 text-xl font-semibold;
+  }
+  h3 {
+    @apply mt-5 text-lg font-semibold;
+  }
+  > :first-child {
+    @apply mt-0;
+  }
+  ul,
+  ol {
+    @apply pl-6;
+  }
+  ul {
+    @apply list-disc;
+  }
+  ol {
+    @apply list-decimal;
+  }
+  a {
+    @apply underline underline-offset-4;
+  }
+  img.ProseMirror-separator {
+    display: inline !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+  }
+}
+/* why: a chosen block has its line already, and the browser would paint a photo yellow */
+.tiptap [data-selected="true"] ::selection {
+  background: transparent;
+}
+.ProseMirror-gapcursor {
+  @apply pointer-events-none absolute hidden;
+  &::after {
+    content: "";
+    @apply absolute -top-0.5 block w-5 border-t border-foreground;
+  }
+}
+.ProseMirror-focused .ProseMirror-gapcursor {
+  @apply block;
+}
+.ProseMirror-hideselection * {
+  caret-color: transparent;
+}

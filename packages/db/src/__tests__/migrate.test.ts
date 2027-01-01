@@ -31,7 +31,7 @@ test("a second run changes nothing", async () => {
   expect(await tables(name)).toEqual(first)
 })
 
-test("an upgrade keeps the products and the history that are there", async () => {
+async function databaseAfter(files: number) {
   const name = await createEmptyDatabase()
   const folder = await mkdtemp(join(tmpdir(), "migrations-"))
   await cp(migrationsFolder, folder, { recursive: true })
@@ -41,11 +41,40 @@ test("an upgrade keeps the products and the history that are there", async () =>
     .parse(JSON.parse(await readFile(journalFile, "utf8")))
   await writeFile(
     journalFile,
-    JSON.stringify({ ...journal, entries: entries.slice(0, 2) })
+    JSON.stringify({ ...journal, entries: entries.slice(0, files) })
   )
   const client = new Client({ connectionString: adminUrl(name) })
   await client.connect()
   await migrate(drizzle({ client }), { migrationsFolder: folder })
+  await rm(folder, { recursive: true })
+  return { name, client }
+}
+
+test("posts arrive in a database that already has revisions, and a second run changes nothing", async () => {
+  const { name, client } = await databaseAfter(3)
+  const old = ["product", "room", "promotion", "faq", "showroom", "setting"]
+  const add = (entity: string) =>
+    client.query(
+      "insert into revision (entity, entity_id, version, action, data) values ($1, 1, 1, 'created', '{}')",
+      [entity]
+    )
+  for (const entity of old) await add(entity) // oxlint-disable-line no-await-in-loop -- one client runs one query at a time
+  const all = async () =>
+    (await client.query("select * from revision order by id")).rows
+  const before = await all()
+  await expect(add("post")).rejects.toThrow("revision_entity_known")
+
+  await migrateDb(adminUrl(name), appUrl(name))
+  await migrateDb(adminUrl(name), appUrl(name))
+  expect(before).toHaveLength(6)
+  expect(await all()).toEqual(before)
+  await add("post")
+  await expect(add("page")).rejects.toThrow("revision_entity_known")
+  await client.end()
+})
+
+test("an upgrade keeps the products and the history that are there", async () => {
+  const { name, client } = await databaseAfter(2)
   await client.query(`
     insert into category (slug, name, position) values ('sofa', 'Ghế dài', 3);
     insert into product (slug, name, category_id, material, tile_scale, position)
@@ -74,7 +103,6 @@ test("an upgrade keeps the products and the history that are there", async () =>
   ).toEqual([{ name: "Ghế dài", position: 3 }])
   expect(await all("select slug from category")).toHaveLength(7)
   await client.end()
-  await rm(folder, { recursive: true })
 })
 
 test("the apps can search without accents", async () => {
@@ -136,6 +164,7 @@ test.each([
   "delete from revision",
   "delete from faq",
   "delete from room",
+  "delete from post",
   "delete from promotion",
   "delete from showroom",
   "delete from setting",

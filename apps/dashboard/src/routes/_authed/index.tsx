@@ -28,7 +28,7 @@ function Overview() {
       <PageHeading title={m.home_hello({ name: user.name })} />
       <Card>
         <CardContent>
-          <ItemLinks>
+          <ItemLinks className="lg:grid lg:grid-cols-2">
             <Work
               link={<Link to="/products" />}
               title={m.products_heading()}
@@ -43,6 +43,11 @@ function Overview() {
               link={<Link to="/rooms" />}
               title={m.rooms_heading()}
               text={m.home_spaces()}
+            />
+            <Work
+              link={<Link to="/posts" />}
+              title={m.posts_title()}
+              text={m.home_posts()}
             />
             <Work
               link={<Link to="/faqs" />}

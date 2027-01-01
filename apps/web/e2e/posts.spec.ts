@@ -1,0 +1,746 @@
+import { randomUUID } from "node:crypto"
+import { join } from "node:path"
+
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+import { createDb } from "@workspace/db/client"
+import type { PostContent } from "@workspace/db/post"
+import { createPost } from "@workspace/db/posts"
+import { createProduct, listCategories } from "@workspace/db/products"
+import { photo } from "@workspace/db/schema"
+
+import { findTooWide } from "../../../tooling/large-text"
+import { adminUrl, appUrl } from "./helpers/database"
+import { holdRequests, readsOneRow } from "./helpers/hold-requests"
+import { recordProblems } from "./helpers/problems"
+import { openAs } from "./helpers/sign-in"
+
+const db = createDb(appUrl)
+const admin = createDb(adminUrl)
+const makeTag = () => `b${randomUUID().slice(0, 6)}`
+const roomPhoto = join(
+  import.meta.dirname,
+  "../../../prototype/design/img/s-phong-khach-xanh.webp"
+)
+
+const title = (page: Page) => page.getByLabel("Tiêu đề", { exact: true })
+const writing = (page: Page) => page.getByRole("textbox", { name: "Nội dung" })
+const tool = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true })
+const save = (page: Page, name = "Lưu nháp") => tool(page, name).click()
+
+async function readContent(slug: string) {
+  const { rows } = await admin.$client.query<{ content: PostContent }>(
+    "select content from post where slug = $1",
+    [slug]
+  )
+  return rows[0]?.content
+}
+
+async function removePosts(tag: string) {
+  await admin.$client.query(
+    "delete from revision where entity = 'post' and entity_id in (select id from post where slug like $1)",
+    [`%${tag}`]
+  )
+  await admin.$client.query("delete from post where slug like $1", [`%${tag}`])
+}
+
+async function addProduct(tag: string) {
+  const category = (await listCategories(db)).find(({ slug }) => slug === "tu")
+  if (!category) throw new Error("no category")
+  const photoId = "e".repeat(32)
+  await admin
+    .insert(photo)
+    .values({ id: photoId, width: 800, height: 600, transparent: true })
+    .onConflictDoNothing()
+  const id = await createProduct(
+    db,
+    {
+      slug: `tu-${tag}`,
+      name: `Tủ ${tag}`,
+      categoryId: category.id,
+      material: "Gỗ sồi",
+      description: "",
+      specs: [],
+      customSize: false,
+      bestSeller: false,
+      wide: false,
+      hanging: false,
+      tileScale: 90,
+      colours: [],
+      sizes: [{ name: "Tiêu chuẩn", width: 160, depth: 80, height: 75 }],
+      variants: [
+        {
+          colour: null,
+          size: "Tiêu chuẩn",
+          price: 5_000_000,
+          stock: { state: "in-stock" },
+        },
+      ],
+      photos: [
+        {
+          photoId,
+          colour: null,
+          role: "main",
+          alt: `Tủ ${tag}`,
+          focusX: 50,
+          focusY: 50,
+          box: null,
+        },
+      ],
+    },
+    { userId: null, publish: true }
+  )
+  if (typeof id === "string") throw new Error(id)
+  return id
+}
+
+async function removeProduct(tag: string) {
+  const { rows } = await admin.$client.query<{ id: number }>(
+    "select id from product where slug = $1",
+    [`tu-${tag}`]
+  )
+  for (const { id } of rows) {
+    for (const table of ["product_photo", "variant", "size"]) {
+      // oxlint-disable-next-line no-await-in-loop -- the rows go in the order of their keys
+      await admin.$client.query(`delete from ${table} where product_id = $1`, [
+        id,
+      ])
+    }
+    // oxlint-disable-next-line no-await-in-loop -- the rows go in the order of their keys
+    await admin.$client.query(
+      "delete from revision where entity = 'product' and entity_id = $1",
+      [id]
+    )
+    // oxlint-disable-next-line no-await-in-loop -- the rows go in the order of their keys
+    await admin.$client.query("delete from product where id = $1", [id])
+  }
+}
+
+async function addDraft(tag: string) {
+  const id = await createPost(
+    db,
+    {
+      slug: `bai-${tag}`,
+      title: `Bài ${tag}`,
+      summary: "",
+      cover: null,
+      content: {
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "Bản đầu" }] },
+        ],
+      },
+    },
+    { userId: null, publish: false }
+  )
+  if (typeof id === "string") throw new Error(id)
+  return id
+}
+
+const paste = (page: Page, html: string) =>
+  writing(page).evaluate((element, pasted) => {
+    const data = new DataTransfer()
+    data.setData("text/html", pasted)
+    data.setData("text/plain", "x")
+    element.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      })
+    )
+  }, html)
+
+async function addCover(page: Page) {
+  await page
+    .getByLabel("Tải ảnh lên", { exact: true })
+    .and(page.locator("input"))
+    .setInputFiles(roomPhoto)
+  await page.getByLabel("Chữ thay ảnh").fill("Phòng khách xanh")
+}
+
+test("a product card in a post shows the price of today, and a draft is not on the web", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const address = `/bai-viet/chon-tu-${tag}`
+  try {
+    await addProduct(tag)
+    await openAs(page, "lan", "/dashboard/posts")
+    await page.getByRole("link", { name: "Viết bài" }).click()
+    await title(page).fill(`Chọn tủ ${tag}`)
+    await expect(page.getByLabel("Đường dẫn (slug)")).toHaveValue(
+      `chon-tu-${tag}`
+    )
+    await writing(page).fill("Tủ này hợp phòng nhỏ.")
+    await tool(page, "Thêm thẻ món").click()
+    await page.getByLabel("Tìm món").fill(`tu ${tag}`)
+    await tool(page, `Chèn thẻ “Tủ ${tag}”`).click()
+    await expect(writing(page)).toContainText(`Tủ ${tag}`)
+    await save(page)
+    await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
+    await expect(page).toHaveURL(/\/dashboard\/posts\/\d+$/)
+    expect((await page.request.get(address)).status()).toBe(404)
+
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Thêm ảnh bìa trước khi đăng.")).toBeVisible()
+    await addCover(page)
+    await save(page, "Đăng lên web")
+    await expect(
+      page.getByText("Viết đoạn tóm tắt trước khi đăng.")
+    ).toBeVisible()
+    await page.getByLabel("Tóm tắt").fill("Cách chọn tủ.")
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Đã đăng bài lên web")).toBeVisible()
+    await expect(page.getByLabel("Đường dẫn (slug)")).toBeDisabled()
+
+    const shop = await page.context().newPage()
+    await shop.goto(address)
+    const card = shop.getByRole("main").locator("[data-slot=product-tile]")
+    await expect(card).toContainText("5.000.000")
+
+    await page.goto(`/dashboard/products?q=${tag}`)
+    await page
+      .getByRole("textbox", { name: `Giá gốc (đồng) Tủ ${tag}` })
+      .fill("6500000")
+    await page
+      .getByRole("row", { name: tag })
+      .getByRole("button", { name: "Lưu" })
+      .click()
+    await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
+    await shop.reload()
+    await expect(card).toContainText("6.500.000")
+  } finally {
+    await removePosts(tag)
+    await removeProduct(tag)
+  }
+})
+
+test("every button of the toolbar leaves something that can be saved", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const problems = recordProblems(page)
+  try {
+    await addProduct(tag)
+    await openAs(page, "lan", "/dashboard/posts/new")
+    await title(page).fill(`Đủ nút ${tag}`)
+    await writing(page).click()
+    const line = async (name: string, text: string) => {
+      await tool(page, name).click()
+      await expect(tool(page, name)).toHaveAttribute("aria-pressed", "true")
+      await expect(writing(page)).toBeFocused()
+      await page.keyboard.type(text)
+    }
+    await line("Tiêu đề lớn", "Lớn")
+    await page.keyboard.press("Enter")
+    await line("Tiêu đề nhỏ", "Nhỏ")
+    await page.keyboard.press("Enter")
+    await line("Đậm", "đậm")
+    await page.keyboard.press("ControlOrMeta+b")
+    await expect(tool(page, "Đậm")).toHaveAttribute("aria-pressed", "false")
+    await line("Nghiêng", "nghiêng")
+    await page.keyboard.press("ControlOrMeta+i")
+    await page.keyboard.press("Enter")
+    await line("Danh sách chấm", "chấm")
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Enter")
+    await line("Danh sách số", "số")
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Enter")
+    await tool(page, "Liên kết").click()
+    await page.getByLabel("Địa chỉ").fill("/danh-muc/sofa")
+    await tool(page, "Gắn liên kết").click()
+    await expect(writing(page).getByRole("link")).toHaveText("/danh-muc/sofa")
+
+    await tool(page, "Thêm ảnh").click()
+    const drawer = page.getByRole("dialog", { name: "Thêm ảnh" })
+    await drawer.locator("input[type=file]").setInputFiles(roomPhoto)
+    await expect(drawer.getByRole("button", { name: "Đổi ảnh" })).toBeEnabled()
+    await drawer.getByRole("button", { name: "Thêm ảnh" }).click()
+    await expect(drawer.getByText("Hãy điền ô này")).toBeVisible()
+    await drawer.getByLabel("Chữ thay ảnh").fill("Phòng xanh")
+    await drawer.getByRole("button", { name: "Thêm ảnh" }).click()
+    await expect(
+      writing(page).getByRole("img", { name: "Phòng xanh" })
+    ).toBeVisible()
+
+    await tool(page, "Sửa ảnh").click()
+    const edited = page.getByRole("dialog", { name: "Sửa ảnh" })
+    await edited.getByLabel("Chữ thay ảnh").fill("Phòng đã sửa")
+    await edited.getByRole("button", { name: "Lưu ảnh" }).click()
+    await expect(
+      writing(page).getByRole("img", { name: "Phòng đã sửa" })
+    ).toBeVisible()
+
+    await tool(page, "Thêm thẻ món").click()
+    await page.getByLabel("Tìm món").fill(tag)
+    await tool(page, `Chèn thẻ “Tủ ${tag}”`).click()
+    await expect(writing(page)).toContainText(`Tủ ${tag}`)
+    await save(page)
+    await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
+
+    const content = await readContent(`du-nut-${tag}`)
+    expect(content?.content.map(({ type }) => type)).toEqual([
+      "heading",
+      "heading",
+      "paragraph",
+      "bulletList",
+      "orderedList",
+      "paragraph",
+      "photo",
+      "productCard",
+    ])
+    expect(JSON.stringify(content)).not.toMatch(/target|nofollow|"class"/)
+    expect(content?.content[6]).toMatchObject({
+      attrs: { alt: "Phòng đã sửa" },
+    })
+    expect(content?.content[2]).toEqual({
+      type: "paragraph",
+      content: [
+        { type: "text", text: "đậm", marks: [{ type: "bold" }] },
+        { type: "text", text: "nghiêng", marks: [{ type: "italic" }] },
+      ],
+    })
+    expect(problems).toEqual([])
+  } finally {
+    await removePosts(tag)
+    await removeProduct(tag)
+  }
+})
+
+const word = (level: number, marker: string, text: string) =>
+  `<p class=MsoListParagraph style='margin-left:36pt;mso-list:l0 level${level} lfo1'><span style='mso-list:Ignore'>${marker}<span>&nbsp;&nbsp;</span></span>${text}</p>`
+
+test("what Word copies comes in as text that can be saved", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const problems = recordProblems(page)
+  try {
+    await openAs(page, "lan", "/dashboard/posts/new")
+    await title(page).fill(`Từ Word ${tag}`)
+    await writing(page).click()
+    await paste(
+      page,
+      `<html><body><h1>Đầu bài</h1>
+      ${word(1, "1.", "một")}${word(2, "a.", "hai")}${word(3, "i.", "ba")}${word(4, "1.", "bốn")}${word(1, "2.", "năm")}
+      <p>Trước ảnh<img src="https://example.com/a.png"></p>
+      <ul type="square"><li>A<ul><li>B<ul><li>C<ul><li>D</li></ul></li></ul></li></ul></li></ul>
+      <ol type="a" start="4"><li>bốn a</li></ol>
+      <table><tr><td>Ô một</td><td>Ô hai</td></tr></table>
+      <p><a href="javascript:alert(1)">bấm vào</a> <a href="https://khanhlinh.vn" target="_blank" class="x">shop</a></p>
+      <blockquote><pre><u>còn chữ</u></pre></blockquote></body></html>`
+    )
+    await expect(writing(page)).toContainText("bấm vào")
+    await expect(writing(page).locator("img[src*='example.com']")).toHaveCount(
+      0
+    )
+    await expect(page.getByText("Ảnh dán vào không lưu được")).toBeVisible()
+    await expect(page.getByText("Đã bỏ liên kết không dùng được")).toBeVisible()
+    await expect(page.getByText("Bài viết không có bảng")).toBeVisible()
+    await save(page)
+    await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
+
+    const text = JSON.stringify(await readContent(`tu-word-${tag}`))
+    for (const kept of ["Đầu bài", "một", "hai", "ba", "bốn", "năm", "D"]) {
+      expect(text).toContain(`"${kept}"`)
+    }
+    for (const kept of ["Ô một", "Ô hai", "bấm vào", "còn chữ"]) {
+      expect(text).toContain(kept)
+    }
+    expect(text).toContain('"start":4')
+    expect(text).toContain("https://khanhlinh.vn")
+    expect(text).not.toMatch(/javascript:|example\.com|target|"class"|\d\./)
+    await expect(writing(page).locator("ol ol ol")).toHaveCount(1)
+    await expect(
+      writing(page).locator(":is(ol, ul) :is(ol, ul) :is(ol, ul) :is(ol, ul)")
+    ).toHaveCount(0)
+    expect(problems).toEqual([])
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a link that runs code is refused, and the text stays", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await writing(page).click()
+    await page.keyboard.press("ControlOrMeta+a")
+    await tool(page, "Liên kết").click()
+    const address = page.getByLabel("Địa chỉ")
+    await address.fill("javascript:alert(1)")
+    await tool(page, "Gắn liên kết").click()
+    await expect(
+      page.getByText("Địa chỉ phải bắt đầu bằng https://")
+    ).toBeVisible()
+    await expect(address).toHaveValue("javascript:alert(1)")
+    const behind = page.locator("#post-content")
+    await expect(behind).toHaveText("Bản đầu")
+    await expect(behind.locator("a")).toHaveCount(0)
+
+    await address.fill("https://khanhlinh.vn")
+    await address.press("Enter")
+    await expect(
+      writing(page).getByRole("link", { name: "Bản đầu" })
+    ).toBeVisible()
+    await save(page)
+    await expect(page.getByText("Đã lưu thay đổi")).toBeVisible()
+    expect((await readContent(`bai-${tag}`))?.content).toEqual([
+      {
+        type: "paragraph",
+        content: [
+          {
+            type: "text",
+            text: "Bản đầu",
+            marks: [{ type: "link", attrs: { href: "https://khanhlinh.vn" } }],
+          },
+        ],
+      },
+    ])
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("two browsers on one post, then an old version comes back", async ({
+  browser,
+}) => {
+  const tag = makeTag()
+  const contexts = [await browser.newContext(), await browser.newContext()]
+  try {
+    const id = await addDraft(tag)
+    const [first, second] = await Promise.all(
+      contexts.map((context) => context.newPage())
+    )
+    if (!first || !second) throw new Error("no pages")
+    await openAs(first, "lan", `/dashboard/posts/${id}`)
+    await openAs(second, "chu", `/dashboard/posts/${id}`)
+    await writing(first).fill("Bản của Lan")
+    await save(first)
+    await expect(first.getByText("Đã lưu thay đổi")).toBeVisible()
+
+    await writing(second).fill("Bản của chủ")
+    await save(second)
+    await expect(second.getByText("Người khác vừa sửa mục này.")).toBeVisible()
+    await expect(writing(second)).toHaveText("Bản của chủ")
+    await tool(second, "Xem bản mới").click()
+    await expect(second.getByText("Bản của Lan")).toBeVisible()
+    await save(second)
+    await expect(second.getByText("Đã lưu thay đổi")).toBeVisible()
+
+    await writing(second).fill("Chưa lưu")
+    await second.getByRole("link", { name: "Bài viết" }).first().click()
+    const discard = second.getByRole("alertdialog", {
+      name: "Bỏ phần đang gõ?",
+    })
+    await discard.getByRole("button", { name: "Gõ tiếp" }).click()
+    await expect(writing(second)).toHaveText("Chưa lưu")
+
+    await tool(second, "Lịch sử").click()
+    const history = second.getByRole("dialog", { name: /Lịch sử/ })
+    await history
+      .getByRole("button", { name: /Xem bản lúc/ })
+      .last()
+      .click()
+    await expect(history.getByText("Bản đầu")).toBeVisible()
+    await history.getByRole("button", { name: "Khôi phục" }).click()
+    const overwrite = second.getByRole("alertdialog", {
+      name: "Ghi đè phần đang gõ?",
+    })
+    await overwrite.getByRole("button", { name: "Khôi phục" }).click()
+    await expect(history).toBeHidden()
+    await expect(writing(second)).toHaveText("Bản đầu")
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()))
+    await removePosts(tag)
+  }
+})
+
+test("long words fit a narrow phone, and arrows walk the toolbar", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const long = "Dàiliềnmộtmạch".repeat(12)
+  try {
+    const id = await addDraft(tag)
+    await page.setViewportSize({ width: 320, height: 800 })
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await writing(page).fill(long)
+    await title(page).fill(long)
+    await page.getByLabel("Đường dẫn (slug)").fill(`bai-dai-${tag}`)
+    await addCover(page)
+    expect(await findTooWide(page)).toEqual([])
+    const tops = await page
+      .getByRole("group", { name: "Thanh công cụ soạn bài" })
+      .locator("..")
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => Math.round(button.getBoundingClientRect().top))
+      )
+    expect(tops).toHaveLength(9)
+    expect(new Set(tops).size).toBeLessThanOrEqual(2)
+
+    await tool(page, "Thêm thẻ món").click()
+    const picker = page.locator("[data-slot=drawer-body]")
+    await expect(picker).toHaveCSS("--fade-end", "32px")
+    await expect(picker).toHaveCSS("--fade-start", "0px")
+    await picker.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    await expect(picker).toHaveCSS("--fade-end", "0px")
+    await expect(picker).toHaveCSS("--fade-start", "32px")
+    await page.keyboard.press("Escape")
+    await expect(picker).toBeHidden()
+
+    await tool(page, "Tiêu đề lớn").focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(tool(page, "Tiêu đề nhỏ")).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(
+      writing(page).getByRole("heading", { level: 3, name: long })
+    ).toBeVisible()
+    expect(await findTooWide(page)).toEqual([])
+    await save(page)
+    await expect(page.getByText("Đã lưu thay đổi")).toBeVisible()
+    await page.goto("/dashboard/posts")
+    await expect(page.getByRole("link", { name: long })).toBeVisible()
+    expect(await findTooWide(page)).toEqual([])
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("the address of the list keeps the search, the state and the page", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const entry = page.getByRole("link", { name: `Bài ${tag}` })
+  const search = page.getByRole("textbox", { name: "Tìm kiếm" })
+  const choose = async (name: string) => {
+    await page.getByRole("combobox", { name: "Lọc trạng thái" }).click()
+    await page.getByRole("option", { name, exact: true }).click()
+  }
+  const read = async (query: string) => {
+    const answer = await page.goto(`/dashboard/posts?${query}`)
+    expect(answer?.status()).toBe(200)
+  }
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", "/dashboard/posts")
+    await expect(search).toBeEditable()
+    await search.fill(`bai ${tag}`)
+    await tool(page, "Tìm kiếm").click()
+    await expect(page).toHaveURL(`/dashboard/posts?q=bai+${tag}`)
+    await expect(entry).toBeVisible()
+    await expect(page.getByText("Trang 1/1 · 1 bài")).toBeVisible()
+
+    await choose("Đã ẩn")
+    await expect(page).toHaveURL(`/dashboard/posts?status=hidden&q=bai+${tag}`)
+    await expect(page.getByText("Không tìm thấy bài nào")).toBeVisible()
+    await page.reload()
+    await expect(page.getByText("Không tìm thấy bài nào")).toBeVisible()
+    await expect(search).toHaveValue(`bai ${tag}`)
+
+    await page.goBack()
+    await expect(page).toHaveURL(`/dashboard/posts?q=bai+${tag}`)
+    await expect(entry).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL("/dashboard/posts")
+    await expect(search).toHaveValue("")
+
+    await read(`q=${tag}&status=draft&page=99`)
+    await expect(entry).toBeVisible()
+    await expect(page.getByText("Trang 1/1 · 1 bài")).toBeVisible()
+
+    await admin.$client.query("update post set title = $1 where id = $2", [
+      `Bài ${tag} 7055 chữ`,
+      id,
+    ])
+    await read("q=7055")
+    await expect(page).toHaveURL("/dashboard/posts?q=7055")
+    await expect(search).toHaveValue("7055")
+    await expect(entry).toBeVisible()
+    await read("q=%00")
+    await expect(page.getByText("Không tìm thấy bài nào")).toBeVisible()
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a long list comes in pages", async ({ page }) => {
+  const tag = makeTag()
+  const rows = page.getByRole("rowheader")
+  try {
+    await admin.$client.query(
+      "insert into post (slug, title, summary, content) select 'bai-' || n || '-' || $1, 'Bài ' || n || ' ' || $1, '', '{\"type\":\"doc\",\"content\":[]}' from generate_series(1, 25) n",
+      [tag]
+    )
+    await openAs(page, "lan", "/dashboard/posts?q=" + tag)
+    await expect(rows).toHaveCount(24)
+    await page.getByRole("link", { name: "Sau", exact: true }).click()
+    await expect(page).toHaveURL(`/dashboard/posts?q=${tag}&page=2`)
+    await expect(rows).toHaveCount(1)
+    const back = page.getByRole("link", { name: "Trước", exact: true })
+    await expect(back).not.toHaveAttribute("aria-current")
+    await back.click()
+    await expect(page).toHaveURL(`/dashboard/posts?q=${tag}`)
+    await expect(rows).toHaveCount(24)
+    await page.goBack()
+    await expect(rows).toHaveCount(1)
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("nothing can be typed from the first save of a post until its own page opens", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const text = page.locator("#post-content")
+  const typeMore = async () => {
+    await text.click({ force: true })
+    await page.keyboard.type("Gõ thêm.")
+    await expect(text).toHaveText("Đã gửi.")
+    await expect(title(page)).toBeDisabled()
+  }
+  try {
+    await openAs(page, "lan", "/dashboard/posts/new")
+    await title(page).fill(`Bài ${tag}`)
+    await writing(page).fill("Đã gửi.")
+    const answerSave = await holdRequests(page, "**/_serverFn/**", "POST")
+    const answerPage = await holdRequests(page, readsOneRow)
+    await save(page)
+    await expect(title(page)).toBeDisabled()
+    await typeMore()
+    answerSave()
+    await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
+    await typeMore()
+    answerPage()
+    await expect(page).toHaveURL(/\/dashboard\/posts\/\d+$/)
+    await expect(title(page)).toBeEnabled()
+    await expect(writing(page)).toHaveText("Đã gửi.")
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("Back from a new post that is still opening gives the form back", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  try {
+    await openAs(page, "lan", "/dashboard/posts/new")
+    await title(page).fill(`Bài ${tag}`)
+    const answerPage = await holdRequests(page, readsOneRow)
+    await save(page)
+    await expect(page.getByText("Đã lưu bài nháp")).toBeVisible()
+    await expect(title(page)).toBeDisabled()
+    await page.goBack()
+    await page
+      .getByRole("alertdialog", { name: "Bỏ phần đang gõ?" })
+      .getByRole("button", { name: "Bỏ", exact: true })
+      .click()
+    await expect(title(page)).toBeEnabled()
+    answerPage()
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a post of photos alone is published from its form, with a summary of two lines", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await page.getByLabel("Tóm tắt").fill("Dòng một.\n Dòng hai.")
+    await addCover(page)
+    await writing(page).fill("")
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Viết nội dung trước khi đăng.")).toBeVisible()
+    await tool(page, "Thêm ảnh").click()
+    const drawer = page.getByRole("dialog", { name: "Thêm ảnh" })
+    await drawer.locator("input[type=file]").setInputFiles(roomPhoto)
+    await expect(drawer.getByRole("button", { name: "Đổi ảnh" })).toBeEnabled()
+    await drawer.getByLabel("Chữ thay ảnh").fill("Ghế cạnh cửa sổ")
+    await drawer.getByRole("button", { name: "Thêm ảnh" }).click()
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Đã đăng bài lên web")).toBeVisible()
+    const { rows } = await admin.$client.query<{ summary: string }>(
+      "select summary from post where id = $1",
+      [id]
+    )
+    expect(rows[0]?.summary).toBe("Dòng một. Dòng hai.")
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a hidden draft is not offered for publishing", async ({ page }) => {
+  const tag = makeTag()
+  try {
+    const id = await addDraft(tag)
+    await admin.$client.query(
+      "update post set hidden_at = now() where id = $1",
+      [id]
+    )
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await expect(tool(page, "Lưu nháp")).toBeVisible()
+    await expect(tool(page, "Đăng lên web")).toHaveCount(0)
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("an ended session keeps what was typed", async ({ page }) => {
+  const tag = makeTag()
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await writing(page).fill("Chưa kịp lưu")
+    await page.context().clearCookies()
+    await save(page)
+    await expect(page.getByText("Phiên đã kết thúc")).toBeVisible()
+    await expect(page).toHaveURL(`/dashboard/posts/${id}`)
+    await expect(writing(page)).toHaveText("Chưa kịp lưu")
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a hidden post leaves the web and comes back", async ({ page }) => {
+  const tag = makeTag()
+  const address = `/bai-viet/bai-${tag}`
+  const status = async () => (await page.request.get(address)).status()
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await page.getByLabel("Tóm tắt").fill("Tóm tắt ngắn.")
+    await addCover(page)
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Đã đăng bài lên web")).toBeVisible()
+    expect(await status()).toBe(200)
+
+    await page.goto("/dashboard/posts")
+    const choose = async (name: string) => {
+      await tool(page, `Việc với “Bài ${tag}”`).click()
+      await page.getByRole("menuitem", { name }).click()
+      await page.getByRole("alertdialog").getByRole("button", { name }).click()
+    }
+    await choose("Ẩn")
+    await expect(page.getByText("Đã ẩn bài")).toBeVisible()
+    expect(await status()).toBe(404)
+    await choose("Hiện lại")
+    await expect(page.getByText("Đã hiện lại bài")).toBeVisible()
+    expect(await status()).toBe(200)
+  } finally {
+    await removePosts(tag)
+  }
+})

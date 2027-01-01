@@ -1,9 +1,4 @@
-import {
-  IconChevronDown,
-  IconHeart,
-  IconMenu2,
-  IconMessageCircle,
-} from "@tabler/icons-react"
+import { IconChevronDown, IconHeart, IconMenu2 } from "@tabler/icons-react"
 import { Link, useHydrated, useLocation } from "@tanstack/react-router"
 import { Button, ButtonLink } from "@workspace/ui/components/button"
 import { CountBadge } from "@workspace/ui/components/count-badge"
@@ -25,6 +20,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useRef, useState } from "react"
 import type { ReactNode } from "react"
 
+import { ZaloIcon } from "@/components/zalo-icon"
 import { env } from "@/env"
 import { everything, help, onSale, rooms, saved, zalo } from "@/lib/addresses"
 import { notify } from "@/lib/notify"
@@ -233,11 +229,20 @@ export function ShopHeader({
         {search}
         <ButtonLink
           variant="tint"
+          size="icon-sm"
+          className="lg:hidden"
+          aria-label={m.nav_zalo()}
+          render={<Link {...zalo(shell.seller.zalo)} />}
+        >
+          <ZaloIcon />
+        </ButtonLink>
+        <ButtonLink
+          variant="tint"
           size="default"
           className="min-w-28 max-lg:hidden"
           render={<Link {...zalo(shell.seller.zalo)} />}
         >
-          <IconMessageCircle data-icon="inline-start" aria-hidden="true" />
+          <ZaloIcon />
           {m.nav_zalo()}
         </ButtonLink>
         <SavedLink />

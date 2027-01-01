@@ -5,6 +5,7 @@ export const entities = [
   "faq",
   "showroom",
   "setting",
+  "post",
 ] as const
 export type Entity = (typeof entities)[number]
 

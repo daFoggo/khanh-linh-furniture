@@ -90,7 +90,7 @@ export function PriceChips({ choices }: { choices: Choices["prices"] }) {
           key={choice.value}
           variant="secondary"
           size="sm"
-          className="min-w-40"
+          className="min-w-32"
           aria-current={pressed(choice)}
           change={{ gia: choice.isChosen ? undefined : choice.value }}
           isLocked={choice.isLocked}
