@@ -98,6 +98,7 @@ Two things watch the site, because one on the server dies with the server:
 | 🟠 … vừa tự khởi động lại               | Nothing the first time. When it returns, read the log from just before; "hết bộ nhớ" means it needs more than its limit.                   |
 | 🔴 Phát hành … hỏng                     | The version before it still runs, unless the message says that going back failed too. Read the log of `khanh-linh-deploy`, fix, and merge. |
 | 🔴 Sao lưu hỏng, không lên được R2      | Run `backup.sh daily` and read what it says. Do not leave it until the next day.                                                           |
+| 🔴 Chưa dọn được số liệu khách cũ       | The copy is there. Run `backup.sh daily` and read what it says; until then the table of visits grows.                                      |
 | 🟠 Lỗi mới trên …                       | Look for its reference in [the error log](operations.md#error-log).                                                                        |
 | 🟠 … bị chặn vì đăng nhập sai quá nhiều | Nothing when a colleague forgot a password. Many addresses at once: somebody is guessing, and is being refused.                            |
 | 🔵 Có người đăng nhập trang quản trị    | When it was none of you, change that password in the dashboard.                                                                            |

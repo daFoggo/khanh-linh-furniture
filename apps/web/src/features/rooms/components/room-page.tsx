@@ -188,6 +188,7 @@ function Shown({
                 size="lg"
                 zalo={zalo}
                 code={products.map(({ id }) => productCode(id)).join(", ")}
+                products={products.map(({ id }) => id)}
                 text={products
                   .map((item) =>
                     zaloText(item, siteUrl(`/san-pham/${item.slug}`))

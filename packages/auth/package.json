@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./address-key": "./src/attempts.server.ts",
     "./functions": "./src/functions.ts",
     "./instance": "./src/instance.server.ts",
     "./return-to": "./src/return-to.ts",

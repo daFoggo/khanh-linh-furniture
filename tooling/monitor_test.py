@@ -301,6 +301,25 @@ class Backups(Rules):
         [message] = self.results(daily=self.at(dict(dump="failed", upload="off"), 3))
         self.assertIn("Sao lưu hỏng", message.text)
 
+    def test_a_cleaning_that_fails_is_told_once_and_the_copy_stays_good(self):
+        bad = self.good | dict(prune="failed")
+        [message] = self.results(daily=self.at(bad, 0))
+        self.assertIn("Chưa dọn được số liệu khách cũ", message.text)
+        self.assertFalse(message.silent)
+        self.assertEqual(self.results(daily=self.at(bad, 24), later=24 * HOUR), [])
+        self.assertTrue(self.state["backup"]["last"][1])
+        skipped = dict(dump="failed", upload="off", prune="off")
+        self.assertEqual(len(self.results(daily=self.at(skipped, 25))), 1)
+        self.assertEqual(len(self.results(daily=self.at(bad, 26))), 0)
+        self.assertEqual(self.results(daily=self.at(self.good | dict(prune="ok"), 27)), [])
+        both = dict(dump="ok", upload="failed", prune="failed")
+        self.assertEqual(len(self.results(daily=self.at(both, 28))), 2)
+
+    def test_a_memory_from_before_the_cleaning_still_works(self):
+        del self.state["backup"]["unpruned"]
+        bad = self.good | dict(prune="failed")
+        self.assertEqual(len(self.results(daily=self.at(bad, 0))), 1)
+
     def test_a_copy_that_fails_in_the_second_of_a_good_one(self):
         self.assertEqual(self.results(daily=self.at(self.good, 0)), [])
         bad = self.at(dict(dump="failed", upload="off"), 0)

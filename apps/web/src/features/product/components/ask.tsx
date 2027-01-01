@@ -22,7 +22,7 @@ export function AskAboutProduct({
   product,
   picked,
   ...props
-}: Omit<ComponentProps<typeof AskOnZalo>, "text" | "code"> & {
+}: Omit<ComponentProps<typeof AskOnZalo>, "text" | "code" | "products"> & {
   product: ShopProduct
   picked: Picked
 }) {
@@ -37,5 +37,5 @@ export function AskAboutProduct({
     },
     addressOf(product, picked)
   )
-  return <AskOnZalo text={text} code={code} {...props} />
+  return <AskOnZalo text={text} code={code} products={[id]} {...props} />
 }

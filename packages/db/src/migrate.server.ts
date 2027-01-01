@@ -25,6 +25,9 @@ const grants = {
   setting: keep,
   post: keep,
   revision: "select, insert",
+  visit: "select, insert",
+  visit_day: "select, insert",
+  visit_salt: "select, insert, delete",
 }
 
 async function withClient<T>(url: string, run: (client: Client) => Promise<T>) {

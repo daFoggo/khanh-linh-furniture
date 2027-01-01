@@ -5,13 +5,14 @@ BACKUP_PART_FILE=""
 BACKUP_KIND=""
 BACKUP_DUMP=failed
 BACKUP_UPLOAD=off
+BACKUP_PRUNE=off
 
 finish() {
   if [ -n "$BACKUP_PART_FILE" ]; then
     rm -f -- "$BACKUP_PART_FILE"
   fi
   if [ -n "$BACKUP_KIND" ]; then
-    write_state "backup-$BACKUP_KIND" "dump=$BACKUP_DUMP" "upload=$BACKUP_UPLOAD"
+    write_state "backup-$BACKUP_KIND" "dump=$BACKUP_DUMP" "upload=$BACKUP_UPLOAD" "prune=$BACKUP_PRUNE"
   fi
 }
 
@@ -106,7 +107,8 @@ main() {
   BACKUP_PART_FILE="${final_file}.part"
 
   KL_ROOT="$root" "$script_dir/compose.sh" exec -T postgres \
-    pg_dump -U postgres -d khanh_linh -Fc --no-owner --no-privileges >"$BACKUP_PART_FILE"
+    pg_dump -U postgres -d khanh_linh -Fc --no-owner --no-privileges \
+    --exclude-table-data=visit_salt >"$BACKUP_PART_FILE"
 
   if [ ! -s "$BACKUP_PART_FILE" ]; then
     echo "error: backup dump is empty" >&2
@@ -121,6 +123,16 @@ main() {
   BACKUP_DUMP=ok
 
   rotate_backups "$backup_dir" "$kind" "$keep"
+
+  if [ "$kind" = daily ]; then
+    BACKUP_PRUNE=failed
+    if KL_ROOT="$root" "$script_dir/compose.sh" run --rm --no-deps -T ops \
+      node scripts/prune-visits.ts </dev/null >&2; then
+      BACKUP_PRUNE=ok
+    else
+      printf 'error: old visits were not deleted (the copy is at %s)\n' "$final_file" >&2
+    fi
+  fi
 
   if [ "$r2_count" -eq 4 ]; then
     local endpoint payload_hash url user_cred curl_out
@@ -153,6 +165,7 @@ main() {
   fi
 
   printf '%s\n' "$final_file"
+  [ "$BACKUP_PRUNE" != failed ]
 }
 
 main "$@"

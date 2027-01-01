@@ -35,9 +35,9 @@ Yêu cầu nói "y hệt". Spec này cố ý làm ít hơn: bỏ doanh thu, hồ
 
 - Gửi: một đoạn nhỏ trong web nghe router và gọi `navigator.sendBeacon` tới một đường của chính web. Không có tệp script riêng, không tên miền khác, nên CSP giữ nguyên và ít bị trình chặn quảng cáo chặn.
 - Nhận: theo mẫu của `createBrowserErrorHandler` (`packages/core/src/request/browser-errors.server.ts`): kiểm `Sec-Fetch-Site`, `readBody` có giới hạn, schema bằng zod.
-- Lưu: hai bảng mới trong `packages/db`: `visit` (chỉ thêm) và `visit_salt` (một dòng mỗi ngày). Migration chỉ thêm, nên bản trước vẫn chạy.
-- Đọc: SQL gộp thẳng trên `visit`, có chỉ mục theo thời gian. shortcut: không có bảng tổng hợp; thêm khi trang 12 tháng chậm hơn 1 giây.
-- Dọn dòng cũ cần quyền của tài khoản quản trị: một script mới trong image `ops`, `backup.sh daily` gọi. `pg_dump` thêm `--exclude-table-data=visit_salt`. `grants` trong `packages/db/src/migrate.server.ts` có hai dòng mới.
+- Lưu: ba bảng mới trong `packages/db`: `visit` (chỉ thêm), `visit_salt` (một dòng mỗi ngày) và `visit_day` (tổng của từng ngày đã hết, chỉ thêm). Migration chỉ thêm, nên bản trước vẫn chạy.
+- Đọc: ngày đã hết được cộng một lần vào bảng `visit_day`, lúc có người mở trang; hôm nay cộng thẳng trên `visit`. `visit` có chỉ mục theo thời gian.
+- Dọn dòng cũ cần quyền của tài khoản quản trị: một script mới trong image `ops`, `backup.sh daily` gọi. `pg_dump` thêm `--exclude-table-data=visit_salt`. `grants` trong `packages/db/src/migrate.server.ts` có ba dòng mới.
 - Giao diện: `packages/ui` hiện có; biểu đồ cột vẽ bằng SVG, không thêm thư viện. Theo skill `ui-flow`; `prototype/` không có trang này nên chủ dự án đã giao quyền chọn hình.
 - Định nghĩa theo Seline cho quen: khách là mã của một ngày, một khoảng nhiều ngày là tổng khách của từng ngày. Trang nói rõ điều đó dưới con số.
 
@@ -53,7 +53,7 @@ Yêu cầu nói "y hệt". Spec này cố ý làm ít hơn: bỏ doanh thu, hồ
 - Đường nhận chỉ thêm dòng, không đọc ra gì, và web bỏ qua mọi lỗi của nó.
 - Người lạ gửi được số giả trong giới hạn của yêu cầu 10, và phải dùng ít nhất 25 địa chỉ mới làm đầy một ngày: số liệu để tham khảo, không để tính tiền.
 - Giữ được bản sao lưu cũng không thử ngược ra địa chỉ IP, vì muối không có trong đó.
-- Hỏi trong 12 tháng đủ nhanh với 50.000 dòng mỗi ngày: `unproven`, đo với 18 triệu dòng giả trên giới hạn 384 MB của Postgres trước khi làm trang; không đạt thì thêm bảng tổng hợp theo ngày.
+- Một ngày đủ 50.000 dòng cộng mất 35 ms trên Postgres giới hạn 384 MB (đo 02/01/2027 với 18 triệu dòng, 2 GB; bản đã làm đếm khách theo sáu cách nên mất 0,7 đến 1,9 giây, một lần cho mỗi ngày). Cộng thẳng 30 ngày mất 2,3 giây và 12 tháng mất 18,6 giây, nên phải có bảng `visit_day`.
 
 ## Areas of concern
 

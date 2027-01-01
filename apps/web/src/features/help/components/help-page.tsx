@@ -267,6 +267,7 @@ function Legal({ seller, legal }: Pick<Help, "seller" | "legal">) {
       <Section id="quyen-rieng-tu">
         <SectionTitle size="title">{m.footer_privacy()}</SectionTitle>
         <PlainText size="lg">{legal.privacy}</PlainText>
+        <PlainText size="lg">{m.help_privacy_visits()}</PlainText>
       </Section>
       <Section id="khieu-nai">
         <SectionTitle size="title">{m.footer_complaints()}</SectionTitle>

@@ -39,7 +39,9 @@
     "./showrooms": "./src/showrooms.server.ts",
     "./testing": "./src/__tests__/test-db.ts",
     "./user": "./src/user.ts",
-    "./users": "./src/users.server.ts"
+    "./users": "./src/users.server.ts",
+    "./visit": "./src/visit.ts",
+    "./visits": "./src/visits.server.ts"
   },
   "scripts": {
     "import-sample": "node --env-file-if-exists=.env scripts/import-sample.ts",

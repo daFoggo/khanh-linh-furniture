@@ -75,7 +75,14 @@ def fresh(now):
         "errors": [],
         "hours": {},
         "release": {"time": 0, "told": {}},
-        "backup": {"seen": {}, "failed": False, "old": False, "good": now, "last": None},
+        "backup": {
+            "seen": {},
+            "failed": False,
+            "unpruned": False,
+            "old": False,
+            "good": now,
+            "last": None,
+        },
         "machine": {},
         "running": "",
         "daily": day(now),
@@ -240,6 +247,16 @@ def check_results(state, now, deploy, backup):
                 else ("Sao lưu hỏng", "chưa tạo được")
             )
             text = note("🔴", title, f"{copy} lúc {moment(when)} {rest}.")
+            messages.append(Message(text, False, RESULT))
+        if seen.get("prune") == "ok":
+            memory["unpruned"] = False
+        elif seen.get("prune") == "failed" and not memory.get("unpruned"):
+            memory["unpruned"] = True
+            text = note(
+                "🔴",
+                "Chưa dọn được số liệu khách cũ",
+                f"Lượt dọn sau bản sao lưu lúc {moment(when)} hỏng. Bản sao lưu vẫn còn.",
+            )
             messages.append(Message(text, False, RESULT))
     if now - memory["good"] > BACKUP_AGE and not memory["old"]:
         memory["old"] = True

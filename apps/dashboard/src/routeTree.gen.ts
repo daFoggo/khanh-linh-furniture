@@ -20,6 +20,7 @@ import { Route as AuthedPromotionsRouteImport } from './routes/_authed/promotion
 import { Route as AuthedRoomsRouteImport } from './routes/_authed/rooms'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedShowroomsRouteImport } from './routes/_authed/showrooms'
+import { Route as AuthedStatsRouteImport } from './routes/_authed/stats'
 import { Route as ApiBrowserErrorsRouteImport } from './routes/api/browser-errors'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPhotoCutoutRouteImport } from './routes/api/photo-cutout'
@@ -85,6 +86,11 @@ const AuthedShowroomsRoute = AuthedShowroomsRouteImport.update({
   path: '/showrooms',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedStatsRoute = AuthedStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiBrowserErrorsRoute = ApiBrowserErrorsRouteImport.update({
   id: '/api/browser-errors',
   path: '/api/browser-errors',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/rooms': typeof AuthedRoomsRoute
   '/settings': typeof AuthedSettingsRoute
   '/showrooms': typeof AuthedShowroomsRoute
+  '/stats': typeof AuthedStatsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/rooms': typeof AuthedRoomsRoute
   '/settings': typeof AuthedSettingsRoute
   '/showrooms': typeof AuthedShowroomsRoute
+  '/stats': typeof AuthedStatsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_authed/rooms': typeof AuthedRoomsRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/showrooms': typeof AuthedShowroomsRoute
+  '/_authed/stats': typeof AuthedStatsRoute
   '/api/browser-errors': typeof ApiBrowserErrorsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/photo-cutout': typeof ApiPhotoCutoutRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/showrooms'
+    | '/stats'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/settings'
     | '/showrooms'
+    | '/stats'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_authed/rooms'
     | '/_authed/settings'
     | '/_authed/showrooms'
+    | '/_authed/stats'
     | '/api/browser-errors'
     | '/api/health'
     | '/api/photo-cutout'
@@ -362,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedShowroomsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/stats': {
+      id: '/_authed/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof AuthedStatsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/browser-errors': {
       id: '/api/browser-errors'
       path: '/api/browser-errors'
@@ -444,6 +463,7 @@ interface AuthedRouteChildren {
   AuthedRoomsRoute: typeof AuthedRoomsRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedShowroomsRoute: typeof AuthedShowroomsRoute
+  AuthedStatsRoute: typeof AuthedStatsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedPostsIdRoute: typeof AuthedPostsIdRoute
   AuthedPostsNewRoute: typeof AuthedPostsNewRoute
@@ -462,6 +482,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedRoomsRoute: AuthedRoomsRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedShowroomsRoute: AuthedShowroomsRoute,
+  AuthedStatsRoute: AuthedStatsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedPostsIdRoute: AuthedPostsIdRoute,
   AuthedPostsNewRoute: AuthedPostsNewRoute,

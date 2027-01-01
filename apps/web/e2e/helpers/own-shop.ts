@@ -31,7 +31,13 @@ const answers = (origin: string, server: ChildProcess) =>
     .toBe(true)
 
 export async function openShop(
-  name: "homeShop" | "roomsShop" | "helpShop" | "articlesShop" | "sellerShop"
+  name:
+    | "homeShop"
+    | "roomsShop"
+    | "helpShop"
+    | "articlesShop"
+    | "sellerShop"
+    | "visitsShop"
 ) {
   const origin = originOf(name)
   if (await fetch(origin).catch(() => undefined))
@@ -65,6 +71,7 @@ export async function openShop(
 
   return {
     origin,
+    db,
     sql,
     putOnSale: (percent: number, slugs: string[]) =>
       sql(

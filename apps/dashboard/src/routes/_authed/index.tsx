@@ -30,6 +30,11 @@ function Overview() {
         <CardContent>
           <ItemLinks className="lg:grid lg:grid-cols-2">
             <Work
+              link={<Link to="/stats" />}
+              title={m.stats_title()}
+              text={m.home_stats()}
+            />
+            <Work
               link={<Link to="/products" />}
               title={m.products_heading()}
               text={m.home_items()}
