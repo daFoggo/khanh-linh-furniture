@@ -17,9 +17,12 @@ const cities: [RegExp, string][] = [
 ]
 
 const country = /^\s*vi[eệ]t ?nam[\s.]*$/i
+const street = /(?<!thành )phố .*|(?:đường|xa lộ) .*/i
 
-const cityIn = (place: string) =>
-  cities.find(([pattern]) => pattern.test(place.normalize("NFC")))?.[1]
+const cityIn = (place: string) => {
+  const rest = place.replace(street, "")
+  return cities.find(([pattern]) => pattern.test(rest))?.[1]
+}
 
 function citiesOf(showrooms: { name: string; address: string }[]) {
   const found = new Set(
@@ -28,7 +31,7 @@ function citiesOf(showrooms: { name: string; address: string }[]) {
         .normalize("NFC")
         .split(",")
         .filter((part) => !country.test(part))
-      return cityIn(afterStreet.at(-1) ?? "") ?? cityIn(name)
+      return cityIn(afterStreet.at(-1) ?? "") ?? cityIn(name.normalize("NFC"))
     })
   )
   return cities.flatMap(([, city]) => (found.has(city) ? [city] : []))

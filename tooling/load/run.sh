@@ -14,7 +14,7 @@ cleanup() {
     kill "$SAMPLER" 2>/dev/null || true
     wait "$SAMPLER" 2>/dev/null || true
   fi
-  if [ -f "$TMP_ROOT/root/.env" ]; then
+  if [ -n "$TMP_ROOT" ] && [ -f "$TMP_ROOT/root/.env" ]; then
     compose down --volumes --remove-orphans >/dev/null 2>&1 ||
       printf 'warning: could not remove the compose project %s\n' "$PROJECT" >&2
   fi
@@ -67,10 +67,11 @@ main() {
   TMP_ROOT=$(mktemp -d)
   PROJECT="klload$$"
   REPO="kl-load-$$"
-  XDG_CONFIG_HOME="$TMP_ROOT/config" KL_ROOT="$TMP_ROOT/root" KL_SKIP_SYSTEMD=1 \
-    bash "$checkout/deploy/install.sh" http://localhost >/dev/null
+  # Before install.sh: without them cleanup would remove the volumes of a shop installed here.
   export KL_ROOT="$TMP_ROOT/root" KL_PROJECT="$PROJECT" KL_IMAGE="$REPO" KL_SHA=load
   export KL_CHECKOUT="$checkout" SCENE="$scene"
+  XDG_CONFIG_HOME="$TMP_ROOT/config" KL_SKIP_SYSTEMD=1 \
+    bash "$checkout/deploy/install.sh" http://localhost >/dev/null
 
   docker tag "$web" "$REPO:web-load"
   docker tag "$dashboard" "$REPO:dashboard-load"

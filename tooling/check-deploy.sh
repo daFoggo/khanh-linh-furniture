@@ -222,10 +222,14 @@ wait_errors_seen() {
 
 # The monitor looks every 5 seconds, so a result must be read before the next one replaces it.
 wait_backup_read() {
-  local time
-  time=$(sed -n 's/^time=//p' "$KL_TEST_ROOT/state/backup-daily")
   for _ in $(seq 30); do
-    ! grep -qF "\"daily\": $time" "$KL_TEST_ROOT/state/monitor.json" || return 0
+    ! PYTHONPATH=deploy PYTHONDONTWRITEBYTECODE=1 python3 -c '
+import json, pathlib, sys
+import monitor
+state = pathlib.Path(sys.argv[1])
+seen = json.loads((state / "monitor.json").read_text())["backup"]["seen"]
+sys.exit(seen.get("daily") != monitor.read_pairs(state / "backup-daily"))
+' "$KL_TEST_ROOT/state" || return 0
     sleep 1
   done
   fail "the monitor did not read the last backup: $(cat "$TMP_ROOT/monitor.log")"
@@ -567,7 +571,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   [ "$(KL_ROOT="$kl_root" "$kl_root/current/compose.sh" ps --services --status running | sort | tr '\n' ' ')" = "dashboard postgres web " ] ||
     fail "interrupted restore left the site stopped"
 
-  db_sql khanh_linh "INSERT INTO visit_salt (day, salt) VALUES (1, 'salt-before-the-restore')" >/dev/null
+  db_sql khanh_linh "INSERT INTO visit_salt (day, salt) VALUES (current_date - 1, 'salt-before-the-restore')" >/dev/null
   KL_ROOT="$kl_root" KL_WAIT_TIMEOUT=45 "$kl_root/current/restore.sh" "$dump_path" >/dev/null || fail "restore.sh failed"
   [ "$(count_rows)" = "$src_counts" ] || fail "restored row counts differ"
   old_dbs=$(databases | grep -c '^khanh_linh_before_' || true)

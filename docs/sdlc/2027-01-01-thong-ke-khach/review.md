@@ -6,15 +6,30 @@ Built by: tasks 1 to 3 by one Opus agent, task 4 by a second one, the join by th
 
 ## Proof
 
-| Requirement | Status  | Evidence                                  |
-| ----------- | ------- | ----------------------------------------- |
-| 1 to 12     | NOT RUN | The unit tests pass; the rest comes next. |
+| Requirement            | Status | Evidence                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. What counts         | PASS   | The verifier opened the built images in Chromium and read the rows: load, navigation, Back and Forward gave one `view` each, a filter, a hash, a colour and a hover none, the quick look one `quick`. `visits.spec.ts` passes.                                                                                                    |
+| 2. Questions on Zalo   | PASS   | Same run: one `zalo` row for each press, also with the middle button and Enter, with the products of the page, the room or the cart.                                                                                                                                                                                              |
+| 3. No address kept     | PASS   | Same run: `psql` shows no address, no browser text, no cookie; a new day gives a new code and deletes the old salt. `pg_dump` of the backup holds no salt. `tooling/check-deploy.sh` exits 0 with 27 PASS.                                                                                                                        |
+| 4. Source and device   | PASS   | Same run: Google, Facebook, Zalo and both `utm` values stored, our own address never.                                                                                                                                                                                                                                             |
+| 5. Who is not counted  | PASS   | Same run: the signed-in owner, Googlebot and an automated browser wrote no row in `psql`. `visits.spec.ts` passes, 22 cases with the weight.                                                                                                                                                                                      |
+| 6. Numbers and ranges  | PASS   | Known rows on both sides of midnight in Vietnam: 4, 5 and 3 today, 6, 8 and 12 visitors for the longer ranges, as on the pictures `stats-*.png` of the verifier. With 18,250,000 rows (2.6 GB) and a Postgres of 384 MB, `readVisits` took 0.4 to 0.6 s for each range, and 1.3 s when it first had to add up two days of 50,000. |
+| 7. Steps to a question | PASS   | Same run, picture `stats-today.png` of the verifier: 4, 2, 1, and a question before any product does not count in the third. `visits.test.ts` passes.                                                                                                                                                                             |
+| 8. Who is watching     | PASS   | Same run, picture `stats-watching.png` of the verifier: one person shown 27 s after the visit without a reload, nobody after 6 minutes.                                                                                                                                                                                           |
+| 9. Who may look        | PASS   | Same run: owner and staff open the page, a guest lands on `/login`; the account of the app is refused update and delete.                                                                                                                                                                                                          |
+| 10. Limits             | PASS   | Requests over HTTP to the built images, picture `stats-full.png` of the verifier: 2,049 bytes give 413; 75 sends in a minute store 60, also from one IPv6 block; one address stops at 2,000 a day, the site at 50,000, and the page says so. With the sending blocked every page still works.                                     |
+| 11. Cleaning           | PASS   | `backup.sh daily` removed the row of 14 months and kept that of 12, also without R2; `deploy` removed nothing; `tooling/check-deploy.sh` exits 0.                                                                                                                                                                                 |
+| 12. Privacy text       | PASS   | Same run: `/ho-tro` shows the sentence after the text of the shop. The owner left the wording to the agent on 2027-01-02.                                                                                                                                                                                                         |
 
 ## Findings
+
+R1, full, `Snapshot: 58413bd8`, base `911aca1a`.
 
 - R1.1 Should, fixed: a browser without `sendBeacon` left the quick look for the product page, and each press on Zalo threw. `countVisit` ends early there. The e2e case was red on the old code.
 - R1.2 Minor, fixed: Zalo opened with the middle button was not counted. The e2e case was red on the old code.
 - R1.3 Minor, fixed: the database that `restore.sh` keeps still held the salts. It empties them now, and `tooling/check-deploy.sh` looks.
+
+R2, scoped, since that snapshot: ship, no Must, no Should, no Minor.
 
 ## Departures from the plan
 

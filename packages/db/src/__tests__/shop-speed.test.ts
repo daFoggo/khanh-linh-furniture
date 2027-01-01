@@ -1,7 +1,10 @@
+import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
+import { readKindLinks, readProductLinks } from "../links.server.ts"
+import { category } from "../schema.server.ts"
 import {
   listHomeCandidates,
   listProducts,
@@ -55,6 +58,13 @@ beforeAll(async () => {
       select 'Giảm ' || n, n * 10, '2027-01-01', '2027-01-31' from generate_series(1, 3) n;
     insert into promotion_product (promotion_id, product_id)
       select promotion.id, product.id from promotion, product where product.id % 5 = promotion.id;
+    insert into post (slug, title, summary, cover_photo_id, cover_alt, content, published_at)
+      select 'bai-' || n, 'Bài ' || n, 'Tóm tắt', md5(n::text), 'Ảnh', jsonb_build_object('type', 'doc', 'content', (
+        select jsonb_agg(case when block % 6 = 0
+          then jsonb_build_object('type', 'productCard', 'attrs', jsonb_build_object('productId', (n * 131 + block * 17) % 1050 + 1))
+          else jsonb_build_object('type', 'paragraph', 'content', jsonb_build_array(jsonb_build_object('type', 'text', 'text', repeat('Chữ của bài. ', 20))))
+        end) from generate_series(1, 60) block)), now()
+      from generate_series(1, 300) n;
     analyze`,
     rows[0].current_database
   )
@@ -103,6 +113,17 @@ const cases: [string, () => Promise<unknown>][] = [
       ),
   ],
   ["a product page", () => readShopProduct(db, "mon-123", now)],
+  ["the links of a product", () => readProductLinks(db, 123)],
+  [
+    "the links of a kind",
+    async () => {
+      const [kind] = await db
+        .select({ slug: category.slug })
+        .from(category)
+        .where(eq(category.position, 1))
+      return readKindLinks(db, kind?.slug ?? "", now)
+    },
+  ],
 ]
 
 const explain = async () => {

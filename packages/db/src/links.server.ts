@@ -22,12 +22,14 @@ const photoColumns = {
 }
 
 const listPostsWith = (db: Db, isWanted: SQL | undefined) => {
+  const block = sql`jsonb_array_elements(${post.content} -> 'content') as block`
   const cards = db
     .select({ postId: post.id })
     .from(post)
+    .crossJoinLateral(block)
     .innerJoin(
       product,
-      sql`${post.content} -> 'content' @> jsonb_build_array(jsonb_build_object('type', 'productCard', 'attrs', jsonb_build_object('productId', ${product.id})))`
+      sql`block ->> 'type' = 'productCard' and (block -> 'attrs' ->> 'productId')::int = ${product.id}`
     )
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(and(isShownPost, isShown, isWanted))
