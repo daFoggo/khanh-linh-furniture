@@ -1,0 +1,42 @@
+diff --git a/dist/proxy.mjs b/dist/proxy.mjs
+index 96828b31daf596440beb6f6e2147b8eacddee31c..d44dc164873b1acf7340da8685a31b63916c3d4c 100644
+--- a/dist/proxy.mjs
++++ b/dist/proxy.mjs
+@@ -106,11 +106,27 @@ function mergeHeaders(defaults, ...inputs) {
+ 	}
+ 	return merged;
+ }
++// An answer may come before the end of the body. fetch then cancels the body, which would leave the rest of it on the connection and block the next request there.
++function readToEnd(body) {
++	const reader = body.getReader();
++	return new ReadableStream({
++		async pull(controller) {
++			const { done, value } = await reader.read();
++			if (done) controller.close();
++			else controller.enqueue(value);
++		},
++		cancel() {
++			(async () => {
++				while (!(await reader.read()).done);
++			})().catch(() => {});
++		}
++	}, { highWaterMark: 0 });
++}
+ async function proxyRequest(event, target, opts = {}) {
+ 	const method = opts.fetchOptions?.method || event.req.method;
+ 	const methodUpper = method.toUpperCase();
+ 	const incomingBody = event.req.body;
+-	const requestBody = incomingBody != null && methodUpper !== "GET" && methodUpper !== "HEAD" ? incomingBody : void 0;
++	const requestBody = incomingBody != null && methodUpper !== "GET" && methodUpper !== "HEAD" ? readToEnd(incomingBody) : void 0;
+ 	const proxyHeaders = getProxyRequestHeaders(event, {
+ 		host: target.startsWith("/"),
+ 		forwardHeaders: opts.forwardHeaders,
+@@ -200,6 +216,8 @@ async function proxy(event, target, opts = {}) {
+ 	}
+ 	const locationRewrite = opts.locationRewrite ?? true;
+ 	if (locationRewrite !== false && (locationRewrite !== true || target[0] !== "/")) rewriteLocationHeaders(headers, locationRewrite, target[0] === "/" ? void 0 : new URL(target).origin, event.url.origin);
++	// The rest of a slow body would be read as the next request.
++	if (response.status === 408) headers.set("connection", "close");
+ 	if (opts.onResponse) await opts.onResponse(event, response);
+ 	return new HTTPResponse(response.body, {
+ 		status: response.status,
