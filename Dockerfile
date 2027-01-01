@@ -17,6 +17,7 @@ RUN --mount=type=cache,target=/pnpm/store pnpm --filter @workspace/db deploy --p
 FROM node AS ops
 WORKDIR /app
 COPY --from=ops-build /ops ./
+COPY --chmod=0755 deploy/ ./deploy/
 USER 1000:1000
 CMD ["node", "scripts/migrate.ts"]
 
@@ -32,6 +33,7 @@ ARG APP=web
 ENV NODE_ENV=production PORT=3000 APP=$APP
 WORKDIR /app
 COPY --from=build /repo/apps/$APP/.output ./
+RUN mkdir -p /data && chown 1000:1000 /data
 USER 1000:1000
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s CMD wget -qO /dev/null "http://127.0.0.1:${PORT}$([ "$APP" = web ] || echo "/$APP")/api/health"

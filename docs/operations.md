@@ -76,6 +76,8 @@ Anyone can post to this address, so never trust what a `browser` line says. It t
 
 ## Docker image
 
+The server of the shop runs these images with `deploy/compose.yaml`: [Run it on the server](deploy.md).
+
 ```bash
 docker build -t web --build-arg VITE_APP_TITLE="My app" .
 docker run --read-only --cap-drop ALL -p 3000:3000 --env-file <file> web

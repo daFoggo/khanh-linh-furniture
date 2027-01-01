@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy Khanh Linh production release
+ConditionPathExists=%h/khanh-linh/current/deploy.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=KL_ROOT=%h/khanh-linh
+ExecStart=/bin/bash %h/khanh-linh/current/deploy.sh
