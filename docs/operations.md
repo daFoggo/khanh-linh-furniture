@@ -43,6 +43,7 @@ Watch this log, not only HTTP status codes: when the browser calls a server func
 | `console`                     | in code that prints the error itself: React while it renders, `packages/auth` when it cannot read a session. `note` holds the text printed with it. Only in production |
 | `browser`                     | in the browser                                                                                                                                                         |
 | `auth`                        | sign-in and account changes; `event` is listed in `packages/auth/src/events.server.ts`                                                                                 |
+| `index-now`                   | while the dashboard tells search engines about a changed address; `about` names the thing. The save is not affected                                                    |
 
 `auth` lines carry `time`, `requestId`, `address` when known, and `event`: `sign-in-failed`, `sign-in-blocked`, `signed-in`, `password-changed`, `password-reset`, `account-created`, `account-locked`, `account-unlocked` or `role-changed`. Account events and `password-changed` carry numeric `actor` and `account` ids; `signed-in` carries `account`. None ever carries an email, a password or a token. `sign-in-blocked` is written once when an email or address limit fills, not on refused tries.
 
@@ -195,6 +196,14 @@ Its own address answers too, but sign-in works only through web, because the coo
 
 - It is: delete both patches and their lines in `pnpm-workspace.yaml`. Keep the test.
 - It is not: make the same changes for the new versions. Read the code first, because [TanStack/router#9390](https://github.com/TanStack/router/pull/9390) rewrites the same cleanup, and the old change may no longer fit or be enough.
+
+## Tell search engines
+
+After a product, an article or a room that visitors can see is published, changed, hidden or brought back, `tellSearchEngines` in `apps/dashboard/src/lib/index-now.server.ts` sends its address to [IndexNow](https://www.indexnow.org/documentation), which Bing, Yandex and others read. A draft is never sent. A room that moved is sent with its old address too.
+
+- The save does not wait for it. It stops after 5 seconds, and a failure is only a line in the error log.
+- It sends only when `APP_URL` is `https`, so nothing leaves a development machine or a test.
+- The key is public by design: `indexNowKey` in `packages/core/src/request/index-now.ts`, and a file of that name in `apps/web/public/` that holds it. Change both together.
 
 ## Updates
 

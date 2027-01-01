@@ -18,6 +18,7 @@ import {
 import type { User } from "@workspace/db/user"
 import type { z } from "zod/mini"
 
+import { tellSearchEngines } from "@/lib/index-now.server"
 import type {
   roomChangeSchema,
   roomHiddenSchema,
@@ -28,14 +29,14 @@ import type {
 
 const unreadable = () => new ApiError(422, { code: "unreadable" })
 
-const throwRefusal = (
+function throwRefusal(
   result:
     | "stale"
     | "unreadable"
     | "slug-taken"
     | "missing-photo"
     | "missing-product"
-): never => {
+): never {
   if (result === "stale") throw new ApiError(409, { code: "stale" })
   if (result === "slug-taken") {
     throw new ApiError(409, { code: "slug-taken", fields: ["slug"] })
@@ -76,9 +77,11 @@ export async function readOldRoom({ id, version }: RoomVersion) {
 export async function addRoom(user: User, values: Room) {
   const result = await orUnavailable(() => createRoom(db, values, user.id))
   if (typeof result !== "number") throwRefusal(result)
+  tellSearchEngines("room", result)
 }
 
 async function save(
+  id: number,
   run: () => Promise<
     | number
     | "stale"
@@ -87,26 +90,27 @@ async function save(
     | "slug-taken"
     | "missing-photo"
     | "missing-product"
-  >
+  >,
+  isLeaving = false
 ): Promise<void> {
   const result = await orUnavailable(run)
-  if (typeof result === "string" && result !== "unchanged") {
-    throwRefusal(result)
-  }
+  if (result === "unchanged") return
+  if (typeof result === "string") throwRefusal(result)
+  tellSearchEngines("room", id, { isLeaving })
 }
 
 export const changeRoom = (
   user: User,
   { id, version, ...values }: z.output<typeof roomChangeSchema>
-) => save(() => saveRoom(db, { id, version }, values, user.id))
+) => save(id, () => saveRoom(db, { id, version }, values, user.id))
 
 export const hideRoom = (
   user: User,
   change: z.output<typeof roomHiddenSchema>
-) => save(() => setRoomHidden(db, change, user.id))
+) => save(change.id, () => setRoomHidden(db, change, user.id), change.isHidden)
 
 export const bringRoomBack = (user: User, change: RoomRestore) =>
-  save(() => restoreRoom(db, change, user.id))
+  save(change.id, () => restoreRoom(db, change, user.id))
 
 export async function changeRoomPlace({ id, direction }: RoomMove) {
   await orUnavailable(() => moveRoom(db, id, direction))
