@@ -4,7 +4,7 @@
   "ignore": [".agents/**", "prototype/**"],
   "workspaces": {
     ".": {
-      "entry": [".claude/hooks/*.mjs"],
+      "entry": [".claude/hooks/*.mjs", "deploy/watch/worker.ts"],
       "ignoreDependencies": ["@commitlint/cli"]
     },
     "packages/ui": {
