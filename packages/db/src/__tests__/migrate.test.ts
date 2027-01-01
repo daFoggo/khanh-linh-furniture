@@ -73,6 +73,29 @@ test("posts arrive in a database that already has revisions, and a second run ch
   await client.end()
 })
 
+test("the version before can still write and read posts once they have a writer", async () => {
+  const { name, client } = await databaseAfter(5)
+  const columns = "slug, title, summary, content"
+  const add = (slug: string) =>
+    client.query(
+      `insert into post (${columns}) values ($1, 'Bài', '', '{"type": "doc", "content": []}') returning id`,
+      [slug]
+    )
+  await add("truoc")
+  await migrateDb(adminUrl(name), appUrl(name))
+  await add("sau")
+  await client.query("update post set author_name = 'Lan' where slug = 'sau'")
+  await client.query("update post set title = 'Mới' where slug = 'sau'")
+  const { rows } = await client.query(
+    "select slug, title, author_name, author_note from post order by id"
+  )
+  expect(rows).toEqual([
+    { slug: "truoc", title: "Bài", author_name: null, author_note: null },
+    { slug: "sau", title: "Mới", author_name: "Lan", author_note: null },
+  ])
+  await client.end()
+})
+
 test("an upgrade keeps the products and the history that are there", async () => {
   const { name, client } = await databaseAfter(2)
   await client.query(`

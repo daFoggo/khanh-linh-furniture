@@ -1,48 +1,75 @@
 import type { ShownPost } from "@workspace/db/post"
 
 import { env } from "@/env"
-import { sharedPhoto } from "@/lib/photo"
+import { shareImage } from "@/lib/photo"
 import { publicPage, siteUrl } from "@/lib/seo"
 import { m } from "@/paraglide/messages"
 
-export const articlesHead = (page: number) =>
-  publicPage({
-    path: page > 1 ? `/bai-viet?trang=${page}` : "/bai-viet",
-    title:
-      page > 1
-        ? m.products_page({ title: m.articles_title(), page })
-        : m.articles_title(),
-    description: m.articles_description(),
-  })
+const withShop = (title: string) =>
+  m.seo_title({ title, shop: env.VITE_APP_TITLE })
+
+export function articlesHead(page: number) {
+  const title = m.seo_articles_title()
+  const description = m.seo_articles_description()
+  return page > 1
+    ? publicPage({
+        path: `/bai-viet?trang=${page}`,
+        title: withShop(m.products_page({ title, page })),
+        description: m.seo_page_description({ description, page }),
+      })
+    : publicPage({ path: "/bai-viet", title: withShop(title), description })
+}
 
 export function describeArticle({
   slug,
   title,
   summary,
   cover,
+  sharePath,
   publishedAt,
   updatedAt,
+  authorName,
+  authorNote,
 }: ShownPost) {
-  const image = sharedPhoto(cover)
+  const shop = {
+    "@type": "Organization",
+    name: env.VITE_APP_TITLE,
+    url: siteUrl("/"),
+  }
   return {
     path: `/bai-viet/${slug}` as const,
     type: "article" as const,
-    title,
+    title: withShop(title),
     description: summary,
-    image,
+    image: shareImage(sharePath, cover.alt),
     facts: [
       {
         "@type": "Article",
         headline: title,
         description: summary,
-        image: siteUrl(image.path),
+        image: siteUrl(sharePath),
         datePublished: publishedAt.toISOString(),
-        dateModified: updatedAt.toISOString(),
-        publisher: {
-          "@type": "Organization",
-          name: env.VITE_APP_TITLE,
-          url: siteUrl("/"),
-        },
+        dateModified: (updatedAt ?? publishedAt).toISOString(),
+        author: authorName
+          ? {
+              "@type": "Person",
+              name: authorName,
+              ...(authorNote && { description: authorNote }),
+            }
+          : shop,
+        publisher: shop,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: m.articles_title(),
+            item: siteUrl("/bai-viet"),
+          },
+          { "@type": "ListItem", position: 2, name: title },
+        ],
       },
     ],
   }

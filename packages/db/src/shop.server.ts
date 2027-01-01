@@ -27,6 +27,7 @@ import {
   post,
   product,
   productPhoto,
+  revision,
   room,
   roomProduct,
   showroom,
@@ -929,6 +930,16 @@ export async function listPosts(
   return { items, total }
 }
 
+const dayInVietnam = (time: SQLWrapper) =>
+  sql`(${time} at time zone 'Asia/Ho_Chi_Minh')::date`
+
+const contentUpdatedAt = sql<Date | null>`(
+  select max(${revision.createdAt}) from ${revision}
+  where ${revision.entity} = 'post' and ${revision.entityId} = ${post.id}
+    and ${revision.action} in ('saved', 'restored')
+    and ${dayInVietnam(revision.createdAt)} > ${dayInVietnam(post.publishedAt)}
+)`.mapWith(revision.createdAt)
+
 export async function readPost(
   db: Db,
   slug: string,
@@ -938,7 +949,9 @@ export async function readPost(
     .select({
       ...postColumns,
       id: post.id,
-      updatedAt: post.updatedAt,
+      updatedAt: contentUpdatedAt,
+      authorName: post.authorName,
+      authorNote: post.authorNote,
       content: post.content,
     })
     .from(post)

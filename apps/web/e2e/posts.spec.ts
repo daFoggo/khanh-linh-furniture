@@ -771,6 +771,12 @@ test("an ended session keeps what was typed", async ({ page }) => {
   }
 })
 
+async function chooseInList(page: Page, tag: string, name: string) {
+  await tool(page, `Việc với “Bài ${tag}”`).click()
+  await page.getByRole("menuitem", { name }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name }).click()
+}
+
 test("a hidden post leaves the web and comes back", async ({ page }) => {
   const tag = makeTag()
   const address = `/bai-viet/bai-${tag}`
@@ -785,17 +791,67 @@ test("a hidden post leaves the web and comes back", async ({ page }) => {
     expect(await status()).toBe(200)
 
     await page.goto("/dashboard/posts")
-    const choose = async (name: string) => {
-      await tool(page, `Việc với “Bài ${tag}”`).click()
-      await page.getByRole("menuitem", { name }).click()
-      await page.getByRole("alertdialog").getByRole("button", { name }).click()
-    }
-    await choose("Ẩn")
+    await chooseInList(page, tag, "Ẩn")
     await expect(page.getByText("Đã ẩn bài")).toBeVisible()
     expect(await status()).toBe(404)
-    await choose("Hiện lại")
+    await chooseInList(page, tag, "Hiện lại")
     await expect(page.getByText("Đã hiện lại bài")).toBeVisible()
     expect(await status()).toBe(200)
+  } finally {
+    await removePosts(tag)
+  }
+})
+
+test("a guide names its writer and the day its text changed, and hiding it changes neither", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const address = `/bai-viet/bai-${tag}`
+  const main = page.getByRole("main")
+  const today = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date())
+  try {
+    const id = await addDraft(tag)
+    await openAs(page, "lan", `/dashboard/posts/${id}`)
+    await page.getByLabel("Tóm tắt").fill("Tóm tắt")
+    await addCover(page)
+    await save(page, "Đăng lên web")
+    await expect(page.getByText("Đã đăng bài lên web")).toBeVisible()
+    await page.goto(address)
+    await expect(main).toContainText("Khánh Linh")
+    await expect(main).not.toContainText("Cập nhật ngày")
+
+    await admin.$client.query(
+      "update post set published_at = '2026-05-01T05:00:00Z' where id = $1",
+      [id]
+    )
+    await page.goto(address)
+    await expect(main).toContainText("01/05/2026")
+    await admin.$client.query(
+      "update revision set created_at = '2026-05-01T04:00:00Z' where entity = 'post' and entity_id = $1",
+      [id]
+    )
+    await page.goto("/dashboard/posts")
+    await chooseInList(page, tag, "Ẩn")
+    await expect(page.getByText("Đã ẩn bài")).toBeVisible()
+    await chooseInList(page, tag, "Hiện lại")
+    await expect(page.getByText("Đã hiện lại bài")).toBeVisible()
+    await page.goto(address)
+    await expect(main).not.toContainText("Cập nhật ngày")
+
+    await page.goto(`/dashboard/posts/${id}`)
+    await page.getByLabel("Người viết").fill("Trần Thị Lan")
+    await page.getByLabel("Giới thiệu ngắn").fill("Thợ mộc từ năm 2012.")
+    await save(page, "Lưu")
+    await expect(page.getByText("Đã lưu thay đổi")).toBeVisible()
+    await page.goto(address)
+    await expect(main).toContainText("Trần Thị Lan")
+    await expect(main).toContainText("Thợ mộc từ năm 2012.")
+    await expect(main).toContainText(`Cập nhật ngày ${today}`)
   } finally {
     await removePosts(tag)
   }

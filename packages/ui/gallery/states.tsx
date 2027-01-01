@@ -70,6 +70,7 @@ import {
   TableRow,
   TableRowButton,
 } from "@workspace/ui/components/table"
+import { TextTable } from "@workspace/ui/components/text-table"
 import { Toggle } from "@workspace/ui/components/toggle"
 import {
   ToggleGroup,
@@ -280,9 +281,25 @@ function RowStates() {
   )
 }
 
+const ArticleTable = () => (
+  <Kind title="Bảng trong bài viết">
+    <div className="w-full min-w-0">
+      <TextTable
+        label="Kích thước bàn"
+        head={["Mẫu", "Dài", "Rộng", "Cao", "Chất liệu", "Giá từ"]}
+        rows={[
+          ["Bàn An", "120 cm", "75 cm", "74 cm", "Gỗ sồi", "6.900.000 ₫"],
+          ["Bàn Mây", "160 cm", "80 cm", "75 cm", "Gỗ cao su", "8.400.000 ₫"],
+        ]}
+      />
+    </div>
+  </Kind>
+)
+
 function OtherParts() {
   return (
     <>
+      <ArticleTable />
       <Kind title="Ô đánh dấu, công tắc, trang và tiến độ">
         <Label>
           <Checkbox />

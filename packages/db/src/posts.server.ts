@@ -39,11 +39,15 @@ const toPost = (row: typeof post.$inferSelect): Post => ({
           focusX: row.coverFocusX,
           focusY: row.coverFocusY,
         },
+  authorName: row.authorName ?? undefined,
+  authorNote: row.authorNote ?? undefined,
   content: row.content,
 })
 
-const columnsOf = ({ cover, ...columns }: Post) => ({
+const columnsOf = ({ cover, authorName, authorNote, ...columns }: Post) => ({
   ...columns,
+  authorName: authorName || null,
+  authorNote: authorNote || null,
   coverPhotoId: cover?.photoId ?? null,
   coverAlt: cover?.alt ?? null,
   coverFocusX: cover?.focusX ?? 50,

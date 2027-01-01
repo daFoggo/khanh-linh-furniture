@@ -38,6 +38,22 @@
   a {
     @apply underline underline-offset-4;
   }
+  .tableWrapper {
+    @apply overflow-x-auto;
+  }
+  table {
+    @apply -my-1 w-full border-separate border-spacing-x-0 border-spacing-y-1;
+  }
+  th,
+  td {
+    @apply relative min-w-24 bg-field px-3 py-2.5 text-left align-top wrap-break-word first:rounded-l-xl last:rounded-r-xl;
+  }
+  tr:first-child > * {
+    @apply bg-field-hover font-semibold;
+  }
+  .selectedCell {
+    @apply bg-accent;
+  }
   img.ProseMirror-separator {
     display: inline !important;
     width: 0 !important;

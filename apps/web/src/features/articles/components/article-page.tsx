@@ -8,11 +8,13 @@ import { Page } from "@workspace/ui/components/page"
 import { Photo, PhotoFigure } from "@workspace/ui/components/photo"
 import type { ReactNode } from "react"
 
+import { env } from "@/env"
 import { articles } from "@/lib/addresses"
 import { photoSource } from "@/lib/photo"
 import { m } from "@/paraglide/messages"
 import { groupProducts } from "../blocks"
 import { articleQuery } from "../queries"
+import { ArticleContents } from "./article-contents"
 import { ArticleDate } from "./article-date"
 import { ArticleText } from "./article-text"
 
@@ -26,7 +28,17 @@ export function ArticlePage({
   const {
     data: { article },
   } = useSuspenseQuery(articleQuery(slug))
-  const { title, summary, cover, publishedAt, content } = article
+  const {
+    title,
+    summary,
+    cover,
+    publishedAt,
+    updatedAt,
+    authorName,
+    authorNote,
+    content,
+  } = article
+  const author = authorName ?? env.VITE_APP_TITLE
   return (
     <Page size="full">
       <article className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-8 lg:max-w-4xl">
@@ -44,7 +56,15 @@ export function ArticlePage({
             />
             {m.articles_title()}
           </ButtonLink>
-          <ArticleDate date={publishedAt} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <span className="font-medium wrap-anywhere">{author}</span>
+            <ArticleDate date={publishedAt} />
+            {updatedAt && (
+              <ArticleDate date={updatedAt}>
+                {(date) => m.article_updated({ date })}
+              </ArticleDate>
+            )}
+          </div>
           <PageHeading key={slug} title={title} />
           <p className="text-lg text-pretty wrap-anywhere text-muted-foreground">
             {summary}
@@ -62,7 +82,17 @@ export function ArticlePage({
             fetchPriority="high"
           />
         </PhotoFigure>
+        <ArticleContents content={content} />
         <ArticleText parts={groupProducts(content)} quickView={quickView} />
+        {authorNote && (
+          <section className="flex flex-col gap-1 rounded-card bg-tone p-6 wrap-anywhere corner md:p-8">
+            <h2 className="text-sm text-muted-foreground">
+              {m.article_author()}
+            </h2>
+            <p className="text-lg font-semibold">{author}</p>
+            <p className="max-w-prose text-pretty">{authorNote}</p>
+          </section>
+        )}
       </article>
     </Page>
   )

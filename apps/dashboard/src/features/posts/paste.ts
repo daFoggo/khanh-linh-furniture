@@ -58,12 +58,19 @@ export function cleanPastedHtml(html: string): {
 
   for (const title of root.querySelectorAll("h1")) rename(title, "h2")
   for (const title of root.querySelectorAll("h4, h5, h6")) rename(title, "h3")
-  for (const cell of root.querySelectorAll("td, th")) {
+  for (const cell of root.querySelectorAll("caption, td, th")) {
     if (cell.querySelector(ownBlocks)) continue
     const text = root.createElement("p")
     text.append(...cell.childNodes)
     cell.append(text)
   }
   buildWordLists(root)
+  for (const table of [...root.querySelectorAll("table")].toReversed()) {
+    table.replaceWith(
+      ...[...table.querySelectorAll("caption, td, th")].flatMap((cell) =>
+        Array.from(cell.childNodes)
+      )
+    )
+  }
   return { html: root.body.innerHTML, dropped }
 }

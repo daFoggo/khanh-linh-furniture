@@ -40,11 +40,28 @@ const clean = ({
   ...(content?.length && { content: content.map(clean) }),
 })
 
+const withHeaderRow = (table: JSONContent): JSONContent => ({
+  ...table,
+  content: table.content?.map((row, place) => ({
+    ...row,
+    content: row.content?.map((cell) => ({
+      ...cell,
+      type: place === 0 ? "tableHeader" : "tableCell",
+    })),
+  })),
+})
+
 export function toPostContent({ content = [] }: JSONContent): JSONContent {
   const last = content.findLastIndex(
     (block) => block.type !== "paragraph" || block.content?.length
   )
-  return { type: "doc", content: content.slice(0, last + 1).map(clean) }
+  return {
+    type: "doc",
+    content: content
+      .slice(0, last + 1)
+      .map(clean)
+      .map((block) => (block.type === "table" ? withHeaderRow(block) : block)),
+  }
 }
 
 export function readAttrs(type: "photo" | "productCard", attrs: unknown) {
