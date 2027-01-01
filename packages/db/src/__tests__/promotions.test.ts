@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
+import { promotionSchema } from "../content.ts"
 import { listRevisions, readRevision } from "../history.server.ts"
 import { createProduct } from "../products.server.ts"
 import {
@@ -298,4 +299,31 @@ test("listPromotionProducts returns published and draft products with codes and 
     isPublished: false,
     isHidden: false,
   })
+})
+
+test("a sale holds 5,000 products, and is saved and restored", async () => {
+  const many = 5000
+  const { rows } = await admin.$client.query<{ id: number }>(
+    `insert into product (slug, name, category_id, material, description, tile_scale, position)
+     select 'many-' || n, 'Many ' || n, $1, 'Gỗ', '', 90, 1000 + n
+     from generate_series(1, $2::int) as n returning id`,
+    [categoryId, many]
+  )
+  const ids = rows.map((row) => row.id)
+  const sale = {
+    name: "Cả cửa hàng",
+    percent: 10,
+    startsOn: "2027-03-01",
+    endsOn: "2027-03-05",
+    productIds: ids,
+  }
+  expect(promotionSchema.safeParse(sale).success).toBe(true)
+  expect(
+    promotionSchema.safeParse({ ...sale, productIds: [...ids, 1] }).success
+  ).toBe(false)
+  const id = await createPromotion(db, sale, null)
+  if (typeof id !== "number") throw new Error(id)
+  expect(await savePromotion(db, { id, version: 1 }, sale, null)).toBe(2)
+  expect(await restorePromotion(db, { id, version: 2, from: 1 }, null)).toBe(3)
+  expect((await read(id))?.productIds).toHaveLength(many)
 })

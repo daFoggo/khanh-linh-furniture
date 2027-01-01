@@ -654,6 +654,32 @@ test("a long list comes in pages", async ({ page }) => {
   }
 })
 
+test("an editor that did not load says so, and the rest can be saved before the reload", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const missing = page.getByText("Chưa tải được khung soạn thảo.")
+  const scripts = /\/assets\/post-editor-[^/]+\.js/
+  try {
+    await page.route(scripts, (route) => route.abort())
+    await openAs(page, "lan", "/dashboard/posts/new")
+    await expect(missing).toBeVisible()
+    await title(page).fill(`Bài ${tag}`)
+    page.once("dialog", (dialog) => void dialog.dismiss())
+    await tool(page, "Tải lại trang").click()
+    await expect(title(page)).toHaveValue(`Bài ${tag}`)
+    await save(page)
+    await expect(page).toHaveURL(/\/dashboard\/posts\/\d+$/)
+    await expect(missing).toBeVisible()
+    await page.unroute(scripts)
+    await tool(page, "Tải lại trang").click()
+    await expect(writing(page)).toBeVisible()
+    await expect(title(page)).toHaveValue(`Bài ${tag}`)
+  } finally {
+    await removePosts(tag)
+  }
+})
+
 test("nothing can be typed from the first save of a post until its own page opens", async ({
   page,
 }) => {

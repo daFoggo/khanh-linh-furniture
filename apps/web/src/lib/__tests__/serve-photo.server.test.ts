@@ -13,6 +13,9 @@ const webpBytes = Buffer.from("RIFF\u0004\u0000\u0000\u0000WEBP", "latin1")
 
 const address = `https://shop.example/anh/${validFile}`
 
+const noDatabase = () => Promise.reject(new Error("no database"))
+const inTable = () => Promise.resolve(true)
+
 let dataDir: string
 let store: PhotoStore
 
@@ -28,7 +31,7 @@ beforeAll(async () => {
 afterAll(() => rm(dataDir, { recursive: true }))
 
 test("serves a resized webp with immutable caching on GET and HEAD", async () => {
-  const get = await servePhoto(store, validFile, "GET", address)
+  const get = await servePhoto(store, validFile, "GET", address, inTable)
   expect(get.status).toBe(200)
   expect(get.headers.get("Content-Type")).toBe("image/webp")
   expect(get.headers.get("Cache-Control")).toBe(
@@ -37,7 +40,7 @@ test("serves a resized webp with immutable caching on GET and HEAD", async () =>
   expect(get.headers.get("Content-Length")).toBe(String(webpBytes.byteLength))
   expect(Buffer.from(await get.arrayBuffer())).toEqual(webpBytes)
 
-  const head = await servePhoto(store, validFile, "HEAD", address)
+  const head = await servePhoto(store, validFile, "HEAD", address, inTable)
   expect(head.status).toBe(200)
   expect(head.headers.get("Content-Type")).toBe("image/webp")
   expect(head.headers.get("Cache-Control")).toBe(
@@ -49,8 +52,12 @@ test("serves a resized webp with immutable caching on GET and HEAD", async () =>
 
 test("answers 404 for a valid name whose file does not exist", async () => {
   const missing = `${id}-1200.webp`
-  expect((await servePhoto(store, missing, "GET", address)).status).toBe(404)
-  expect((await servePhoto(store, missing, "HEAD", address)).status).toBe(404)
+  expect(
+    (await servePhoto(store, missing, "GET", address, inTable)).status
+  ).toBe(404)
+  expect(
+    (await servePhoto(store, missing, "HEAD", address, inTable)).status
+  ).toBe(404)
 })
 
 test.each([
@@ -70,8 +77,10 @@ test.each([
   const readPhoto = vi.fn<PhotoStore["readPhoto"]>()
   const statPhoto = vi.fn<PhotoStore["statPhoto"]>()
   const closed = { ...store, readPhoto, statPhoto }
-  const response = await servePhoto(closed, badName, "GET", address)
-  expect((await servePhoto(closed, badName, "HEAD", address)).status).toBe(404)
+  const response = await servePhoto(closed, badName, "GET", address, inTable)
+  expect(
+    (await servePhoto(closed, badName, "HEAD", address, inTable)).status
+  ).toBe(404)
   expect(response.status).toBe(404)
   expect(response.headers.get("Cache-Control")).toBeNull()
   expect(readPhoto).not.toHaveBeenCalled()
@@ -87,7 +96,7 @@ test.each(["?", "?a=1", "?v=2&w=3"])(
     const url = `https://shop.example/anh/${validFile}${query}`
     for (const method of ["GET", "HEAD"] as const) {
       // oxlint-disable-next-line no-await-in-loop -- one method after the other
-      const response = await servePhoto(closed, validFile, method, url)
+      const response = await servePhoto(closed, validFile, method, url, inTable)
       expect(response.status).toBe(404)
       expect(response.headers.get("Cache-Control")).toBeNull()
     }
@@ -103,10 +112,39 @@ test("a store that fails gives no answer that a browser could keep", async () =>
     readPhoto: () => Promise.reject(down),
     statPhoto: () => Promise.reject(down),
   }
-  await expect(servePhoto(broken, validFile, "GET", address)).rejects.toThrow(
-    "storage is down"
+  await expect(
+    servePhoto(broken, validFile, "GET", address, inTable)
+  ).rejects.toThrow("storage is down")
+  await expect(
+    servePhoto(broken, validFile, "HEAD", address, inTable)
+  ).rejects.toThrow("storage is down")
+})
+
+test("a photo that the table does not know is a 404 without asking the store", async () => {
+  const readPhoto = vi.fn<PhotoStore["readPhoto"]>()
+  const statPhoto = vi.fn<PhotoStore["statPhoto"]>()
+  const closed = { ...store, readPhoto, statPhoto }
+  const isKnown = vi.fn<(file: string) => Promise<boolean>>(() =>
+    Promise.resolve(false)
   )
-  await expect(servePhoto(broken, validFile, "HEAD", address)).rejects.toThrow(
-    "storage is down"
-  )
+  for (const method of ["GET", "HEAD"] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one method after the other
+    const response = await servePhoto(
+      closed,
+      validFile,
+      method,
+      address,
+      isKnown
+    )
+    expect(response.status).toBe(404)
+    expect(response.headers.get("Cache-Control")).toBeNull()
+  }
+  expect(isKnown).toHaveBeenCalledWith(validFile)
+  expect(readPhoto).not.toHaveBeenCalled()
+  expect(statPhoto).not.toHaveBeenCalled()
+})
+
+test("a photo still comes when the table cannot be read", async () => {
+  const get = await servePhoto(store, validFile, "GET", address, noDatabase)
+  expect(get.status).toBe(200)
 })

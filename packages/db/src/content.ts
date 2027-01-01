@@ -39,7 +39,7 @@ export const promotionSchema = z
     percent: z.int().check(z.gte(1), z.lte(90)),
     startsOn: z.iso.date(),
     endsOn: z.iso.date(),
-    productIds: z.array(id).check(z.maxLength(1000)),
+    productIds: z.array(id).check(z.maxLength(5000)),
   })
   .check(
     z.refine(({ startsOn, endsOn }) => startsOn <= endsOn, {

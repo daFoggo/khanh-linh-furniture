@@ -16,6 +16,31 @@ const price = (page: Page) => main(page).locator("[data-slot=price]").first()
 const shownPhoto = (page: Page) =>
   main(page).locator("[data-slot=product-gallery-slide] img").first()
 
+for (const part of ["below", "quick-ask"]) {
+  test(`without the script of "${part}" the rest of the product page stays`, async ({
+    page,
+  }) => {
+    let refused = 0
+    await page.route(new RegExp(`/assets/${part}-[^/]+\\.js`), (route) => {
+      refused += 1
+      return route.abort()
+    })
+    await page.goto(at(sofa), { waitUntil: "networkidle" })
+    expect(refused).toBeGreaterThan(0)
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Sofa Nhiều Cỡ" })
+    ).toBeVisible()
+    await choose(page, "2m2")
+    await expect(price(page)).toHaveText("12.000.000 ₫")
+    await expect(
+      main(page).getByRole("link", { name: /Zalo/ }).first()
+    ).toBeVisible()
+    await expect(
+      main(page).getByRole("region", { name: "Trước khi bạn mua" })
+    ).toHaveCount(part === "below" ? 0 : 1)
+  })
+}
+
 test("colour and size change the price, the photo, the stock and the address", async ({
   page,
 }) => {

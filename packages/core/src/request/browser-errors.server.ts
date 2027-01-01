@@ -6,6 +6,7 @@ import { readBody } from "../request/read-body.server"
 const MAX_BYTES = 16_000
 const TIMEOUT_MS = 10_000
 const MAX_PER_MINUTE = 60
+const MAX_PER_DAY = 300
 const text = (max: number) => z.string().check(z.maxLength(max))
 const errorSchema = z.object({
   name: text(100),
@@ -28,6 +29,8 @@ function parseJson(bytes: Uint8Array): unknown {
 export function createBrowserErrorHandler() {
   let minute = 0
   let count = 0
+  let day = 0
+  let countOfDay = 0
 
   function isFlooded() {
     const now = Math.floor(Date.now() / 60_000)
@@ -35,8 +38,15 @@ export function createBrowserErrorHandler() {
       minute = now
       count = 0
     }
+    const today = Math.floor(now / 1440)
+    if (today !== day) {
+      day = today
+      countOfDay = 0
+    }
     count += 1
-    return count > MAX_PER_MINUTE
+    if (count > MAX_PER_MINUTE) return true
+    countOfDay += 1
+    return countOfDay > MAX_PER_DAY
   }
 
   return async function receiveBrowserError(request: Request) {

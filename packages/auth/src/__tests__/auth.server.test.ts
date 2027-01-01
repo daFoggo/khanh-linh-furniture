@@ -458,6 +458,48 @@ test("IPv6 addresses share one /64 limit across forms", async () => {
   expect(await auth.signIn(email, password)).toBe("done")
 }, 30_000)
 
+test("60 wrong passwords from many /64 blocks of one /48 block it, and say so once", async () => {
+  const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
+  const { email } = await person()
+  const log = captureAuthLines()
+  const wrongFrom = (block: number) => {
+    jar.sent.set("X-Address", `2001:db8:beef:${block.toString(16)}::1`)
+    return auth.signIn(`v48-${block}@test.vn`, "sai mat khau")
+  }
+  try {
+    const blocks = Array.from({ length: 59 }, (_, i) => i)
+    for (let from = 0; from < 59; from += 20) {
+      // oxlint-disable-next-line no-await-in-loop -- all at once would fill the queue of the hashing
+      const answers = await Promise.all(
+        blocks.slice(from, from + 20).map(wrongFrom)
+      )
+      expect(new Set(answers)).toEqual(new Set(["rejected"]))
+    }
+    expect(await auth.signIn(email, password)).toBe("done")
+    log.clear()
+    expect(await wrongFrom(59)).toBe("rejected")
+    expect(log.lines().map((line) => line.event)).toEqual([
+      "sign-in-failed",
+      "sign-in-blocked",
+    ])
+
+    log.clear()
+    const query = vi.spyOn(db.$client, "query")
+    try {
+      expect(await wrongFrom(60)).toBe("blocked")
+      expect(query).not.toHaveBeenCalled()
+    } finally {
+      query.mockRestore()
+    }
+    expect(log.lines()).toEqual([])
+
+    jar.sent.set("X-Address", "2001:db8:bef0::1")
+    expect(await auth.signIn(email, password)).toBe("done")
+  } finally {
+    log.restore()
+  }
+}, 60_000)
+
 test("requests without an address header skip the address limit", async () => {
   const auth = createAuth({ db, appUrl, clientIpHeader: "X-Address" })
 

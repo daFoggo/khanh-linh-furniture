@@ -9,6 +9,7 @@ import { Feature, FeaturePanel } from "@workspace/ui/components/feature"
 import { Form } from "@workspace/ui/components/form"
 import { Page } from "@workspace/ui/components/page"
 import { lazy, Suspense, useRef, useState } from "react"
+import type { ComponentType } from "react"
 
 import { AddToCartButton } from "@/components/add-to-cart-button"
 import { ProductPrice } from "@/components/product-price"
@@ -24,20 +25,14 @@ import { Scenes, Stage, useShownColour } from "./photos"
 import type { Kind } from "./related"
 import { Conditions, Details } from "./terms"
 
-const QuickAsk = lazy(() =>
-  import("./quick-ask").then((mod) => ({ default: mod.QuickAsk }))
-)
-const Related = lazy(() =>
-  import("./related").then((mod) => ({ default: mod.Related }))
-)
-const SeenIn = lazy(() =>
-  import("./seen-in").then((mod) => ({ default: mod.SeenIn }))
-)
-const ShopPromises = lazy(() =>
-  import("@/components/shop-promises").then((mod) => ({
-    default: mod.ShopPromises,
+const optional = <P extends object>(load: () => Promise<ComponentType<P>>) =>
+  lazy(async () => ({
+    default: await load().catch((): ComponentType<P> => () => null),
   }))
+const QuickAsk = optional(() =>
+  import("./quick-ask").then((mod) => mod.QuickAsk)
 )
+const Below = optional(() => import("./below").then((mod) => mod.Below))
 
 export function ProductPage({
   product,
@@ -200,9 +195,13 @@ export function ProductPage({
           <Details product={product} terms={terms} />
         </Scenes>
         <Suspense fallback={null}>
-          <Related product={product} kind={kind} />
-          <SeenIn product={product} />
-          <ShopPromises policy={policy} zalo={zalo} showrooms={showrooms} />
+          <Below
+            product={product}
+            kind={kind}
+            policy={policy}
+            zalo={zalo}
+            showrooms={showrooms}
+          />
         </Suspense>
       </div>
       <Suspense fallback={null}>

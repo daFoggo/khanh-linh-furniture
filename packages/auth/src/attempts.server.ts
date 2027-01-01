@@ -47,6 +47,11 @@ export function addressKey(address: string): string {
   return `${g0.toString(16)}:${g1.toString(16)}:${g2.toString(16)}:${g3.toString(16)}::/64`
 }
 
+export const networkKey = (key: string) =>
+  key.endsWith("::/64")
+    ? `${key.split(":").slice(0, 3).join(":")}::/48`
+    : undefined
+
 export function createAttempts(limit = 5) {
   // shortcut: counted in this process and lost when it restarts, move to Postgres when an app runs on several servers
   const tries = new Map<

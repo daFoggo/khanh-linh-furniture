@@ -73,10 +73,6 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - run: pnpm --filter web build && jq -e '[.routes[] | select(.dest // "" | startswith("https://dashboard.test/dashboard/"))] | length == 2' apps/web/.vercel/output/config.json
-        env: # Vercel forwards /dashboard with its own routes, which no other check sees
-          NITRO_PRESET: vercel
-          DASHBOARD_ORIGIN: https://dashboard.test
       - *postgres
       - run: docker build -t web --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh web
       - run: docker build -t dashboard --build-arg APP=dashboard --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh dashboard dashboard
@@ -136,7 +132,7 @@ jobs:
           path: apps/web/test-results
           retention-days: 7
 
-  # Vercel waits for this name before it releases
+  # the rule of main and the job release wait for this name
   check:
     needs: [scope, checks, images, gallery, browsers]
     if: always() # a skipped check would pass for a green one

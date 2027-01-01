@@ -144,4 +144,4 @@ save.mutate(submitted.current, {
 
 Use a toast only for good news that the user may miss. It disappears, so a failure stays next to the form, in an element with `role="alert"`.
 
-`toast` comes from `@workspace/ui/components/toast`. The root route of the dashboard renders its `Toaster` and gives it the translated labels. `apps/web` shows no toast, so it has none. When it needs one, load the `Toaster` with `lazy` after the first action that shows a toast, never in the root route: it adds 12 KB to a page that may weigh [200 KB](testing.md).
+`toast` comes from `@workspace/ui/components/toast`. The root route of the dashboard renders its `Toaster` and gives it the translated labels. In `apps/web`, call `notify` from `@/lib/notify`: it loads the `Toaster` with the first toast, because its 12 KB would count in every page, and a page may weigh [230,000 bytes](testing.md).

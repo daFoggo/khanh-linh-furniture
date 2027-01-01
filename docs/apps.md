@@ -55,16 +55,15 @@ In the copy, change:
 
 Outside the copy, add the new app to:
 
-| Place                                                                   | When you forget it                                                                                                                                                                    |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/vite.config.ts`                                               | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`                                                                                           |
-| `apps/web/.env.example` and `Dockerfile`                                | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG`                                                                                 |
-| the settings that [both apps share](#what-both-apps-must-share)         | it answers 500, or 503 when it cannot reach the database                                                                                                                              |
-| `apps/web/src/routes/login.tsx` (or a link in the dashboard)            | nobody finds it, or sign-in returns to the wrong app                                                                                                                                  |
-| `apps/web/playwright.config.ts` and its ports                           | no browser test opens it                                                                                                                                                              |
-| `tooling/check-image.sh` and `.github/workflows/ci.yml`                 | nothing builds its image. The step that counts forwarding routes sees only the dashboard, and stays green when the new rules are wrong: give it the new origin and a count of its own |
-| `deploy/compose.yaml`, `deploy/deploy.sh` and `tooling/check-deploy.sh` | [the server](deploy.md) never runs it, or a release does not wait for its health check                                                                                                |
-| [its Vercel project](operations.md#two-projects)                        | it is not deployed                                                                                                                                                                    |
+| Place                                                                   | When you forget it                                                                                    |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `apps/web/vite.config.ts`                                               | web answers 404: it needs a variable for the origin, a `devProxy` rule and two `routeRules`           |
+| `apps/web/.env.example` and `Dockerfile`                                | nobody knows the variable, or the image of web is built without it and answers 404: it needs an `ARG` |
+| the settings that [both apps share](#what-both-apps-must-share)         | it answers 500, or 503 when it cannot reach the database                                              |
+| `apps/web/src/routes/login.tsx` (or a link in the dashboard)            | nobody finds it, or sign-in returns to the wrong app                                                  |
+| `apps/web/playwright.config.ts` and its ports                           | no browser test opens it                                                                              |
+| `tooling/check-image.sh` and `.github/workflows/ci.yml`                 | nothing builds its image, and nothing opens it through web                                            |
+| `deploy/compose.yaml`, `deploy/deploy.sh` and `tooling/check-deploy.sh` | [the server](deploy.md) never runs it, or a release does not wait for its health check                |
 
 `pnpm test` stops at three more places:
 

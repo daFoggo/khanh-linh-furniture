@@ -8,6 +8,7 @@ import sharp from "sharp"
 import { afterAll, beforeAll, expect, test } from "vite-plus/test"
 
 import type { Db } from "../client.server.ts"
+import { isKnownPhoto } from "../photo-meta.server.ts"
 import {
   isPhotoFile,
   photoFile,
@@ -583,3 +584,17 @@ test("uploads accept 8192x6144, reject over 52 MP, and stored larger originals s
     box: { x: 200, y: 100, width: 600, height: 800 },
   })
 }, 60_000)
+
+test("a photo file is known only in a width that its photo was stored in", async () => {
+  const id = "c".repeat(32)
+  await db
+    .insert(photo)
+    .values({ id, width: 1000, height: 600, transparent: false })
+  const known = (width: number, photoId = id) =>
+    isKnownPhoto(db, photoFile(photoId, width))
+  expect(await known(400)).toBe(true)
+  expect(await known(1000)).toBe(true)
+  expect(await known(1200)).toBe(false)
+  expect(await known(401)).toBe(false)
+  expect(await known(400, "d".repeat(32))).toBe(false)
+})

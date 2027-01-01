@@ -55,7 +55,7 @@ Before each push:
 
 ## The weight of a page
 
-`apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. Every page of the shop may have 230 KB. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.
+`apps/web/e2e/weight.spec.ts` adds up the scripts and styles that the HTML of a page asks for, after gzip, with `pageWeight` from `tooling/page-weight.ts`. Every page of the shop may have 230,000 bytes. The numbers stand in the annotations of the test: `pnpm --filter web exec playwright test weight --reporter=json`.
 
 ## Lighthouse
 

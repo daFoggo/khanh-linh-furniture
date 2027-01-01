@@ -321,3 +321,17 @@ test.describe("without JavaScript", () => {
     ).toHaveCount(0)
   })
 })
+
+test("without the script of the text below it a list stays", async ({
+  page,
+}) => {
+  let refused = 0
+  await page.route(/\/assets\/about-kind-[^/]+\.js/, (route) => {
+    refused += 1
+    return route.abort()
+  })
+  await page.goto("/danh-muc/sofa", { waitUntil: "networkidle" })
+  expect(refused).toBeGreaterThan(0)
+  await expect(names(page)).toHaveCount(6)
+  await expect(sum(page)).toHaveCount(0)
+})

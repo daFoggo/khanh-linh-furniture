@@ -997,6 +997,43 @@ test("two-browser inline price and price drawer stale conflicts preserve edits a
   }
 })
 
+test("a size that someone else removed leaves the price drawer with the newer version", async ({
+  page,
+}) => {
+  const tag = makeTag()
+  const product = { name: `Kệ Bớt Cỡ ${tag}`, slug: `ke-bot-co-${tag}` }
+  const { id } = await seedProduct({ ...product, multiPrice: true })
+  try {
+    await openAs(page, "lan", `/dashboard/products?q=${tag}`)
+    await page.getByRole("button", { name: "Sửa bảng giá" }).click()
+    const drawer = page.getByRole("dialog", {
+      name: `Sửa bảng giá “${product.name}”`,
+    })
+    await drawer
+      .getByRole("group", { name: "1m6" })
+      .getByLabel("Giá gốc (đồng)")
+      .fill("4800000")
+    await admin.$client.query(
+      "delete from variant using size where variant.size_id = size.id and size.product_id = $1 and size.name = '1m8'",
+      [id]
+    )
+    await admin.$client.query(
+      "update product set version = version + 1 where id = $1",
+      [id]
+    )
+    await drawer.getByRole("button", { name: "Lưu giá" }).click()
+    await drawer.getByRole("button", { name: "Xem bản mới" }).click()
+    await expect(drawer.getByRole("group", { name: "1m8" })).toHaveCount(0)
+    await expect(
+      drawer.getByRole("group", { name: "1m6" }).getByLabel("Giá gốc (đồng)")
+    ).toHaveValue("4800000")
+    await drawer.getByRole("button", { name: "Lưu giá" }).click()
+    await expect(page.getByText("Đã cập nhật giá")).toBeVisible()
+  } finally {
+    await cleanupSlugs([product.slug])
+  }
+})
+
 test("a price typed in the table on an old version stays, and the new version is one click away", async ({
   page,
 }) => {

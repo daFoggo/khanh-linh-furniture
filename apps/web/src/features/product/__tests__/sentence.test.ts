@@ -62,6 +62,8 @@ test.each([
   ["Xa lộ Hà Nội", "300 Xa lộ Hà Nội, TP.HCM", "ở TP.HCM"],
   ["Hà Nội", "12 Phố Huế", "ở Hà Nội"],
   ["Showroom 3", "12 Phố Huế", ""],
+  ["Showroom 4", "120 Phố Huế, Hai Bà Trưng, Hà Nội, Việt Nam", "ở Hà Nội"],
+  ["Showroom 5", "12 Phố Huế, Việt Nam", ""],
 ])(
   "a street named after a city is not that city: %s, %s",
   (name, address, place) => {
