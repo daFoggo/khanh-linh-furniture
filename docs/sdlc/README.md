@@ -7,13 +7,13 @@ One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and 
 - **One branch, one pull request, one review record** for the whole stage, pushed once. No pull request for a single component, fix or guide.
 - **Interface work goes in this order.** The skill `ui-flow` puts the pictures beside `prototype/` before the e2e tests and the records. The review of a stage with pages has those pictures. Logic still gets its test first.
 - **One strong agent owns a cluster of coupled interface files.** Agents work at the same time only when the shared parts are already in the base and their files do not overlap.
-- **Three reviews at most**: R1 and two scoped ones. What becomes of a Must after the third is said in [CLAUDE.md](../../CLAUDE.md).
+- **Three reviews at most**: R1 and two scoped ones. What becomes of a Must after the third is said by `delegated` in `.claude/sdlc.json`.
 
 ## One change, from request to main
 
 - **Lane S**, a change without new logic, goes from the request to the commit check. Lane M writes its spec in the chat, unless it touches a risky path.
 - **A new page** goes through the skill `ui-flow`: it is compared with the reference in pictures, and the interface is audited before the record.
-- **No audit after a closed review**, except for a change on a risky path: on 2026-12-28 three of them found no Must and no Should ([look back](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-look-back/report.md)).
+- **No audit after a closed review**, except for a change on a risky path, and the one audit of the whole repo before a release, which the plugin describes. On 2026-12-28 three audits after a stage found no Must and no Should ([look back](https://github.com/daFoggo/tanstart-kit/blob/600a377/docs/sdlc/2026-12-28-look-back/report.md)); on 2027-01-01 two of the finished version found eight faults that had passed their rounds.
 
 ## With T3 Code
 
