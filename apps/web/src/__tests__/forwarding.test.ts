@@ -68,6 +68,19 @@ test.each([401, 403, 413, 503])(
   }
 )
 
+test("a body whose rest comes after the answer leaves the connection usable", async () => {
+  const { socket, answer } = open()
+  const part = Buffer.alloc(1_000_000)
+  socket.write(post("/413", 2 * part.length))
+  socket.write(part)
+  expect(await answer()).toContain("HTTP/1.1 413")
+
+  socket.write(part)
+  socket.write("GET /200 HTTP/1.1\r\nHost: web\r\n\r\n")
+  expect(await answer()).toContain("HTTP/1.1 200")
+  socket.destroy()
+})
+
 test("a 408 closes the connection, because the rest of the body never comes", async () => {
   const { socket, answer } = open()
   socket.write(post("/408", 1000))

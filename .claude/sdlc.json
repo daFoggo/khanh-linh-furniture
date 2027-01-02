@@ -1,22 +1,40 @@
 {
   "verify": "pnpm check && pnpm knip && pnpm test",
   "verifyTimeout": 540,
+  "verifyFull": [
+    {
+      "glob": "packages/ui/**",
+      "run": "pnpm --filter ui test:e2e"
+    },
+    {
+      "glob": "apps/*/src/router.tsx",
+      "run": "pnpm --filter './apps/*' test:e2e"
+    },
+    {
+      "glob": "deploy/**",
+      "run": "docker build -t web --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 . && docker build -t dashboard --build-arg APP=dashboard . && docker build --target ops -t ops . && bash tooling/check-deploy.sh web dashboard ops"
+    }
+  ],
+  "delegated": ["spec", "merge", "last-round"],
   "check": [
     {
       "glob": "**/*.{ts,tsx,mjs}",
       "cwd": ".",
+      "fix": "pnpm exec vp fmt {files}",
       "run": "pnpm exec vp check {files}"
     },
     {
       "glob": "**/*.md",
       "cwd": ".",
+      "fix": "pnpm exec vp fmt {files}",
       "run": "pnpm exec vp fmt --check {files}"
     }
   ],
   "protect": [
     {
       "glob": "apps/*/src/routeTree.gen.ts",
-      "reason": "generated from src/routes by `pnpm dev` and `pnpm build`"
+      "reason": "generated from src/routes by `pnpm dev` and `pnpm build`",
+      "via": "(pnpm|vp)\\b.*\\b(dev|build|test:e2e)\\b|\\bplaywright\\s+test\\b"
     },
     {
       "glob": "pnpm-lock.yaml",
@@ -28,12 +46,6 @@
     {
       "pattern": "(^|[;&|\\s])(npm|yarn|npx)\\s",
       "reason": "pnpm only: `pnpm add <pkg> --filter <package>`, `pnpm dlx <cmd>` instead of npx"
-    }
-  ],
-  "approve": [
-    {
-      "pattern": "\\bvercel\\b.*(--prod\\b|\\bpromote\\b)",
-      "reason": "skips the CI gate: the repo owner approves. Production normally deploys from main"
     }
   ],
   "tests": [
