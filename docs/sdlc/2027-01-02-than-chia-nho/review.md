@@ -30,5 +30,8 @@ The verifier used two builds of web with a heap of 200 MB, one with the change a
 
 ## Not proven here
 
-- The path through the tunnel: after the release, one body of almost 2 MB is sent to the live site and must not get 413.
 - Many requests at once still add up in memory, as before.
+
+## After the release
+
+Release `6791920a` on the live site, through the tunnel: a body of 2,000,000 bytes over HTTP/1.1 got 403 for the missing Origin, so it passed the reader; 2,200,000 bytes got 413. `/api/health` answered 200.
