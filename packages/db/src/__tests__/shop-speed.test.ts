@@ -14,7 +14,7 @@ import {
 import { asAdmin, createTestDb } from "./test-db.ts"
 
 // oxlint-disable-next-line node/no-process-env -- a machine that also runs other work measures 110 to 240 ms for the same query, so CI is the one that judges
-const limit = process.env["CI"] ? 100 : 400
+const limit = process.env["GITHUB_ACTIONS"] ? 100 : 400
 const patient = { retry: { count: 5, delay: 2000 }, timeout: 60_000 }
 const now = new Date("2027-01-11T12:00:00+07:00")
 
