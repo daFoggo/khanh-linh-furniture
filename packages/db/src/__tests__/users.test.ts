@@ -1,3 +1,6 @@
+import type { BinaryLike } from "node:crypto"
+import type * as Crypto from "node:crypto"
+
 import { eq } from "drizzle-orm"
 import { beforeAll, expect, test, vi } from "vite-plus/test"
 
@@ -17,6 +20,19 @@ import {
 import { createTestDb } from "./test-db.ts"
 
 vi.mock("../password.server.ts", { spy: true })
+
+// why: the real cost of a password takes most of a second, and password.test.ts is its test, https://vitest.dev/api/vi.html#vi-mock
+vi.mock("node:crypto", async (importOriginal) => {
+  const original = await importOriginal<typeof Crypto>()
+  const scrypt = (
+    password: BinaryLike,
+    salt: BinaryLike,
+    length: number,
+    _cost: unknown,
+    done: (error: Error | null, key: Buffer) => void
+  ) => original.scrypt(password, salt, length, { N: 2 }, done)
+  return { ...original, scrypt }
+})
 
 let db: Db
 beforeAll(async () => {

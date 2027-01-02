@@ -133,7 +133,7 @@ USER 1001
         "run",
         "--volume",
         `${resolve(git("rev-parse", "--git-common-dir"))}:/repo:ro`,
-        ...`--rm --interactive --init --ipc=host --network container:${postgres} --volume khanh-linh-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
+        ...`--rm --interactive --init --ipc=host --cpuset-cpus 0-7 --network container:${postgres} --volume khanh-linh-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
           " "
         ),
       ],
