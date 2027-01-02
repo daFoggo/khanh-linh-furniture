@@ -3,10 +3,6 @@
   "verifyTimeout": 540,
   "verifyFull": [
     {
-      "glob": "packages/ui/**",
-      "run": "pnpm --filter ui test:e2e"
-    },
-    {
       "glob": "apps/*/src/router.tsx",
       "run": "pnpm --filter './apps/*' test:e2e"
     },

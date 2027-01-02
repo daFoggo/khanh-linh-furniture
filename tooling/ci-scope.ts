@@ -26,9 +26,11 @@ const lastGreenOf = (read: Read, branch: string) =>
     ".workflow_runs[0].head_sha // empty"
   )
 
+export const isGuide = (path: string) =>
+  path.endsWith(".md") || path.startsWith("docs/sdlc/")
+
 const areGuides = (changed: string[]) =>
-  changed.length > 0 &&
-  changed.every((path) => path.endsWith(".md") || path.startsWith("docs/sdlc/"))
+  changed.length > 0 && changed.every(isGuide)
 
 export function scopeOf(
   read: Read,
@@ -56,10 +58,17 @@ export function scopeOf(
 const inImages =
   /(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|compose\.yaml|vite\.config\.ts)$|^patches\/|^deploy\/|^tooling\/(check-(deploy|[\w-]*image)\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^(apps|packages)\/[^/]+\/(src|scripts)\/.*photo|\/env\.server\.ts$|\/\.env\.example$|^packages\/core\/src\/request\/|^packages\/db\/(migrations|src|scripts)\/(?!__tests__)|^(\.gitignore|tsconfig\.json)$|^apps\/[^/]+\/(public\/|src\/(server|start)\.ts$|src\/routes\/anh\.)/
 
-export const needsImages = (read: Read, base: string, changed: string[]) =>
-  changed.length === 0 ||
-  changed.some((path) => inImages.test(path)) ||
-  !isGreen(read, base)
+const inDeploy =
+  /^deploy\/|(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|pnpm-lock\.yaml)$|^tooling\/(check-deploy\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^packages\/(db\/(migrations|scripts)|core\/src\/(request|errors))\/(?!__tests__)|\/env\.server\.ts$|^apps\/[^/]+\/src\/(server|start)\.ts$|\/health\.ts$/
+
+const whenTouched =
+  (pattern: RegExp) => (read: Read, base: string, changed: string[]) =>
+    changed.length === 0 ||
+    changed.some((path) => pattern.test(path)) ||
+    !isGreen(read, base)
+
+export const needsImages = whenTouched(inImages)
+export const needsDeploy = whenTouched(inDeploy)
 
 const run = (command: string, ...args: string[]) =>
   execFileSync(command, args, { encoding: "utf8" }).trim()
@@ -83,11 +92,13 @@ if (import.meta.main) {
     )
   let scope = "all"
   let images = true
+  let deploy = true
   try {
     const read: Read = (path, jq) =>
       run("gh", "api", `repos/${GITHUB_REPOSITORY}/${path}`, "--jq", jq)
     const changed = filesBetween(base, GITHUB_SHA)
     images = needsImages(read, base, changed)
+    deploy = needsDeploy(read, base, changed)
     scope = scopeOf(read, {
       event,
       base,
@@ -101,6 +112,11 @@ if (import.meta.main) {
   } catch (error) {
     console.error("Could not tell what changed, so everything runs.", error)
   }
-  process.stdout.write(`To test: ${scope}, images: ${images}\n`)
-  appendFileSync(GITHUB_OUTPUT, `scope=${scope}\nimages=${images}\n`)
+  process.stdout.write(
+    `To test: ${scope}, images: ${images}, deploy: ${deploy}\n`
+  )
+  appendFileSync(
+    GITHUB_OUTPUT,
+    `scope=${scope}\nimages=${images}\ndeploy=${deploy}\n`
+  )
 }

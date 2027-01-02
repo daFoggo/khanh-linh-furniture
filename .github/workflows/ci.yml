@@ -22,6 +22,7 @@ jobs:
     outputs:
       scope: ${{ steps.left.outputs.scope }}
       images: ${{ steps.left.outputs.images }}
+      deploy: ${{ steps.left.outputs.deploy }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,10 +75,27 @@ jobs:
       - *node
       - *install
       - *postgres
-      - run: docker build -t web --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh web
-      - run: docker build -t dashboard --build-arg APP=dashboard --build-arg VITE_APP_TITLE="Khánh Linh" . && bash tooling/check-image.sh dashboard dashboard
-      - run: docker build --target ops -t ops . && bash tooling/check-ops-image.sh ops
+      - &web
+        run: docker build -t web --build-arg DASHBOARD_ORIGIN=http://dashboard:3000 --build-arg VITE_APP_TITLE="Khánh Linh" .
+      - &dashboard
+        run: docker build -t dashboard --build-arg APP=dashboard --build-arg VITE_APP_TITLE="Khánh Linh" .
+      - &ops
+        run: docker build --target ops -t ops .
+      - run: bash tooling/check-image.sh web
+      - run: bash tooling/check-image.sh dashboard dashboard
+      - run: bash tooling/check-ops-image.sh ops
       - run: bash tooling/check-image.sh photos web dashboard ops
+
+  deploy:
+    needs: scope
+    if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *web
+      - *dashboard
+      - *ops
       - run: bash tooling/check-deploy.sh web dashboard ops
 
   gallery:
@@ -85,6 +103,10 @@ jobs:
     if: needs.scope.outputs.scope == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # one run names the faults of every shard
+      matrix:
+        shard: [1, 2]
     container: &playwright
       image: mcr.microsoft.com/playwright:v1.66.1-noble # the version of @playwright/test
       options: --user 1001 --init --ipc=host # the user who owns the files of a runner
@@ -93,11 +115,11 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - run: pnpm --filter ui test:e2e
+      - run: pnpm --filter ui test:e2e --shard=${{ matrix.shard }}/2
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces-gallery
+          name: playwright-traces-gallery-${{ matrix.shard }}
           path: packages/ui/test-results
           retention-days: 7
 
@@ -108,9 +130,9 @@ jobs:
     timeout-minutes: 15
     container: *playwright
     strategy:
-      fail-fast: false # one run names the faults of every shard
+      fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     services:
       postgres: # as in compose.yaml, which a job in a container cannot start
         image: postgres:18.7-alpine
@@ -122,7 +144,7 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - run: pnpm --filter './apps/*' test:e2e --shard=${{ matrix.shard }}/3 # builds the apps first
+      - run: pnpm --filter './apps/*' test:e2e --shard=${{ matrix.shard }}/5 # builds the apps first
         env:
           E2E_DATABASE_HOST: postgres
       - if: failure()
@@ -134,7 +156,7 @@ jobs:
 
   # the rule of main and the job release wait for this name
   check:
-    needs: [scope, checks, images, gallery, browsers]
+    needs: [scope, checks, images, deploy, gallery, browsers]
     if: always() # a skipped check would pass for a green one
     runs-on: ubuntu-latest
     timeout-minutes: 5

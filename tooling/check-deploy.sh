@@ -12,6 +12,7 @@ TMP_ROOT=""
 KL_TEST_ROOT=""
 BUILD_DIR=""
 R2_DIR=""
+R2_SECRET="super-secret-r2-token-value-check"
 PROJECT=""
 REPO=""
 
@@ -152,6 +153,19 @@ PY
   fail "mock R2 server did not start"
 }
 
+set_r2() {
+  set_env_var "$KL_TEST_ROOT/.env" BACKUP_R2_ACCOUNT_ID "test-acct"
+  set_env_var "$KL_TEST_ROOT/.env" BACKUP_R2_BUCKET "test-bucket"
+  set_env_var "$KL_TEST_ROOT/.env" BACKUP_R2_ACCESS_KEY_ID "test-r2-access-key"
+  set_env_var "$KL_TEST_ROOT/.env" BACKUP_R2_SECRET_ACCESS_KEY "$R2_SECRET"
+  set_env_var "$KL_TEST_ROOT/.env" BACKUP_R2_ENDPOINT "http://127.0.0.1:${R2_PORT}"
+}
+
+db_sql() {
+  KL_ROOT="$KL_TEST_ROOT" "$KL_TEST_ROOT/current/compose.sh" exec -T postgres \
+    psql -U postgres -d "$1" -qtA -v ON_ERROR_STOP=1 -c "$2" </dev/null
+}
+
 start_mock_telegram() {
   TELEGRAM_DIR="$TMP_ROOT/telegram"
   mkdir "$TELEGRAM_DIR"
@@ -236,7 +250,7 @@ sys.exit(seen.get("daily") != monitor.read_pairs(state / "backup-daily"))
 }
 
 main() {
-  local base_web=${1:-web} base_dash=${2:-dashboard} base_ops=${3:-ops}
+  local base_web=${1:-web} base_dash=${2:-dashboard} base_ops=${3:-ops} part=$4
   local repo_root
   repo_root=$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")
   cd "$repo_root"
@@ -368,6 +382,22 @@ main() {
   wait_told '^silent .*Đã phát hành bản 1111111'
   pass "a release without the monitor service succeeds, and the monitor rests without settings and tells with them"
 
+  "check_$part"
+
+  # 18. The token is nowhere but in .env.
+  ps -eo args >"$TMP_ROOT/processes.log"
+  grep -q 'monitor\.py' "$TMP_ROOT/processes.log" || fail "the process list does not show the monitor"
+  ! grep -F -- "$telegram_token" "$TMP_ROOT/processes.log" || fail "the token is in the process list"
+  stop_monitor
+  ! grep -rlF --exclude=.env -- "$telegram_token" "$kl_root" "$TMP_ROOT/monitor.log" "$TELEGRAM_DIR" ||
+    fail "the token was written to a file"
+  [ "$(times_told 'Bộ giám sát mất trí nhớ')" -eq 0 ] || fail "the monitor lost its memory"
+  ! grep -q Traceback "$TMP_ROOT/monitor.log" || fail "a part of the monitor broke: $(cat "$TMP_ROOT/monitor.log")"
+  pass "the token is in no process, log or state file"
+}
+
+# Called by main, whose variables it uses.
+check_releases() {
   # 3b. Web never gets the photo key of the dashboard.
   local web_key_out web_key_rc=0
   web_key_out=$(R2_ACCESS_KEY_ID=rw-id R2_SECRET_ACCESS_KEY=rw-secret \
@@ -520,10 +550,6 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   # 12. restore.sh: a bad file and a failed migration change nothing; a good copy replaces all, also a newer table.
   local hold_session="const{Client}=require('pg');const c=new Client({connectionString:process.env.DATABASE_ADMIN_URL});c.connect().then(()=>c.query('select pg_sleep(120)'))"
   local dump_path src_counts bad_dump="$TMP_ROOT/bad.dump" old_dbs
-  db_sql() {
-    KL_ROOT="$kl_root" "$kl_root/current/compose.sh" exec -T postgres \
-      psql -U postgres -d "$1" -qtA -v ON_ERROR_STOP=1 -c "$2" </dev/null
-  }
   count_rows() {
     db_sql khanh_linh "SELECT table_name || '=' || (xpath('/row/cnt/text()', query_to_xml(format('SELECT count(*) AS cnt FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name"
   }
@@ -610,7 +636,6 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   pass ".part files are ignored by rotation and failing dump leaves no dump or .part file"
 
   # 14. R2 backup upload: partial config, failed upload, pre-deploy warn-only, and successful upload.
-  local r2_secret="super-secret-r2-token-value-check" r2_access="test-r2-access-key"
   start_mock_r2
 
   set_env_var "$kl_root/.env" BACKUP_R2_ACCOUNT_ID "test-acct"
@@ -619,9 +644,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily >/dev/null 2>&1 || partial_rc=$?
   [ "$partial_rc" -ne 0 ] || fail "partial BACKUP_R2_* config must exit non-zero"
 
-  set_env_var "$kl_root/.env" BACKUP_R2_ACCESS_KEY_ID "$r2_access"
-  set_env_var "$kl_root/.env" BACKUP_R2_SECRET_ACCESS_KEY "$r2_secret"
-  set_env_var "$kl_root/.env" BACKUP_R2_ENDPOINT "http://127.0.0.1:${R2_PORT}"
+  set_r2
 
   # Old visits, and a salt of today, which no copy may hold.
   local today="(now() at time zone 'Asia/Ho_Chi_Minh')::date"
@@ -656,7 +679,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   dumps_before_up=$(find "$kl_root/backups" -name 'khanh-linh-daily-*.dump' | wc -l)
   fail_up_out=$(KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily 2>&1) || fail_up_rc=$?
   [ "$fail_up_rc" -eq 75 ] || fail "failed upload should exit 75, got $fail_up_rc: $fail_up_out"
-  [[ "$fail_up_out" != *"$r2_secret"* ]] || fail "failed upload leaked secret"
+  [[ "$fail_up_out" != *"$R2_SECRET"* ]] || fail "failed upload leaked secret"
   [ "$(find "$kl_root/backups" -name 'khanh-linh-daily-*.dump' | wc -l)" -gt "$dumps_before_up" ] || fail "failed upload did not keep local dump"
   [ "$(visits_left)" = "0 true 0 1 salt-of-today" ] || fail "a daily copy that R2 refused did not clean the visits: $(visits_left)"
   check_copy "$(newest_dump daily)"
@@ -670,7 +693,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   warn_out=$(KL_ROOT="$kl_root" KL_IMAGE="$REPO" KL_PROJECT="$PROJECT" KL_WAIT_TIMEOUT=45 \
     bash "$kl_root/current/deploy.sh" 2>&1)
   grep -q 'pre-deploy backup upload failed' <<<"$warn_out" || fail "missing warn on pre-deploy upload failure: $warn_out"
-  [[ "$warn_out" != *"$r2_secret"* ]] || fail "deploy output leaked R2 secret"
+  [[ "$warn_out" != *"$R2_SECRET"* ]] || fail "deploy output leaked R2 secret"
   [ "$(basename "$(readlink -f "$kl_root/current")")" = "$sha6" ] || fail "deploy should proceed when only upload fails"
   [ "$(visits_left)" = "1 true 1 1 salt-of-yesterday,salt-of-today" ] || fail "a copy before a release cleaned the visits: $(visits_left)"
   check_copy "$(newest_dump deploy)"
@@ -678,7 +701,7 @@ RUN sed -i "s#image: cloudflare/cloudflared:.*#image: 127.0.0.1:1/missing:1#" /a
   printf '200\n' >"$R2_DIR/status"
   local ok_up_out
   ok_up_out=$(KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily 2>&1)
-  [[ "$ok_up_out" != *"$r2_secret"* ]] || fail "upload output leaked R2 secret"
+  [[ "$ok_up_out" != *"$R2_SECRET"* ]] || fail "upload output leaked R2 secret"
   [ "$(visits_left)" = "0 true 0 1 salt-of-today" ] || fail "the daily copy did not clean the visits: $(visits_left)"
   [ -f "$(tail -n 1 <<<"$ok_up_out")" ] || fail "the last line of backup.sh is not the copy: $ok_up_out"
   python3 - "$R2_DIR/requests.log" <<'PY' || fail "mock R2 did not receive a valid signed 200 PUT"
@@ -689,8 +712,14 @@ assert ok, f"no valid 200 PUT in {rows}"
 PY
   pass "R2 backup rejects partial config, keeps local copy on failed upload, warns before deploy, and succeeds with SigV4 without leaking secrets"
   pass "a daily copy deletes old visits and salts also when R2 fails, a copy before a release does not, and no copy holds a salt"
+}
 
+# Called by main, whose variables it uses.
+check_monitor() {
   # 15. The monitor tells of an upload that fails once, until a good copy.
+  start_mock_r2
+  set_r2
+  KL_ROOT="$kl_root" bash "$kl_root/current/backup.sh" daily >/dev/null
   wait_backup_read
   printf '500\n' >"$R2_DIR/status"
   for _ in 1 2; do
@@ -820,17 +849,18 @@ PY
   hash -r
   wait_told '^loud .*Phát hành .*hỏng.*bị dừng giữa chừng' 1 20
   pass "an interrupted release is told, and an interrupted poll is not"
-
-  # 18. The token is nowhere but in .env.
-  ps -eo args >"$TMP_ROOT/processes.log"
-  grep -q 'monitor\.py' "$TMP_ROOT/processes.log" || fail "the process list does not show the monitor"
-  ! grep -F -- "$telegram_token" "$TMP_ROOT/processes.log" || fail "the token is in the process list"
-  stop_monitor
-  ! grep -rlF --exclude=.env -- "$telegram_token" "$kl_root" "$TMP_ROOT/monitor.log" "$TELEGRAM_DIR" ||
-    fail "the token was written to a file"
-  [ "$(times_told 'Bộ giám sát mất trí nhớ')" -eq 0 ] || fail "the monitor lost its memory"
-  ! grep -q Traceback "$TMP_ROOT/monitor.log" || fail "a part of the monitor broke: $(cat "$TMP_ROOT/monitor.log")"
-  pass "the token is in no process, log or state file"
 }
 
-main "$@"
+if [ $# -eq 4 ]; then
+  main "$@"
+else # each part deploys a shop of its own, so both run at once
+  logs=$(mktemp -d)
+  for part in releases monitor; do
+    bash "$0" "${1:-web}" "${2:-dashboard}" "${3:-ops}" "$part" >"$logs/$part" 2>&1 &
+  done
+  failed=0
+  for job in $(jobs -p); do wait "$job" || failed=1; done
+  tail -n +1 "$logs"/*
+  rm -r "$logs"
+  exit "$failed"
+fi

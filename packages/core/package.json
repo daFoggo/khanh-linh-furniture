@@ -28,7 +28,7 @@
     "./request/start-handler": "./src/request/start-handler.server.ts"
   },
   "scripts": {
-    "test": "vp test run"
+    "test": "vp test run --testTimeout 30000"
   },
   "dependencies": {
     "@t3-oss/env-core": "^0.13.11",

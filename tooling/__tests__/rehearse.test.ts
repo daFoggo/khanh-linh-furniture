@@ -1,0 +1,49 @@
+import { readFileSync } from "node:fs"
+
+import { expect, test } from "vite-plus/test"
+
+import { browserRuns, readWorkflow } from "../rehearse"
+
+test("a rehearsal runs what the job checks of CI runs, in the image of CI", () => {
+  const { browsers, postgres, checks } = readWorkflow(
+    readFileSync(
+      new URL("../../.github/workflows/ci.yml", import.meta.url),
+      "utf8"
+    )
+  )
+  expect(browsers).toMatch(/^mcr\.microsoft\.com\/playwright:v[\d.]+-noble$/)
+  expect(postgres).toMatch(/^postgres:[\d.]+-alpine$/)
+  expect(checks).toEqual([
+    "pnpm audit --prod",
+    "pnpm check",
+    "pnpm knip",
+    "pnpm test",
+  ])
+})
+
+const web = "pnpm --filter web exec playwright test"
+const ui = "pnpm --filter ui exec playwright test"
+
+test.each([
+  ["code that no browser test names", ["apps/web/src/a.ts"], [], []],
+  [
+    "named files run together, three times",
+    ["apps/web/src/a.ts"],
+    ["apps/web/e2e/cart.spec.ts", "apps/web/e2e/menu.spec.ts"],
+    [`${web} cart.spec.ts menu.spec.ts --repeat-each=3`],
+  ],
+  [
+    "a shared component runs the whole gallery",
+    ["packages/ui/src/components/button.tsx"],
+    ["apps/web/e2e/cart.spec.ts"],
+    [`${web} cart.spec.ts --repeat-each=3`, ui],
+  ],
+  [
+    "a test of the gallery runs alone",
+    ["packages/ui/gallery/site.spec.ts", "packages/ui/README.md"],
+    ["packages/ui/gallery/site.spec.ts"],
+    [`${ui} site.spec.ts --repeat-each=3`],
+  ],
+])("browsers: %s", (_, changed, specs, runs) => {
+  expect(browserRuns(changed, specs)).toEqual(runs)
+})
