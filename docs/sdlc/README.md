@@ -17,12 +17,12 @@ One folder for each change, `<date>-<slug>/`, with its `spec.md`, `plan.md` and 
 
 ## With T3 Code
 
-When T3 Code runs the session, the agent has the tool `delegate_task`. Then a change of lane M or L is split over agents, without a word from the owner. Lane S is not. Without the tool, the process above holds as it is.
+When T3 Code runs the session, the agent has the tool `delegate_task`. It splits the build only when a change has two or more parts that do not need each other: each with its own files, and what they share already in the base. It needs no word from the owner for that. Any other change is built by the main agent alone: each brief and each join costs time and loses what the writer knew. The review stays with an agent that built nothing, in both cases.
 
 | Who                                                 | Does                                                                                                                                                       |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The main agent, which talks with the owner          | writes the spec, the plan and the guides, decides, joins the work, runs the checks, commits                                                                |
-| Builders, one for each cluster of files             | write the code, the tests and the fixes after a review, each in its own checkout: `isolation: "worktree"`. [One stage](#one-stage) says how to split       |
+| Builders, one for each independent part             | write the code, the tests and the fixes after a review, each in its own checkout: `isolation: "worktree"`. [One stage](#one-stage) says how to split       |
 | A reviewer who built nothing: the one of the plugin | reads the whole package, with fresh context                                                                                                                |
 | A second provider, when enabled by the owner        | reads the same package at the same time, with the reviewer instructions of the plugin. Together they are one round: join their findings, then one fix pass |
 

@@ -12,8 +12,6 @@ vi.mock("vite-plus", async (importOriginal) => {
 })
 vi.mock("nitro/vite", () => ({ nitro }))
 
-vi.setConfig({ testTimeout: 30_000 })
-
 afterEach(() => {
   loadEnv.mockReturnValue({})
   nitro.mockClear()

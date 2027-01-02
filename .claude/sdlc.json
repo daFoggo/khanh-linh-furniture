@@ -3,10 +3,6 @@
   "verifyTimeout": 540,
   "verifyFull": [
     {
-      "glob": "packages/ui/**",
-      "run": "pnpm --filter ui test:e2e"
-    },
-    {
       "glob": "apps/*/src/router.tsx",
       "run": "pnpm --filter './apps/*' test:e2e"
     },
@@ -46,6 +42,14 @@
     {
       "pattern": "(^|[;&|\\s])(npm|yarn|npx)\\s",
       "reason": "pnpm only: `pnpm add <pkg> --filter <package>`, `pnpm dlx <cmd>` instead of npx"
+    },
+    {
+      "pattern": "(^|[;&|(\\s])git(\\s+-[cC]\\s+\\S+)*\\s+(reset\\s([^;&|\\n]*\\s)?--hard\\b|clean\\s([^;&|\\n]*\\s)?(-\\w*f|--force\\b)|stash\\s+(drop|clear)\\b)",
+      "reason": "it throws away work that is nowhere else, perhaps of another agent: commit it on a branch, move with `git switch` or `git merge --ff-only`, and restore single files that you looked at"
+    },
+    {
+      "pattern": "(^|[;&|(\\s])git(\\s+-[cC]\\s+\\S+)*\\s+push\\s([^;&|\\n]*\\s)?(-\\w*f\\w*|--force)(?![\\w-])",
+      "reason": "it can overwrite commits you have not seen: `git push --force-with-lease`, on your own branch"
     }
   ],
   "tests": [

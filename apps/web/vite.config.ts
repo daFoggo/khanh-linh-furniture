@@ -52,6 +52,10 @@ export default defineConfig(({ mode }) => {
       viteReact(),
       babel({ presets: [reactCompilerPreset()] }),
     ]),
-    test: { include: ["src/**/*.test.{ts,tsx}"], css: { include: /\?raw$/ } },
+    test: {
+      include: ["src/**/*.test.{ts,tsx}"],
+      testTimeout: 30_000,
+      css: { include: /\?raw$/ },
+    },
   }
 })

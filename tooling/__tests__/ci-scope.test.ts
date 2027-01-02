@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-import { needsImages, scopeOf } from "../ci-scope"
+import { needsDeploy, needsImages, scopeOf } from "../ci-scope"
 
 const code = ["docs/ui.md", "apps/web/src/router.tsx"]
 const guides = ["docs/ui.md", "CLAUDE.md"]
@@ -167,6 +167,36 @@ test("the images are left out only for other code on a green commit", () => {
   expect(needsImages(() => "1", "base", [])).toBe(true)
 })
 
+test.each([
+  "deploy/monitor.py",
+  "deploy/compose.yaml",
+  "tooling/check-deploy.sh",
+  "tooling/monitor_test.py",
+  "Dockerfile",
+  "pnpm-lock.yaml",
+  ".github/workflows/ci.yml",
+  "packages/db/migrations/0001_next.sql",
+  "packages/db/scripts/prune-visits.ts",
+  "packages/db/src/visits.server.ts",
+  "packages/core/src/request/log.server.ts",
+  "packages/db/src/env.server.ts",
+  "apps/web/src/server.ts",
+  "apps/web/src/routes/api/health.ts",
+])(
+  "a release is tried after a change of %s, in images that are built",
+  (file) => {
+    expect(needsDeploy(() => "1", "base", [...code, file])).toBe(true)
+  }
+)
+
+test("a release is not tried for a change that only the images need", () => {
+  expect(needsDeploy(() => "1", "base", ["apps/web/public/robots.txt"])).toBe(
+    false
+  )
+  expect(needsDeploy(() => "0", "base", code)).toBe(true)
+  expect(needsDeploy(() => "1", "base", [])).toBe(true)
+})
+
 const read = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
 const workflow = read(".github/workflows/ci.yml")
@@ -185,13 +215,18 @@ test("the slow jobs of CI ask for the scope, and the records are always read", (
   const slow = [...jobs].filter(
     ([name, text]) =>
       name !== "release" &&
-      /docker build|playwright|test:e2e|web build/.test(text)
+      /check-.*image|check-deploy|playwright|test:e2e|web build/.test(text)
   )
-  expect(slow.map(([name]) => name)).toEqual(["images", "gallery", "browsers"])
+  expect(slow.map(([name]) => name)).toEqual([
+    "images",
+    "deploy",
+    "gallery",
+    "browsers",
+  ])
   for (const [name, text] of slow)
     expect(text).toContain(
-      name === "images"
-        ? "\n    if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.images == 'true'\n"
+      name === "images" || name === "deploy"
+        ? `\n    if: needs.scope.outputs.scope == 'all' && needs.scope.outputs.${name} == 'true'\n`
         : "\n    if: needs.scope.outputs.scope == 'all'\n"
     )
   expect(job("checks")).toMatch(
@@ -212,14 +247,14 @@ test("the job check waits for every other job, and is red when one failed or was
   )
 })
 
-test("images checks deploy and release builds and publishes safely on main", () => {
+test("deploy checks the release, and release builds and publishes safely on main", () => {
   const header = workflow.slice(0, workflow.indexOf("\njobs:\n"))
   expect(header).not.toContain("packages: write")
   for (const [, text] of [...jobs].filter(([name]) => name !== "release")) {
     expect(text).not.toContain("packages: write")
   }
 
-  expect(job("images")).toContain("tooling/check-deploy.sh")
+  expect(job("deploy")).toContain("tooling/check-deploy.sh")
   expect(job("images")).toContain("DASHBOARD_ORIGIN=http://dashboard:3000")
   expect(job("images")).toContain('VITE_APP_TITLE="Khánh Linh"')
 
@@ -240,12 +275,12 @@ test("images checks deploy and release builds and publishes safely on main", () 
   expect(release).toContain("continue-on-error: true")
 })
 
-test("the shards of the browser tests are all of the suite", () => {
-  const [, list = ""] = /shard: \[([\d, ]+)\]/.exec(job("browsers")) ?? []
+test.each(["browsers", "gallery"])("the shards of %s are all of it", (name) => {
+  const [, list = ""] = /shard: \[([\d, ]+)\]/.exec(job(name)) ?? []
   const shards = list.split(", ")
   expect(shards).toEqual(shards.map((_, i) => String(i + 1)))
-  expect(job("browsers")).toContain(
-    `--shard=\${{ matrix.shard }}/${shards.length} `
+  expect(job(name)).toMatch(
+    new RegExp(`--shard=\\$\\{\\{ matrix\\.shard \\}\\}/${shards.length}\\b`)
   )
 })
 

@@ -38,20 +38,31 @@ Playwright stops when one of these ports is taken, so that it never tests an old
 
 ## Before you push
 
-CI runs four jobs side by side: `checks`, `images`, `gallery` and `browsers`, the last in three shards. The job `check` is red when one of them failed or was cancelled. It still comes last, because each push takes minutes.
+Most red runs of CI had one of three causes: Linux draws and behaves otherwise than this machine, a test measured once while the page still moved, or the commit was never tried as it was pushed. So try the commit first:
 
-`tooling/ci-scope.ts` decides once for all of them what they need not test:
+```sh
+pnpm rehearse              # what the job `checks` runs, and the e2e files you changed
+pnpm rehearse cart drawer  # also every e2e file with such a name: name those that open what you changed
+```
+
+`tooling/rehearse.ts` takes the last commit, without files that are not in it, into the Playwright image that `ci.yml` names, with a database of its own. It reads the commands from `ci.yml` too. Each e2e file runs three times, which finds a test that passes only sometimes; a change in `packages/ui` also runs the whole gallery. It names every fault it meets, not only the first.
+
+`tooling/check-push.ts` refuses a push:
+
+- of code that was not rehearsed as it is pushed. Guides and records may still change after the rehearsal;
+- after a red run, until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
+
+A [stage](sdlc/README.md#one-stage) is one branch: join the parts here and run their tests before the one push. An agent that builds one part runs the tests of that part and does not push.
+
+A test that fails only sometimes has a cause: find it, and never run CI again in the hope that it passes. Mostly the test read a place or a size once: use `expect.poll`, `edges` or an assertion that waits, such as `toHaveText`.
+
+## What CI runs
+
+The jobs `checks`, `images`, `deploy`, `gallery` and `browsers` run side by side, the last two in shards. The job `check` is red when one of them failed or was cancelled. `tooling/ci-scope.ts` decides once for all of them what they need not test:
 
 - Nothing runs again after a merge whose files a green pull request already had.
-- `images` runs only when a change touches what an image is made of or what its checks run, listed in `tooling/ci-scope.ts`: the build files, `packages/db`, photos, the environment and request code; and on top of a commit that is not green.
+- `images` runs only when a change touches what an image is made of or what its checks run: the build files, `packages/db`, photos, the environment and request code. `deploy` releases, rolls back and restores a shop, and runs only for what that touches: `deploy/`, the migrations and scripts of the database, the logs and the start of the apps. The lists are in the script. Both always run on top of a commit that is not green.
 - Only `checks` runs when Markdown files and records in `docs/sdlc/` are all that changed on top of a green commit: the one below the change, or the last green one of the same pull request.
-
-Before each push:
-
-- Width of text, line breaks and moving content differ on Linux. Run those files in a container with the image `mcr.microsoft.com/playwright` of the installed version.
-- After a red run, `tooling/check-push.ts` refuses a push until a new commit has the line `CI-Cause: <what was wrong, and how you saw it here>`.
-- A [stage](sdlc/README.md#one-stage) is one branch: join the parts here and run their tests before the one push.
-- An agent that builds one part of a change runs the tests of that part and does not push.
 
 ## The weight of a page
 

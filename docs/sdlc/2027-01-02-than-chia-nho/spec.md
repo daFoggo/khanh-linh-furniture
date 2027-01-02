@@ -46,7 +46,7 @@ Kẻ lạm dụng: ai cũng gửi được. Giới hạn mới chặn từng yê
 
 ## Areas of concern
 
-- Một proxy cắt thân thành mảnh dưới 256 byte sẽ làm thân hợp lệ bị từ chối. `unproven` qua tunnel thật; kiểm sau khi phát hành bằng một lần gửi thân gần 2 MB.
+- Một proxy cắt thân thành mảnh dưới 256 byte sẽ làm thân hợp lệ bị từ chối. Đã thử qua tunnel thật sau khi phát hành: thân 2.000.000 byte không bị từ chối.
 
 ## Fresh read
 
