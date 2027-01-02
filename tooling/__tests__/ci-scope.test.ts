@@ -177,6 +177,7 @@ test.each([
   ".github/workflows/ci.yml",
   "packages/db/migrations/0001_next.sql",
   "packages/db/scripts/prune-visits.ts",
+  "packages/db/src/visits.server.ts",
   "packages/core/src/request/log.server.ts",
   "packages/db/src/env.server.ts",
   "apps/web/src/server.ts",

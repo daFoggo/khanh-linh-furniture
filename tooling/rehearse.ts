@@ -24,7 +24,8 @@ const suites = [
 export function browserRuns(changed: string[], specs: string[]) {
   const runs: string[] = []
   for (const suite of suites) {
-    const playwright = `pnpm --filter ${suite.name} exec playwright test`
+    // why: in a container Playwright counts the processors of the whole machine, and a browser for every second one fills the memory of Docker, https://playwright.dev/docs/test-parallel#limit-workers
+    const playwright = `pnpm --filter ${suite.name} exec playwright test --workers=3`
     const mine = specs
       .filter((path) => path.startsWith(suite.specs))
       .map((path) => path.slice(suite.specs.length))
@@ -72,19 +73,19 @@ export function rehearsedTrees() {
   }
 }
 
-const script = (commands: string[]) => `
-cd /work
+const checkout = `cd /work
 git config --global safe.directory /repo
 git config --global uploadpack.allowAnySHA1InWant true
 git init -q
 git fetch -q --depth=1 file:///repo "$HEAD" "$BASE" && git checkout -q "$HEAD" || exit 1
-failed=0
+`
+
+export const steps = (commands: string[]) => `failed=0
 step() {
   started=$SECONDS
-  if eval "$1" >/tmp/log 2>&1; then echo "ok      $((SECONDS - started)) s  $1"
+  if eval "$1" </dev/null >/tmp/log 2>&1; then echo "ok      $((SECONDS - started)) s  $1"
   else failed=1; echo "FAILED  $((SECONDS - started)) s  $1"; grep -vE '^ +(✓|ok) ' /tmp/log | tail -n 150; fi
 }
-step 'pnpm install --frozen-lockfile --store-dir /store'
 ${commands.map((command) => `step '${command}'`).join("\n")}
 exit $failed
 `
@@ -99,16 +100,14 @@ if (import.meta.main) {
   const head = git("rev-parse", "HEAD")
   const base = git("merge-base", "origin/main", "HEAD")
   const changed = lines(git("diff", "--name-only", "--no-renames", base, head))
-  const workflow = readWorkflow(
-    readFileSync(".github/workflows/ci.yml", "utf8")
-  )
+  const workflow = readWorkflow(git("show", `${head}:.github/workflows/ci.yml`))
   if (git("status", "--porcelain") !== "")
     console.error("What is not committed is not rehearsed.")
   execFileSync("node", ["tooling/check-sdlc.ts", "range", base], {
     stdio: "inherit",
   })
 
-  const { packageManager } = JSON.parse(readFileSync("package.json", "utf8"))
+  const { packageManager } = JSON.parse(git("show", `${head}:package.json`))
   const image = read(
     "docker",
     ["build", "--quiet", "-"],
@@ -133,22 +132,23 @@ USER 1001
         "run",
         "--volume",
         `${resolve(git("rev-parse", "--git-common-dir"))}:/repo:ro`,
-        ...`--rm --interactive --init --ipc=host --cpuset-cpus 0-7 --network container:${postgres} --volume khanh-linh-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
+        ...`--rm --interactive --init --ipc=host --cpus 4 --network container:${postgres} --volume khanh-linh-rehearse-store:/store --env HEAD=${head} --env BASE=${base} ${image} bash -s`.split(
           " "
         ),
       ],
       {
-        input: script([
+        input: `${checkout}${steps([
+          "pnpm install --frozen-lockfile --store-dir /store",
           ...workflow.checks,
           ...browserRuns(changed, [
             ...new Set([...named, ...changedSpecs(base)]),
           ]),
-        ]),
+        ])}`,
         stdio: ["pipe", "inherit", "inherit"],
       }
     )
     if (status === 0) {
-      const tree = git("rev-parse", "HEAD^{tree}")
+      const tree = git("rev-parse", `${head}^{tree}`)
       const trees = [...rehearsedTrees().slice(-50), tree]
       writeFileSync(passedFile(), `${trees.join("\n")}\n`)
     }

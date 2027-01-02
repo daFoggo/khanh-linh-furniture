@@ -59,7 +59,7 @@ const inImages =
   /(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|compose\.yaml|vite\.config\.ts)$|^patches\/|^deploy\/|^tooling\/(check-(deploy|[\w-]*image)\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^(apps|packages)\/[^/]+\/(src|scripts)\/.*photo|\/env\.server\.ts$|\/\.env\.example$|^packages\/core\/src\/request\/|^packages\/db\/(migrations|src|scripts)\/(?!__tests__)|^(\.gitignore|tsconfig\.json)$|^apps\/[^/]+\/(public\/|src\/(server|start)\.ts$|src\/routes\/anh\.)/
 
 const inDeploy =
-  /^deploy\/|(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|pnpm-lock\.yaml)$|^tooling\/(check-deploy\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^packages\/(db\/(migrations|scripts)|core\/src\/(request|errors))\/(?!__tests__)|\/env\.server\.ts$|^apps\/[^/]+\/src\/(server|start)\.ts$|\/health\.ts$/
+  /^deploy\/|(^|\/)(Dockerfile|\.dockerignore|\.nvmrc|pnpm-lock\.yaml)$|^tooling\/(check-deploy\.sh|monitor_test\.py)$|^\.github\/workflows\/ci\.yml$|^packages\/(db\/(migrations|src|scripts)|core\/src\/(request|errors))\/(?!__tests__)|\/env\.server\.ts$|^apps\/[^/]+\/src\/(server|start)\.ts$|\/health\.ts$/
 
 const whenTouched =
   (pattern: RegExp) => (read: Read, base: string, changed: string[]) =>

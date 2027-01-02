@@ -854,13 +854,12 @@ check_monitor() {
 if [ $# -eq 4 ]; then
   main "$@"
 else # each part deploys a shop of its own, so both run at once
-  logs=$(mktemp -d)
+  parts=()
   for part in releases monitor; do
-    bash "$0" "${1:-web}" "${2:-dashboard}" "${3:-ops}" "$part" >"$logs/$part" 2>&1 &
+    bash "$0" "${1:-web}" "${2:-dashboard}" "${3:-ops}" "$part" 2>&1 | sed -u "s/^/$part: /" &
+    parts+=("$!")
   done
   failed=0
-  for job in $(jobs -p); do wait "$job" || failed=1; done
-  tail -n +1 "$logs"/*
-  rm -r "$logs"
+  for part in "${parts[@]}"; do wait "$part" || failed=1; done
   exit "$failed"
 fi

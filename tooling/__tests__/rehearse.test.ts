@@ -1,8 +1,9 @@
+import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 
 import { expect, test } from "vite-plus/test"
 
-import { browserRuns, readWorkflow } from "../rehearse"
+import { browserRuns, readWorkflow, steps } from "../rehearse"
 
 test("a rehearsal runs what the job checks of CI runs, in the image of CI", () => {
   const { browsers, postgres, checks } = readWorkflow(
@@ -21,8 +22,23 @@ test("a rehearsal runs what the job checks of CI runs, in the image of CI", () =
   ])
 })
 
-const web = "pnpm --filter web exec playwright test"
-const ui = "pnpm --filter ui exec playwright test"
+const run = (commands: string[]) =>
+  spawnSync("bash", ["-s"], { input: steps(commands), encoding: "utf8" })
+
+test.skipIf(process.platform === "win32")(
+  "every step runs, and one that failed fails the rehearsal",
+  () => {
+    const red = run(["echo fault; false", "cat", "true"])
+    expect(red.status).toBe(1)
+    expect(red.stdout.replaceAll(/\d+ s/g, "0 s")).toBe(
+      "FAILED  0 s  echo fault; false\nfault\nok      0 s  cat\nok      0 s  true\n"
+    )
+    expect(run(["cat", "true"]).status).toBe(0)
+  }
+)
+
+const web = "pnpm --filter web exec playwright test --workers=3"
+const ui = "pnpm --filter ui exec playwright test --workers=3"
 
 test.each([
   ["code that no browser test names", ["apps/web/src/a.ts"], [], []],
