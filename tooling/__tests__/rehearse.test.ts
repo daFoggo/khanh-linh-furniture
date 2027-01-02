@@ -23,7 +23,11 @@ test("a rehearsal runs what the job checks of CI runs, in the image of CI", () =
 })
 
 const run = (commands: string[]) =>
-  spawnSync("bash", ["-s"], { input: steps(commands), encoding: "utf8" })
+  spawnSync("bash", ["-s"], {
+    input: steps(commands),
+    encoding: "utf8",
+    env: { ...process.env, INNER: steps(["true"]) },
+  })
 
 test.skipIf(process.platform === "win32")(
   "every step runs, and one that failed fails the rehearsal",
@@ -34,6 +38,17 @@ test.skipIf(process.platform === "win32")(
       "FAILED  0 s  echo fault; false\nfault\nok      0 s  cat\nok      0 s  true\n"
     )
     expect(run(["cat", "true"]).status).toBe(0)
+  }
+)
+
+test.skipIf(process.platform === "win32")(
+  "a rehearsal inside a step leaves the log of that step whole",
+  () => {
+    const { stdout } = run(['echo fault; bash -c "$INNER"; false'])
+    expect(stdout.split("\n").slice(1, 3)).toEqual([
+      "fault",
+      expect.stringMatching(/^ok .* true$/),
+    ])
   }
 )
 

@@ -81,10 +81,11 @@ git fetch -q --depth=1 file:///repo "$HEAD" "$BASE" && git checkout -q "$HEAD" |
 `
 
 export const steps = (commands: string[]) => `failed=0
+log=$(mktemp)
 step() {
   started=$SECONDS
-  if eval "$1" </dev/null >/tmp/log 2>&1; then echo "ok      $((SECONDS - started)) s  $1"
-  else failed=1; echo "FAILED  $((SECONDS - started)) s  $1"; grep -vE '^ +(✓|ok) ' /tmp/log | tail -n 150; fi
+  if eval "$1" </dev/null >"$log" 2>&1; then echo "ok      $((SECONDS - started)) s  $1"
+  else failed=1; echo "FAILED  $((SECONDS - started)) s  $1"; grep -avE '^ +(✓|ok) ' "$log" | tail -n 150; fi
 }
 ${commands.map((command) => `step '${command}'`).join("\n")}
 exit $failed
