@@ -28,11 +28,13 @@ Ngoài phạm vi: bỏ bớt test hay job của CI; dịch vụ trả phí; bấ
 4. Mọi test vẫn chạy trong CI: `browsers` và `gallery` chia nhiều phần hơn, `check-deploy.sh` chạy ở job riêng, chia hai phần song song, chỉ khi thay đổi chạm tới thứ nó kiểm. Proved by: `ci-scope.test.ts`; số dòng `ok` của hai phần cộng lại bằng của bản một phần; thời gian CI của pull request này.
 5. Việc chỉ chia cho nhiều agent khi có từ hai phần độc lập trở lên; review vẫn do một agent không viết mã. Proved by: đọc `CLAUDE.md` và `docs/sdlc/README.md`.
 6. Hook chặn các lệnh git xóa việc chưa lưu ở đâu khác và `push --force`, không chặn `--force-with-lease`. Proved by: 36 lệnh qua hook thật, ở Bash và PowerShell.
+7. `pnpm test` nhanh hơn mà không bớt test: test về giới hạn đăng nhập và tài khoản băm mật khẩu ở mức rẻ nhất, còn `password.test.ts` vẫn thử mức thật. Test của `web` và `core` có hạn 30 giây như các gói khác, và `shop-speed.test.ts` chỉ giữ mức 100 ms trên máy của CI. Proved by: đủ số test như trước; làm hỏng bộ giới hạn thì test đỏ; thời gian đo trong cùng container.
 
 ## Design
 
 - `tooling/rehearse.ts`: một lệnh, đọc image và các lệnh từ `ci.yml` nên không có bản sao để lệch. Cây tệp đã đạt ghi vào thư mục git chung, nên mọi worktree dùng được.
 - `tooling/check-push.ts` có sẵn ở hook pre-push và nhận thêm điều kiện ở mục 3.
+- `eslint-plugin-playwright` đã chạy thử trên mọi tệp e2e: 96 cảnh báo, 4 chỗ đáng xem, và không thấy lỗi đo một lần khi trang còn chuyển động. Không thêm.
 - Đã xem `act` và Local CI của RedwoodJS: cả hai chạy nguyên workflow, nặng hơn và vẫn thiếu phần chọn test, phần lặp để tìm test chập chờn và chốt chặn lúc push.
 
 ## Areas of concern
