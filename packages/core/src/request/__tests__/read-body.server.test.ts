@@ -70,6 +70,35 @@ test("reads a stream that is too large to its end", async () => {
   expect(pulled).toBe(100_000)
 })
 
+test.each<HeadersInit>([{}, { "Content-Length": "100" }])(
+  "refuses a small body in many tiny pieces, because each piece costs memory (%j)",
+  async (headers) => {
+    let left = 100
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (left === 0) controller.close()
+        else controller.enqueue(new Uint8Array(1))
+        left -= 1
+      },
+    })
+    expect(await readBody(streamRequest(body, { headers }), 5000, 5000)).toBe(
+      "too_large"
+    )
+    expect(left).toBe(-1)
+  }
+)
+
+test("reads a body of exactly the limit whose last piece is short", async () => {
+  const sizes = [256, 256, 256, 255, 1]
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const size of sizes) controller.enqueue(new Uint8Array(size))
+      controller.close()
+    },
+  })
+  expect(await readBody(streamRequest(body), 1024, 5000)).toHaveLength(1024)
+})
+
 test("cancels the stream on timeout or client abort", async () => {
   let timedOutCancel = false
   const stalled = new ReadableStream<Uint8Array>({
